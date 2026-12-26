@@ -42,6 +42,7 @@ class VerificationListener implements ListenerInterface {
 	 */
 	public function register(): void {
 		add_action( 'user_register', array( $this, 'on_user_register' ) );
+		add_action( 'profile_update', array( $this, 'on_address_changed' ), 10, 2 );
 
 		// Stamp the moment verification is switched on so is_verified() can
 		// grandfather members who registered before it (VerificationService).
@@ -52,6 +53,8 @@ class VerificationListener implements ListenerInterface {
 		add_action( 'buddynext_send_verification_email', array( $this, 'send_verification_email' ), 10, 2 );
 		add_action( 'buddynext_email_change_requested', array( $this, 'on_email_change_requested' ), 10, 2 );
 		add_action( 'buddynext_email_verified', array( $this, 'join_invited_spaces' ) );
+		// An address confirmed through Learnomy's link is confirmed here too: one email is enough.
+		add_action( 'learnomy_email_verified', array( $this, 'on_learnomy_verified' ) );
 
 		// The "full" enforcement level actually gates access. Runs late so the
 		// onboarding gate (priority 5) does not fight it.
@@ -73,6 +76,27 @@ class VerificationListener implements ListenerInterface {
 			return;
 		}
 		( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
+	}
+
+	/**
+	 * Learnomy's own link proved this member's address.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id Verified user.
+	 * @return void
+	 */
+	public function on_learnomy_verified( $user_id ): void {
+		$user_id = (int) $user_id;
+		// Not required: nothing is held, and the welcome email went out at sign-up.
+		if ( ! VerificationService::is_required() || get_user_meta( $user_id, 'buddynext_email_verified', true ) ) {
+			return;
+		}
+		$this->svc->drop_tokens( $user_id );
+		$this->svc->mark_verified( $user_id );
+
+		/** This action is documented in this class's handle_verify_request(). */
+		do_action( 'buddynext_email_verified', $user_id );
 	}
 
 	/**
@@ -241,6 +265,24 @@ class VerificationListener implements ListenerInterface {
 		}
 
 		$this->svc->create_token( $user_id );
+	}
+
+	/**
+	 * A confirmation link proves the address it was sent to, so it stops working when the address changes.
+	 * A change of address still waiting for its own link ends too.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int      $user_id  Updated user.
+	 * @param \WP_User $old_user The account before the update.
+	 * @return void
+	 */
+	public function on_address_changed( $user_id, $old_user ): void {
+		$user = get_userdata( (int) $user_id );
+		if ( $user && $old_user instanceof \WP_User && 0 !== strcasecmp( $user->user_email, $old_user->user_email ) ) {
+			$this->svc->drop_tokens( (int) $user_id );
+			delete_user_meta( (int) $user_id, 'bn_pending_email' );
+		}
 	}
 
 	/**
@@ -518,7 +560,9 @@ class VerificationListener implements ListenerInterface {
 		$transient   = '' === $token ? false : get_transient( 'bn_email_change_' . $token );
 		$verify_page = \BuddyNext\Core\PageRouter::verify_url();
 
-		if ( ! is_array( $transient ) || empty( $transient['user_id'] ) || empty( $transient['candidate'] ) ) {
+		// The link counts only while its own request is the open one: a newer request or a changed address ends it.
+		if ( ! is_array( $transient ) || empty( $transient['user_id'] ) || empty( $transient['candidate'] )
+			|| get_user_meta( (int) $transient['user_id'], 'bn_pending_email', true ) !== $transient['candidate'] ) {
 			wp_safe_redirect( add_query_arg( 'bn_email_changed', '0', $verify_page ) );
 			exit;
 		}

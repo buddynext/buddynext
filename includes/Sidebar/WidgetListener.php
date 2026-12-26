@@ -50,6 +50,7 @@ class WidgetListener implements ListenerInterface {
 		// Suggested follows: changes when the user follows/unfollows or blocks/unblocks.
 		add_action( 'buddynext_user_followed', array( $this, 'bust_follower' ), 10, 2 );
 		add_action( 'buddynext_user_unfollowed', array( $this, 'bust_follower' ), 10, 2 );
+		add_action( 'buddynext_follow_suggestions_dismissals_changed', array( $this->cache, 'invalidate_user' ) );
 		add_action( 'buddynext_block', array( $this, 'bust_blocker' ), 10, 2 );
 		add_action( 'buddynext_unblock', array( $this, 'bust_blocker' ), 10, 2 );
 

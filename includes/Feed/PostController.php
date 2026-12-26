@@ -18,6 +18,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Feed;
 
 use BuddyNext\Feed\PostService;
+use BuddyNext\REST\Idempotency;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -61,7 +62,7 @@ class PostController extends BaseRestController {
 					),
 					'privacy'                 => array(
 						'type'        => 'string',
-						'description' => __( 'Audience: public, followers, connections, space_members or private (members = public, empty = site default). Any other value is refused with 400.', 'buddynext' ),
+						'description' => __( 'Audience: public, followers, connections, space_members or private (members = public, or signed-in members on a photo or video post; empty = site default). Any other value is refused with 400. Where the site owner sets who can see uploads, a photo or video post is stored no wider than that.', 'buddynext' ),
 						'required'    => false,
 					),
 					'members_only'            => array(
@@ -126,6 +127,7 @@ class PostController extends BaseRestController {
 						'description' => __( 'Announcement auto-expire datetime, UTC Y-m-d H:i:s (type=announcement).', 'buddynext' ),
 						'required'    => false,
 					),
+					Idempotency::PARAM        => Idempotency::arg(),
 				),
 			)
 		);
@@ -313,12 +315,27 @@ class PostController extends BaseRestController {
 	}
 
 	/**
-	 * Create a post.
+	 * Create a post. A retry with the same Idempotency-Key / client_request_id returns the first post.
 	 *
 	 * @param WP_REST_Request $request Incoming request.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_post( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		return Idempotency::run(
+			'post',
+			$request,
+			fn() => $this->insert_post( $request ),
+			fn( int $id ) => $this->created_post( $id, get_current_user_id() )
+		);
+	}
+
+	/**
+	 * Create the post; create_post() wraps this in the idempotency key.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function insert_post( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$user_id  = get_current_user_id();
 		$space_id = $request->get_param( 'space_id' ) ? (int) $request->get_param( 'space_id' ) : null;
 
@@ -376,17 +393,34 @@ class PostController extends BaseRestController {
 			return $result;
 		}
 
-		$post = $service->get( $result );
+		return new WP_REST_Response( $this->created_post( (int) $result, $user_id ), 201 );
+	}
+
+	/**
+	 * The create response for a post: the row plus, for a live post, its rendered card.
+	 *
+	 * Also the idempotent replay, so a retry gets the same shape. Null when the post is gone.
+	 *
+	 * @param int $post_id Post ID.
+	 * @param int $user_id Author viewing it.
+	 * @return array<string,mixed>|null
+	 */
+	private function created_post( int $post_id, int $user_id ): ?array {
+		$service = function_exists( 'buddynext_service' ) ? buddynext_service( 'post_service' ) : new PostService();
+		$post    = $service->get( $post_id );
+		if ( ! is_array( $post ) || 'deleted' === ( $post['status'] ?? '' ) ) {
+			return null;
+		}
 
 		// Attach the server-rendered card so the composer can prepend the new
 		// post in place (no reload). Only for live (published) posts — held
 		// (pending) and scheduled posts are not in the live feed, so the client
 		// shows a status toast instead of inserting a card.
-		if ( is_array( $post ) && 'published' === ( $post['status'] ?? 'published' ) ) {
+		if ( 'published' === ( $post['status'] ?? 'published' ) ) {
 			$post['html'] = FeedController::render_card_html( $post, $user_id, 'home' );
 		}
 
-		return new WP_REST_Response( $post, 201 );
+		return $post;
 	}
 
 	/**
@@ -685,10 +719,9 @@ class PostController extends BaseRestController {
 			return null;
 		}
 
-		$allowed = array( 'nsfw', 'spoilers', 'violence', 'language' );
-		$value   = sanitize_key( (string) $raw );
+		$value = sanitize_key( (string) $raw );
 
-		return in_array( $value, $allowed, true ) ? $value : null;
+		return in_array( $value, \BuddyNext\Moderation\ModerationService::CONTENT_WARNING_TYPES, true ) ? $value : null;
 	}
 
 	/**

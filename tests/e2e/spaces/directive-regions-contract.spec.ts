@@ -1,5 +1,5 @@
 import { test, expect } from '../_fixtures/auth.fixture';
-import { restList } from '../_fixtures/effects';
+import { restJson } from '../_fixtures/effects';
 
 /**
  * J-127 every space control sits inside an Interactivity region.
@@ -35,9 +35,9 @@ test.describe( 'spaces / directive regions contract', () => {
 		// Effect: the space the page links to is a real space the REST directory returns,
 		// so the tabs below are asserted on live data and not on an empty shell.
 		const slug = spaceHref.split( '/' ).filter( Boolean ).pop();
-		const directory = await restList( page, `/spaces?per_page=100&search=${ encodeURIComponent( ( slug ?? '' ).replace( /-\d+$/, '' ).replace( /-/g, ' ' ) ) }` );
-		expect( directory.status, 'spaces REST directory answers' ).toBe( 200 );
-		expect( directory.items.map( ( s ) => s.slug ), 'the linked space is in the REST directory' ).toContain( slug );
+		// By slug, not by search: a renamed space keeps its old slug.
+		const found = await restJson( page, `/wp-json/buddynext/v1/spaces/slug/${ slug }` );
+		expect( found.status, 'the linked space is on the spaces REST route' ).toBe( 200 );
 
 		await page.goto( spaceHref );
 		const tabs = await page.evaluate( ( base ) => {

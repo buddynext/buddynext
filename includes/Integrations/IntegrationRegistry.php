@@ -79,7 +79,8 @@ final class IntegrationRegistry {
 		 * `tested_version` (the partner release the bridge was last verified against),
 		 * `has_nav`, `nav_hint` (help under the Navigation switch when the default does
 		 * not fit), `has_profile_panel` (omit when the Navigation switch is the profile
-		 * tab), `has_feed`, `has_search`, `rest_namespace`, `subtabs`, `icon` (an
+		 * tab), `has_feed`, `live` (false while the partner is not open to members yet;
+		 * omit when it has no launch step), `has_search`, `rest_namespace`, `subtabs`, `icon` (an
 		 * http(s) URL or a plugins-folder-relative path to a square image, shown beside
 		 * the name on Integration Settings; omit it for the letter tile).
 		 *
@@ -149,6 +150,10 @@ final class IntegrationRegistry {
 				// declared: readers then fall back to has_nav.
 				'has_profile_panel'   => isset( $entry['has_profile_panel'] ) ? (bool) $entry['has_profile_panel'] : null,
 				'has_feed'            => ! empty( $entry['has_feed'] ),
+				// Whether the partner is open to members right now. A partner with a launch
+				// step (Gamification before the owner launches it) declares false until then;
+				// one that does not declare it has no such step and is live.
+				'live'                => ! array_key_exists( 'live', $entry ) || (bool) $entry['live'],
 				// Whether this integration writes into the search index. Only integrations
 				// that declare it get the "Include in search" switch — otherwise the owner
 				// is offered a control that governs nothing.

@@ -121,6 +121,46 @@ class ExploreDeckCacheTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Content taken away leaves a visitor's cached deck at once: the deck holds the post's text.
+	 *
+	 * @dataProvider taken_away
+	 * @param callable $take Takes the post away: fn( post id, author id, space id ).
+	 * @return void
+	 */
+	public function test_content_taken_away_leaves_the_deck_immediately( callable $take ): void {
+		$author = self::factory()->user->create();
+		$space  = (int) buddynext_service( 'spaces' )->create( $author, array( 'name' => 'Deck space', 'slug' => 'deck-space', 'type' => 'open' ) );
+		$post   = (int) ( new PostService() )->create( $author, array( 'content' => 'Words to take back', 'space_id' => $space ) );
+		$other  = (int) ( new PostService() )->create( self::factory()->user->create(), array( 'content' => 'Stays' ) );
+
+		wp_set_current_user( 0 );
+		$explore = new ExploreService();
+		$this->assertContains( $post, $this->post_ids( $explore->deck( 'posts' ) ), 'Precondition: on the warm deck.' );
+
+		$take( $post, $author, $space );
+
+		wp_set_current_user( 0 );
+		$ids = $this->post_ids( $explore->deck( 'posts' ) );
+		$this->assertNotContains( $post, $ids );
+		$this->assertContains( $other, $ids, 'Everything else stays.' );
+	}
+
+	/**
+	 * Every way a post stops being readable.
+	 *
+	 * @return array<string, array{callable}>
+	 */
+	public function taken_away(): array {
+		return array(
+			'made private'     => array( static fn( $post, $author ) => ( new PostService() )->update( $post, $author, array( 'privacy' => 'private' ) ) ),
+			'deleted'          => array( static fn( $post, $author ) => ( new PostService() )->delete( $post, $author ) ),
+			'hidden'           => array( static fn( $post, $author ) => ( new PostService() )->set_hidden( $post, true, $author ) ),
+			'Space private'    => array( static fn( $post, $author, $space ) => buddynext_service( 'spaces' )->update( $space, $author, array( 'type' => 'private' ) ) ),
+			'author suspended' => array( static fn( $post, $author ) => buddynext_service( 'moderation' )->suspend( $author, 'Test', 7, true ) ),
+		);
+	}
+
+	/**
 	 * The "people to discover" aside rotates its picks instead of showing the
 	 * same static faces on every load.
 	 *

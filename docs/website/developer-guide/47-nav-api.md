@@ -100,7 +100,7 @@ The rail is split into two groups by a **"You"** heading: community links (Feed,
 
 ## Recipe: change the mobile bottom bar
 
-At 768px and below the rail is replaced by a fixed **five-slot** bottom bar (`templates/partials/nav.php`). Its seam is the `buddynext_mobile_nav_items` filter:
+At 768px and below the rail is replaced by a fixed **five-slot** bottom bar (`templates/partials/mobile-nav.php`). `BuddyNext\Nav\PartnerMobileBar` prints the same bar on the pages of connected plugins, unless that plugin's navigation integration is off. Its seam is the `buddynext_mobile_nav_items` filter:
 
 ```php
 apply_filters( 'buddynext_mobile_nav_items', array $items, string $active );
@@ -142,7 +142,7 @@ The narrow one. Rows are `[ 'label' => string, 'url' => string, 'icon' => string
 ```php
 add_filter( 'buddynext_header_user_menu_links', static function ( array $links, int $user_id ): array {
     // Remove one.
-    $links = array_values( array_filter( $links, static fn( $l ) => 'Bookmarks' !== $l['label'] ) );
+    $links = array_values( array_filter( $links, static fn( $l ) => \BuddyNext\Core\PageRouter::bookmarks_url() !== $l['url'] ) );
 
     // Add one.
     $links[] = array(

@@ -95,12 +95,13 @@ export async function tablePrefix(): Promise<string> {
  * Run SQL through WordPress's own $wpdb, the connection every other fixture call uses.
  * `wp db query` hands SQL to the mysql client instead, which on a machine with several
  * Local sites can reach another site's database.
+ * A write empties the object cache: with Redis on, the site would go on showing the old rows.
  * shortcut: statements are split on ';', so a ';' inside a quoted value breaks; fixtures only send plain DML.
  */
 async function wpdbRun(sql: string, scalar: boolean): Promise<string> {
     const php = scalar
         ? 'global $wpdb; echo (string) $wpdb->get_var( getenv( "BN_E2E_SQL" ) );'
-        : 'global $wpdb; foreach ( array_filter( array_map( "trim", explode( ";", getenv( "BN_E2E_SQL" ) ) ) ) as $q ) { $wpdb->query( $q ); }';
+        : 'global $wpdb; foreach ( array_filter( array_map( "trim", explode( ";", getenv( "BN_E2E_SQL" ) ) ) ) as $q ) { $wpdb->query( $q ); } wp_cache_flush();';
     const { stdout } = await execFileAsync('wp', [`--path=${WP_PATH}`, 'eval', php], {
         maxBuffer: 1024 * 1024 * 8,
         env: {

@@ -249,7 +249,7 @@ class RegistrationService {
 		$this->record_terms_consent( $user_id, $data, $policy );
 		$this->save_fields( $user_id, $values, $policy );
 		$this->link_social( $user_id, $data );
-		$this->maybe_hold_for_approval( $user_id, (string) $data['email'] );
+		self::maybe_hold_for_approval( $user_id, (string) $data['email'] );
 
 		return $user_id;
 	}
@@ -566,13 +566,16 @@ class RegistrationService {
 	 * @param string $email   Member email, for the notification listeners.
 	 * @return void
 	 */
-	private function maybe_hold_for_approval( int $user_id, string $email ): void {
+	public static function maybe_hold_for_approval( int $user_id, string $email ): void {
 		$mode = (string) get_option( 'buddynext_reg_mode', buddynext_default_reg_mode() );
 		if ( 'approval' !== $mode ) {
 			return;
 		}
 
-		update_user_meta( $user_id, 'bn_pending_approval', '1' );
+		// Already held: the emails below went out with the first hold.
+		if ( ! update_user_meta( $user_id, 'bn_pending_approval', '1' ) ) {
+			return;
+		}
 
 		/** This action is documented in AuthController::register(). */
 		do_action( 'buddynext_registration_pending', $user_id, $email );

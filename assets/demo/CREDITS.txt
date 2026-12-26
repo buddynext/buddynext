@@ -1,0 +1,42 @@
+Demo pictures. All are CC0 (public domain); the credit is a courtesy.
+
+avatars/alex-rivera.webp: People Man by Warren Wong, https://stocksnap.io/photo/people-man-7ZGVCPQ3N7
+avatars/amina-diallo.webp: Smiling Woman by Matt Moloney, https://stocksnap.io/photo/smiling-woman-W6GFOSFAXA
+avatars/diego-morales.webp: Smiling Man by Matt Moloney, https://stocksnap.io/photo/smiling-man-3LMPSCJQGQ
+avatars/fatima-zahra.webp: Young Girl by Martin Miranda, https://stocksnap.io/photo/young-girl-6CF35C4141
+avatars/liam-walsh.webp: Man Smiling by Burst, https://stocksnap.io/photo/man-smiling-X6BW9YMWXV
+avatars/lucia-ferrari.webp: Beautiful Bright by Jonas Svidras, https://stocksnap.io/photo/beautiful-bright-6E5ZAMCKC4
+avatars/marcus-obrien.webp: Man Thumbsup by Bruce Mars, https://stocksnap.io/photo/man-thumbsup-ZUAZ22R9AL
+avatars/noah-kim.webp: Man Coffee by Burst, https://stocksnap.io/photo/man-coffee-IS2NXEIDJV
+avatars/priya-nair.webp: Woman Holding by Burst, https://stocksnap.io/photo/woman-holding-LFTEMAVW1O
+avatars/sara-lindqvist.webp: Woman Business by Kristin Hardwick, https://stocksnap.io/photo/woman-business-GATLQFNN0H
+avatars/tom-becker.webp: Man Smiling by Burst, https://stocksnap.io/photo/man-smiling-MKVSGM8TO9
+avatars/yuki-tanaka.webp: Woman Smartphone by Icons8 team, https://stocksnap.io/photo/woman-smartphone-MLEPUKHYUU
+covers/cover-01.webp: Rocky Coastline by Bernard Spragg, https://stocksnap.io/photo/rocky-coastline-PMQHKBSFAE
+covers/cover-02.webp: Lake Mountains by Elliott Chau, https://stocksnap.io/photo/lake-mountains-VZBJUVPO25
+covers/cover-03.webp: Lake Mountains by eberhard grossgasteiger, https://stocksnap.io/photo/lake-mountains-XX0FZY0UPY
+covers/cover-04.webp: Boats Ships by Nick Karvounis, https://stocksnap.io/photo/boats-ships-Q0HFATEZMQ
+covers/cover-05.webp: City Architecture by Sergei Gussev, https://stocksnap.io/photo/city-architecture-AFJ2YJAZUK
+covers/cover-06.webp: Lake Mountains by Sam Jotham Sutharson, https://stocksnap.io/photo/lake-mountains-ZJCT5H4VXR
+covers/cover-07.webp: Enchanting Forest by Johannes Plenio, https://stocksnap.io/photo/enchanting-forest-1CFKSWRR5X
+covers/cover-08.webp: Rocky Coastline by Joe deSousa, https://stocksnap.io/photo/rocky-coastline-8UGHTF9XXJ
+photos/abstract-light.webp: Light Bokeh by Michał Grosicki, https://stocksnap.io/photo/light-bokeh-KEKODGR7EV
+photos/art-gallery.webp: Art Gallery by Ryan McGuire, https://stocksnap.io/photo/art-gallery-7B52AC0C5F
+photos/beautiful-nyc-skyline.webp: New York skyline by Anthony DELANOIX anthonydelanoix, https://commons.wikimedia.org/wiki/File:Beautiful_NYC_skyline_(Unsplash).jpg
+photos/cafe-friends.webp: Businessmeeting People by Helena Lopes, https://stocksnap.io/photo/businessmeeting-people-QVIEE1UZSX
+photos/coffee-and-friends.webp: Coffee and friends by Nathan Dumlao nate_dumlao, https://commons.wikimedia.org/wiki/File:Coffee_and_Friends_(Unsplash).jpg
+photos/glass-building-wall-in-soho.webp: Glass building in Soho by Alessio Lin lin_alessio, https://commons.wikimedia.org/wiki/File:Glass_building_wall_in_soho_(Unsplash).jpg
+photos/golden-city-skyline.webp: Golden city skyline by chuttersnap chuttersnap, https://commons.wikimedia.org/wiki/File:Golden_city_skyline_(Unsplash).jpg
+photos/lake-wenatchee.webp: Lake Wenatchee by Anubhav Saxena anubhav, https://commons.wikimedia.org/wiki/File:Lake_Wenatchee_(Unsplash).jpg
+photos/laptop-in-close-up.webp: Laptop in close-up by seth schwiet schwiet, https://commons.wikimedia.org/wiki/File:Laptop_in_close-up_(Unsplash).jpg
+photos/laptop-on-wood.webp: Laptop on wood by Markus Spiske markusspiske, https://commons.wikimedia.org/wiki/File:Laptop_on_wood_(Unsplash).jpg
+photos/misty-forest-path.webp: Path Trail by Sebastian Unrau, https://stocksnap.io/photo/path-trail-9XDH29XSFK
+photos/neon-grid.webp: Neon Sign by Manu Aguirre, https://stocksnap.io/photo/neon-sign-OMECCADMRG
+photos/ol-city-of-korcula.webp: Old town of Korcula by Hilthart Pedersen h3p, https://commons.wikimedia.org/wiki/File:Ol_City_of_Korcula_(Unsplash).jpg
+photos/open-books.webp: Books Reading by Aaron Burden, https://stocksnap.io/photo/books-reading-CN63QSUO8C
+photos/ruler-and-laptop-on-a-desk.webp: Ruler and laptop on a desk by Oli Dale olidale, https://commons.wikimedia.org/wiki/File:Ruler_and_laptop_on_a_desk_(Unsplash).jpg
+photos/street-lights-on-a-busy-night-in-midtown.webp: Midtown street at night by JD Weiher jdweiher, https://commons.wikimedia.org/wiki/File:Street_lights_on_a_busy_night_in_Midtown_(Unsplash).jpg
+photos/sunlit-forest-trail.webp: Forest Woods by Michal Kulesza, https://stocksnap.io/photo/forest-woods-F8IX8796HF
+photos/sunset-at-beach-in-crystal-cove.webp: Sunset at Crystal Cove by Ian Schneider goian, https://commons.wikimedia.org/wiki/File:Sunset_at_beach_in_Crystal_Cove_(Unsplash).jpg
+photos/vintage-camera.webp: Old Camera by Alex Andrews, https://stocksnap.io/photo/old-camera-9BJWJOSHAU
+photos/wireframe-sketches.webp: Notebook Notepad by Jeffrey Betts, https://stocksnap.io/photo/notebook-notepad-CBOLBKWDV5

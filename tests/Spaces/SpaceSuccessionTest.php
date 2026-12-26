@@ -174,6 +174,32 @@ class SpaceSuccessionTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A suspended moderator, and a suspended administrator, are passed over.
+	 *
+	 * @return void
+	 */
+	public function test_suspended_members_are_not_eligible(): void {
+		$mod = self::factory()->user->create();
+		$this->members->join( $this->space_id, $mod );
+		$this->members->change_role( $this->space_id, $mod, 'moderator', $this->owner_id );
+		$heir       = ( new SpaceSuccession() )->find_heir( $this->space_id, $this->owner_id );
+		$moderation = buddynext_service( 'moderation' );
+		$this->assertSame( $mod, $heir );
+
+		$second = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$moderation->suspend_user( $mod, 0, 'spam' );
+		$first = ( new SpaceSuccession() )->find_heir( $this->space_id, $this->owner_id );
+		$this->assertTrue( user_can( $first, 'manage_options' ) );
+
+		// The site owner's own account cannot be suspended, so suspend the later administrator and exclude the first.
+		$moderation->suspend_user( $second, 0, 'spam' );
+		$this->assertNotSame( $second, ( new SpaceSuccession() )->find_heir( $this->space_id, $first ) );
+
+		wp_delete_user( $this->owner_id );
+		$this->assertSame( $first, (int) $this->spaces->get( $this->space_id )['owner_id'] );
+	}
+
+	/**
 	 * The GDPR eraser path must be covered too — not just wp_delete_user().
 	 *
 	 * @return void

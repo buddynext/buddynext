@@ -48,6 +48,23 @@ class FollowService {
 	public const PRIVATE_META = 'bn_account_private';
 
 	/**
+	 * User_meta key holding a member's "Not now" choices on who-to-follow: a map of
+	 * user id => UTC time it was dismissed, the newest DISMISS_CAP kept. Private to
+	 * the member; the dismissed person is never told.
+	 */
+	public const DISMISSED_META = 'bn_follow_suggestions_dismissed';
+
+	/**
+	 * Most dismissals kept per member (the newest), so the stored value stays small.
+	 */
+	public const DISMISS_CAP = 500;
+
+	/**
+	 * Fewer candidates than this left means the rail has run dry for now.
+	 */
+	public const EXHAUSTED_BELOW = 3;
+
+	/**
 	 * Cache group for the ranked follow-suggestion candidate lists (separate
 	 * from the relationship cache so a version-salt bust never touches the
 	 * hot follow lookups).
@@ -1001,6 +1018,15 @@ class FollowService {
 			}
 		}
 
+		// "Not now": the member's own dismissals still inside their window. Outside the
+		// ranked-id cache, so a dismissal hides the person at once.
+		$dismissed = array_flip( $this->dismissed_ids( $user_id ) );
+		if ( $dismissed && $ids ) {
+			$ids = array_values(
+				array_filter( $ids, static fn( int $id ): bool => ! isset( $dismissed[ $id ] ) )
+			);
+		}
+
 		/**
 		 * Filter the "who to follow" suggestion id list.
 		 *
@@ -1008,6 +1034,263 @@ class FollowService {
 		 * @param int   $user_id The user the suggestions are for.
 		 */
 		return (array) apply_filters( 'buddynext_follow_suggestions', $ids, $user_id );
+	}
+
+	/**
+	 * Why each suggested member is suggested: the strongest signal per candidate.
+	 *
+	 * For a page of suggestions (the displayed sample, not the whole pool), in a fixed
+	 * number of queries whatever the page size:
+	 *   1. followed_by  - people the viewer follows who follow the candidate (one query
+	 *      on the bn_follows primary key). A follow is named or counted only when the
+	 *      viewer may see both the friend's and the candidate's follow lists
+	 *      (PrivacyService::connections_visible_ids, batched); with none left the
+	 *      candidate falls through to a shared space.
+	 *   2. shared_space - a space both belong to, the smallest first. Never a secret or
+	 *      archived space (two queries: the viewer's spaces, then the candidates in them).
+	 * A candidate with neither has no entry. Worked out live, outside the ranked-id
+	 * cache, so a block, a privacy change or a leave shows at once.
+	 *
+	 * @param int   $viewer_id     Viewer.
+	 * @param int[] $candidate_ids Suggested member ids (one page).
+	 * @return array<int, array{reason: array<string,mixed>, reason_label: string}>
+	 */
+	public function suggestion_reasons( int $viewer_id, array $candidate_ids ): array {
+		$candidates = array_values( array_unique( array_filter( array_map( 'intval', $candidate_ids ) ) ) );
+		if ( $viewer_id <= 0 || empty( $candidates ) ) {
+			return array();
+		}
+
+		global $wpdb;
+		$privacy = buddynext_service( 'privacy' );
+		$out     = array();
+		$cand_ph = implode( ', ', array_fill( 0, count( $candidates ), '%d' ) );
+
+		// 1. Friends of the viewer who follow each candidate (the same bounded follow
+		// sample the ranking draws friends-of-friends from).
+		$following = array_slice( $this->following( $viewer_id ), 0, self::FOF_LIMIT );
+		if ( $following ) {
+			$friends_ph = implode( ', ', array_fill( 0, count( $following ), '%d' ) );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated %d lists, every id bound via array_merge().
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT follower_id, following_id FROM {$wpdb->prefix}bn_follows
+					 WHERE follower_id IN ({$friends_ph}) AND following_id IN ({$cand_ph}) AND status = 'approved'",
+					array_merge( $following, $candidates )
+				)
+			);
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+			$by = array();
+			foreach ( (array) $rows as $row ) {
+				$by[ (int) $row->following_id ][] = (int) $row->follower_id;
+			}
+			if ( $by ) {
+				$friend_ids = array_values( array_unique( array_merge( ...array_values( $by ) ) ) );
+				// Only follows the viewer may see are named or counted: the friend's
+				// follow list AND the candidate's follower list. One batch for both.
+				$visible = array_flip( $privacy->connections_visible_ids( $viewer_id, array_merge( $friend_ids, array_keys( $by ) ) ) );
+				cache_users( $friend_ids );
+				$rank = array_flip( $following ); // The viewer's own follow order decides who is named.
+				foreach ( $by as $cid => $friends ) {
+					if ( ! isset( $visible[ $cid ] ) ) {
+						continue;
+					}
+					$friends = array_values(
+						array_filter(
+							$friends,
+							static fn( int $fid ): bool => isset( $visible[ $fid ] ) && false !== get_userdata( $fid )
+						)
+					);
+					if ( ! $friends ) {
+						continue; // No visible link: fall through to a shared space.
+					}
+					usort( $friends, static fn( int $a, int $b ): int => $rank[ $a ] <=> $rank[ $b ] );
+					$reason      = array(
+						'type'  => 'followed_by',
+						'name'  => \BuddyNext\Profile\FieldType::plain_text( (string) get_userdata( $friends[0] )->display_name ),
+						'count' => count( $friends ),
+					);
+					$out[ $cid ] = array(
+						'reason'       => $reason,
+						'reason_label' => self::reason_label( $reason ),
+					);
+				}
+			}
+		}
+
+		// 2. A shared space for the candidates no friend follows.
+		$rest = array_values( array_diff( $candidates, array_keys( $out ) ) );
+		if ( $rest ) {
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$spaces = array_map(
+				'intval',
+				(array) $wpdb->get_col(
+					$wpdb->prepare(
+						"SELECT space_id FROM {$wpdb->prefix}bn_space_members WHERE user_id = %d AND status = 'active' LIMIT %d",
+						$viewer_id,
+						self::FOF_LIMIT
+					)
+				)
+			);
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( $spaces ) {
+				$space_ph = implode( ', ', array_fill( 0, count( $spaces ), '%d' ) );
+				$rest_ph  = implode( ', ', array_fill( 0, count( $rest ), '%d' ) );
+				$listed   = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->listed_sql( 's.type' );
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated %d lists, every id bound via array_merge().
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT m.user_id, s.name FROM {$wpdb->prefix}bn_space_members m
+						 INNER JOIN {$wpdb->prefix}bn_spaces s ON s.id = m.space_id
+						 WHERE m.space_id IN ({$space_ph}) AND m.user_id IN ({$rest_ph}) AND m.status = 'active'
+						   AND {$listed} AND s.is_archived = 0
+						 ORDER BY s.member_count ASC, s.id ASC",
+						array_merge( $spaces, $rest )
+					)
+				);
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				foreach ( (array) $rows as $row ) {
+					$cid = (int) $row->user_id;
+					if ( isset( $out[ $cid ] ) ) {
+						continue; // Smallest space first: the most specific thing in common.
+					}
+					$reason      = array(
+						'type'       => 'shared_space',
+						'space_name' => (string) $row->name,
+					);
+					$out[ $cid ] = array(
+						'reason'       => $reason,
+						'reason_label' => self::reason_label( $reason ),
+					);
+				}
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The one place a suggestion reason becomes words (web widget and app alike).
+	 *
+	 * @param array<string,mixed> $reason A reason from suggestion_reasons().
+	 * @return string Unescaped label, or '' for an unknown reason.
+	 */
+	public static function reason_label( array $reason ): string {
+		$type = (string) ( $reason['type'] ?? '' );
+		if ( 'shared_space' === $type ) {
+			/* translators: %s: space name. */
+			return sprintf( __( 'In %s with you', 'buddynext' ), (string) ( $reason['space_name'] ?? '' ) );
+		}
+		if ( 'followed_by' !== $type ) {
+			return '';
+		}
+		$count = max( 1, (int) ( $reason['count'] ?? 1 ) );
+		$name  = (string) ( $reason['name'] ?? '' );
+		if ( '' === $name ) {
+			return '';
+		}
+		if ( 1 === $count ) {
+			/* translators: %s: name of someone the viewer follows. */
+			return sprintf( __( 'Followed by %s', 'buddynext' ), $name );
+		}
+		$others = $count - 1;
+		/* translators: 1: name of someone the viewer follows, 2: how many more people the viewer follows. */
+		return sprintf( _n( 'Followed by %1$s and %2$d other', 'Followed by %1$s and %2$d others', $others, 'buddynext' ), $name, $others );
+	}
+
+	/**
+	 * Members this member said "Not now" to whose dismissal is still active.
+	 *
+	 * A dismissal lasts `buddynext_follow_suggestion_dismiss_days` (default 90; 0 =
+	 * forever, for a matching site where Skip is a decision), so a small community
+	 * never runs out of people for good.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	public function dismissed_ids( int $user_id ): array {
+		$map = $user_id > 0 ? get_user_meta( $user_id, self::DISMISSED_META, true ) : array();
+		if ( ! is_array( $map ) || ! $map ) {
+			return array();
+		}
+		$cutoff = $this->dismiss_cutoff();
+		$ids    = array();
+		foreach ( $map as $id => $at ) {
+			if ( null === $cutoff || (int) $at > $cutoff ) {
+				$ids[] = (int) $id;
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * Oldest dismissal time still in force, or null when dismissals never expire.
+	 *
+	 * @return int|null UTC timestamp.
+	 */
+	private function dismiss_cutoff(): ?int {
+		/**
+		 * Filter how many days a "Not now" on who-to-follow lasts.
+		 *
+		 * @param int $days Days. 0 = forever.
+		 */
+		$days = max( 0, (int) apply_filters( 'buddynext_follow_suggestion_dismiss_days', 90 ) );
+		return 0 === $days ? null : time() - $days * DAY_IN_SECONDS;
+	}
+
+	/**
+	 * Say "Not now" to a suggestion. Silent: nobody is notified.
+	 *
+	 * @param int $user_id   The member dismissing.
+	 * @param int $target_id The suggested member.
+	 * @return true|WP_Error
+	 */
+	public function dismiss_suggestion( int $user_id, int $target_id ): bool|WP_Error {
+		if ( $user_id <= 0 || $target_id === $user_id ) {
+			return new WP_Error( 'invalid_target', __( 'You cannot skip yourself.', 'buddynext' ), array( 'status' => 400 ) );
+		}
+		if ( $target_id <= 0 || ! get_userdata( $target_id ) ) {
+			return new WP_Error( 'user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+		$map = get_user_meta( $user_id, self::DISMISSED_META, true );
+		$map = is_array( $map ) ? $map : array();
+		unset( $map[ $target_id ] ); // Re-dismissing moves it to the newest.
+		$map[ $target_id ] = time();
+		arsort( $map );
+		update_user_meta( $user_id, self::DISMISSED_META, array_slice( $map, 0, self::DISMISS_CAP, true ) );
+		$this->after_dismissals_changed( $user_id );
+		return true;
+	}
+
+	/**
+	 * Bring every skipped suggestion back ("Reset skipped suggestions").
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	public function reset_dismissed( int $user_id ): void {
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		delete_user_meta( $user_id, self::DISMISSED_META );
+		$this->after_dismissals_changed( $user_id );
+	}
+
+	/**
+	 * Drop the cached lists a dismissal or reset changes.
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	private function after_dismissals_changed( int $user_id ): void {
+		$this->flush_suggestions_for( $user_id );
+		/**
+		 * A member's skipped who-to-follow suggestions changed (the sidebar drops its cached pool).
+		 *
+		 * @param int $user_id Member.
+		 */
+		do_action( 'buddynext_follow_suggestions_dismissals_changed', $user_id );
 	}
 
 	/**

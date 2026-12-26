@@ -7,7 +7,9 @@
  *   DELETE /users/{id}/follow         — unfollow a user
  *   GET    /users/{id}/followers      — list user's followers (public)
  *   GET    /users/{id}/following      — list who a user follows (public)
- *   GET    /follow-suggestions        — friends-of-friends suggestions
+ *   GET    /follow-suggestions        — friends-of-friends suggestions (+ `exhausted`)
+ *   POST   /follow-suggestions/{id}/dismiss — "Not now": skip a suggestion (silent, 90 days)
+ *   DELETE /follow-suggestions/dismissed    — reset every skipped suggestion
  *
  * @package BuddyNext\SocialGraph
  */
@@ -117,6 +119,28 @@ class FollowController extends BaseRestController {
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
+			)
+		);
+
+		// "Not now": the current member's own skips only. The route names the suggested
+		// member, never whose list it is, so nobody can skip on another member's behalf.
+		register_rest_route(
+			'buddynext/v1',
+			'/follow-suggestions/(?P<user_id>[\d]+)/dismiss',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'dismiss_suggestion' ),
+				'permission_callback' => array( $this, 'require_auth' ),
+			)
+		);
+
+		register_rest_route(
+			'buddynext/v1',
+			'/follow-suggestions/dismissed',
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => array( $this, 'reset_dismissed_suggestions' ),
+				'permission_callback' => array( $this, 'require_auth' ),
 			)
 		);
 
@@ -466,29 +490,14 @@ class FollowController extends BaseRestController {
 	/**
 	 * Whether $viewer_id may see $owner_id's follower / following lists.
 	 *
-	 * These routes were public (permission_callback __return_true), so a private
-	 * account that 404s its profile still leaked its whole connection graph. The
-	 * lists now default to the same visibility as the profile (public / followers /
-	 * connections / private + block), and a site can narrow it further with a
-	 * dedicated "who can see my connections" preference via the filter.
-	 *
 	 * @param int $owner_id  Whose connections are requested.
 	 * @param int $viewer_id Who is asking.
 	 * @return bool
 	 */
 	private function connections_visible( int $owner_id, int $viewer_id ): bool {
 		$privacy = buddynext_service( 'privacy' );
-		$default = ! ( $privacy instanceof \BuddyNext\SocialGraph\PrivacyService )
-			|| $privacy->can_view_profile( $viewer_id, $owner_id );
-
-		/**
-		 * Filter whether a viewer may see a user's followers / following lists.
-		 *
-		 * @param bool $can       Default: the viewer can view the profile.
-		 * @param int  $owner_id  Whose connections.
-		 * @param int  $viewer_id Who is asking.
-		 */
-		return (bool) apply_filters( 'buddynext_can_view_connections', $default, $owner_id, $viewer_id );
+		return ! ( $privacy instanceof \BuddyNext\SocialGraph\PrivacyService )
+			|| $privacy->can_view_connections( $viewer_id, $owner_id );
 	}
 
 	/**
@@ -600,11 +609,7 @@ class FollowController extends BaseRestController {
 		}
 
 		$response = new WP_REST_Response( $body, 200 );
-		// This inbox still pages by offset, but `page` is deprecated in favour of
-		// the cursor convention the sibling follow/connection lists moved to, so an
-		// old client that keeps sending it fails loud with the same Deprecation +
-		// Warning signal the siblings emit rather than silently (card 10284805802).
-		$this->flag_deprecated_page_param( $request, $response );
+		// Not flagged deprecated: this route has no cursor yet, so `page` is its only paging.
 
 		return $response;
 	}
@@ -677,16 +682,49 @@ class FollowController extends BaseRestController {
 		// stays a suggestion list, not the whole pool.
 		$suggestions = buddynext_sample_ranked( $pool, 24 );
 
-		$response = array( 'ids' => $suggestions );
+		// Fewer than 3 left after the member's skips: the app shows "you have seen everyone for now".
+		$response = array(
+			'ids'       => $suggestions,
+			'exhausted' => count( $pool ) < \BuddyNext\SocialGraph\FollowService::EXHAUSTED_BELOW,
+		);
 
 		// Additive: the ids-only shape stays the default so existing callers are
 		// untouched, and `members` is hydrated in ONE batched call rather than one
 		// request per suggestion.
 		$expanded = $this->maybe_expand_members( $request, $suggestions, $current_id );
 		if ( null !== $expanded ) {
+			// Why each person is suggested, for this page only, in a fixed number of queries.
+			$reasons = buddynext_service( 'follows' )->suggestion_reasons( $current_id, $suggestions );
+			foreach ( $expanded as &$member ) {
+				$mid                    = (int) ( $member['id'] ?? $member['user_id'] ?? 0 );
+				$member['reason']       = $reasons[ $mid ]['reason'] ?? null;
+				$member['reason_label'] = $reasons[ $mid ]['reason_label'] ?? '';
+			}
+			unset( $member );
 			$response['members'] = $expanded;
 		}
 
 		return new WP_REST_Response( $response, 200 );
+	}
+
+	/**
+	 * POST /follow-suggestions/{user_id}/dismiss - skip a suggestion ("Not now"). Silent.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function dismiss_suggestion( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$result = buddynext_service( 'follows' )->dismiss_suggestion( get_current_user_id(), (int) $request['user_id'] );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( array( 'dismissed' => true ), 200 );
+	}
+
+	/**
+	 * DELETE /follow-suggestions/dismissed - bring every skipped suggestion back.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function reset_dismissed_suggestions(): WP_REST_Response {
+		buddynext_service( 'follows' )->reset_dismissed( get_current_user_id() );
+		return new WP_REST_Response( array( 'reset' => true ), 200 );
 	}
 }

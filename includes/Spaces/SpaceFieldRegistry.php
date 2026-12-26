@@ -117,7 +117,7 @@ final class SpaceFieldRegistry {
 		// Who may WRITE this field. Owner is the default, deliberately: a field that
 		// forgets to declare this must not accidentally become moderator-writable.
 		$writable_by = (string) ( $args['writable_by'] ?? 'owner' );
-		if ( ! in_array( $writable_by, array( 'owner', 'moderator' ), true ) ) {
+		if ( ! in_array( $writable_by, array( 'site_admin', 'owner', 'moderator' ), true ) ) {
 			$writable_by = 'owner';
 		}
 
@@ -131,7 +131,7 @@ final class SpaceFieldRegistry {
 			// Only text-capable types can back a searchable mirror.
 			'searchable'     => ! empty( $args['searchable'] ) && FieldType::is_text_searchable( $type ),
 			'visibility'     => $visibility,
-			// owner | moderator. The authority is a property of the FIELD, not of the
+			// site_admin | owner | moderator. The authority is a property of the FIELD, not of the
 			// surface writing it — that is the whole point. The settings screen and the
 			// REST route both consult can_write(), so they cannot drift apart and
 			// produce the split-brain this replaces (a moderator who could rewrite
@@ -214,12 +214,7 @@ final class SpaceFieldRegistry {
 					return is_wp_error( $clean ) ? '' : $clean;
 				},
 				'auth_callback'     => static function ( $allowed, $meta_key, $object_id, $user_id ) {
-					// Only someone who manages the space may write its fields.
-					return (bool) buddynext_service( 'permissions' )->can(
-						(int) $user_id,
-						'buddynext-manage-space',
-						array( 'space_id' => (int) $object_id )
-					);
+					return self::instance()->can_write( (string) $meta_key, (int) $object_id, (int) $user_id );
 				},
 			)
 		);
@@ -464,7 +459,7 @@ final class SpaceFieldRegistry {
 				'is_required' => $field['is_required'],
 				'core'        => ! empty( $field['core'] ),
 				'value'       => FieldType::rest_value( $field, $value ),
-				'display'     => FieldType::display_text( $field, $value ),
+				'display'     => FieldType::as_typed( $field, FieldType::display_text( $field, $value ) ),
 			);
 		}
 
@@ -487,10 +482,10 @@ final class SpaceFieldRegistry {
 	 * The rule now: moderation is the moderator's job (require_join_approval,
 	 * banned_words, the notification default). Identity, reach and structure are the
 	 * owner's (name, description, type, rules, category, the integrations,
-	 * who_can_post, who_can_invite, and who is auto-joined at signup) — who may post
+	 * who_can_post, who_can_invite) — who may post
 	 * or invite is a structural control over the space, not a moderation action
-	 * (card 10264293210). A field declares which it is; the surface does not get to
-	 * decide.
+	 * (card 10264293210). Auto-join at signup reaches the whole site's members, so it is
+	 * the site admin's. A field declares which it is; the surface does not get to decide.
 	 *
 	 * Site admins pass everything (PermissionService short-circuits `manage_options`).
 	 *
@@ -507,7 +502,12 @@ final class SpaceFieldRegistry {
 			return false;
 		}
 
-		// Only the owner (and a site admin) may write ANY field. A moderator was
+		// A field that reaches past this Space (auto-join pulls in every new member of the site) is the site admin's.
+		if ( 'site_admin' === ( $field['writable_by'] ?? 'owner' ) ) {
+			return SpaceVisibility::is_site_admin( $user_id );
+		}
+
+		// Only the owner (and a site admin) may write any other field. A moderator was
 		// riding buddynext-manage-space here, which let them write owner-only fields
 		// too; owner-authority is buddynext-own-space. Moderators fall through to the
 		// per-field writable_by check below.

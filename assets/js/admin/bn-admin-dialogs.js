@@ -539,10 +539,14 @@
 	 * button is added by script on purpose: with JS off there is nothing to press,
 	 * and a dead × would be worse than none.
 	 *
-	 * Success auto-dismisses; an error does NOT. An error the owner has not read
-	 * yet is the one message that must not disappear on a timer -- they may have
-	 * looked away, and "Could not save member type" is the whole reason they are
-	 * still on the screen.
+	 * Only success auto-dismisses: it is the one tone that is always a transient
+	 * "that worked" flash. Error, warning and info stay until dismissed. An error
+	 * the owner has not read is the reason they are still on the screen, and a
+	 * warning or info is often a standing statement about current state (the
+	 * App Store 4.8 "Apple sign-in missing" caution, a missing free plan) that
+	 * vanished 12s after load before anyone scrolled to it. A non-success notice
+	 * that really is transient opts in with `data-bn-auto-dismiss`
+	 * (autoDismissNotices()).
 	 */
 	function initNotices() {
 		// Long enough to still be there when an owner looks back after clicking
@@ -558,7 +562,8 @@
 			}
 			notice.dataset.bnNoticeWired = '1';
 
-			var isError = notice.classList.contains( 'bn-notice-error' );
+			var isError     = notice.classList.contains( 'bn-notice-error' );
+			var isTransient = notice.classList.contains( 'bn-notice-success' );
 
 			// Announce it: a flash the owner never sees is the same bug in a
 			// different form. Errors assert so a screen reader interrupts.
@@ -582,7 +587,7 @@
 			close.addEventListener( 'click', dismiss );
 			notice.appendChild( close );
 
-			if ( ! isError ) {
+			if ( isTransient ) {
 				var timer = window.setTimeout( dismiss, AUTO_DISMISS_MS );
 				// Reading it should not race the timer.
 				notice.addEventListener( 'mouseenter', function () {

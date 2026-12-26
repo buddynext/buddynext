@@ -201,6 +201,16 @@ namespace WBGam\Engine {
 }
 
 namespace WPMediaVerse\Core {
+	if ( ! class_exists( 'WPMediaVerse\\Core\\DocumentTypes' ) ) {
+		/**
+		 * Stub for WPMediaVerse's document types (label(), 2.4.0), called behind is_callable().
+		 */
+		class DocumentTypes {
+			public static function label( string $type ): string { // phpcs:ignore
+				return $type;
+			}
+		}
+	}
 	if ( ! class_exists( 'WPMediaVerse\\Core\\TemplateHelpers' ) ) {
 		/**
 		 * Stub for WPMediaVerse's template helpers (stories, 2.7.0). BuddyNext

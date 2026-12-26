@@ -508,7 +508,7 @@
 	transition: background 0.15s;
 }
 .bn-completion-tip a:hover {
-	background: var(--bn-p-brand);
+	background: var(--bn-accent-solid);
 	color: var(--text-on-brand);
 }
 
@@ -594,7 +594,9 @@
 }
 
 .bn-more-menu-item {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: var(--bn-s2);
 	width: 100%;
 	text-align: start;
 	background: none;
@@ -605,6 +607,12 @@
 	cursor: pointer;
 	font-family: var(--bn-p-font-body);
 	line-height: var(--leading-snug);
+}
+.bn-more-menu-item[hidden] { display: none; }
+.bn-more-menu-item svg {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
 }
 .bn-more-menu-item:hover,
 .bn-more-menu-item:focus {
@@ -1150,7 +1158,7 @@
 	justify-content: center;
 	width: 18px;
 	height: 18px;
-	background: var(--bn-accent, #2563eb);
+	background: var(--bn-accent-solid, #2563eb);
 	color: var(--bn-accent-fg, #fff);
 	border-radius: 50%;
 	margin-inline-start: 6px;
@@ -1312,6 +1320,13 @@
 		width: 100%;
 		justify-content: flex-end;
 	}
+}
+
+/* Sent requests carry one action, so the row stays on one line at every width. */
+@media (max-width: 480px) {
+	.bn-follow-requests--sent .bn-follow-requests__row { flex-wrap: nowrap; }
+	.bn-follow-requests--sent .bn-follow-requests__id { flex-basis: auto; }
+	.bn-follow-requests--sent .bn-follow-requests__actions { width: auto; }
 }
 
 /* Blocked & muted lists in the profile-edit Privacy → Relations card.
@@ -1565,6 +1580,7 @@ a.bn-space-row:hover .bn-space-name {
 	flex-shrink: 0;
 }
 .bn-space-icon svg { width: 16px; height: 16px; }
+.bn-space-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .bn-space-name { font-weight: 600; font-size: var(--bn-text-xs); color: var(--bn-ink); }
 /* A sub-space's parent, sentence case between the name and the role. */
 .bn-space-parent { font-size: var(--bn-text-xs); color: var(--bn-ink-3); }
@@ -1995,6 +2011,23 @@ a.bn-space-row:hover .bn-space-name {
 .bn-ep-title-row {
 	grid-column: 1 / -1;
 	margin-block-end: var(--bn-s1);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: var(--bn-s4);
+	align-items: center;
+}
+.bn-ep-title-row .bn-ep-settings-link {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+}
+@media (max-width: 640px) {
+	.bn-ep-title-row { grid-template-columns: minmax(0, 1fr); }
+	.bn-ep-title-row .bn-ep-settings-link {
+		grid-column: 1;
+		grid-row: auto;
+		justify-self: start;
+		margin-block-start: var(--bn-s3);
+	}
 }
 .bn-ep-title {
 	margin: 0;
@@ -2108,7 +2141,7 @@ a.bn-space-row:hover .bn-space-name {
 .bn-ep-cover-remove {
 	width: 44px;
 	height: 44px;
-	border-radius: var(--bn-r-full);
+	border-radius: var(--bn-r-sm);
 	background: var(--bn-cover-btn-bg);
 	color: var(--bn-cover-btn-fg);
 	border: none;

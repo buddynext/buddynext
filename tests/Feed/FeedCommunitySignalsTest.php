@@ -419,4 +419,38 @@ class FeedCommunitySignalsTest extends \WP_UnitTestCase {
 			$this->assertArrayHasKey( 'is_online', $item['author'] );
 		}
 	}
+
+	/**
+	 * Every reaction type on a post with its count, in one query however long the page is.
+	 */
+	public function test_reaction_counts_per_type_cost_one_query_per_page(): void {
+		global $wpdb;
+
+		$post = $this->make_post();
+		$page = array_merge( array( $post, $this->make_post() ), range( 950, 967 ) );
+		foreach ( array( 'like', 'love', 'love' ) as $slug ) {
+			$this->reactions->react( self::factory()->user->create(), 'post', $post, $slug );
+		}
+
+		wp_cache_flush();
+		$before = $wpdb->num_queries;
+		$this->reactions->counts_map( 'post', $page );
+		$lists = array_map( fn( int $id ): array => $this->reactions->counts_list( 'post', $id ), $page );
+		$this->assertSame( 1, $wpdb->num_queries - $before );
+
+		$this->assertSame(
+			array(
+				array(
+					'slug'  => 'love',
+					'count' => 2,
+				),
+				array(
+					'slug'  => 'like',
+					'count' => 1,
+				),
+			),
+			$lists[0]
+		);
+		$this->assertSame( array(), $lists[1], 'No reactions: an empty list.' );
+	}
 }

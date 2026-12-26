@@ -1,19 +1,8 @@
 <?php
 /**
- * An ability's permission answer is the answer its action gives.
- *
- * Every registered ability is backed by a REST route; the Registry asks that
- * route's permission_callback ("may this member run it?") and, on run, dispatches
- * the route. A route whose permission_callback passes and whose handler or
- * service then refuses tells an app "permitted" and answers 403. This test walks
- * EVERY ability in the registry, for six kinds of viewer, on fresh real fixtures,
- * and fails on any disagreement in either direction:
- *
- *  - permitted, but the action answers 401/403 (a promise the action breaks), or
- *  - not permitted, but the action succeeds (a refusal the action would not give).
- *
- * A not-permitted ability whose action answers 404 is a visibility refusal (a
- * hidden or blocked item), which is parity-tested elsewhere and stays as it is.
+ * Every registered ability, for six kinds of viewer on real fixtures: only a site
+ * administrator may run it, and an administrator told "permitted" is not then
+ * refused by the route behind it.
  *
  * @package BuddyNext\Tests\Abilities
  */
@@ -178,6 +167,85 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 			'buddynext-hashtags/follow-hashtag'                   => array( 'slug' => 'fixture' ),
 			'buddynext-hashtags/unfollow-hashtag'                 => array( 'slug' => 'fixture' ),
 			'buddynext-onboarding/get-onboarding-status'          => array(),
+			'buddynext-spaces/update-space-settings' => array( 'id' => $f['open'] ) + array( 'fields' => array( 'who_can_post' => 'mods' ) ),
+			'buddynext-spaces/get-invite-link' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/create-invite-link' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/delete-invite-link' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/create-space' => array( 'name' => 'Made by an assistant' ),
+			'buddynext-spaces/update-space' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/delete-space' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/archive-space' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/unarchive-space' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/transfer-space' => array( 'id' => $f['private'], 'new_owner_id' => $f['joined'] ),
+			'buddynext-spaces/list-featured-spaces' => array(),
+			'buddynext-spaces/set-featured-spaces' => array( 'ids' => array( $f['open'] ) ),
+			'buddynext-spaces/get-auto-join-progress' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/run-auto-join' => array( 'id' => $f['open'] ),
+			'buddynext-spaces/list-space-categories' => array(),
+			'buddynext-spaces/create-space-category' => array( 'name' => 'Fixture category' ),
+			'buddynext-spaces/update-space-category' => array( 'id' => 999999 ),
+			'buddynext-spaces/delete-space-category' => array( 'id' => 999999 ),
+			'buddynext-members/list-profile-fields' => array(),
+			'buddynext-members/create-profile-field' => array( 'field_key' => 'fixture', 'label' => 'Fixture', 'group_id' => 1 ),
+			'buddynext-members/update-profile-field' => array( 'id' => 999999 ),
+			'buddynext-members/delete-profile-field' => array( 'id' => 999999 ),
+			'buddynext-members/move-profile-field' => array( 'id' => 999999, 'direction' => 'up' ),
+			'buddynext-members/create-profile-group' => array( 'group_key' => 'fixture', 'label' => 'Fixture' ),
+			'buddynext-members/update-profile-group' => array( 'id' => 999999 ),
+			'buddynext-members/delete-profile-group' => array( 'id' => 999999 ),
+			'buddynext-members/move-profile-group' => array( 'id' => 999999, 'direction' => 'up' ),
+			'buddynext-members/list-member-types' => array(),
+			'buddynext-members/create-member-type' => array( 'slug' => 'fixture', 'name' => 'Fixture' ),
+			'buddynext-members/update-member-type' => array( 'slug' => 'fixture' ),
+			'buddynext-members/delete-member-type' => array( 'slug' => 'fixture' ),
+			'buddynext-members/set-member-type' => $member + array( 'type_slug' => 'fixture' ),
+			'buddynext-members/clear-member-type' => $member,
+			'buddynext-members/approve-member' => $member,
+			'buddynext-members/set-community-role' => $member + array( 'role' => 'moderator' ),
+			'buddynext-members/list-pending-members' => array(),
+			'buddynext-members/verify-member' => $member,
+			'buddynext-members/send-password-reset' => $member,
+			'buddynext-members/update-member-profile' => $member + array( 'display_name' => 'X' ),
+			'buddynext-members/update-member-account' => $member + array( 'handle' => 'x-y-z' ),
+			'buddynext-members/export-members' => array(),
+			'buddynext-members/list-invites' => array(),
+			'buddynext-members/send-invites' => array( 'people' => array( array( 'email' => 'parity@example.com' ) ) ),
+			'buddynext-members/resend-invite' => array( 'id' => 1 ),
+			'buddynext-members/revoke-invite' => array( 'id' => 1 ),
+			'buddynext/run-tool' => array( 'tool' => 'flush-cache' ),
+			'buddynext/get-navigation' => array( 'scope' => 'main' ),
+			'buddynext/update-navigation' => array( 'scope' => 'main' ),
+			'buddynext/send-test-email' => array( 'template' => 'bn.new_follower' ),
+			'buddynext-moderation/list-pending-posts' => array(),
+			'buddynext-moderation/approve-post' => $post,
+			'buddynext-moderation/reject-post' => $post,
+			'buddynext-moderation/set-content-warning' => $post + array( 'content_warning' => true ),
+			'buddynext-moderation/get-moderation-log' => array(),
+			'buddynext-moderation/list-suspension-reasons' => array(),
+			'buddynext-moderation/escalate-report' => array( 'id' => $f['report'] ),
+			'buddynext-moderation/resolve-report' => array( 'id' => $f['report'] ),
+			'buddynext-moderation/list-strikes' => $member,
+			'buddynext-moderation/issue-strike' => $member,
+			'buddynext-moderation/reverse-strike' => $member + array( 'strike_id' => 999999 ),
+			'buddynext-moderation/warn-member' => $member + array( 'message' => 'Please stop' ),
+			'buddynext-moderation/list-warnings' => $member,
+			'buddynext-moderation/get-shadow-ban' => $member,
+			'buddynext-moderation/shadow-ban-member' => $member,
+			'buddynext-moderation/lift-shadow-ban' => $member,
+			'buddynext/list-webhooks' => array(),
+			'buddynext/create-webhook' => array( 'url' => 'https://example.com/hook', 'events' => array() ),
+			'buddynext/update-webhook' => array( 'id' => 999999 ),
+			'buddynext/delete-webhook' => array( 'id' => 999999 ),
+			'buddynext/test-webhook' => array( 'id' => 999999 ),
+			'buddynext/read-webhook-log' => array( 'id' => 999999 ),
+			'buddynext/get-settings'                              => array(),
+			'buddynext/update-settings'                           => array( 'settings' => array( 'buddynext_default_theme' => 'dark' ), 'dry_run' => true ),
+			'buddynext/get-setup-state'                           => array(),
+			'buddynext/run-setup'                                 => array( 'dry_run' => true ),
+			'buddynext/describe'                                  => array(),
+			'buddynext/get-demo-state'                            => array(),
+			'buddynext/seed-demo'                                 => array( 'dry_run' => true ),
+			'buddynext/remove-demo'                               => array(),
 		);
 	}
 
@@ -189,66 +257,6 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 	 */
 	private static function is_refusal( mixed $answer ): bool {
 		return $answer instanceof WP_Error && in_array( (int) ( $answer->get_error_data()['status'] ?? 0 ), array( 401, 403 ), true );
-	}
-
-	/**
-	 * Run the given abilities for every viewer on fresh fixtures and return the
-	 * disagreements between "permitted" and what the action answers.
-	 *
-	 * @param string[]      $only      Ability names to check (empty = every registered ability).
-	 * @param callable|null $configure Called after the fixtures exist, to set the owner's configuration.
-	 * @return string[] "ability / viewer: what happened", one per disagreement.
-	 */
-	private function disagreements( array $only = array(), ?callable $configure = null ): array {
-		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
-		$this->assertNotEmpty( $abilities );
-		$failures = array();
-		global $wpdb;
-
-		// Fixtures once, on the default configuration. Each pair rolls back to this savepoint
-		// (the test already runs in a transaction), so every action meets the same fresh data
-		// without rebuilding it through REST hundreds of times.
-		remove_all_filters( 'buddynext_role_map' );
-		delete_option( 'buddynext_features' );
-		$this->forget_role_map();
-		$f = $this->fixtures();
-		$wpdb->query( 'SAVEPOINT bn_ability_parity' );
-
-		foreach ( array_keys( $abilities ) as $name ) {
-			if ( $only && ! in_array( $name, $only, true ) ) {
-				continue;
-			}
-			foreach ( array( 'guest', 'member', 'suspended', 'Space moderator', 'site moderator', 'admin' ) as $who ) {
-				$wpdb->query( 'ROLLBACK TO SAVEPOINT bn_ability_parity' );
-				wp_cache_flush();
-				remove_all_filters( 'buddynext_role_map' );
-				$this->forget_role_map();
-				if ( $configure ) {
-					$configure();
-				}
-				$viewer = $f['viewers'][ $who ];
-				$inputs = $this->inputs( $f, $viewer );
-				if ( ! isset( $inputs[ $name ] ) ) {
-					$failures[] = "$name / (no fixture): add this ability to inputs() so it stays covered.";
-					continue 2;
-				}
-
-				wp_set_current_user( $viewer );
-				$permitted = $abilities[ $name ]['permission_callback']( $inputs[ $name ] );
-				wp_set_current_user( $viewer );
-				$answer = $abilities[ $name ]['execute_callback']( $inputs[ $name ] );
-				$status = $answer instanceof WP_Error ? (int) ( $answer->get_error_data()['status'] ?? 0 ) : 200;
-
-				if ( $permitted && self::is_refusal( $answer ) ) {
-					$failures[] = "$name / $who: told permitted, then answered $status " . $answer->get_error_code();
-				} elseif ( ! $permitted && ! $answer instanceof WP_Error ) {
-					$failures[] = "$name / $who: told not permitted, but the action succeeded";
-				} elseif ( ! $permitted && ! self::is_refusal( $answer ) && 404 !== $status ) {
-					$failures[] = "$name / $who: told not permitted, but the action answered $status " . $answer->get_error_code();
-				}
-			}
-		}
-		return $failures;
 	}
 
 	/**
@@ -264,33 +272,40 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		parent::tear_down();
 	}
 
-	public function test_every_ability_permission_matches_its_action_for_every_viewer(): void {
-		$failures = $this->disagreements();
-		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree:\n" . implode( "\n", $failures ) );
-	}
+	/**
+	 * Nobody but an administrator may run any ability, and an administrator told
+	 * "permitted" is never then refused for who they are.
+	 */
+	public function test_only_an_administrator_may_run_any_ability(): void {
+		global $wpdb;
+		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
+		$this->assertNotEmpty( $abilities );
+		$f     = $this->fixtures();
+		$admin = $f['viewers']['admin'];
+		$in    = $this->inputs( $f, $admin );
+		$wpdb->query( 'SAVEPOINT bn_ability_admin' );
 
-	public function test_owner_raised_capabilities_refuse_at_permission_time(): void {
-		$raised = array(
-			'buddynext-feed/create-post'       => 'moderator',
-			'buddynext-feed/schedule-post'     => 'moderator',
-			'buddynext-comments/create'        => 'moderator',
-			'buddynext-connections/follow'     => 'moderator',
-			'buddynext-connections/connect'    => 'moderator',
-			'buddynext-spaces/join'            => 'moderator',
-			'buddynext-spaces/post'            => 'moderator',
-			'buddynext-feed/interact'          => 'moderator',
-			'buddynext-feed/edit-any-post'     => 'member',
-			'buddynext-feed/delete-any-post'   => 'member',
-		);
-		$failures = $this->disagreements(
-			array(),
-			function () use ( $raised ): void {
-				remove_all_filters( 'buddynext_role_map' );
-				add_filter( 'buddynext_role_map', static fn( array $map ): array => $raised + $map );
-				$this->forget_role_map();
+		$failures = array();
+		foreach ( $abilities as $name => $args ) {
+			if ( ! isset( $in[ $name ] ) ) {
+				$failures[] = "$name: add this ability to inputs() so it stays covered.";
+				continue;
 			}
-		);
-		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree with the owner's roles:\n" . implode( "\n", $failures ) );
+			foreach ( $f['viewers'] as $who => $viewer ) {
+				wp_set_current_user( $viewer );
+				if ( ( 'admin' === $who ) !== $args['permission_callback']( $in[ $name ] ) ) {
+					$failures[] = "$name / $who: wrong permission answer.";
+				}
+			}
+			$wpdb->query( 'ROLLBACK TO SAVEPOINT bn_ability_admin' );
+			wp_cache_flush();
+			wp_set_current_user( $admin );
+			$answer = $args['execute_callback']( $in[ $name ] );
+			if ( self::is_refusal( $answer ) ) {
+				$failures[] = "$name / admin: told permitted, then refused with " . $answer->get_error_code();
+			}
+		}
+		$this->assertSame( array(), $failures, implode( "\n", $failures ) );
 	}
 
 	public function test_report_submission_refuses_at_permission_time(): void {
@@ -310,22 +325,10 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$this->assertSame( 403, $rest->get_status() );
 	}
 
-	public function test_switched_off_features_refuse_at_permission_time(): void {
-		$failures = $this->disagreements(
-			array(),
-			static function (): void {
-				update_option( 'buddynext_features', array( 'comments' => 0, 'reactions' => 0, 'bookmarks' => 0 ) );
-			}
-		);
-		$this->assertSame( array(), $failures, count( $failures ) . " ability/viewer pairs disagree with the switched-off features:\n" . implode( "\n", $failures ) );
-
-		// The refusal is the feature's own code, not a generic rest_forbidden.
-		delete_option( 'buddynext_features' );
+	public function test_switched_off_features_refuse_with_their_own_reason(): void {
 		$f = $this->fixtures();
 		update_option( 'buddynext_features', array( 'comments' => 0, 'reactions' => 0, 'bookmarks' => 0 ) );
 		wp_set_current_user( $f['viewers']['member'] );
-		$abilities = buddynext_service( 'abilities' )->registry()->abilities();
-		$this->assertFalse( $abilities['buddynext-feed/add-comment']['permission_callback']( $this->inputs( $f )['buddynext-feed/add-comment'] ) );
 		$rest = $this->rest( $f['viewers']['member'], 'POST', '/buddynext/v1/comments', array( 'object_type' => 'post', 'object_id' => $f['post'], 'content' => 'x' ) );
 		$this->assertSame( 'comments_disabled', $rest->as_error()->get_error_code() );
 		$this->assertSame( 403, $rest->get_status() );
@@ -333,5 +336,9 @@ class AbilityPermissionParityTest extends AbilityParityTestCase {
 		$this->assertSame( 'reactions_disabled', $rest->as_error()->get_error_code() );
 		$rest = $this->rest( $f['viewers']['member'], 'POST', '/buddynext/v1/posts/' . $f['post'] . '/bookmark' );
 		$this->assertSame( 'bookmarks_disabled', $rest->as_error()->get_error_code() );
+
+		// An administrator's assistant is told the feature is off, not only "not allowed".
+		$answer = $this->run_ability( $f['viewers']['admin'], 'buddynext-feed/add-comment', $this->inputs( $f )['buddynext-feed/add-comment'] );
+		$this->assertSame( 'comments_disabled', $answer->get_error_code() );
 	}
 }

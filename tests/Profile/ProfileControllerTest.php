@@ -69,6 +69,19 @@ class ProfileControllerTest extends \WP_Test_REST_TestCase {
 	}
 
 	/**
+	 * The profile carries its page's own address, so a client never rebuilds it from a tab url.
+	 */
+	public function test_get_profile_includes_profile_url(): void {
+		$data = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/users/' . $this->user_id . '/profile' ) )->get_data();
+		$this->assertSame( \BuddyNext\Core\PageRouter::profile_url( $this->user_id ), $data['profile_url'] ?? null );
+
+		wp_set_current_user( $this->user_id );
+		$own = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/me/profile' ) )->get_data();
+		$this->assertSame( \BuddyNext\Core\PageRouter::profile_url( $this->user_id ), $own['profile_url'] ?? null );
+		$this->assertNotSame( '', $own['profile_url'] );
+	}
+
+	/**
 	 * GET /users/{id}/profile responds 404 for a user that does not exist.
 	 */
 	public function test_get_profile_returns_404_for_nonexistent_user(): void {

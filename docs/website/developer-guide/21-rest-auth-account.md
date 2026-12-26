@@ -161,6 +161,8 @@ curl -X POST https://example.com/wp-json/buddynext/v1/auth/change-password \
 ## Notes
 
 - **Stale-nonce recovery.** `GET /auth/nonce` mints a fresh `wp_rest` nonce for the current session and sends `Cache-Control: no-store`. The shared front-end REST client uses it to recover from a 403 on a stale nonce without a full page reload. It re-validates the auth cookie directly, so it never returns an anonymous nonce to a logged-in caller, and the minted nonce is usable only by the same session.
+- **The password field takes the account password only.** An application password sent as `password` to `POST /auth/login` is refused like a wrong password, as `wp-login.php` refuses it. Since 1.3.5.
+- **App credentials need the app turned on.** `POST /auth/login` with `issue_app_password`, `POST /auth/app-password` and `POST /auth/app-connect` answer `403 app_disabled_no_license` while `/app/config` reports `app_enabled: false` (no BuddyNext Pro, or no valid licence). Listing and revoking app passwords stay open. Since 1.3.5.
 - **2FA login is a two-step flow.** `POST /auth/login` does not always return a session - if the account has 2FA on, it returns a `twofa_token`. The client then calls `POST /auth/2fa` (TOTP/backup code) or requests an email code first via `POST /auth/2fa/email-code`. Build clients to expect either outcome.
 - **Re-authentication on sensitive 2FA changes.** Disabling 2FA and regenerating backup codes both require the account `password` in the request body, not just an active session.
 - **Free vs Pro.** All routes on this page are part of Free (`buddynext/v1`). Pro adds its own account-scoped routes under `buddynext-pro/v1` (billing, subscriptions, push preferences) - see REST: Pro namespace (24-rest-pro).

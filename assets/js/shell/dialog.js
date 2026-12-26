@@ -227,6 +227,8 @@ export function bnBlockConfirm( displayName ) {
 		si( 'blockHidePosts', 'Hide their posts, comments, reactions and profile from you, and yours from them.' ),
 		si( 'blockStopContact', 'Stop them following, messaging, inviting or notifying you.' ),
 		si( 'blockRemoveLinks', 'Remove any connection or follow between you.' ),
+		// What it also hides in the partner plugins that are on, one line each.
+		...si( 'blockAlso', '' ).split( '\n' ).filter( Boolean ),
 	].forEach( function ( line ) {
 		const li = document.createElement( 'li' );
 		li.textContent = line;
@@ -715,7 +717,7 @@ export function bnConnectNoteDialog( opts ) {
 		tone:         'default',
 	}, opts || {} );
 
-	const MAX = 280;
+	const MAX = window.bnShellData?.connectNoteMax ?? 280;
 
 	const wrap = document.createElement( 'div' );
 	wrap.style.marginTop = '12px';

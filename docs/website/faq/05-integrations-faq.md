@@ -30,9 +30,9 @@ When a course, a Learnomy Space, or a cohort is linked to a BuddyNext Space (set
 
 Yes, the reverse direction also exists. A BuddyNext membership plan can be mapped to specific Learnomy courses or a Learnomy Space, so buying or upgrading to that plan grants access immediately, and losing the plan withdraws it the same way - tracked separately from anything the member purchased or enrolled in directly through Learnomy. See [Learnomy](../integrations/08-learnomy.md).
 
-## What is the WB Listora "Businesses in a Space" feature?
+## What is the WB Listora "Listings in a Space" feature?
 
-It is a curated business directory a space owner can turn on for their own space (Space Settings > Integrations > Businesses, off by default). Members submit one of their own published WB Listora listings to the space, and the space owner, a space moderator, or a site admin approves it before it appears as a compact card. It respects the space's own privacy - a private or secret space's business directory is only visible to its members. Needs BuddyNext Pro and WB Listora 1.8.0 or newer. See [WB Listora](../integrations/07-listora.md).
+It is a curated listings directory a space owner can run in their own space (Space Settings > Integrations > Listings tab, on by default). Members submit one of their own published WB Listora listings to the space, and the space owner, a space moderator, or a site admin approves it before it appears as a compact card. It respects the space's own privacy - a private or secret space's directory is only visible to its members. Needs BuddyNext Pro and WB Listora 1.8.0 or newer. See [WB Listora](../integrations/07-listora.md).
 
 ## If I deactivate a companion plugin, does BuddyNext break?
 

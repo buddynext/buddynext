@@ -923,9 +923,8 @@ class AuthController {
 	 *    accounts cost the same: core hashes for an account no gate refused, this method
 	 *    hashes where core stopped at a gate, and an absent account hashes a dummy.
 	 *
-	 * The gates are asked directly rather than read from $error, because on a REST request
-	 * with application passwords in use, core's wp_authenticate_application_password()
-	 * (authenticate priority 20) replaces whatever came before it with a credential error.
+	 * The gates are asked directly rather than read from $error, because a later filter on
+	 * the authenticate chain can replace a gate's error with a credential error.
 	 *
 	 * @param WP_Error $error      Error returned by wp_authenticate().
 	 * @param string   $user_input Login or email the member typed.
@@ -1047,6 +1046,13 @@ class AuthController {
 		$password   = (string) $request->get_param( 'password' );
 		$remember   = (bool) $request->get_param( 'remember' );
 
+		// The app's one-shot sign-in mints an app credential, so it is refused, before any
+		// credential is read, where the app is not turned on (Rule book 14a). Web sign-in
+		// never sends issue_app_password and is unchanged.
+		if ( (bool) $request->get_param( 'issue_app_password' ) && ! \BuddyNext\App\AppConfigController::app_enabled() ) {
+			return \BuddyNext\App\AppConfigController::app_disabled_error();
+		}
+
 		// The owner's blocked-IP list. It governed POSTING only, so a blocklisted
 		// IP could still sign in — which is not what anyone means when they block
 		// an IP address.
@@ -1073,6 +1079,8 @@ class AuthController {
 
 		$identified = \BuddyNext\Profile\Handle::user_for_sign_in( $user_input );
 		$login      = $identified ? $identified->user_login : $user_input;
+		// The app's session is for the community only, so a held account gets none.
+		ApprovalGuard::heading_to( $request->get_param( 'issue_app_password' ) ? null : (string) $request->get_param( 'redirect_to' ) );
 
 		// One budget per ACCOUNT, not per spelling: login name, email, handle and
 		// @handle all reach the same user, so keying on what was typed gave one
@@ -1086,7 +1094,12 @@ class AuthController {
 		// Verify the password (runs the full authenticate chain, including the
 		// pending-approval gate) WITHOUT setting an auth cookie yet — so a 2FA
 		// challenge can be interposed before the session is actually created.
+		// The password field takes the account password only, as wp-login.php does. On a REST
+		// request core would also accept an application password here, so a revocable device
+		// credential could open a web session and mint a fresh credential that outlives it.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 		$user = wp_authenticate( $login, $password );
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
 		if ( is_wp_error( $user ) ) {
 			$gate = self::authenticate_gate_error( $user, $user_input, $password );
@@ -1157,7 +1170,8 @@ class AuthController {
 	 * The plaintext password is returned ONCE; the app stores it and authenticates
 	 * every subsequent REST call with HTTP Basic (username:app-password) — no cookie,
 	 * no nonce. Returns a shape the app can persist, or WP_Error when app passwords
-	 * are unavailable for the user (e.g. disabled or non-SSL policy).
+	 * are unavailable for the user (e.g. disabled or non-SSL policy) or the app is not
+	 * turned on for this site (AppConfigController::app_enabled(), Rule book 14a).
 	 *
 	 * @param int    $user_id User to mint for.
 	 * @param string $name    Device / app label (defaults to a generic BuddyNext label).
@@ -1165,6 +1179,10 @@ class AuthController {
 	 * @return array{password:string,uuid:string,name:string,username:string}|WP_Error
 	 */
 	private function mint_app_password( int $user_id, string $name = '', string $app_id = '' ) {
+		if ( ! \BuddyNext\App\AppConfigController::app_enabled() ) {
+			return \BuddyNext\App\AppConfigController::app_disabled_error();
+		}
+
 		if ( ! class_exists( '\WP_Application_Passwords' ) || ! wp_is_application_passwords_available_for_user( $user_id ) ) {
 			return new WP_Error(
 				'app_passwords_unavailable',
@@ -1358,6 +1376,7 @@ class AuthController {
 
 		// The ticket can be minutes old: replay the approval and blocked-network
 		// gates before handing out the cookie, as every other door does.
+		ApprovalGuard::heading_to( (string) $request->get_param( 'redirect_to' ) );
 		$session = buddynext_service( 'session' )->finish_second_factor( (int) $ticket['user'], (bool) $ticket['remember'] );
 		if ( is_wp_error( $session ) ) {
 			return new WP_Error( 'rest_2fa_refused', SessionIssuer::refusal_message( $session ), array( 'status' => 403 ) );
@@ -2000,7 +2019,7 @@ class AuthController {
 			esc_html( $site_name ),
 			esc_html( $user_login ),
 			esc_url( $url ),
-			esc_attr( \BuddyNext\Theme\Appearance::display_brand() )
+			esc_attr( \BuddyNext\Notifications\EmailSender::readable_brand( \BuddyNext\Theme\Appearance::display_brand() ) )
 		);
 
 		$subject = sprintf(
@@ -2487,7 +2506,7 @@ class AuthController {
 			admin_url(),
 			wp_login_url(),
 		);
-		$is_skipped = '' === $referer || \BuddyNext\Core\PageRouter::is_generic_destination( $referer );
+		$is_skipped = '' === $referer || \BuddyNext\Core\PageRouter::is_generic_destination( $referer ) || \BuddyNext\Core\PageRouter::is_wp_login_screen( $referer );
 		foreach ( $skip as $url ) {
 			$skip_path  = (string) wp_parse_url( $url, PHP_URL_PATH );
 			$is_skipped = $is_skipped || ( '' !== trim( $skip_path, '/' ) && str_starts_with( trailingslashit( $path ), trailingslashit( $skip_path ) ) );
@@ -2531,9 +2550,16 @@ class AuthController {
 	 * @return string Same-origin URL, or the configured default.
 	 */
 	public static function safe_destination( string $requested, int $user_id = 0 ): string {
+		// Waiting for approval: only a partner's page (a course they bought) is open to them.
+		$page = $user_id > 0 && ( new ApprovalGuard() )->is_pending( $user_id ) ? ApprovalGuard::partner_page( $user_id ) : '';
+		if ( '' !== $page ) {
+			return $page;
+		}
+
 		$fallback = \BuddyNext\Core\RedirectSettings::login( \BuddyNext\Core\PageRouter::activity_url() );
 
 		if ( '' === $requested
+			|| \BuddyNext\Core\PageRouter::is_wp_login_screen( $requested )
 			|| ( \BuddyNext\Core\PageRouter::is_generic_destination( $requested ) && ! \BuddyNext\Core\RedirectSettings::keeps_own_destination( $user_id ) ) ) {
 			return $fallback;
 		}

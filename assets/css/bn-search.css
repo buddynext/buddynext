@@ -381,7 +381,8 @@
 	box-shadow: var(--bn-ring);
 }
 
-.bn-search-row__text mark {
+.bn-search-row__text mark,
+.bn-search-row--media mark {
 	background: var(--bn-warn-bg);
 	color: var(--bn-ink);
 	font-weight: var(--bn-fw-semibold);
@@ -405,6 +406,55 @@
 .bn-search-row__stat svg {
 	width: 12px;
 	height: 12px;
+}
+
+/* Media row: the picture, then title, description and member, on one left edge. */
+
+.bn-search-row__pic {
+	position: relative;
+	flex: 0 0 88px;
+	block-size: 88px;
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	border-radius: var(--bn-r-md);
+	background: var(--bn-bg-subtle);
+	color: var(--bn-ink-3);
+}
+
+.bn-search-row__pic img {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.bn-search-row__pic img + .bn-search-row__pic-icon {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	inline-size: 32px;
+	block-size: 32px;
+	border-radius: var(--bn-r-full);
+	background: oklch(0% 0 0 / 0.65);
+	color: oklch(100% 0 0);
+}
+
+.bn-search-row__pic-icon svg {
+	inline-size: 20px;
+	block-size: 20px;
+}
+
+.bn-search-row--media .bn-search-row__title > span {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.bn-search-row--media .bn-search-row__author {
+	font-size: var(--bn-text-xs);
+	font-weight: var(--bn-fw-normal);
+	color: var(--bn-ink-3);
 }
 
 /* ── Empty state ─────────────────────────────────────────────────────────── */

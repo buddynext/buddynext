@@ -64,6 +64,13 @@ class IntegrationNotificationListener implements ListenerInterface {
 			'label'       => 'Events',
 			'icon'        => 'calendar',
 		),
+		'listora'         => array(
+			'hook'        => 'wb_listora_notification_created',
+			'integration' => 'listora',
+			'prefix'      => 'wb_listora',
+			'label'       => 'Listings',
+			'icon'        => 'store',
+		),
 		'wb_gamification' => array(
 			'hook'        => 'wb_gam_notification_created',
 			'integration' => 'gamification',
@@ -234,6 +241,17 @@ class IntegrationNotificationListener implements ListenerInterface {
 	}
 
 	/**
+	 * A plugin's sentence as plain text. A title keeps its "<" encoded ("&lt;3"), which
+	 * the app, a push and an email subject would show as typed; every HTML sink escapes.
+	 *
+	 * @param mixed $sentence Sentence from the payload.
+	 * @return string
+	 */
+	private static function plain_text( $sentence ): string {
+		return trim( wp_specialchars_decode( wp_strip_all_tags( (string) $sentence ), ENT_QUOTES ) ); // decode-ok: stored as text; the bell, email body and dropdown escape it.
+	}
+
+	/**
 	 * Store one bell row for a contract payload.
 	 *
 	 * @param string              $source  Source slug.
@@ -257,7 +275,7 @@ class IntegrationNotificationListener implements ListenerInterface {
 
 		$recipient = (int) ( $payload['recipient_id'] ?? 0 );
 		$type      = sanitize_key( (string) ( $payload['type'] ?? '' ) );
-		$message   = trim( wp_strip_all_tags( (string) ( $payload['message'] ?? '' ) ) );
+		$message   = self::plain_text( $payload['message'] ?? '' );
 		$url       = esc_url_raw( (string) ( $payload['url'] ?? '' ) );
 		$actor     = (int) ( $payload['actor_id'] ?? 0 );
 		if ( $recipient <= 0 || '' === $type || '' === $message || '' === $url || $actor === $recipient || ! function_exists( 'buddynext_service' ) ) {
@@ -277,8 +295,8 @@ class IntegrationNotificationListener implements ListenerInterface {
 			'source'          => $source,
 			'subtype'         => $type,
 			'message'         => $message,
-			'message_grouped' => trim( wp_strip_all_tags( (string) ( $payload['message_grouped'] ?? '' ) ) ),
-			'message_single'  => trim( wp_strip_all_tags( (string) ( $payload['message_single'] ?? '' ) ) ),
+			'message_grouped' => self::plain_text( $payload['message_grouped'] ?? '' ),
+			'message_single'  => self::plain_text( $payload['message_single'] ?? '' ),
 			'url'             => $url,
 			'context'         => array(
 				'type'  => sanitize_key( (string) ( $context['type'] ?? '' ) ),
@@ -317,6 +335,9 @@ class IntegrationNotificationListener implements ListenerInterface {
 				'object_id'    => (int) ( $payload['object_id'] ?? 0 ),
 				'group_key'    => '' !== $group_key ? $group_key : null,
 				'data'         => $data,
+				// Decision 8 (2026-12-20): the product already pushed this event to its own app on the
+				// member's phone, so BuddyNext's push stands down. Passed to the hook, never stored.
+				'product_app'  => ! empty( $payload['product_app'] ),
 				// The thing this event is about, when the row's object is a container
 				// (the reply inside a topic): kept per person, checked per person.
 				'item'         => array(
@@ -354,7 +375,7 @@ class IntegrationNotificationListener implements ListenerInterface {
 		foreach ( self::sources() as $source => $info ) {
 			/**
 			 * The plugin declares its notification types on its own filter:
-			 * `{prefix}_community_notification_types` ( slug => label, description, default_on, email, audience ).
+			 * `{prefix}_community_notification_types` ( slug => label, description, default_on, email, audience, work ).
 			 */
 			$types = (array) apply_filters( $info['prefix'] . '_community_notification_types', array() );
 			foreach ( $types as $slug => $type ) {
@@ -385,6 +406,29 @@ class IntegrationNotificationListener implements ListenerInterface {
 			}
 		}
 		return $catalogue;
+	}
+
+	/**
+	 * Types about someone's work on the site, not from the person they name: a sale,
+	 * a payout request, a quiz to grade. A mute or a block must not hide them.
+	 *
+	 * A plugin says so with 'audience' => 'owner' | 'moderator', or 'work' => true.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string[]
+	 */
+	public static function work_types(): array {
+		$work = array();
+		foreach ( self::sources() as $source => $info ) {
+			/** This filter is documented in filter_catalogue(). */
+			foreach ( (array) apply_filters( $info['prefix'] . '_community_notification_types', array() ) as $slug => $type ) {
+				if ( is_array( $type ) && ( ! empty( $type['work'] ) || in_array( $type['audience'] ?? '', array( 'owner', 'moderator' ), true ) ) ) {
+					$work[] = $source . '.' . sanitize_key( (string) $slug );
+				}
+			}
+		}
+		return $work;
 	}
 
 	/**
@@ -612,6 +656,8 @@ class IntegrationNotificationListener implements ListenerInterface {
 				return __( 'Courses', 'buddynext' );
 			case 'eventonomy':
 				return __( 'Events', 'buddynext' );
+			case 'listora':
+				return __( 'Listings', 'buddynext' );
 			case 'wb_gamification':
 				return __( 'Achievements', 'buddynext' );
 			case 'mediaverse':

@@ -37,6 +37,9 @@
 		stage = overlay.querySelector( '[data-bn-lb-stage]' );
 		panel = {
 			author:   overlay.querySelector( '[data-bn-lb-author]' ),
+			caption:  overlay.querySelector( '[data-bn-lb-caption]' ),
+			time:     overlay.querySelector( '[data-bn-lb-time]' ),
+			dmTime:   overlay.querySelector( '[data-bn-lb-dm-time]' ),
 			views:    overlay.querySelector( '[data-bn-lb-views]' ),
 			comments: overlay.querySelector( '[data-bn-lb-comments]' ),
 			favorite: overlay.querySelector( '[data-bn-lb-favorite]' ),
@@ -196,6 +199,19 @@
 		} );
 	}
 
+	/** The engine sends names, titles and comments as stored ("a&lt;b"); shown and edited here as typed. */
+	function typed( text ) {
+		return new DOMParser().parseFromString( String( text || '' ), 'text/html' ).body.textContent;
+	}
+
+	/** A media item with its title and owner's name as typed. Its description stays filtered HTML. */
+	function typedMedia( m ) {
+		return Object.assign( {}, m, {
+			title: typed( m.title ),
+			author_name: typed( m.author_name || ( m.author_data && m.author_data.name ) ),
+		} );
+	}
+
 	// ── Media stage ───────────────────────────────────────────────────────────
 	function tileToItem( tile ) {
 		var img = tile.querySelector( '.bn-media-tile__img' );
@@ -321,10 +337,14 @@
 		resetReactions();
 		clear( panel.author );
 		clear( panel.dmAuthor );
+		renderCaption( null );
 		clear( panel.comments );
 		applyCommentsAllowed( null );
 		if ( panel.views ) { panel.views.textContent = ''; }
+		if ( panel.time ) { panel.time.textContent = ''; }
+		if ( panel.dmTime ) { panel.dmTime.textContent = ''; }
 		setFavorite( false );
+		syncFavorite();
 		// Download shows only once the engine says this item allows it.
 		if ( panel.download ) { panel.download.hidden = true; }
 		if ( panel.dmDownload ) { panel.dmDownload.hidden = true; }
@@ -339,7 +359,14 @@
 		var viewed = isDM ? Promise.resolve() : api( '/media/' + id + '/view', { method: 'POST' } ).catch( function () {} );
 		viewed.then( function () { return api( '/media/' + id ); } ).then( function ( m ) {
 			if ( current !== id ) { return; }
+			m = typedMedia( m );
 			renderAuthor( m, isDM ? panel.dmAuthor : panel.author );
+			renderCaption( m );
+			var time = isDM ? panel.dmTime : panel.time;
+			if ( time ) {
+				time.textContent = m.bn_time_label || '';
+				time.setAttribute( 'datetime', m.date_gmt || '' );
+			}
 			applyAbuseControls( m );
 			applyCommentsAllowed( m );
 			if ( ! isDM ) {
@@ -622,6 +649,7 @@
 				var resolvedPostId = parseInt( res.data.post_id, 10 ) || 0;
 				var alreadySeeded  = ( resolvedPostId > 0 && resolvedPostId === currentPostId );
 				currentPostId      = resolvedPostId;
+				syncFavorite();
 				if ( currentPostId > 0 ) {
 					// Only fetch when the tile did not already tell us, or told us
 					// something different - otherwise this is a second request for an
@@ -635,7 +663,7 @@
 					// same response carries it, so the control paints its real
 					// state on first render instead of starting at "not saved"
 					// and making the member's first click look like a no-op.
-					if ( panel.save ) {
+					if ( panel.save && cfg.canSavePost ) {
 						panel.save.hidden = false;
 						setSaved( !! res.data.bookmarked );
 					}
@@ -648,7 +676,7 @@
 		if ( ! target ) { return; }
 		clear( target );
 		var av = m.author_avatar || ( m.author_data && m.author_data.avatar ) || '';
-		var name = m.author_name || ( m.author_data && m.author_data.name ) || '';
+		var name = m.author_name;
 		// The REST API resolves this to the member profile (via BuddyNext's
 		// mvs_user_profile_url filter), so link the author there instead of
 		// leaving the name as plain text / the raw /media/@{login}/ fallback.
@@ -671,6 +699,28 @@
 		holder.appendChild( sp );
 
 		target.appendChild( holder );
+	}
+
+	/**
+	 * The item's title and description, as plain text above the counts. Empty parts are left out.
+	 * The title is text (typedMedia()), the description is filtered HTML ("&amp;" for "&").
+	 *
+	 * @param {Object|null} m Media REST response.
+	 */
+	function renderCaption( m ) {
+		if ( ! panel.caption ) { return; }
+		clear( panel.caption );
+		[ [ 'h2', 'title' ], [ 'p', 'description' ] ].forEach( function ( part ) {
+			var text = String( ( m && m[ part[ 1 ] ] ) || '' );
+			if ( 'description' === part[ 1 ] ) { text = typed( text ); }
+			text = text.trim();
+			if ( ! text ) { return; }
+			var el = document.createElement( part[ 0 ] );
+			el.className = 'bn-lightbox__caption-' + part[ 1 ];
+			el.textContent = text;
+			panel.caption.appendChild( el );
+		} );
+		panel.caption.hidden = ! panel.caption.firstChild;
 	}
 
 	function resetReactions() {
@@ -739,19 +789,21 @@
 		} ).catch( function () {} );
 	}
 
-	// Single source of truth for the favorite affordance: the pressed state
-	// drives both the filled-heart styling (CSS [aria-pressed="true"]) and the
-	// label, which swaps Favorite ↔ Favorited so the toggle is unmistakable.
+	// One Save per item: a photo that belongs to a post is saved as the post (panel.save).
+	function syncFavorite() {
+		if ( panel.favorite ) { panel.favorite.hidden = !! cfg.canSavePost && currentPostId > 0; }
+	}
+
 	function setFavorite( on ) {
-		var btn = panel.favorite;
+		paintSave( panel.favorite, on );
+	}
+
+	function paintSave( btn, on ) {
 		if ( ! btn ) { return; }
+		var label = on ? ( I18N.saved || 'Saved' ) : ( I18N.save || 'Save' );
 		btn.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-		var label = btn.querySelector( 'span' );
-		if ( label ) {
-			label.textContent = on
-				? ( I18N.favorited || 'Favorited' )
-				: ( I18N.favorite || 'Favorite' );
-		}
+		btn.setAttribute( 'aria-label', label );
+		btn.title = label;
 	}
 
 	/*
@@ -823,8 +875,8 @@
 		// wording, consequence list and button the profile page, member
 		// directory and message thread already use. It names the person the
 		// same way they do ("Block admin?"), from the author name the viewer
-		// header already renders (renderAuthor() reads the same two fields).
-		var authorName = ( currentMedia && ( currentMedia.author_name || ( currentMedia.author_data && currentMedia.author_data.name ) ) ) || '';
+		// header already renders.
+		var authorName = ( currentMedia && currentMedia.author_name ) || '';
 		var proceed = typeof confirmFn === 'function'
 			? confirmFn( authorName )
 			// Exposed on window by shell/dialog.js. If it is somehow not
@@ -899,7 +951,8 @@
 	// tells the user it worked.
 	function notify( msg, tone ) {
 		if ( typeof window.bnToast === 'function' ) {
-			window.bnToast( msg, tone );
+			// One key: the newest message takes the place of the last, so a solved error does not hold back 'Changes saved'.
+			window.bnToast( { title: msg, tone: tone, key: 'lightbox' } );
 			return;
 		}
 		var c = document.querySelector( '.bn-toast-container' );
@@ -998,7 +1051,9 @@
 				return { list: rows, total: parseInt( r && r.total, 10 ) || rows.length };
 			} )
 			: api( '/media/' + id + '/comments' ).then( function ( list ) {
-				var rows = Array.isArray( list ) ? list : ( list.comments || [] );
+				var rows = ( Array.isArray( list ) ? list : ( list.comments || [] ) ).map( function ( c ) {
+					return Object.assign( {}, c, { content: typed( c.content ), author_name: typed( c.author_name ) } );
+				} );
 				return { list: rows, total: rows.length };
 			} );
 		read.then( function ( res ) {
@@ -1230,6 +1285,106 @@
 	}
 
 	/**
+	 * The people on a "Specific People" item: names with a remove button, and a member search to add more.
+	 *
+	 * @param {Array} start People now on the list, as { id, name }.
+	 * @return {{el: HTMLElement, input: HTMLInputElement, ids: Function}} The field and the chosen ids.
+	 */
+	function peoplePicker( start ) {
+		var chosen = start.slice();
+		var timer = null;
+		var asked = 0;
+
+		var el = document.createElement( 'div' );
+		el.className = 'bn-lightbox__field';
+		el.setAttribute( 'role', 'group' );
+		el.setAttribute( 'aria-label', I18N.people || 'People who can see this' );
+
+		var chips = document.createElement( 'ul' );
+		chips.className = 'bn-lightbox__people';
+
+		var input = document.createElement( 'input' );
+		input.type = 'search';
+		input.className = 'bn-lightbox__field-input';
+		input.autocomplete = 'off';
+		input.placeholder = I18N.peopleSearch || 'Search members by name';
+
+		var results = document.createElement( 'div' );
+		results.className = 'bn-lightbox__people-results';
+		results.setAttribute( 'role', 'status' );
+
+		function note( text ) {
+			results.textContent = '';
+			if ( ! text ) { return; }
+			var p = document.createElement( 'p' );
+			p.className = 'bn-lightbox__field-hint';
+			p.textContent = text;
+			results.appendChild( p );
+		}
+
+		function drawChips() {
+			chips.textContent = '';
+			chips.hidden = 0 === chosen.length;
+			chosen.forEach( function ( person ) {
+				var li = document.createElement( 'li' );
+				li.className = 'bn-lightbox__person';
+				li.appendChild( document.createTextNode( person.name ) );
+				var x = document.createElement( 'button' );
+				x.type = 'button';
+				x.textContent = '\u00d7';
+				x.setAttribute( 'aria-label', ( I18N.peopleRemove || 'Remove %s' ).replace( '%s', function () { return person.name; } ) );
+				x.addEventListener( 'click', function () {
+					chosen = chosen.filter( function ( c ) { return c.id !== person.id; } );
+					drawChips();
+					input.focus();
+				} );
+				li.appendChild( x );
+				chips.appendChild( li );
+			} );
+		}
+
+		function drawResults( rows ) {
+			note( '' );
+			rows.forEach( function ( person ) {
+				var b = panelBtn( person.name + ( person.handle ? ' @' + person.handle : '' ), 'secondary', function () {
+					chosen.push( person );
+					drawChips();
+					input.value = '';
+					note( '' );
+					input.focus();
+				} );
+				results.appendChild( b );
+			} );
+			if ( ! rows.length ) { note( I18N.peopleNone || 'No members found.' ); }
+		}
+
+		input.addEventListener( 'input', function () {
+			var q = input.value.trim();
+			var mine = ++asked; // An answer to an older search is dropped.
+			clearTimeout( timer );
+			if ( q.length < 2 ) { note( '' ); return; }
+			timer = setTimeout( function () {
+				bnApi( '/members?search=' + encodeURIComponent( q ) + '&per_page=6' ).then( function ( data ) {
+					if ( mine !== asked ) { return; }
+					drawResults( ( data.items || [] ).map( function ( u ) {
+						return { id: parseInt( u.id || u.user_id, 10 ), name: u.display_name || u.handle || '', handle: u.handle || '' };
+					} ).filter( function ( u ) {
+						return u.id && u.name && ! chosen.some( function ( c ) { return c.id === u.id; } );
+					} ) );
+				} ).catch( function () {
+					if ( mine === asked ) { note( I18N.peopleFailed || 'Could not search members. Try again.' ); }
+				} );
+			}, 250 );
+		} );
+
+		el.appendChild( field( I18N.people || 'People who can see this', input ) );
+		el.appendChild( results );
+		el.appendChild( chips );
+		drawChips();
+		return { el: el, input: input, ids: function () { return chosen.map( function ( c ) { return c.id; } ); } };
+	}
+
+	/**
 	 * Edit title / description / privacy / download, via PATCH on the media.
 	 *
 	 * The privacy choices come from the payload's `privacy_options` rather than a
@@ -1250,7 +1405,8 @@
 		var desc = document.createElement( 'textarea' );
 		desc.className = 'bn-lightbox__field-input';
 		desc.rows = 2;
-		desc.value = m.description || '';
+		// Read as a textarea's content: "&amp;" becomes "&", and any tag stays as typed instead of being dropped on save.
+		desc.innerHTML = m.description || '';
 
 		var privacy = document.createElement( 'select' );
 		privacy.className = 'bn-lightbox__field-input';
@@ -1266,6 +1422,9 @@
 		privacy.addEventListener( 'change', function () { privacyTouched = true; } );
 		// 'loggedin' is a stored synonym of 'members'.
 		var current_level = 'loggedin' === m.privacy ? 'members' : m.privacy;
+		// Sent only to those who may edit the item, by MediaVerse Pro 2.8.2+.
+		var people = Array.isArray( m.custom_users ) ? peoplePicker( m.custom_users ) : null;
+		var peopleBefore = people ? people.ids().join() : '';
 		var levelShown = false;
 		Object.keys( opts ).forEach( function ( k ) {
 			var o = document.createElement( 'option' );
@@ -1277,6 +1436,8 @@
 			o.textContent = ( v && v.label ) ? v.label : String( v );
 			// MediaVerse Pro calls its friends level "Friends Only"; on this site that is Connections.
 			if ( engineOpts && 'friends' === o.value && cfg.connectionsLabel ) { o.textContent = cfg.connectionsLabel; }
+			// An older MediaVerse Pro does not say who is on the list, so there is nothing to edit it with.
+			if ( 'custom' === o.value && ! people ) { return; }
 			if ( o.value === current_level ) { o.selected = true; levelShown = true; }
 			privacy.appendChild( o );
 		} );
@@ -1309,6 +1470,12 @@
 		// No levels to offer: no select at all, rather than a blank one that would send nothing.
 		if ( privacy.options.length > 0 ) {
 			host.appendChild( field( __( 'Privacy' ), privacy ) );
+			if ( people ) {
+				var showPeople = function () { people.el.hidden = 'custom' !== privacy.value; };
+				privacy.addEventListener( 'change', showPeople );
+				showPeople();
+				host.appendChild( people.el );
+			}
 		} else if ( privacyLocked ) {
 			var lockHint = document.createElement( 'p' );
 			lockHint.className = 'bn-lightbox__field-hint';
@@ -1345,15 +1512,33 @@
 			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
-			if ( privacyTouched && privacy.options.length > 0 ) {
+			var forPeople = people && 'custom' === privacy.value;
+			if ( forPeople && ! people.ids().length ) {
+				notify( I18N.peopleEmpty || 'Add at least one person, or choose another privacy setting.', 'error' );
+				people.input.focus();
+				return;
+			}
+			var first = Promise.resolve();
+			if ( forPeople && ( privacyTouched || people.ids().join() !== peopleBefore ) ) {
+				// The list has its own route in MediaVerse Pro; the PATCH below takes a level only.
+				first = window.buddynextRest.restFetch( '/media/' + current + '/privacy', {
+					base: REST.replace( /\/mvs\/v1$/, '/mvs-pro/v1' ),
+					nonce: cfg.nonce || '',
+					method: 'PUT',
+					body: { privacy: 'custom', custom_users: people.ids() },
+					toastOnError: false,
+				} ).then( function ( res ) { return res.ok ? res : Promise.reject( res ); } );
+			} else if ( privacyTouched && ! forPeople && privacy.options.length > 0 ) {
 				changes.privacy = privacy.value;
 			}
-			api( '/media/' + current, {
-				method: 'PATCH',
-				json: changes,
+			var editing = current;
+			first.then( function () {
+				return api( '/media/' + editing, { method: 'PATCH', json: changes } );
 			} ).then( function ( updated ) {
 				if ( updated && updated.id ) {
+					updated = typedMedia( updated );
 					currentMedia = updated;
+					renderCaption( updated );
 					applyDownload( updated, false );
 					applyCommentsAllowed( updated );
 					syncTileDownload( parseInt( updated.id, 10 ), false === updated.allow_download );
@@ -1387,12 +1572,7 @@
 	 * there is no unavailable state left to explain.
 	 */
 	function setSaved( on ) {
-		var btn = panel.save;
-		if ( ! btn ) { return; }
-		btn.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
-		var label = on ? ( I18N.saved || 'Saved' ) : ( I18N.save || 'Save' );
-		btn.setAttribute( 'aria-label', label );
-		btn.title = label;
+		paintSave( panel.save, on );
 	}
 
 	function toggleSave() {
@@ -1400,7 +1580,7 @@
 
 		var postId = currentPostId;
 		var was    = panel.save && 'true' === panel.save.getAttribute( 'aria-pressed' );
-		setSaved( ! was ); // Optimistic, same as the heart above.
+		setSaved( ! was ); // Optimistic.
 
 		bnApi( '/posts/' + postId + '/bookmark', { method: was ? 'DELETE' : 'POST' } )
 			.then( function () {

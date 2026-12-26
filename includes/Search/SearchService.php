@@ -480,6 +480,12 @@ class SearchService {
 		$all_total   = 0;
 		$this->set_quiet( true );
 
+		// People, then spaces, then posts lead, as every social search does; partner types follow in index order.
+		$types = array_merge(
+			array_values( array_intersect( array( 'user', 'space', 'post' ), (array) $types ) ),
+			array_values( array_diff( (array) $types, array( 'user', 'space', 'post' ) ) )
+		);
+
 		foreach ( (array) $types as $type ) {
 			$type = sanitize_key( (string) $type );
 			if ( '' === $type ) {
@@ -492,10 +498,22 @@ class SearchService {
 				continue;
 			}
 
+			// Every row names its author (the web overlay's "Post by Alex" line): one users read per group.
+			// Member rows also show an avatar, so that group warms the avatar partner's batch too.
+			$identity = array();
+			if ( in_array( $type, array( 'user', 'member' ), true ) ) {
+				\BuddyNext\Profile\AvatarService::prime( array_column( $result['items'], 'object_id' ) );
+				// A member's second line is their headline (or bio) as this viewer may read it, one read per group;
+				// the row's `content` is index text (every searchable field run together), never a display line.
+				$identity = buddynext_service( 'profiles' )->card_identity_for( $viewer_id, array_map( 'intval', array_column( $result['items'], 'object_id' ) ) );
+			} else {
+				cache_users( array_values( array_unique( array_filter( array_map( static fn( $row ): int => (int) ( $row['author_id'] ?? 0 ), $result['items'] ) ) ) ) );
+			}
+
 			$type_groups[] = array(
 				'type'    => $type,
 				'results' => array_map(
-					fn( array $item ): array => $this->decorate_grouped_item( $item, $type ),
+					fn( array $item ): array => $this->decorate_grouped_item( $item, $type, $identity ),
 					$result['items']
 				),
 				'total'   => $result['total'],
@@ -585,26 +603,43 @@ class SearchService {
 	 * staying intentionally lightweight: it does NOT run the heavy per-type
 	 * enrich_results() pipeline used by the on-page /search sections.
 	 *
-	 * @param array  $item Raw search() row (object_type, object_id, title, …).
-	 * @param string $type Object-type slug for this group.
-	 * @return array The item with `title`, `url`, and `subtitle` guaranteed.
+	 * @param array  $item     Raw search() row (object_type, object_id, title, …).
+	 * @param string $type     Object-type slug for this group.
+	 * @param array  $identity Member group only: card_identity_for() rows keyed by user id.
+	 * @return array The item with `title`, `url`, and `subtitle` guaranteed; a member row also carries `avatar_url`.
 	 */
-	private function decorate_grouped_item( array $item, string $type ): array {
-		$object_id = (int) ( $item['object_id'] ?? 0 );
+	private function decorate_grouped_item( array $item, string $type, array $identity = array() ): array {
+		$object_id     = (int) ( $item['object_id'] ?? 0 );
+		$derived_title = false;
 
 		// Members store no human title in the index — resolve the display name.
 		if ( in_array( $type, array( 'user', 'member' ), true ) ) {
-			$user          = get_userdata( $object_id );
-			$item['title'] = $user ? $user->display_name : __( 'Unknown', 'buddynext' );
+			$user               = get_userdata( $object_id );
+			$item['title']      = $user ? \BuddyNext\Profile\FieldType::plain_text( $user->display_name ) : __( 'Unknown', 'buddynext' );
+			$item['avatar_url'] = $user ? (string) get_avatar_url( $user->ID, array( 'size' => 96 ) ) : '';
 		} elseif ( '' === (string) ( $item['title'] ?? '' ) ) {
 			// A feed post has no title of its own; its opening words identify it, as on
 			// any social platform. Untitled is only for a row with no text at all.
 			$excerpt       = trim( wp_specialchars_decode( wp_strip_all_tags( (string) ( $item['content'] ?? '' ) ), ENT_QUOTES ) ); // decode-ok: plain-text title; escaped where it is printed.
 			$item['title'] = '' !== $excerpt ? buddynext_trim_words( $excerpt, 10, "\xE2\x80\xA6" ) : ( '' !== (string) ( $item['cover_label'] ?? '' ) ? (string) $item['cover_label'] : __( 'Untitled', 'buddynext' ) );
+			// The title already is the opening words, so the second line names who wrote it
+			// rather than repeating them.
+			$derived_title = true;
 		}
+
+		$author_id           = (int) ( $item['author_id'] ?? 0 );
+		$author              = $author_id > 0 && ! in_array( $type, array( 'user', 'member' ), true ) ? get_userdata( $author_id ) : false;
+		$item['author_name'] = $author ? \BuddyNext\Profile\FieldType::plain_text( (string) $author->display_name ) : '';
 
 		$item['url']      = $this->resolve_item_url( $type, $object_id );
 		$item['subtitle'] = (string) ( $item['subtitle'] ?? '' );
+		if ( $derived_title && '' === $item['subtitle'] ) {
+			$item['subtitle'] = $item['author_name'];
+		}
+		if ( '' === $item['subtitle'] && isset( $identity[ $object_id ] ) ) {
+			$card             = $identity[ $object_id ];
+			$item['subtitle'] = \BuddyNext\Profile\FieldType::plain_text( (string) ( '' !== (string) ( $card['headline'] ?? '' ) ? $card['headline'] : ( $card['bio'] ?? '' ) ) );
+		}
 
 		return $item;
 	}
@@ -934,6 +969,33 @@ class SearchService {
 	}
 
 	/**
+	 * Every author a search leaves out for a viewer: listable_author_ids() read the
+	 * other way round, for a source that filters authors in its own query.
+	 *
+	 * Reads only the few rows that hide someone (blocks, mutes, restrictions,
+	 * hide-posts suspensions, shadow bans, holds), never the members.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int    $viewer_id  Viewer (0 = logged out).
+	 * @param string $has_items  SQL that is true when um.user_id owns something the source lists. Without it every
+	 *                           member waiting for approval is returned, also the thousands of a spam wave.
+	 * @return int[] Author IDs.
+	 */
+	public function unlisted_author_ids( int $viewer_id, string $has_items = '' ): array {
+		global $wpdb;
+
+		$keys = implode( ', ', array_map( static fn( $k ) => "'" . esc_sql( $k ) . "'", \BuddyNext\Auth\ApprovalGuard::hold_meta_keys() ) );
+		$sql  = "SELECT um.user_id FROM {$wpdb->usermeta} um WHERE um.meta_key IN ( {$keys} ) AND um.meta_value NOT IN ( '', '0' )" . ( '' !== $has_items ? " AND {$has_items}" : '' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- escaped meta keys; the condition is the caller's own SQL.
+		$held = (array) $wpdb->get_col( $sql );
+		$ids  = array_merge( $held, buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ), buddynext_service( 'blocks' )->mute_or_restrict_ids( $viewer_id ) );
+
+		return array_values( array_unique( array_map( 'intval', $ids ) ) );
+	}
+
+	/**
 	 * Search the index for the given query string.
 	 *
 	 * Uses FULLTEXT MATCH … AGAINST when the ft_search index exists on the
@@ -951,6 +1013,14 @@ class SearchService {
 	 * @return array{items: array[], total: int}
 	 */
 	public function search( string $query, string $type = '', int $per_page = self::DEFAULT_LIMIT, int $page = 1, int $viewer_id = 0 ): array {
+		// Themes call this directly on the site's own search page, where the REST and page gates do not run.
+		if ( ! \BuddyNext\Core\PrivateCommunity::can_access_user( true, $viewer_id ) ) {
+			return array(
+				'items' => array(),
+				'total' => 0,
+			);
+		}
+
 		global $wpdb;
 
 		$per_page   = min( $per_page, 50 );
@@ -1351,13 +1421,18 @@ class SearchService {
 			// exact title/content match first (0), then a prefix match (1), then the
 			// rest (2) — so searching a member's name puts that member at the top.
 			$boost_like = $wpdb->esc_like( $boost_plain );
+			// A row whose title holds the term (2) outranks one that only mentions it in its
+			// description (3): "Design System Lead" before a "DevOps Engineer" whose text says
+			// "you will design pipelines". Every row here already matched, so this orders, never filters.
 			$name_boost = $wpdb->prepare(
 				'(CASE WHEN si.title = %s OR si.content = %s THEN 0'
-				. ' WHEN si.title LIKE %s OR si.content LIKE %s THEN 1 ELSE 2 END)',
+				. ' WHEN si.title LIKE %s OR si.content LIKE %s THEN 1'
+				. ' WHEN si.title LIKE %s THEN 2 ELSE 3 END)',
 				$boost_plain,
 				$boost_plain,
 				$boost_like . '%',
-				$boost_like . '%'
+				$boost_like . '%',
+				'%' . $boost_like . '%'
 			);
 			// si.id last: rows that tie on every other key (bulk-imported members
 			// share updated_at) need a fixed order, or OFFSET pages repeat rows.
@@ -1514,7 +1589,8 @@ class SearchService {
 			fn( $r ) => array(
 				'object_type' => $r['object_type'],
 				'object_id'   => (int) $r['object_id'],
-				'title'       => $r['title'],
+				// Stored titles hold "<" and "&" as entities, ours and other plugins'; the answer is plain text.
+				'title'       => \BuddyNext\Profile\FieldType::plain_text( (string) $r['title'] ),
 				'content'     => $r['content'] ?? '',
 				'author_id'   => (int) $r['author_id'],
 				'created_at'  => $r['created_at'],
@@ -2064,7 +2140,7 @@ class SearchService {
 			if ( null === $space ) {
 				continue;
 			}
-			$name = (string) ( $space['name'] ?? '' );
+			$name = \BuddyNext\Profile\FieldType::plain_text( (string) ( $space['name'] ?? '' ) );
 
 			$rows[] = array(
 				'id'           => $sid,

@@ -60,7 +60,7 @@ $bn_dc_state      = buddynext_service( 'space_members' )->join_state( $bn_dc_spa
 
 	<?php elseif ( 'manage' === $bn_dc_state ) : ?>
 		<a
-			href="<?php echo esc_url( buddynext_space_settings_url( $space_slug ) ); ?>"
+			href="<?php echo esc_url( buddynext_space_admin_url( $space_slug ) ); ?>"
 			class="bn-btn"
 			data-variant="secondary"
 			data-size="sm"

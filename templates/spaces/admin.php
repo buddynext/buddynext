@@ -87,12 +87,22 @@ $bn_privacy = array(
 	'tone'  => SpaceTypeRegistry::instance()->tone( $bn_type ),
 	'label' => SpaceTypeRegistry::instance()->label( $bn_type ),
 );
+
+// The Space's own rail, as on every other tab; without a surface the shell falls back to the directory's.
+\BuddyNext\Sidebar\Surface::set(
+	'space',
+	array(
+		'space_id'   => $space_id,
+		'viewer_id'  => $bn_current_user_id,
+		'active_tab' => 'admin',
+	)
+);
 ?>
 <div class="bn-space-admin">
 
 	<!-- Header (space-home hero shape) -->
 	<div class="bn-sh-header">
-		<div class="bn-sh-cover"></div>
+		<?php buddynext_get_template( 'parts/space-manage-cover.php', array( 'space' => (object) $bn_space ) ); ?>
 		<div class="bn-sh-inner">
 			<div class="bn-sh-avatar" aria-hidden="true">
 				<?php if ( ! empty( $bn_space['avatar_url'] ) ) : ?>

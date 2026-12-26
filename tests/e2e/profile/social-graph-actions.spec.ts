@@ -359,6 +359,7 @@ test.describe('profile / social-graph actions (effect-based)', () => {
         await blockItem.click();
         await expect(page.locator(DIALOG)).toBeVisible();
         await Promise.all([
+            page.waitForEvent('load'), // Blocking reloads the profile.
             page.waitForResponse(
                 (r) =>
                     r.url().includes(`/users/${B_ID}/block`) &&
@@ -371,9 +372,9 @@ test.describe('profile / social-graph actions (effect-based)', () => {
         // EFFECT: the blocked-list route names B.
         expect(await relationIds(page, '/me/blocked'), 'B is in A\'s blocked list per the route').toContain(B_ID);
 
-        // Blocking leaves the blocked profile for the directory (profile store,
-        // window.location to peopleUrl); let that land before navigating again.
-        await page.waitForURL(/\/members\/?(\?|$)/, { timeout: 10_000 });
+        // A is site staff, who still open a profile they blocked; a member gets the
+        // "You blocked X" page instead (PageRouter, blocked-member.php).
+        await expect(page.locator(HERO).first()).toBeVisible();
         // The blocked member is now listed in Settings -> Privacy (server truth).
         await page.goto(SETTINGS_PRIVACY);
         const blockedRow = page.locator(

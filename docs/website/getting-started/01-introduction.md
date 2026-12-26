@@ -10,7 +10,7 @@ If you have ever wanted a home for your audience that feels like Facebook, X, or
 
 BuddyNext gives your members the things they expect from a modern social product:
 
-- An **activity feed** where people post text, links, polls, and photos, then react, comment, share, bookmark, and report.
+- An **activity feed** where people post text, links, polls, and photos, then react, comment, share, save, and report.
 - **Spaces** - public or request-to-join communities, each with its own feed, members, and optional forum and media tabs.
 - **Member profiles and a searchable directory** with avatars, cover images, bios, custom fields, and follow or connect actions.
 - **Direct messaging** for private one-to-one conversations (powered by the free MediaVerse companion).
@@ -36,17 +36,17 @@ As soon as you activate the plugin, BuddyNext sets up its community pages (feed,
 
 Your license key controls **plugin updates only** - it never switches features on or off. The free plugin activates itself the moment it is installed, with no key to enter. Pro adds its features on top and uses your paid license key purely to keep you on the latest version.
 
-Some features are extended by optional companion plugins. Direct messaging and media are powered by MediaVerse, forums in spaces by Jetonomy, points and badges by WB Gamification, and a jobs board by WP Career Board. Each is optional - install only what you need.
+Direct messaging and media are powered by MediaVerse, which BuddyNext requires. Other features come from optional companion plugins: forums in spaces from Jetonomy, points and badges from WB Gamification, and a jobs board from WP Career Board. Install only what you need.
 
 ## Free vs Pro
 
-The free plugin covers everything a community needs to launch and run. Pro adds growth, automation, monetization, and analytics. License tier only changes the number of sites you can use Pro on, not the feature set. The native mobile app is a separate Pro deliverable that is planned and not yet released; it is listed below as upcoming.
+The free plugin covers everything a community needs to launch and run. Pro adds growth, automation, monetization, and analytics. License tier only changes the number of sites you can use Pro on, not the feature set. The native mobile app is a separate Pro deliverable that is in testing and not yet released; it is listed below as upcoming.
 
 | Area | Capability | Free | Pro |
 |------|------------|------|-----|
 | **Activity and posting** | Text, link, and poll posts | Free | Free |
 | | Photo and file posts (via MediaVerse) | Free | Free |
-| | React, comment, share, bookmark, report | Free | Free |
+| | React, comment, share, save, report | Free | Free |
 | | Pin 1 post to your profile | Free | Free |
 | | Edit and delete your own posts | Free | Free |
 | | Admin site-wide announcement | Free | Free |
@@ -107,9 +107,9 @@ The free plugin covers everything a community needs to launch and run. Pro adds 
 | | Full developer API for custom integrations and apps | Free | Free |
 | | AI feed ranking and AI moderation | - | Pro |
 | | White-label (Unlimited license only) | - | Pro |
-| | Native mobile app (native iOS/Android app, planned - not yet released, no date announced) | - | Coming |
+| | Native mobile app (native iOS/Android app, in testing - not yet released, no date announced) | - | Coming |
 
-> **Note:** Photo and file posts, plus all direct messaging, are powered by the MediaVerse companion plugin, and who can message whom is a MediaVerse setting that BuddyNext displays. The messaging tab only appears when MediaVerse is active. Any extra messaging features beyond the basics come from MediaVerse's own editions, not from BuddyNext Pro. See the installation page for how to add it.
+> **Note:** Photo and file posts, plus all direct messaging, are powered by the MediaVerse companion plugin, and who can message whom is a MediaVerse setting that BuddyNext displays. Any extra messaging features beyond the basics come from MediaVerse's own editions, not from BuddyNext Pro. See the installation page for how to add it.
 
 > **Tip:** Pro upgrades are additive. Activating Pro never removes or changes a free feature you already rely on - it only adds new capabilities and unlocks Pro settings.
 

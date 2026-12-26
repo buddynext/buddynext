@@ -33,6 +33,7 @@ namespace BuddyNext\Spaces;
 
 use BuddyNext\REST\BaseRestController;
 use BuddyNext\Profile\CoverFocal;
+use BuddyNext\Profile\FieldType;
 use BuddyNext\Media\MediaRenderer;
 use BuddyNext\Spaces\SpaceMemberService;
 use BuddyNext\Spaces\AutoJoinBackfill;
@@ -174,10 +175,11 @@ class SpaceController extends BaseRestController {
 			'/spaces',
 			array(
 				array(
-					'methods'             => 'GET',
-					'callback'            => array( $this, 'list_spaces' ),
-					'permission_callback' => '__return_true',
-					'args'                => $this->directory_args(),
+					'methods'                            => 'GET',
+					'callback'                           => array( $this, 'list_spaces' ),
+					\BuddyNext\REST\ConditionalGet::FLAG => true,
+					'permission_callback'                => '__return_true',
+					'args'                               => $this->directory_args(),
 				),
 				array(
 					'methods'             => 'POST',
@@ -290,10 +292,11 @@ class SpaceController extends BaseRestController {
 			'/spaces/(?P<id>[\d]+)',
 			array(
 				array(
-					'methods'             => 'GET',
-					'callback'            => array( $this, 'get_space' ),
-					'permission_callback' => '__return_true',
-					'args'                => $this->invite_token_args(),
+					'methods'                            => 'GET',
+					'callback'                           => array( $this, 'get_space' ),
+					\BuddyNext\REST\ConditionalGet::FLAG => true,
+					'permission_callback'                => '__return_true',
+					'args'                               => $this->invite_token_args(),
 				),
 				array(
 					'methods'             => 'PUT',
@@ -312,10 +315,11 @@ class SpaceController extends BaseRestController {
 			'buddynext/v1',
 			'/spaces/(?P<id>[\d]+)/members',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_space_members' ),
-				'permission_callback' => '__return_true',
-				'args'                => $this->member_keyset_args(),
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'get_space_members' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
+				'args'                               => $this->member_keyset_args(),
 			)
 		);
 
@@ -354,10 +358,11 @@ class SpaceController extends BaseRestController {
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/spaces',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_member_spaces' ),
-				'permission_callback' => '__return_true',
-				'args'                => array(
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'get_member_spaces' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
+				'args'                               => array(
 					'status'   => array(
 						'type'    => 'string',
 						'enum'    => array( 'member', 'bannable', 'banned' ),
@@ -902,7 +907,7 @@ class SpaceController extends BaseRestController {
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
 
-		return new WP_REST_Response( array( 'items' => $items ), 200 );
+		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'name_as_typed' ), $items ) ), 200 );
 	}
 
 	/**
@@ -1210,33 +1215,10 @@ class SpaceController extends BaseRestController {
 		}
 
 		if ( '' === $search_param && $bn_paginate ) {
-			$bn_space_service = new SpaceService();
-
-			// Featured spaces pin to the top of page 1 of the plain, unfiltered
-			// directory — mirrors templates/spaces/directory.php exactly (same
-			// condition, same reasoning) so the reactive sort/filter dropdown,
-			// which re-fetches through THIS endpoint instead of reloading the
-			// page, does not silently drop the pin the SSR page honours.
-			$bn_featured_pinned = array();
-			$bn_is_plain_page1  = 1 === absint( null !== $page_param ? $page_param : 1 )
-				&& ! isset( $args['category_id'] )
-				&& ! isset( $args['type'] )
-				&& ! isset( $args['member'] );
-			if ( $bn_is_plain_page1 ) {
-				$bn_featured_pinned = $bn_space_service->featured_spaces( $viewer, 6, 'directory_grid' );
-			}
-
-			if ( $bn_featured_pinned ) {
-				$args['exclude_space_ids'] = array_map( static fn( $s ) => (int) $s['id'], $bn_featured_pinned );
-				$args['per_page']          = max( 0, $per_page - count( $bn_featured_pinned ) );
-			}
-
-			$result = $bn_space_service->list_spaces_with_total( $args );
-			$items  = $this->enrich_directory_rows(
-				array_merge( $bn_featured_pinned, (array) ( $result['items'] ?? array() ) ),
-				$viewer
-			);
-			$total  = (int) ( $result['total'] ?? 0 ) + count( $bn_featured_pinned );
+			// The same call templates/spaces/directory.php makes, so the live sort and filter match the page.
+			$result = ( new SpaceService() )->directory_page( $args );
+			$items  = $this->enrich_directory_rows( $result['items'], $viewer );
+			$total  = $result['total'];
 
 			return new WP_REST_Response(
 				array(
@@ -1342,26 +1324,8 @@ class SpaceController extends BaseRestController {
 			);
 		}
 
-		// Viewer membership per space.
-		$member_map = array();
-		if ( $viewer_id > 0 ) {
-			$m_args = array_merge( array( $viewer_id ), $space_ids );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$m_rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT space_id, role, status FROM {$wpdb->prefix}bn_space_members
-					 WHERE user_id = %d AND space_id IN ( {$id_in} )",
-					...$m_args
-				)
-			);
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			foreach ( (array) $m_rows as $mr ) {
-				$member_map[ (int) $mr->space_id ] = array(
-					'role'   => (string) $mr->role,
-					'status' => (string) $mr->status,
-				);
-			}
-		}
+		// Viewer membership per space, through the one reader (bans included).
+		$member_map = $viewer_id > 0 ? ( new SpaceMemberService() )->membership_map( $viewer_id, $space_ids ) : array();
 
 		// Visibility-scoped sub-space count per card (one grouped query for the page),
 		// so the directory can surface "N sub-spaces" pre-join without a per-card count.
@@ -1387,6 +1351,7 @@ class SpaceController extends BaseRestController {
 		// permission resolutions (can_invite + two buddynext_can flags) on a
 		// surface designed for 20-30k spaces per site.
 		update_meta_cache( 'bn_space', $space_ids );
+		buddynext_service( 'spaces' )->prime( $space_ids ); // is_archived() for can_post, one query.
 		if ( $viewer_id > 0 ) {
 			$viewer_roles = array();
 			foreach ( $space_ids as $prime_sid ) {
@@ -1399,10 +1364,12 @@ class SpaceController extends BaseRestController {
 
 		// "in {parent}" for sub-spaces, one query for the page (hidden parents left out).
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer_id );
+		\BuddyNext\Core\PageRouter::prime_space_urls( $space_ids ); // Each row's own page address, one query.
 
 		foreach ( $rows as &$row ) {
 			$sid                   = (int) ( $row['id'] ?? 0 );
 			$row['parent']         = $parents[ (int) ( $row['parent_id'] ?? 0 ) ] ?? null;
+			$row['url']            = \BuddyNext\Core\PageRouter::space_url( $sid );
 			$row['category_name']  = $cat_map[ $sid ]['category_name'] ?? null;
 			$row['category_slug']  = $cat_map[ $sid ]['category_slug'] ?? null;
 			$row['subspace_count'] = (int) ( $subspace_counts[ $sid ] ?? 0 );
@@ -1432,10 +1399,34 @@ class SpaceController extends BaseRestController {
 			// Make / remove moderator: the owner or a site admin, the same check
 			// PUT /spaces/{id}/members/{user}/role enforces.
 			$row['can_change_roles'] = $viewer_id > 0 && $member_svc->can_change_roles( $sid, $viewer_id );
+			// Whether POST /posts with this space_id succeeds: the app's composer gate.
+			$row['can_post'] = SpacePostGuard::can_create_post( $sid, $viewer_id );
+			// Why not, in the web composer's own wording; null when allowed.
+			$row['can_post_reason'] = SpacePostGuard::refusal_reason( $sid, $viewer_id );
+
+			$row = self::name_as_typed( $row );
 		}
 		unset( $row );
 
 		return $rows;
+	}
+
+	/**
+	 * A space row with its name (and its parent's) as typed: a client shows a name as plain text.
+	 *
+	 * The description and rules stay as stored, which is HTML-safe text ("&lt;" for "<").
+	 *
+	 * @param array<string, mixed> $row Space row.
+	 * @return array<string, mixed>
+	 */
+	private static function name_as_typed( array $row ): array {
+		if ( isset( $row['name'] ) ) {
+			$row['name'] = FieldType::plain_text( (string) $row['name'] );
+		}
+		if ( isset( $row['parent']['name'] ) ) {
+			$row['parent']['name'] = FieldType::plain_text( (string) $row['parent']['name'] );
+		}
+		return $row;
 	}
 
 	/**
@@ -1629,14 +1620,14 @@ class SpaceController extends BaseRestController {
 	public function create_space( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$user_id = get_current_user_id();
 
-		$name     = sanitize_text_field( (string) ( $request->get_param( 'name' ) ?? '' ) );
+		$name     = FieldType::sanitize_typed( $request->get_param( 'name' ) ?? '' );
 		$slug_raw = (string) ( $request->get_param( 'slug' ) ?? '' );
 		$slug     = sanitize_title( $slug_raw );
 		$type     = $this->resolve_requested_type( $request );
 		if ( is_wp_error( $type ) ) {
 			return $type;
 		}
-		$description = sanitize_textarea_field( (string) ( $request->get_param( 'description' ) ?? '' ) );
+		$description = FieldType::sanitize_typed( $request->get_param( 'description' ) ?? '', true );
 		$category_id = absint( $request->get_param( 'category_id' ) );
 		$parent_id   = absint( $request->get_param( 'parent_id' ) );
 
@@ -1664,7 +1655,7 @@ class SpaceController extends BaseRestController {
 			$slug = sanitize_title( $name );
 		}
 		if ( '' === $slug ) {
-			$validation_errors['slug'] = __( 'A slug is required.', 'buddynext' );
+			$validation_errors['slug'] = __( 'A web address is required.', 'buddynext' );
 		}
 
 		if ( ! SpaceTypeRegistry::instance()->is_valid( $type ) ) {
@@ -1712,7 +1703,7 @@ class SpaceController extends BaseRestController {
 				array(
 					'status' => $status,
 					'params' => ( 'slug_taken' === $code )
-						? array( 'slug' => __( 'This slug is already in use.', 'buddynext' ) )
+						? array( 'slug' => __( 'This web address is already in use.', 'buddynext' ) )
 						: array(),
 				)
 			);
@@ -1721,7 +1712,7 @@ class SpaceController extends BaseRestController {
 
 		$space = ( new SpaceService() )->get( $result );
 
-		return new WP_REST_Response( $space, 201 );
+		return new WP_REST_Response( self::name_as_typed( (array) $space ), 201 );
 	}
 
 	/**
@@ -1877,13 +1868,10 @@ class SpaceController extends BaseRestController {
 			)
 			: array();
 
-		// Viewer-relative membership — the SAME block list_spaces() attaches, so the space
-		// header and the directory row can never disagree on join state (member / pending /
-		// none). Without this the app's detail fetch overwrites the optimistic "Requested".
-		$space['join_method']       = SpaceTypeRegistry::instance()->join_method( (string) ( $space['type'] ?? 'open' ) );
-		$membership                 = ( new SpaceMemberService() )->membership_map( $viewer_id, array( (int) $space['id'] ) )[ (int) $space['id'] ] ?? null;
-		$space['membership_role']   = $membership['role'] ?? '';
-		$space['membership_status'] = $membership['status'] ?? '';
+		// membership_role / membership_status come from enrich_directory_rows() above, the
+		// SAME block list_spaces() attaches, so the space header and the directory row can
+		// never disagree on join state (member / pending / banned / none).
+		$space['join_method'] = SpaceTypeRegistry::instance()->join_method( (string) ( $space['type'] ?? 'open' ) );
 
 		// Same viewer-relative permission flags the directory rows carry, so
 		// a card and the space header can never disagree about what the viewer may
@@ -1893,6 +1881,9 @@ class SpaceController extends BaseRestController {
 		$space['can_manage']       = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-spaces/manage-settings', array( 'space_id' => $bn_space_id ) );
 		$space['can_edit_space']   = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-manage-space', array( 'space_id' => $bn_space_id ) );
 		$space['can_change_roles'] = $viewer_id > 0 && ( new SpaceMemberService() )->can_change_roles( $bn_space_id, $viewer_id );
+
+		/** This filter is documented in templates/partials/space-content-gate.php */
+		$space['gate_plan'] = (string) apply_filters( 'buddynext_space_gate_plan_name', '', $space, $viewer_id ); // The plan this viewer still needs, or ''.
 
 		// The tab the app should open this space on for the current viewer — the
 		// same resolver the web space page uses, so the two never disagree. A REST
@@ -1922,7 +1913,7 @@ class SpaceController extends BaseRestController {
 		// Same gate as GET /spaces/{id}/links: the list names objects (a private course)
 		// that a viewer of the space may not be allowed to see.
 		$space['linked_sources'] = SpaceLinksController::viewer_can_manage( $viewer_id, $bn_space_id ) ? SpaceLinksController::describe( $bn_space_id ) : array();
-		$space                   = (array) apply_filters( 'buddynext_rest_space_item', $space, $viewer_id );
+		$space                   = (array) apply_filters( 'buddynext_rest_space_item', self::name_as_typed( $space ), $viewer_id );
 
 		return new WP_REST_Response( $space, 200 );
 	}
@@ -1967,7 +1958,7 @@ class SpaceController extends BaseRestController {
 			array_map(
 				static fn( $row ): array => array(
 					'id'     => (int) $row->id,
-					'name'   => (string) $row->name,
+					'name'   => FieldType::plain_text( (string) $row->name ),
 					'slug'   => (string) $row->slug,
 					'type'   => (string) $row->type,
 					'role'   => (string) $row->role,
@@ -2033,7 +2024,7 @@ class SpaceController extends BaseRestController {
 
 		return new WP_REST_Response(
 			array(
-				'subspaces' => $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ),
+				'subspaces' => array_map( array( self::class, 'name_as_typed' ), $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ) ),
 				'total'     => $service->count_visible_subspaces( $parent_id, $viewer_id, current_user_can( 'manage_options' ) ),
 				'page'      => $page,
 				'per_page'  => $per_page,
@@ -2171,10 +2162,10 @@ class SpaceController extends BaseRestController {
 
 		$data = array();
 		if ( null !== $request->get_param( 'name' ) ) {
-			$data['name'] = sanitize_text_field( (string) $request->get_param( 'name' ) );
+			$data['name'] = FieldType::sanitize_typed( $request->get_param( 'name' ) );
 		}
 		if ( null !== $request->get_param( 'description' ) ) {
-			$data['description'] = sanitize_textarea_field( (string) $request->get_param( 'description' ) );
+			$data['description'] = FieldType::sanitize_typed( $request->get_param( 'description' ), true );
 		}
 		// Accepts `visibility` as an alias for `type`, exactly as create does.
 		// Parity matters more here than on create: an owner tightening an existing
@@ -2207,7 +2198,7 @@ class SpaceController extends BaseRestController {
 			$data['slug'] = sanitize_title( (string) $request->get_param( 'slug' ) );
 		}
 		if ( null !== $request->get_param( 'rules' ) ) {
-			$data['rules'] = sanitize_textarea_field( (string) $request->get_param( 'rules' ) );
+			$data['rules'] = FieldType::sanitize_typed( $request->get_param( 'rules' ), true );
 		}
 
 		// Pro-gated field: the service only persists it when Pro validates the ability
@@ -2226,7 +2217,7 @@ class SpaceController extends BaseRestController {
 			return new WP_Error( $result->get_error_code(), $result->get_error_message(), array( 'status' => $status ) );
 		}
 
-		return new WP_REST_Response( $service->get( $space_id ), 200 );
+		return new WP_REST_Response( self::name_as_typed( (array) $service->get( $space_id ) ), 200 );
 	}
 
 	/**
@@ -2263,7 +2254,7 @@ class SpaceController extends BaseRestController {
 			}
 			// The app sends the name percent-encoded (headers are ISO-8859-1 only);
 			// a raw ASCII name from an API client still matches as before.
-			$name = (string) $space['name'];
+			$name = FieldType::plain_text( (string) $space['name'] );
 			if ( $header_name !== $name && rawurldecode( $header_name ) !== $name ) {
 				return new WP_Error(
 					'confirm_mismatch',
@@ -2461,8 +2452,9 @@ class SpaceController extends BaseRestController {
 	 * What the web roster card shows besides the row: the member's cover, add-on
 	 * fields such as Pro labels (the directory's buddynext_directory_members_primed
 	 * + buddynext_rest_member_item hooks, so no add-on needs a second seam), and,
-	 * for the space's owner/moderators and site admins only, joined_via_link.
-	 * Batched: one prime and one invite-link lookup per page.
+	 * for the space's owner/moderators and site admins only, joined_via_link, and the
+	 * viewer's follow state (is_following, is_pending, can_follow, can_unfollow).
+	 * Batched: one prime, one social-state read and one invite-link lookup per page.
 	 *
 	 * @param int                            $space_id  Space.
 	 * @param int                            $viewer_id Viewer.
@@ -2482,10 +2474,17 @@ class SpaceController extends BaseRestController {
 		$manages    = SpaceRoles::can_moderate( $role, $viewer_id );
 		$via_link   = $manages ? ( new SpaceInviteLinkService() )->joined_via_link_map( $space_id ) : array();
 		$with_cover = function_exists( 'buddynext_user_cover_url' );
+		// The viewer's follow state per member, the directory card's own answer, batched for the page.
+		$social = buddynext_service( 'privacy' )->social_state_for( $viewer_id, $ids );
 
 		foreach ( $items as &$row ) {
-			$uid              = (int) $row['user_id'];
-			$row['cover_url'] = $with_cover ? buddynext_user_cover_url( $uid ) : '';
+			$uid                 = (int) $row['user_id'];
+			$row['cover_url']    = $with_cover ? buddynext_user_cover_url( $uid ) : '';
+			$state               = $social[ $uid ] ?? \BuddyNext\SocialGraph\PrivacyService::NO_SOCIAL_STATE;
+			$row['is_following'] = (bool) $state['is_following'];
+			$row['is_pending']   = (bool) $state['is_pending'];
+			$row['can_follow']   = (bool) $state['can_follow'];
+			$row['can_unfollow'] = (bool) $state['can_unfollow'];
 			if ( $manages ) {
 				$row['joined_via_link'] = isset( $via_link[ $uid ] );
 			}
@@ -3205,7 +3204,7 @@ class SpaceController extends BaseRestController {
 					$r      = $by_id[ $id ];
 					$rows[] = array(
 						'id'           => (int) $r['id'],
-						'name'         => (string) ( $r['name'] ?? '' ),
+						'name'         => FieldType::plain_text( (string) ( $r['name'] ?? '' ) ),
 						'slug'         => (string) ( $r['slug'] ?? '' ),
 						'member_count' => (int) ( $r['member_count'] ?? 0 ),
 						'avatar_url'   => (string) ( $r['avatar_url'] ?? '' ),
@@ -3282,6 +3281,9 @@ class SpaceController extends BaseRestController {
 			if ( in_array( $result->get_error_code(), array( 'already_member', 'already_invited', 'member_not_found' ), true ) ) {
 				return buddynext_can( $inviter_id, 'buddynext-moderation/review-queue' ) ? $result : $this->invite_not_sent();
 			}
+			if ( 'space_banned' === $result->get_error_code() ) {
+				return $this->banned_invite_refusal( $result, $space_id, $inviter_id );
+			}
 			// 403 unless the service named its own status (staff see member_not_found as 404).
 			$data = $result->get_error_data();
 			$this->merge_error_data( $result, array( 'status' => is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403 ) );
@@ -3347,6 +3349,9 @@ class SpaceController extends BaseRestController {
 				if ( in_array( $invited->get_error_code(), array( 'already_member', 'already_invited' ), true ) ) {
 					return $invited;
 				}
+				if ( 'space_banned' === $invited->get_error_code() ) {
+					return $this->banned_invite_refusal( $invited, $space_id, $inviter_id );
+				}
 				$this->merge_error_data( $invited, array( 'status' => 403 ) );
 				return $invited;
 			}
@@ -3379,6 +3384,20 @@ class SpaceController extends BaseRestController {
 			__( "This person can't be invited right now. If they already have an invitation, they can use that one.", 'buddynext' ),
 			array( 'status' => 409 )
 		);
+	}
+
+	/**
+	 * A ban is named only to an inviter who can already read the space's ban list
+	 * (GET /spaces/{id}/bans: space owner, moderator or site admin); anyone else
+	 * gets the neutral refusal, so an invite cannot be used to probe bans.
+	 *
+	 * @param WP_Error $banned     The service's space_banned refusal.
+	 * @param int      $space_id   Space ID.
+	 * @param int      $inviter_id Inviting user.
+	 * @return WP_Error
+	 */
+	private function banned_invite_refusal( WP_Error $banned, int $space_id, int $inviter_id ): WP_Error {
+		return buddynext_can( $inviter_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ? $banned : $this->invite_not_sent();
 	}
 
 	/**

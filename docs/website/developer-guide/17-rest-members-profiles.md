@@ -42,7 +42,7 @@ Every route below operates on `get_current_user_id()` and requires a logged-in c
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/me/profile` | require_auth | Read the caller's own profile (all groups, fields, completion score) |
+| GET | `/me/profile` | require_auth | Read the caller's own profile (all groups, fields with their `max_length` (0 = no limit), completion score) |
 | PUT | `/me/profile` | require_auth | Update the caller's profile fields, display name, privacy, and notification prefs |
 | GET | `/me/profile-slug` | require_auth | Read the caller's current profile slug |
 | PUT | `/me/profile-slug` | require_auth | Change the caller's profile slug (`slug`, sanitized via `sanitize_title`) |
@@ -57,9 +57,9 @@ Every route below operates on `get_current_user_id()` and requires a logged-in c
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/me/drafts` | require_auth | List the caller's saved composer drafts |
-| POST | `/me/drafts` | require_auth | Save a new composer draft |
-| DELETE | `/me/drafts` | require_auth | Clear the caller's composer draft |
+| GET | `/me/drafts` | require_auth | Read the caller's composer draft, one per place, shared by the web composer and the app. `space_id` names the place (0 = their own feed); without it, the draft saved last (`payload` with content, privacy, spaceId, savedAt, linkUrl, pollOptions, contentWarning, contentWarningType; empty object when none) |
+| POST | `/me/drafts` | require_auth | Save the caller's composer draft (`{payload}`); replaces the draft for that `spaceId` only. The 50 most recent places are kept. An unknown contentWarningType drops the warning |
+| DELETE | `/me/drafts` | require_auth | Clear the caller's composer draft for `space_id` (0 = their own feed); without it, the draft saved last |
 | GET | `/me/bookmarks` | require_auth | List the caller's bookmarked posts (gated by the `bookmarks` feature flag, `buddynext_feature_enabled( 'bookmarks' )`) |
 | GET | `/me/shares` | require_auth | List posts the caller has shared |
 
@@ -133,6 +133,7 @@ Two-factor lives under `/account/2fa/*`; password, email, and session controls l
 | POST | `/me/appeals` | require_auth | Submit an appeal against a moderation action (fires `buddynext_appeal_submitted`) |
 | GET | `/me/data-export` | require_auth | Download the caller's own data (gated by `buddynext_allow_data_export`, per-user cooldown) |
 | DELETE | `/me/account` | require_auth | Self-delete the caller's account. Body: `password` (re-verified before anything is erased; `400 password_required` / `422 incorrect_password`). Refused with `403` when account deletion is turned off, and always for administrators. |
+| POST | `/me/account/erasure-request` | require_auth | Ask the site owner to erase the caller's account: creates WordPress's own `remove_personal_data` request and emails the confirmation link; the owner completes it in Tools - Erase Personal Data. `201 {status: requested}`, or `200 {status: pending}` while one is open. Refused with `403 deletion_disabled` when account deletion is turned off. The apps use this (`account.deletion_mode: request` in `/app/config`). Since 1.3.5. |
 
 ## /users/{id}/* - routes that target a specific user
 
@@ -142,7 +143,7 @@ Two-factor lives under `/account/2fa/*`; password, email, and session controls l
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/users/{id}/profile` | public | View a user's profile (privacy-gated for the current viewer) |
+| GET | `/users/{id}/profile` | public | View a user's profile (privacy-gated for the current viewer). `handle` is the member's public handle, the one in `profile_url` |
 | PUT | `/users/{id}/profile` | require_edit_any_profile | Admin edit of another user's profile fields |
 | POST | `/users/{id}/avatar` | require_edit_any_profile | Admin upload of a user's avatar |
 | DELETE | `/users/{id}/avatar` | require_edit_any_profile | Admin removal of a user's avatar |
@@ -170,7 +171,7 @@ Registered by `MemberBlogBridge` / `MemberBlogRestController`, present only when
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/members/{id}/blog` | public, profile visibility applied in handler | A member's published articles, paginated (`page`, `per_page` up to 50, default 10). Honours the member's profile visibility and blocks, the same gate as every other profile panel route: a viewer who may not see the profile gets the empty list, not an error. Only published, non-password posts are listed, for every viewer including the owner - the same rule the Articles tab applies; drafts and pending posts are managed in Member Blog. Co-written posts (Member Blog Pro co-authors) list for every writer; each item names its other writers in `co_writers` (`id`, `name`). Images (1.3.0): `cover_image` (16:9 crop) and `thumb_image` (square crop) are `{url, width, height}` or `null` when there is no usable image (none, or under 600px wide for a cover, under 192px for a thumbnail); `width`/`height` are `null` for an external image of unknown size. `cover` stays a string with the cover URL, or `null`. |
+| GET | `/members/{id}/blog` | public, profile visibility applied in handler | A member's published articles, paginated (`page`, `per_page` up to 50, default 10). Honours the member's profile visibility and blocks, the same gate as every other profile panel route: a viewer who may not see the profile gets the empty list, not an error. Only published, non-password posts are listed, for every viewer including the owner - the same rule the Articles tab applies; drafts and pending posts are managed in Member Blog. Co-written posts (Member Blog Pro co-authors) list for every writer; each item names its other writers in `co_writers` (`id`, `name`). `post_id` (1.3.5) is the article's post in the feed, where its reactions and comments are, or `0` when there is none this viewer may open. Images (1.3.0): `cover_image` (16:9 crop) and `thumb_image` (square crop) are `{url, width, height}` or `null` when there is no usable image (none, or under 600px wide for a cover, under 192px for a thumbnail); `width`/`height` are `null` for an external image of unknown size. `cover` stays a string with the cover URL, or `null`. |
 
 ### Moderation actions targeting a user
 
@@ -255,7 +256,9 @@ Type definitions are public to read and admin to write. Assignment to a user is 
 | `online` | boolean | `false` | Only members currently online |
 | `cursor` | string | `""` | Opaque cursor from the previous page's `next_cursor` |
 | `per_page` | integer | `20` | Clamped to a hard maximum of 50 |
-| `messageable` | boolean | `false` | Recipient-picker mode: only members the viewer may message (`mvs_can_send_message`); pages over the filter so a page is not returned short |
+| `messageable` | boolean | `false` | Recipient-picker mode: only members the viewer may message, by WPMediaVerse's own answer (blocks, suspension, "who can message me"). The answer has `has_more` in place of `total` |
+| `for_group` | boolean | `false` | With `messageable`: also leave out members who only take message requests, because they cannot be added to a group chat |
+| `exclude_space` | integer | `0` | Invite-picker mode: leave out active members of this space, in SQL so pages stay full, and its banned members when the viewer can read its ban list. Ignored when the viewer cannot see that space roster |
 
 > **Note:** `relation=following` and `relation=connections` are applied inside the directory query (a JOIN on `bn_follows` / connections), so the total count and cursor reflect the filtered set. Do not post-filter directory rows on the client.
 

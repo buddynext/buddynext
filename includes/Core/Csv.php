@@ -52,7 +52,8 @@ final class Csv {
 	 * @return string
 	 */
 	public static function cell( $value ): string {
-		$value = is_scalar( $value ) ? (string) $value : '';
+		// Stored text holds & and < as codes; a CSV file is not HTML. Decoded before the formula check, so a coded "=" is caught too.
+		$value = is_scalar( $value ) ? \BuddyNext\Profile\FieldType::plain_text( (string) $value ) : '';
 
 		if ( '' === $value || is_numeric( $value ) ) {
 			return $value;

@@ -78,8 +78,8 @@ The settings that shape member management live on the space's own settings scree
 | Who can post | Whether all members, only moderators and the owner, or the owner alone can post in the space | All members |
 | Who can invite new members | Whether all members, only moderators and the owner, or the owner alone can send invites | Moderators and owner |
 | Require approval to join | When on, a click on Join becomes a request that an owner or moderator must approve before the person is added. **This control appears on Open spaces only** - see below. | Off |
-| Auto-join new members | Adds every new member of the site to this space automatically. They can leave at any time. Owner-only; a moderator does not see it. | Off |
-| Limit auto-join to member types | When auto-join is on, restricts it to the member types you tick. Leave all unticked to auto-join every new member. | None ticked (all members) |
+| Auto-join new members | Adds every new member of the site to this space automatically. They can leave at any time. Site admins only: it reaches every member of the site, so a Space owner sees a note when it is on but cannot change it. | Off |
+| Limit auto-join to member types | Site admins only. When auto-join is on, restricts it to the member types you tick. Leave all unticked to auto-join every new member. | None ticked (all members) |
 | Existing members | Site admins only, shown once auto-join is saved on. **Add N existing members now** adds the members who joined the site before auto-join was switched on, filtered by the member types above. Large communities are added in the background; the space owner gets one notice with the total instead of one per member. Banned members are never added, and anyone added can leave at any time. | - |
 
 ### Require approval to join appears on Open spaces only

@@ -265,7 +265,7 @@ class EmailLog {
 			// ponytail: first 500 matching accounts; a vaguer term should be narrowed.
 			$match_ids = get_users(
 				array(
-					'search'         => '*' . $search . '*',
+					'search'         => '*' . wp_kses_normalize_entities( $search ) . '*',
 					'search_columns' => array( 'user_login', 'user_email', 'display_name' ),
 					'fields'         => 'ID',
 					'number'         => 500,

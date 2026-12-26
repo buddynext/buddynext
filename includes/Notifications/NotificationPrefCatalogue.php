@@ -541,8 +541,8 @@ class NotificationPrefCatalogue {
 				'available'          => array( \BuddyNext\Media\MediaClient::class, 'available' ),
 			),
 			'bn.media_favorited'          => array(
-				'label'              => __( 'Media favourited', 'buddynext' ),
-				'description'        => __( 'Someone favourited media you posted.', 'buddynext' ),
+				'label'              => __( 'Media saved', 'buddynext' ),
+				'description'        => __( 'Someone saved a photo or video you posted.', 'buddynext' ),
 				'group'              => self::GROUP_GROWTH,
 				'default_on_site'    => true,
 				'default_email_freq' => 'weekly',
@@ -721,10 +721,11 @@ class NotificationPrefCatalogue {
 	 * render every row without overlaying defaults client-side.
 	 *
 	 * @param array<string, array{on_site: bool, email_freq: string}> $stored Per-user stored prefs.
-	 * @return array<string, array{on_site: bool, email_freq: string, label: string, group: string, can_email: bool, email_only: bool, description: string}>
+	 * @return array<string, array{on_site: bool, email_freq: string, label: string, group: string, group_label: string, can_email: bool, email_only: bool, description: string}>
 	 */
 	public function resolve_for_user( array $stored ): array {
-		$out = array();
+		$out    = array();
+		$labels = array();
 		foreach ( $this->visible() as $slug => $entry ) {
 			// The site-owner's per-type default (Settings) is the base a member with no
 			// stored choice sees — the same base the delivery path uses (card 10268684581).
@@ -740,11 +741,16 @@ class NotificationPrefCatalogue {
 				}
 			}
 
+			$group = (string) ( $entry['group'] ?? self::GROUP_GROWTH );
+			// The section's human name (an integration group reads its source label, 'career_board' => 'Jobs').
+			$labels[ $group ] ??= $this->group_label( $group );
+
 			$out[ $slug ] = array(
 				'on_site'     => $on_site,
 				'email_freq'  => $email_freq,
 				'label'       => (string) ( $entry['label'] ?? $slug ),
-				'group'       => (string) ( $entry['group'] ?? self::GROUP_GROWTH ),
+				'group'       => $group,
+				'group_label' => $labels[ $group ],
 				'can_email'   => (bool) ( $entry['can_email'] ?? true ),
 				// email_only rows (e.g. the digest master switch) carry no in-app
 				// channel: their only control is the email frequency. Surfaced so app

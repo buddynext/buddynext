@@ -445,7 +445,7 @@ class DemoAdmin {
 		}
 		check_admin_referer( 'bn_demo_seed' );
 
-		( new DemoDataService() )->seed();
+		$this->run_or_say_busy( static fn(): array => ( new DemoDataService() )->seed() );
 		\BuddyNext\Admin\Insights::flush();
 
 		$this->redirect_back( 'seeded' );
@@ -462,10 +462,29 @@ class DemoAdmin {
 		}
 		check_admin_referer( 'bn_demo_cleanup' );
 
-		( new DemoDataService() )->cleanup();
+		$this->run_or_say_busy( static fn(): array => ( new DemoDataService() )->cleanup() );
 		\BuddyNext\Admin\Insights::flush();
 
 		$this->redirect_back( 'cleaned' );
+	}
+
+	/**
+	 * Build or remove the demo, or stop with the reason when it is busy.
+	 *
+	 * @param callable $work Builds or removes.
+	 */
+	private function run_or_say_busy( callable $work ): void {
+		$done = DemoService::exclusive( $work );
+		if ( is_wp_error( $done ) ) {
+			wp_die(
+				esc_html( $done->get_error_message() ),
+				'',
+				array(
+					'response'  => 409,
+					'back_link' => true,
+				)
+			);
+		}
 	}
 
 	/**

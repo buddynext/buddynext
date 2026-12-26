@@ -31,10 +31,35 @@ import { mediaPreview, dataUrlToBlob } from '@buddynext/upload-core';
  * a fallback so the UI never breaks if the state is absent. fmt() fills
  * sprintf-style '%s'/'%d' placeholders. */
 let I18N = {};
+// Every reaction on the site, slug => { url, label } (AssetService::i18n_messages).
+let REACTIONS = {};
 // Debounce handle for the in-conversation message search.
 let dmSearchTimer = null;
 function t( k, fb ) { return ( I18N && I18N[ k ] ) || fb; }
 function fmt( tpl, ...vals ) { let i = 0; return String( null == tpl ? '' : tpl ).replace( /%[sd]/g, () => String( vals[ i++ ] ?? '' ) ); }
+
+/**
+ * What a member typed, as the HTML the messages route reads. Sent raw, "a<b then c" is an
+ * unfinished tag there and everything after the "<" is dropped.
+ *
+ * @param {string} text Typed text.
+ * @return {string} HTML with the same text.
+ */
+function typedHtml( text ) {
+	return text.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+}
+
+/**
+ * A stored message or member name as the text a reader sees ("R&amp;D" is "R&D"). The parsed document is inert:
+ * no script runs and nothing loads.
+ *
+ * @param {string} html Stored message HTML.
+ * @return {string} Plain text.
+ */
+function messageText( html ) {
+	const source = String( html == null ? '' : html ).replace( /<br\s*\/?>\n?/gi, '\n' );
+	return /[<&]/.test( source ) ? new DOMParser().parseFromString( source, 'text/html' ).body.textContent : source;
+}
 
 /**
  * Append plain text to an element, converting newlines to <br> via real DOM
@@ -264,7 +289,7 @@ function buildComposeResult( member ) {
 	li.setAttribute( 'role', 'option' );
 	li.tabIndex = 0;
 	li.dataset.userId = String( member.user_id || 0 );
-	li.dataset.userName = member.display_name || '';
+	li.dataset.userName = messageText( member.display_name );
 
 	const avatar = document.createElement( 'span' );
 	avatar.className = 'bn-avatar';
@@ -283,7 +308,7 @@ function buildComposeResult( member ) {
 	meta.className = 'bn-dm-compose__result-meta';
 	const name = document.createElement( 'span' );
 	name.className = 'bn-dm-compose__result-name';
-	name.textContent = member.display_name || '';
+	name.textContent = messageText( member.display_name );
 	const handle = document.createElement( 'span' );
 	handle.className = 'bn-dm-compose__result-handle';
 	handle.textContent = member.handle ? '@' + member.handle : '';
@@ -314,7 +339,7 @@ function mapGroupMembers( participants, userId ) {
 		const isSelf  = id === uid;
 		return {
 			id,
-			name: p.display_name || p.name || '',
+			name: messageText( p.display_name || p.name ),
 			role: p.role || 'member',
 			role_label: isAdmin ? t( 'roleAdmin', 'Admin' ) : t( 'roleMember', 'Member' ),
 			role_action_label: isAdmin ? t( 'makeMember', 'Make member' ) : t( 'makeAdmin', 'Make admin' ),
@@ -403,15 +428,16 @@ function parseServerDate( raw ) {
 }
 
 /**
- * The bubble clock exactly as the server prints it: WP's time_format in the site zone.
- * Handles the tokens a time_format uses (g G h H i s a A) and backslash escapes.
+ * An instant exactly as the server prints it: a WP time_format or date_format in the site zone.
+ * Handles the tokens those formats use and backslash escapes.
  * ponytail: offset is today's; a message from across a DST switch reads 1h off until reload.
  * ponytail: am/pm is English, wp_date() localizes it; map through i18n if a locale asks.
  *
- * @param {Date} date Instant to print.
- * @return {string} Formatted clock.
+ * @param {Date}   date     Instant to print.
+ * @param {string} [format] PHP format; the site's time format by default.
+ * @return {string} Formatted text.
  */
-function siteClock( date ) {
+function siteClock( date, format ) {
 	const clock = ( messagesStore.state && messagesStore.state.clock ) || {};
 	const d     = new Date( date.getTime() + ( clock.offset || 0 ) * 1000 );
 	const h     = d.getUTCHours();
@@ -426,7 +452,84 @@ function siteClock( date ) {
 		a: h < 12 ? 'am' : 'pm',
 		A: h < 12 ? 'AM' : 'PM',
 	};
-	return String( clock.format || 'g:i A' ).replace( /\\?./g, ( ch ) => ( ch.length > 1 ? ch[ 1 ] : String( ch in map ? map[ ch ] : ch ) ) );
+	if ( format ) {
+		const names = clock.names || {};
+		const day   = d.getUTCDate();
+		const month = d.getUTCMonth();
+		Object.assign( map, {
+			d: pad( day ),
+			j: day,
+			m: pad( month + 1 ),
+			n: month + 1,
+			Y: d.getUTCFullYear(),
+			y: pad( d.getUTCFullYear() % 100 ),
+			F: ( names.month || [] )[ month ],
+			M: ( names.monthShort || [] )[ month ],
+			l: ( names.day || [] )[ d.getUTCDay() ],
+			D: ( names.dayShort || [] )[ d.getUTCDay() ],
+			S: 10 < day && day < 14 ? 'th' : ( [ 'th', 'st', 'nd', 'rd' ][ day % 10 ] || 'th' ),
+		} );
+	}
+	return String( format || clock.format || 'g:i A' ).replace( /\\?./g, ( ch ) => ( ch.length > 1 ? ch[ 1 ] : String( ch in map ? map[ ch ] : ch ) ) );
+}
+
+/**
+ * The site-zone day of an instant, as dm-message.php prints data-day.
+ *
+ * @param {Date} date Instant.
+ * @return {string} Y-m-d.
+ */
+function siteDay( date ) {
+	return siteClock( date, 'Y-m-d' );
+}
+
+/**
+ * One day line above the first message of each day, as dm-thread-messages.php draws them. Run after messages are added
+ * or removed: it adds missing lines, drops spare ones and renames "Today" once the day has passed.
+ *
+ * @param {HTMLElement} log Message log.
+ * @return {void}
+ */
+function syncDayLines( log ) {
+	const today = siteDay( new Date() );
+	const names = { [ today ]: t( 'today', 'Today' ), [ siteDay( new Date( Date.now() - 86400000 ) ) ]: t( 'yesterday', 'Yesterday' ) };
+	const clock = messagesStore.state.clock || {};
+	const spare = new Set( log.querySelectorAll( '.bn-dm-divider' ) );
+	let last    = '';
+	log.querySelectorAll( '.bn-dm-msg[data-day]' ).forEach( ( msg ) => {
+		const day = msg.dataset.day;
+		if ( ! day || day === last ) {
+			return;
+		}
+		last     = day;
+		let line = msg.previousElementSibling;
+		if ( ! line || ! line.classList.contains( 'bn-dm-divider' ) ) {
+			line           = document.createElement( 'div' );
+			line.className = 'bn-dm-divider';
+			line.setAttribute( 'role', 'separator' );
+			line.appendChild( document.createElement( 'time' ) );
+			log.insertBefore( line, msg );
+		}
+		spare.delete( line );
+		const time       = line.querySelector( 'time' );
+		time.dateTime    = day;
+		// Noon UTC minus the offset siteClock() adds, so the label is that same day in every zone.
+		time.textContent = names[ day ] || siteClock( new Date( Date.parse( day + 'T12:00:00Z' ) - ( clock.offset || 0 ) * 1000 ), clock.dateFormat || 'F j, Y' );
+	} );
+	spare.forEach( ( line ) => line.remove() );
+}
+
+/**
+ * A drawn message with its day, ready for syncDayLines().
+ *
+ * @param {Object} msg    Message row.
+ * @param {number} viewer Viewing user ID.
+ * @return {HTMLElement} The bubble node.
+ */
+function dayMessageNode( msg, viewer ) {
+	const node       = buildMessageNode( msg, viewer );
+	node.dataset.day = siteDay( parseServerDate( msg.created_at_gmt || msg.created_at ) );
+	return node;
 }
 
 /**
@@ -604,7 +707,7 @@ function buildAudioRow( media ) {
 
 function buildMessageNode( msg, viewer ) {
 	const isMine = parseInt( msg.sender_id, 10 ) === parseInt( viewer, 10 );
-	const body   = msg.body != null ? msg.body : ( msg.content || '' );
+	const body   = messageText( msg.body != null ? msg.body : msg.content );
 
 	// The engine's own line ("X added Y"): a centred note, no avatar, bubble,
 	// actions or receipt. Matches templates/parts/dm-message.php.
@@ -627,7 +730,7 @@ function buildMessageNode( msg, viewer ) {
 	// An incoming bubble shows its own author, as templates/parts/dm-message.php
 	// does: the sender's avatar (the engine sends its URL, a data:image for the default one), else their initials,
 	// and in a group thread their name above the bubble.
-	const senderName = String( msg.sender_name || '' );
+	const senderName = messageText( msg.sender_name );
 	if ( ! isMine ) {
 		const avatar = document.createElement( 'span' );
 		avatar.className = 'bn-avatar bn-dm-avatar bn-dm-tone-' + ( ( ( parseInt( msg.sender_id, 10 ) || 0 ) % 8 ) + 1 );
@@ -758,6 +861,15 @@ function buildMessageNode( msg, viewer ) {
 		bubble.className = 'bn-dm-bubble' + ( isMine ? ' is-mine' : '' );
 		// Plain text + <br> via DOM nodes (no innerHTML) — a sent bubble can
 		// never inject markup.
+		const parent = msg.parent_preview;
+		if ( parent && parent.content ) {
+			const words = messageText( parent.content ).trim().split( /\s+/ );
+			const quoted = document.createElement( 'div' );
+			quoted.className = 'bn-dm-bubble__quoted';
+			quoted.dataset.quoteId = String( parent.id || 0 );
+			quoted.textContent = words.slice( 0, 15 ).join( ' ' ) + ( words.length > 15 ? '…' : '' );
+			bubble.appendChild( quoted );
+		}
 		appendText( bubble, body );
 		content.appendChild( bubble );
 	}
@@ -788,7 +900,50 @@ function buildMessageNode( msg, viewer ) {
 	content.appendChild( meta );
 
 	wrap.appendChild( content );
+	if ( 1 === parseInt( msg.is_deleted, 10 ) || true === msg.is_deleted ) {
+		markDeleted( wrap );
+	}
 	return wrap;
+}
+
+/**
+ * Turn a drawn message into the note a deleted one leaves, as
+ * templates/parts/dm-message.php draws it: no words, media, actions or reactions.
+ *
+ * @param {HTMLElement} msgEl The .bn-dm-msg element.
+ * @return {void}
+ */
+function markDeleted( msgEl ) {
+	const content = msgEl.querySelector( '.bn-dm-msg__content' );
+	if ( ! content || msgEl.classList.contains( 'is-deleted' ) ) {
+		return;
+	}
+	msgEl.classList.add( 'is-deleted' );
+	content.querySelectorAll( '.bn-dm-bubble, .bn-dm-msg__media, .bn-dm-msg__actions, .bn-dm-msg__reactions' ).forEach( ( el ) => el.remove() );
+	const bubble = document.createElement( 'div' );
+	bubble.className = 'bn-dm-bubble bn-dm-bubble--gone' + ( msgEl.classList.contains( 'is-mine' ) ? ' is-mine' : '' );
+	bubble.textContent = t( 'msgDeleted', 'This message was deleted' );
+	content.insertBefore( bubble, content.querySelector( '.bn-dm-msg__meta' ) );
+}
+
+/**
+ * A message in the open conversation was deleted: its bubble and every quote of it say so.
+ *
+ * @param {number} msgId Message ID.
+ * @return {void}
+ */
+function showDeleted( msgId ) {
+	const log = logEl();
+	if ( ! log ) {
+		return;
+	}
+	const msgEl = log.querySelector( '.bn-dm-msg[data-msg-id="' + msgId + '"]' );
+	if ( msgEl ) {
+		markDeleted( msgEl );
+	}
+	log.querySelectorAll( '.bn-dm-bubble__quoted[data-quote-id="' + msgId + '"]' ).forEach( ( el ) => {
+		el.textContent = t( 'msgDeleted', 'This message was deleted' );
+	} );
 }
 
 /**
@@ -822,6 +977,7 @@ function appendMessage( msg, viewer, force ) {
 	if ( isUnsent( msg ) ) {
 		if ( existing ) {
 			existing.remove();
+			syncDayLines( log );
 		}
 		return;
 	}
@@ -846,7 +1002,8 @@ function appendMessage( msg, viewer, force ) {
 	}
 
 	const atBottom = ( log.scrollHeight - log.scrollTop - log.clientHeight ) < 80;
-	log.appendChild( buildMessageNode( msg, viewer ) );
+	log.appendChild( dayMessageNode( msg, viewer ) );
+	syncDayLines( log );
 	if ( force || atBottom ) {
 		log.scrollTop = log.scrollHeight;
 	}
@@ -925,7 +1082,7 @@ function applyReaction( ctx, msgEl, slug ) {
 		return;
 	}
 
-	const chipOf  = ( s ) => box.querySelector( '.bn-dm-msg__reaction[data-slug="' + s + '"]' );
+	const chipOf  = ( s ) => box.querySelector( '.bn-dm-msg__reaction[data-slug="' + CSS.escape( s ) + '"]' );
 	const mineNow = box.querySelector( '.bn-dm-msg__reaction.is-mine' );
 	const mySlug  = mineNow ? mineNow.dataset.slug : null;
 
@@ -960,7 +1117,7 @@ function applyReaction( ctx, msgEl, slug ) {
 			chip.classList.add( 'is-mine' );
 			chip.setAttribute( 'aria-pressed', 'true' );
 		} else {
-			chip = buildReactionChip( msgEl, slug, 1, true );
+			chip = buildReactionChip( slug, 1, true );
 			if ( chip ) {
 				box.appendChild( chip );
 			}
@@ -990,26 +1147,35 @@ function reactionSaved( res ) {
 }
 
 /**
- * Build a reaction chip, cloning the glyph from this message's picker.
+ * Build a reaction chip, the same as templates/parts/dm-message.php draws it.
  *
- * @param {HTMLElement} msgEl  The .bn-dm-msg element.
  * @param {string}      slug   Reaction slug.
  * @param {number}      count  Chip count (default 1).
  * @param {boolean}     isMine Whether the viewer is among the reactors.
- * @return {HTMLElement|null} The chip, or null if the glyph is unavailable.
+ * @return {HTMLElement} The chip.
  */
-function buildReactionChip( msgEl, slug, count, isMine ) {
+function buildReactionChip( slug, count, isMine ) {
 	const n   = count > 0 ? count : 1;
-	const opt = msgEl.querySelector( '.bn-dm-msg__react-opt[data-slug="' + slug + '"]' );
+	const known = REACTIONS[ slug ];
+	// An emoji that has no reaction here is its own picture and name; a removed custom one gets a plain word.
+	const label = known ? known.label : ( /^[a-z0-9_-]+$/.test( slug ) ? t( 'reaction', 'Reaction' ) : slug );
 	const btn = document.createElement( 'button' );
 	btn.type = 'button';
 	btn.className = 'bn-dm-msg__reaction' + ( isMine ? ' is-mine' : '' );
 	btn.dataset.bnAction = 'react-toggle';
 	btn.dataset.slug = slug;
 	btn.setAttribute( 'aria-pressed', isMine ? 'true' : 'false' );
-	btn.setAttribute( 'aria-label', slug.charAt( 0 ).toUpperCase() + slug.slice( 1 ) + ' (' + n + ')' );
-	if ( opt && opt.firstElementChild ) {
-		btn.appendChild( opt.firstElementChild.cloneNode( true ) );
+	btn.setAttribute( 'aria-label', label + ' (' + n + ')' );
+	if ( known && known.url ) {
+		const img = document.createElement( 'img' );
+		img.src = known.url;
+		img.className = 'bn-emoji';
+		img.alt = '';
+		img.width = 20;
+		img.height = 20;
+		btn.appendChild( img );
+	} else {
+		btn.appendChild( document.createTextNode( label ) );
 	}
 	const countEl = document.createElement( 'span' );
 	countEl.className = 'bn-dm-msg__reaction-count';
@@ -1050,7 +1216,7 @@ function renderReactions( msgEl, reactions, myUserId ) {
 		}
 		const ids    = Array.isArray( r.user_ids ) ? r.user_ids.map( ( x ) => parseInt( x, 10 ) ) : [];
 		const isMine = myUserId ? ids.indexOf( parseInt( myUserId, 10 ) ) !== -1 : false;
-		const chip   = buildReactionChip( msgEl, slug, parseInt( r.count, 10 ) || 1, isMine );
+		const chip   = buildReactionChip( slug, parseInt( r.count, 10 ) || 1, isMine );
 		if ( chip ) {
 			box.appendChild( chip );
 		}
@@ -1188,7 +1354,7 @@ const messagesStore = store( 'buddynext/messages', {
 				ctx.pendingRecipientId = 0;
 			}
 
-			const payload = { content: text };
+			const payload = { content: typedHtml( text ) };
 			if ( ctx.replyToId ) {
 				payload.parent_id = parseInt( ctx.replyToId, 10 );
 			}
@@ -1465,15 +1631,7 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( res.ok ) {
 					// Tombstone the bubble in place; a later poll/load shows the
 					// server-rendered deleted state consistently for both sides.
-					msgEl.classList.add( 'is-deleted' );
-					const media = msgEl.querySelector( '.bn-dm-msg__media' );
-					if ( media ) {
-						media.remove();
-					}
-					const bubble = msgEl.querySelector( '.bn-dm-bubble' );
-					if ( bubble ) {
-						bubble.textContent = t( 'msgDeleted', 'This message was deleted' );
-					}
+					showDeleted( msgId );
 				} else if ( res.status === 403 ) {
 					bnToast( t( 'deleteMsgNotSender', 'You can only delete your own messages.' ), { tone: 'danger' } );
 				} else {
@@ -1506,7 +1664,9 @@ const messagesStore = store( 'buddynext/messages', {
 					toastOnError: false,
 				} );
 				if ( res.ok ) {
+					showDeleted( msgId );
 					msgEl.remove();
+					syncDayLines( logEl() );
 				} else if ( res.status === 410 ) {
 					bnToast( t( 'unsendMsgExpired', 'The time to unsend this message has passed. You can still delete it.' ), { tone: 'danger' } );
 				} else if ( res.status === 403 ) {
@@ -1527,7 +1687,9 @@ const messagesStore = store( 'buddynext/messages', {
 				return;
 			}
 			ctx.replyToId   = parseInt( msg.dataset.msgId, 10 ) || 0;
-			const bubble    = msg.querySelector( '.bn-dm-bubble' );
+			// A reply's bubble also holds the message it quotes: only its own words belong here.
+			const bubble    = msg.querySelector( '.bn-dm-bubble' )?.cloneNode( true );
+			bubble?.querySelector( '.bn-dm-bubble__quoted' )?.remove();
 			ctx.replyToText = bubble ? bubble.textContent.trim().replace( /\s+/g, ' ' ).slice( 0, 120 ) : '';
 			const input = document.getElementById( 'bn-dm-input' );
 			if ( input ) {
@@ -1800,12 +1962,12 @@ const messagesStore = store( 'buddynext/messages', {
 						if ( m.sender_name ) {
 							const who = document.createElement( 'span' );
 							who.className = 'bn-dm-search__sender';
-							who.textContent = m.sender_name;
+							who.textContent = messageText( m.sender_name );
 							btn.appendChild( who );
 						}
 						const snippet = document.createElement( 'span' );
 						snippet.className = 'bn-dm-search__snippet';
-						snippet.textContent = m.content || '';
+						snippet.textContent = messageText( m.content );
 						btn.appendChild( snippet );
 						btn.addEventListener( 'click', () => {
 							const node = document.querySelector( '.bn-dm-msg[data-msg-id="' + ( m.id || 0 ) + '"]' );
@@ -2241,10 +2403,9 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( '' === term ) { list.replaceChildren(); return; }
 			composeSearchTimer = setTimeout( async () => {
 				try {
-					// messageable=1: the picker must not offer members the send route would
-				// refuse with dms_disabled — it applies the same mvs_can_send_message
-				// predicate server-side (card 10297758738).
-				const res = await restFetch( '/members?per_page=8&messageable=1&search=' + encodeURIComponent( term ), {
+					// messageable=1: never offer somebody the site would then refuse; a group
+					// (for_group) also refuses people who only take message requests.
+					const res = await restFetch( '/members?per_page=8&messageable=1&for_group=1&search=' + encodeURIComponent( term ), {
 						base: ctx.bnRest,
 						nonce: ctx.nonce,
 						toastOnError: false,
@@ -2330,10 +2491,9 @@ const messagesStore = store( 'buddynext/messages', {
 
 			composeSearchTimer = setTimeout( async () => {
 				try {
-					// messageable=1: the picker must not offer members the send route would
-				// refuse with dms_disabled — it applies the same mvs_can_send_message
-				// predicate server-side (card 10297758738).
-				const res = await restFetch( '/members?per_page=8&messageable=1&search=' + encodeURIComponent( term ), {
+					// messageable=1: never offer somebody the site would then refuse; a group
+					// (for_group) also refuses people who only take message requests.
+					const res = await restFetch( '/members?per_page=8&messageable=1' + ( 'group' === ctx.composeMode ? '&for_group=1' : '' ) + '&search=' + encodeURIComponent( term ), {
 						base: ctx.bnRest,
 						nonce: ctx.nonce,
 						toastOnError: false,
@@ -2475,8 +2635,9 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( log.querySelector( '.bn-dm-msg[data-msg-id="' + ( m.id || 0 ) + '"]' ) ) {
 					return;
 				}
-				log.insertBefore( buildMessageNode( m, ctx.userId ), anchor );
+				log.insertBefore( dayMessageNode( m, ctx.userId ), anchor );
 			} );
+			syncDayLines( log );
 			// Keep the same message under the viewport (no scroll jump).
 			log.scrollTop = prevTop + ( log.scrollHeight - prevHeight );
 			if ( list.length < 50 && wrap ) {
@@ -2597,6 +2758,10 @@ const messagesStore = store( 'buddynext/messages', {
 							if ( parseInt( u.conversation_id, 10 ) !== convId ) {
 								return;
 							}
+							if ( u.deleted ) { // WPMediaVerse 2.8.2+.
+								showDeleted( parseInt( u.id, 10 ) );
+								return;
+							}
 							const msgEl = threadEl
 								? threadEl.querySelector( '.bn-dm-msg[data-msg-id="' + parseInt( u.id, 10 ) + '"]' )
 								: null;
@@ -2665,6 +2830,7 @@ const messagesStore = store( 'buddynext/messages', {
 // The server merges the injected dictionary into this namespace's state; read
 // it once here so every t()/fmt() lookup above resolves against translated copy.
 I18N = ( messagesStore.state && messagesStore.state.i18n ) || {};
+REACTIONS = ( messagesStore.state && messagesStore.state.reactions ) || {};
 
 // Local alias so action methods can call sibling actions (sendMessage, etc.).
 const { actions } = messagesStore;

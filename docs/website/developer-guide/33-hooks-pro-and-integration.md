@@ -353,7 +353,8 @@ Hooks BuddyNext (Free) fires that sit at the boundary with apps, webhooks, and c
 | `buddynext_webhook_log_retention_days` | filter | The cron prune reads how long the outbound-webhook delivery log is kept (default `30`; `0` disables pruning). | `int $days` |
 | `buddynext_require_signed_timestamp` | filter | The access webhook decides whether a request must carry a signed timestamp. Strict by default; a site with legacy senders can opt out per request. | `bool $strict, WP_REST_Request $request` |
 | `buddynext_feature_{slug}` | filter | A feature's final on/off state is resolved. `{slug}` is the feature slug, for example `buddynext_feature_sidebar`. | `bool $enabled, array $feature` (state from the option and tier default, and the catalogue entry) |
-| `buddynext_min_app_version` | filter | The app config reports the lowest app version this site serves (default `''`, no floor). | `string $version` |
+| `buddynext_min_app_version` | filter | The app config reports the lowest app version this site serves (default `AppConfigController::MIN_APP_VERSION`, `1.0.0`). | `string $version` |
+| `buddynext_app_legal` | filter | The app config's `legal` block is built. Supply a community guidelines page or another abuse contact without a setting; return `''` for a key to withhold it. Since 1.3.5. | `array $legal` (`privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`) |
 | `buddynext_app_strings_version` | filter | The cache-bust version for the app's translated strings (default the newest translation file's mtime). | `int $version` |
 
 ## Example: provision access on `buddynext_ability_granted`
@@ -499,6 +500,8 @@ Pro's **Email me a login link** feature (Features entry `login-link`, off by def
 |---|---|---|
 | `POST /auth/login-link` | `user` (email or username), `redirect_to` | Always the same generic 200 for an existing account, a missing one, an administrator, a held member or an ineligible one. 429 `bn_auth_rate_limited` when over a cap, 403 `bn_login_ip` for a blocked network. |
 | `POST /auth/login-link/redeem` | `token`, `redirect_to` | The `/auth/login` shape: `success` and `redirect_to`, or `twofa_required`, `twofa_token` and `email_hint` when a code is still due. `Cache-Control: no-store`. A used, expired or unknown token is 400. |
+
+**Signing in the mobile app with a link.** The app asks for the link with `redirect_to` set to the connect-app bridge, `{auth}/connect-app/?scheme=<app scheme>&state=<app nonce>`. The emailed link carries that destination, redeem returns it, and the bridge's approve screen mints a normal Application Password and hands it to the app through the scheme with the app's `state`. A used or expired link shows the "This link is no longer valid" screen, and its Send me a new link button keeps the same destination. The mint answers 403 `app_disabled_no_license` while the app is off.
 
 How it behaves:
 

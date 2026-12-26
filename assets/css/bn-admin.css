@@ -304,15 +304,24 @@
 	margin-block-end: 0;
 }
 
+/* Notice text uses the --bn-*-text inks (bn-base.css), not the raw tone: the raw
+   amber read 2.9:1 on its own tint, and the -text mix holds 4.5:1 on the tint in
+   light and dark. */
 .bn-notice-success {
 	background: var(--bn-a-green-bg);
-	color: var(--bn-a-green);
+	color: var(--bn-success-text);
 	border: 1px solid var(--bn-a-green-bg);
+}
+
+/* A link in a notice takes the notice ink (underlined, so still a link): WordPress's
+   admin blue measured 4.4:1 on the amber tint. */
+.bn-notice a {
+	color: inherit;
 }
 
 .bn-notice-error {
 	background: var(--bn-a-red-bg);
-	color: var(--bn-a-red);
+	color: var(--bn-danger-text);
 	border: 1px solid var(--bn-a-red-bg);
 }
 
@@ -322,13 +331,13 @@
    primitive only covers half of what the screens actually say. */
 .bn-notice-warning {
 	background: var(--bn-a-amber-bg);
-	color: var(--bn-a-amber);
+	color: var(--bn-warn-text);
 	border: 1px solid var(--bn-a-amber-bg);
 }
 
 .bn-notice-info {
 	background: var(--bn-a-info-bg);
-	color: var(--bn-a-info);
+	color: var(--bn-info-text);
 	border: 1px solid var(--bn-a-info-bg);
 }
 
@@ -675,6 +684,31 @@
 	margin-bottom: 0;
 }
 
+/* Appeals: who and when, then the message with its decision below. */
+.bn-appeal-when {
+	display: block;
+	color: var(--bn-a-text-2);
+	font-size: 0.8125rem;
+}
+.bn-appeal-message {
+	margin: 0 0 var(--bn-a-s2);
+	max-width: 72ch;
+}
+.bn-appeal-decision {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--bn-a-s2);
+}
+.bn-appeal-decision .bn-input {
+	flex: 1 1 100%;
+	max-width: 24rem;
+}
+
+/* A two-word action spilled out of its badge in a narrow column. */
+.bn-table-wrap__scroll .bn-badge {
+	white-space: nowrap;
+}
+
 .bn-modlog-field {
 	display: flex;
 	flex-direction: column;
@@ -706,6 +740,8 @@
 	max-width: none;
 	/* The native date input is taller than a text input; one height keeps the row level. */
 	height: 2.5rem;
+	/* .bn-filter-bar sizes its search along a row; here the field sits in a column, where that basis is a height. */
+	flex: none;
 	box-sizing: border-box;
 }
 .bn-settings-section .bn-ss-body .bn-modlog-filters .bn-modlog-field input[type="date"] {
@@ -5089,13 +5125,16 @@ code.bn-ep-code {
 	min-inline-size: 0;
 }
 
-/* Profile Fields: the Visible to dropdown held a 192px minimum, which pushed each field
-   table 9 to 22px past its card and added a sideways scrollbar. A narrower select still
-   shows every option ("Members only", "Connections only"). */
+/* Profile Fields: 10.5rem fits the longest Visible to choice ("Connections only"). Narrower cut the
+   words off; the usual 192px minimum pushed the table past its card. */
 .bn-settings-section .bn-ss-body .bn-pf-table select {
-	width: 100%;
-	min-width: 0;
+	width: 10.5rem;
+	min-width: 10.5rem;
 	max-width: 10.5rem;
+}
+/* Seven columns: closer cells keep Edit and Delete inside the card at 1280px. */
+.bn-admin-hub__content table.bn-pf-table:not(.form-table) :is(th, td) {
+	padding-inline: var(--bn-a-s2);
 }
 
 /* Phones: the small controls that were under a comfortable tap size, and the one-line intro text that
@@ -5117,10 +5156,6 @@ code.bn-ep-code {
 .bn-admin-hub input[type="url"],
 .bn-admin-hub input::placeholder {
 	text-overflow: ellipsis;
-}
-/* The visibility select in a Profile Fields row keeps room for its word once the row is open. */
-.bn-admin-hub select.bn-pf-vis-field {
-	min-width: 120px;
 }
 
 

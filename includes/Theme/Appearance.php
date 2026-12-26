@@ -273,6 +273,9 @@ class Appearance {
 			. '.bn-app .bn-btn[data-variant="primary"]:not(.bn-member-row .bn-follow-btn):hover{'
 			. 'background-color:color-mix(in oklab,var(--bn-accent-solid) 82%,black)!important;'
 			. 'border-color:color-mix(in oklab,var(--bn-accent-solid) 82%,black)!important;}';
+		// A button that is off keeps the flat grey of bn-base.css, hovered or not.
+		$css .= $bn_primary . ':is([disabled],[aria-disabled="true"]){'
+			. 'background-color:var(--bn-sunken)!important;border-color:var(--bn-line-control)!important;color:var(--bn-ink-3)!important;}';
 
 		wp_add_inline_style( 'bn-base', $css );
 	}

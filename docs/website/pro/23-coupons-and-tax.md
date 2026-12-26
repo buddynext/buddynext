@@ -32,11 +32,25 @@ Each coupon has these settings:
 | Code | The code the member types. Case-insensitive: it is saved in capitals, so "save20" and "SAVE20" are the same code. | (empty - required) |
 | Discount | Type (Percent (%) or Fixed amount) and the Amount. | Percent, 10 |
 | Redemptions | Tick "Limit how many times this coupon can be used" and enter a number to cap total uses across all members. Leave it unticked for unlimited. | Unlimited |
+| Discount applies to | Which payments of a renewing plan get the discount: **First payment only**, **A number of payments** (type how many, up to 60), or **Every payment**. | First payment only |
+| Per member | "Each member can use this coupon once". A member who has used the code sees "You have already used this coupon." On for a new coupon; coupons made before 1.3.5 keep it off until you tick it. | On |
 | Expires | An optional date after which the code stops working. Leave blank for no expiry. | (none) |
 | Plan scope | Which plans the code applies to. Leave it empty to apply to every paid plan, or search for a plan by name and pick it to limit the code to those plans; each pick becomes a chip you can remove. Archived plans are marked. The search stays quick however many plans you have. | All paid plans |
 | Active | "Coupon can be used": whether the code can be used right now. Uncheck to switch a code off without deleting it. | On |
 
 The Coupons table lists each code with its discount, scope (All plans or Specific plans), how many times it has been redeemed against its limit, its expiry, and whether it is active. Edit changes a code in place, so its redemption history is kept. Delete removes a code permanently.
+
+### Which payments the discount covers
+
+"A number of payments" counts payments, not months: 3 payments is 3 months on a monthly plan and 3 years on a yearly plan. The first payment counts. A free trial does not, so a coupon for 3 payments after a 14-day trial discounts the three payments that follow the trial.
+
+What the member agreed to at checkout is kept with their membership:
+
+- **Editing, switching off or deleting the coupon** changes nothing for members who already used it. It only decides who can use it next.
+- **Changing plan** takes the payments that are left along, when the coupon also covers the new plan. When it does not, the order summary says that the discount ends with the change before the member pays.
+- **Cancelling** ends the discount. Joining again later starts at the normal price.
+
+The order summary says what each payment costs before the member pays, for example "$5.00 for each of the first 3 payments. Then $10.00 every month." The same line, with the date the full price starts, shows on the member's Settings > Membership page and beside the member in your Subscriptions list. The renewal reminder email gives the amount that will really be charged, and each renewal invoice shows the discount.
 
 ### How members use a coupon
 
@@ -159,9 +173,9 @@ BuddyNext works out the tax and the total itself, and every gateway is charged t
 ## Good to know
 
 - **One consistent result across gateways.** Because BuddyNext computes the discount and tax before the gateway is called, the same code and the same tax rate produce the same final charge on Stripe, PayPal, or any other gateway.
-- **PayPal and coupons on renewing plans.** PayPal cannot discount only the first payment of a renewing plan, so it cannot take a coupon on a plan that renews. The order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. Tax added on top works on PayPal renewing plans since 1.3.3: the subscription is created at the price with tax.
+- **PayPal and coupons on renewing plans.** On a plan that renews, PayPal takes a coupon only when it covers **every payment** and leaves something to pay. It cannot take a coupon on the first payment or on a number of payments. The order summary says so as soon as the coupon is applied: the PayPal button is switched off with the reason under it, and removing the coupon gives it back. Card payment is not affected, and neither are one-time plans. Tax added on top works on PayPal renewing plans since 1.3.3: the subscription is created at the price with tax.
 - **Coupons switch off without deleting.** Uncheck Active to pause a code and keep its redemption history; delete only when you want it gone for good.
-- **Redemption limits are total, not per member.** Max redemptions counts every use of the code across your whole community.
+- **Max redemptions is a total.** It counts every use of the code across your whole community. To limit each member, tick "Each member can use this coupon once".
 - **Tax follows the discount.** Tax is always calculated on the post-discount price, never the list price.
 - **Both show on the invoice.** The discount and each tax appear on the invoice the member can print or save as PDF (see Membership Plans).
 

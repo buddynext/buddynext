@@ -41,7 +41,8 @@ final class Backdate {
 		}
 
 		$timestamp = strtotime( $value . ' UTC' );
-		if ( false === $timestamp || $timestamp > time() ) {
+		// A zero date ("0000-00-00 00:00:00", an unset post date) parses to a negative time.
+		if ( false === $timestamp || $timestamp <= 0 || $timestamp > time() ) {
 			return current_time( 'mysql', true );
 		}
 

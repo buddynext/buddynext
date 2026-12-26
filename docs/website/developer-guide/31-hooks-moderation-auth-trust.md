@@ -186,7 +186,7 @@ The Community Admin moderation queue and the member-facing report modal expose t
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
-| `buddynext_private_community_can_access` | filter | Deciding whether the current visitor may access the community, while Private Community mode is on (Settings → Privacy & Data → Private Community) - gates both the hub-page redirect and the REST 401 response | `bool $can_access` (default: `is_user_logged_in()`) |
+| `buddynext_private_community_can_access` | filter | Deciding whether the current visitor may access the community, while Private Community mode is on (Settings → Privacy & Data → Private Community) - gates both the hub-page redirect and the REST answer (401 for a guest, 403 for a signed-in member you refuse) | `bool $can_access` (default: `is_user_logged_in()`) |
 | `buddynext_private_community_public_hub` | filter | On a private community, deciding whether guests may open a hub. Default: only the auth hub, so a guest can sign in. An add-on's sales page (Pro's membership pricing) opts in here. Since 1.2.4. | `bool $public, string $hub` |
 
 `PrivateCommunity::can_access()` is the single access seam for membership plugins. By default it grants access to any logged-in visitor. A membership plugin (Paid Memberships Pro, WP Fusion, MemberPress) filters this to decide on its own terms - for example, requiring an active plan or a required tag, not just a login. Return `false` to send a visitor to the login (or upgrade) page like a guest; return `true` to grant access. The filter only runs when Private Community mode is enabled - it has no effect while the community is public.
@@ -252,7 +252,7 @@ Narrower hooks around report handling, the sign-up and login screens, and onboar
 | `buddynext_removed_content_author` | filter | A takedown notice needs the author of removed content. An extension that claimed its own object type resolves the author here. | `int $author_id, string $object_type, int $object_id` |
 | `buddynext_object_label` | filter | A moderation object gets its label in reports and the log. Name your own object type here, or moderators see a bare "Thing #12". | `string $label, string $object_type, int $object_id` |
 | `buddynext_engagement_object_types` | filter | Reactions and comments check which object types they accept (default `post`, `comment`). | `string[] $types` |
-| `buddynext_run_moderation_jobs` | action | An admin clicks "Run now" on the moderation log. Background jobs such as the Pro AI sweep listen and run on demand. | none |
+| `buddynext_run_moderation_jobs` | action | An admin clicks "Run now" on the moderation log, or runs it through the REST API or an AI tool. Background jobs such as the Pro AI sweep listen and run on demand. | none |
 | `buddynext_account_status_appeal` | action | Inside the suspension banner, after the appeal form or note, so an add-on can extend the appeal experience. | `array $suspension, bool $has_pending_appeal, int $user_id` |
 
 ### Sign-up, login, and verification
@@ -261,6 +261,8 @@ Narrower hooks around report handling, the sign-up and login screens, and onboar
 |---|---|---|---|
 | `buddynext_auth_rate_limit` | filter | A credential endpoint reads its attempt cap per 15 minutes (default `10`; `0` disables it). | `int $max, string $action` (`login`, `lost`, or `reset`) |
 | `buddynext_gate_unverified` | filter | An unverified member is about to be held on the verify screen (also applied to REST requests). Return `false` to let them through. | `bool $gate, int $user_id` |
+| `buddynext_pending_member_page` | filter | A member who waits for approval is signing in (since 1.3.5). Return a page of your own plugin to let them sign in to it, or `''` (default) to refuse. Not used on a network. Not asked when another plugin's REST or AJAX sign-in box names no destination: that sign-in is refused. | `string $page, int $user_id, string $requested` |
+| `buddynext_pending_member_request` | filter | A member who waits for approval opened a page or REST route (since 1.3.5). Return `true` only when your plugin itself answers it; they are signed in for that request and count as signed out everywhere else. | `bool $own, int $user_id` |
 | `buddynext_enforce_2fa_enrolment` | filter | A member whose role requires 2FA is about to be held on the setup screen. Return `false` to skip the hold. | `bool $enforce, int $user_id` |
 | `buddynext_social_email_verified` | filter | A social login decides whether the provider vouches for the email address. Revoke trust for a provider you do not want to rely on. | `bool $verified, string $provider_id, array $claims` |
 | `buddynext_default_login_redirect` | filter | A login without `?redirect_to=` picks where to send the visitor. Return `''` to always use the owner's After login setting. | `string $destination, string $referer` |
@@ -282,8 +284,8 @@ Narrower hooks around report handling, the sign-up and login screens, and onboar
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
-| `buddynext_onboarding_should_redirect` | filter | A request is about to be redirected to the onboarding wizard. Return `false` to let a route opt out without disabling onboarding; the member then gets a non-blocking "Finish setting up your profile" card (Continue / Not now, hidden for a day) instead of the redirect. | `bool $should_redirect, int $user_id, string $hub` |
-| `buddynext_onboarding_show_prompt` | filter | The "Finish setting up your profile" card is about to show on an opted-out page. Return `false` to hold it on this page (a lesson player, a checkout step); it shows on the member's next page. Learnomy holds it on its lesson and quiz pages. Since 1.3.4. | `bool $show, int $user_id` |
+| `buddynext_onboarding_should_redirect` | filter | A request is about to be redirected to the onboarding wizard. `true` by default only on BuddyNext's own pages (since 1.3.5), so another plugin's checkout, listing or job page stays open. Return `false` to let a route opt out without disabling onboarding; the member then gets a non-blocking "Finish setting up your profile" card (Continue / Not now, hidden for a day) instead of the redirect. | `bool $should_redirect, int $user_id, string $hub` |
+| `buddynext_onboarding_show_prompt` | filter | The "Finish setting up your profile" card is about to show on an opted-out page. Return `false` to hold it on this page (a lesson player, a checkout step); it shows on the member's next page. `false` by default on a cart, a checkout and a page with a listing, job, resume, event or credits form (since 1.3.5). Learnomy holds it on its lesson and quiz pages. Since 1.3.4. | `bool $show, int $user_id` |
 | `buddynext_onboarding_render_extra_steps` | action | The onboarding page renders sections for steps added through `buddynext_onboarding_steps`. Each add-on prints its own `bn-ob-step` section at its position. | `array $steps, array $step_pos, int $user_id` |
 
 ## Examples
@@ -369,7 +371,7 @@ A plugin that keeps its own "not verified yet" state opts in with one filter and
 
 1. **Register the key.** Add the plugin's own user meta key to `buddynext_member_hold_meta_keys`. A member whose meta holds any non-empty value other than `0` is held: not welcomed, and left out of Members, search and suggestions. The directory reads the key list in one query, not per member.
 2. **Set the flag before `user_register` finishes.** BuddyNext reads it on `user_register` (priority 20). Put the flag on the new user with core's `insert_user_meta` filter, or `meta_input` in the `wp_insert_user` data, so it exists when the welcome is decided.
-3. **Release with one action.** When the member verifies, delete the flag first, then fire `do_action( 'buddynext_user_verified', $user_id )`. BuddyNext sends the welcome and lists the member on that action.
+3. **Release with one action.** When the member verifies, delete the flag first, then fire `do_action( 'buddynext_user_verified', $user_id )`. BuddyNext sends the welcome and lists the member on that action. If the opened link proves the address the account has now, call `buddynext_service( 'verification' )->mark_verified( $user_id )` instead of firing the action yourself: it fires the same action and also records the address as confirmed, so a site that runs BuddyNext's own verification does not ask the member a second time.
 
 ```php
 add_filter( 'buddynext_member_hold_meta_keys', static function ( array $keys ): array {

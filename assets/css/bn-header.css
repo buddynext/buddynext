@@ -41,13 +41,13 @@
 }
 
 .bn-header-auth--primary {
-	background: var(--bn-accent, #2563eb);
+	background: var(--bn-accent-solid, #2563eb);
 	color: var(--bn-accent-fg, #fff);
 }
 
 .bn-header-auth--primary:hover,
 .bn-header-auth--primary:focus-visible {
-	background: var(--bn-accent-600, #1d4ed8);
+	background: color-mix(in oklab, var(--bn-accent-solid, #1d4ed8) 82%, black);
 	color: var(--bn-accent-fg, #fff);
 }
 

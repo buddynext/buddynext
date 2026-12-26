@@ -54,7 +54,7 @@ if ( ! $composer_user ) {
 // covers the home feed include, which previously rendered the composer to all.
 if ( function_exists( 'buddynext_can' ) ) {
 	$composer_can_post = $composer_space
-		? buddynext_can( $composer_user_id, 'buddynext-spaces/post', array( 'space_id' => $composer_space ) )
+		? \BuddyNext\Spaces\SpacePostGuard::can_create_post( $composer_space, $composer_user_id )
 		: buddynext_can( $composer_user_id, 'buddynext-feed/create-post' );
 	if ( ! $composer_can_post ) {
 		return;
@@ -410,6 +410,11 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				</div>
 			</template>
 		</div>
+
+		<?php $bn_media_limit = $composer_space ? '' : \BuddyNext\Bridges\WPMediaVerseBridge::media_audience_limit_note(); ?>
+		<?php if ( '' !== $bn_media_limit ) : ?>
+			<p class="bn-composer__media-limit" hidden data-wp-bind--hidden="!state.hasMedia"><?php echo esc_html( $bn_media_limit ); ?></p>
+		<?php endif; ?>
 
 		<?php if ( '' !== $composer_stories_url ) : ?>
 			<?php $bn_story_id = wp_unique_id( 'bn-composer-story-' ); ?>
@@ -871,14 +876,13 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				</div>
 			<?php endif; ?>
 
+			<?php // The row shows while there is a draft or a status; only the status text times out. ?>
 			<div class="bn-composer__draft"
-				data-wp-bind--hidden="!state.draftStatus"
-				role="status"
-				aria-live="polite"
+				data-wp-bind--hidden="!state.draftRowVisible"
 				hidden>
-				<span class="bn-composer__draft-status" data-wp-text="context.draftStatus"></span>
+				<span class="bn-composer__draft-status" role="status" aria-live="polite" data-wp-text="context.draftStatus"></span>
 				<button
-					class="bn-composer__draft-discard"
+					class="bn-composer__tool bn-composer__draft-discard"
 					type="button"
 					data-wp-on--click="actions.discardDraft"
 					data-wp-bind--hidden="!state.hasDraft"

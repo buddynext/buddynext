@@ -942,8 +942,8 @@
 }
 .bn-wizard__step-marker .bn-icon { width: 12px; height: 12px; display: block; }
 .bn-wizard__step[data-state="done"] .bn-wizard__step-marker {
-	background: var(--bn-accent);
-	border-color: var(--bn-accent);
+	background: var(--bn-accent-solid);
+	border-color: var(--bn-accent-solid);
 	color: var(--bn-accent-fg, #fff);
 }
 .bn-wizard__step[data-state="active"] .bn-wizard__step-marker {
@@ -1238,15 +1238,15 @@
 }
 .bn-wizard__option-mark .bn-icon { width: 12px; height: 12px; }
 .bn-wizard__option[data-selected="true"] .bn-wizard__option-mark {
-	background: var(--bn-accent);
-	border-color: var(--bn-accent);
+	background: var(--bn-accent-solid);
+	border-color: var(--bn-accent-solid);
 	color: var(--bn-accent-fg, #fff);
 }
 /* Pages list uses <li.bn-wizard__page> (no [data-selected] state); the mark's
    filled state keys off the sibling checkbox so there is exactly one indicator. */
 .bn-wizard__page-check input:checked + .bn-wizard__option-mark {
-	background: var(--bn-accent);
-	border-color: var(--bn-accent);
+	background: var(--bn-accent-solid);
+	border-color: var(--bn-accent-solid);
 	color: var(--bn-accent-fg, #fff);
 }
 /* Square mark for checkboxes (preset list), circle for radios */

@@ -105,7 +105,7 @@ class BookmarkController extends BaseRestController {
 		$allowed = $this->require_interact();
 
 		return true === $allowed
-			? ( buddynext_feature_refusal( 'bookmarks', 'bookmarks_disabled', __( 'Bookmarks are turned off on this community.', 'buddynext' ) ) ?? true )
+			? ( buddynext_feature_refusal( 'bookmarks', 'bookmarks_disabled', __( 'Saving posts is turned off on this community.', 'buddynext' ) ) ?? true )
 			: $allowed;
 	}
 

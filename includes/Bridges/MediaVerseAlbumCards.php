@@ -103,7 +103,8 @@ class MediaVerseAlbumCards {
 			self::TYPE,
 			'',
 			0,
-			$meta + array( 'notify_space' => false )
+			$meta + array( 'notify_space' => false ),
+			(string) get_post_field( 'post_date_gmt', $album_id ) // The card is as old as the album, so an imported album keeps its place in the feed.
 		);
 	}
 
@@ -232,8 +233,10 @@ class MediaVerseAlbumCards {
 
 		foreach ( $allowed as $post_id => $album_id ) {
 			$answer = array(
-				'title' => get_the_title( $album_id ),
-				'url'   => (string) get_permalink( $album_id ),
+				'title'       => get_the_title( $album_id ),
+				'url'         => (string) get_permalink( $album_id ),
+				'object_type' => self::TYPE,
+				'object_id'   => $album_id,
 			);
 			$count  = (int) $albums->viewable_item_count( $album_id, $viewer );
 			if ( $count > 0 ) {

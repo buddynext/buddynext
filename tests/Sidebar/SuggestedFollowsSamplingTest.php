@@ -84,6 +84,26 @@ class SuggestedFollowsSamplingTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The member whose profile is open is left out, and someone else takes the place.
+	 *
+	 * @return void
+	 */
+	public function test_it_leaves_out_the_profile_on_screen(): void {
+		$viewer = self::factory()->user->create();
+		self::factory()->user->create_many( 4 );
+		$widgets = $this->widgets();
+		$shown   = $this->ids( $widgets->suggested_follows( $viewer, 3 ) )[0];
+
+		// The sample is random, so one draw proves nothing.
+		for ( $i = 0; $i < 20; $i++ ) {
+			$rows = $this->ids( $widgets->suggested_follows( $viewer, 3, $shown ) );
+			$this->assertNotContains( $shown, $rows );
+			$this->assertCount( 3, $rows );
+		}
+		$this->assertContains( $shown, $this->ids( $widgets->suggested_follows( $viewer, 20 ) ), 'Other pages still suggest them.' );
+	}
+
+	/**
 	 * The viewer is never suggested to themselves.
 	 *
 	 * @return void

@@ -59,9 +59,8 @@ final class UserLinks {
 	 * dropdown, and resolves per-user in every menu — no core change needed.
 	 *
 	 * @param bool $for_admin True to build the list for the admin nav editor, which
-	 *                        keeps items an owner has hidden (so they stay
-	 *                        toggleable); false (default) for the frontend list,
-	 *                        which drops hidden items (card 10286076480).
+	 *                        gets it without the owner's changes; false (default)
+	 *                        for the frontend list, which has them applied.
 	 * @return array<int,array{token:string,label:string,icon:string,visibility:string,callback?:callable,url?:string}>
 	 */
 	public static function catalogue( bool $for_admin = false ): array {
@@ -98,7 +97,7 @@ final class UserLinks {
 			),
 			array(
 				'token'      => '#bn-bookmarks',
-				'label'      => __( 'Bookmarks', 'buddynext' ),
+				'label'      => __( 'Saved', 'buddynext' ),
 				'icon'       => 'bookmark',
 				'visibility' => self::LOGGEDIN,
 			),
@@ -334,7 +333,7 @@ final class UserLinks {
 			case '#bn-settings':
 				return PageRouter::settings_url();
 			case '#bn-logout':
-				return wp_logout_url( home_url( '/' ) );
+				return wp_logout_url(); // The After logout setting decides, as in the header menu.
 			case '#bn-login':
 				return PageRouter::login_url();
 			case '#bn-register':

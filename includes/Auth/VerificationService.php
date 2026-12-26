@@ -324,9 +324,22 @@ class VerificationService {
 			);
 		}
 
+		$this->drop_tokens( $user_id );
+
+		return $this->create_token( $user_id );
+	}
+
+	/**
+	 * Delete the confirmation links a member still has open.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id WordPress user ID.
+	 * @return void
+	 */
+	public function drop_tokens( int $user_id ): void {
 		global $wpdb;
 
-		// Delete any existing pending tokens for this user.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete(
 			$wpdb->prefix . 'bn_verify_tokens',
@@ -336,7 +349,5 @@ class VerificationService {
 			),
 			array( '%d', '%s' )
 		);
-
-		return $this->create_token( $user_id );
 	}
 }

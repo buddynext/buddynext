@@ -116,6 +116,13 @@ class FeedController extends BaseRestController {
 						'enum'              => FeedService::HOME_FILTERS,
 						'sanitize_callback' => 'sanitize_key',
 					),
+					'since'  => array(
+						'type'              => 'integer',
+						'minimum'           => 1,
+						'description'       => 'Return only the posts newer than this post id (the newest id the client holds), newest first, at most 20; the viewer\'s own new posts included. has_more true means more arrived than one batch: reload from the top. cursor is ignored.',
+						'validate_callback' => 'rest_validate_request_arg',
+						'sanitize_callback' => 'absint',
+					),
 				),
 			)
 		);
@@ -380,7 +387,10 @@ class FeedController extends BaseRestController {
 			$filter = 'for-you';
 		}
 
-		$result = $this->feed_service()->home_feed( $user_id, $cursor, $per_page, $filter );
+		$since  = absint( $request->get_param( 'since' ) );
+		$result = $since > 0
+			? $this->feed_service()->home_feed_since( $user_id, $since, $filter )
+			: $this->feed_service()->home_feed( $user_id, $cursor, $per_page, $filter );
 
 		return $this->enriched_response( $result, $user_id );
 	}
@@ -570,6 +580,7 @@ class FeedController extends BaseRestController {
 		// row cache — one bounded query per distinct media id on the page.
 
 		$maps = $this->prime_viewer_maps( $viewer, $post_ids, $poll_ids );
+		$this->feed_service()->prime_space_standing( $items, $viewer );
 
 		/** This action is documented in includes/Feed/FeedService.php (prime_viewer_state). */
 		do_action( 'buddynext_feed_items_primed', $items, $viewer );
@@ -595,6 +606,8 @@ class FeedController extends BaseRestController {
 			? buddynext_service( 'reactions' )->top_reactors_map( 'post', $post_ids, $owner_map, self::FACE_STACK_SIZE, $viewer )
 			: array();
 
+		buddynext_service( 'reactions' )->counts_map( 'post', $post_ids );
+
 		// Primed above by buddynext_feed_items_primed, so this is a cache read, not a query.
 		$previews = ! empty( $owner_map ) ? buddynext_service( 'comments' )->previews_for_posts( $owner_map, $viewer ) : array();
 
@@ -616,6 +629,9 @@ class FeedController extends BaseRestController {
 			// beside reaction_count without a second request per card.
 			$item['top_reactors'] = $reactors[ $pid ] ?? array();
 
+			// Every reaction type on the post with its count, the web card's own chips.
+			$item['reaction_counts'] = buddynext_service( 'reactions' )->counts_list( 'post', $pid );
+
 			// The one comment a client may preview under the card (most reacted, else newest), or null.
 			$item['preview_comment'] = $previews[ $pid ] ?? null;
 
@@ -632,11 +648,20 @@ class FeedController extends BaseRestController {
 			// Read before the members-only gate swaps the body for a teaser.
 			$editable_text = PostService::has_editable_text( (string) ( $item['type'] ?? '' ), (string) ( $item['content'] ?? '' ) );
 
+			// What the member did ("published an article", "added a new listing"), the web card
+			// header's own line: same helper, same per-viewer title filter, '' for an ordinary post.
+			$bn_action_meta      = (array) apply_filters( 'buddynext_integration_card_preview', is_array( $item['link_meta'] ?? null ) ? $item['link_meta'] : array(), (string) ( $item['type'] ?? '' ) );
+			$bn_action_title     = trim( (string) ( $bn_action_meta['title'] ?? '' ) );
+			$item['action_line'] = '' !== $bn_action_title
+				? IntegrationActivity::action_line( (string) ( $item['type'] ?? '' ), (string) ( $item['content'] ?? '' ), $bn_action_title )
+				: '';
+
 			// A card whose partner is gone: no dead link and no system sentence for a
 			// client to draw, the same neutral state the web card shows.
 			$item['card_unavailable'] = PostService::is_orphaned_card( (string) ( $item['type'] ?? '' ) );
 			if ( $item['card_unavailable'] ) {
 				$bn_orphan_meta       = is_array( $item['link_meta'] ?? null ) ? $item['link_meta'] : array();
+				$item['action_line']  = '';
 				$item['content']      = '';
 				$item['content_html'] = '';
 				$item['link_url']     = '';
@@ -645,6 +670,10 @@ class FeedController extends BaseRestController {
 
 			if ( ! empty( $item['members_only'] ) ) {
 				$item = $this->apply_members_only_gate( $item, $viewer );
+				if ( ! empty( $item['is_locked'] ) ) {
+					// The verb was read from the stored title, which the gate withholds.
+					$item['action_line'] = '';
+				}
 			}
 			if ( empty( $item['is_locked'] ) && ! $item['card_unavailable'] ) {
 				$item['content'] = $bn_text;
@@ -658,11 +687,25 @@ class FeedController extends BaseRestController {
 				// The web post card's rule: own post inside the edit window, or admin,
 				// and only when the card type has an inline editor. Under-reports for space
 				// moderators (safe direction: never offers an edit the API rejects).
-				'can_edit' => $viewer > 0 && $editable_text && (
+				'can_edit'     => $viewer > 0 && $editable_text && (
 					( $viewer === $aid && PostService::within_edit_window( (string) ( $item['created_at'] ?? '' ), (string) ( $item['status'] ?? 'published' ), $viewer ) )
 					|| buddynext_can( $viewer, 'buddynext-feed/edit-any-post' )
 				),
+				// The web post card's Delete rule. No edit window and no text needed, unlike can_edit.
+				'can_delete'   => $viewer > 0 && ( $viewer === $aid || buddynext_can( $viewer, 'buddynext-feed/delete-any-post' ) ),
+				// Stable too: the pin route's own rule (own, profile, published), read off the row.
+				'can_pin'      => null === PostService::pin_refusal( $item, $viewer ),
+				// The web post card's own two rules: no React, Share, Save or Vote, and no comment
+				// box, for a member who is suspended or banned from the post's space.
+				'can_interact' => PostService::viewer_can_interact( $item, $viewer ),
+				'can_comment'  => \BuddyNext\Comments\CommentService::viewer_can_comment( $item, $viewer ),
 			);
+
+			// A poll whose deadline passed takes no vote, change or take-back: say so, so a
+			// client hides the control. Read from the options the card already carries.
+			if ( 'poll' === ( $item['type'] ?? '' ) ) {
+				$item['vote_final'] = PollService::closed_by_options( (array) ( $item['poll_options'] ?? array() ) );
+			}
 
 			// Resolve attachment IDs to real URLs so a client can render the image. Without
 			// this a photo post carries only `media_ids` (bare ints) and the app has nothing
@@ -1198,16 +1241,14 @@ class FeedController extends BaseRestController {
 			);
 		}
 
-		// Only OPEN spaces are publicly readable. Private AND secret both require
-		// membership to read posts — previously only 'secret' was gated, so a
-		// private (membership-restricted) space leaked its posts to non-members /
-		// guests. Secret stays fully hidden (404); private exists and is
-		// discoverable, but its posts are members-only (403).
+		// Only a public space is readable by everyone. A private one is discoverable, but its
+		// posts are members-only (403); a hidden one does not exist for a non-member (404).
 		$space_type = (string) ( $space['type'] ?? '' );
-		if ( 'open' !== $space_type ) {
+		$types      = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		if ( $types->content_requires_membership( $space_type ) ) {
 			$is_member = $viewer_id > 0 && ( new SpaceMemberService() )->is_member( $space_id, $viewer_id );
 			if ( ! $is_member && ! user_can( $viewer_id, 'manage_options' ) ) {
-				if ( 'secret' === $space_type ) {
+				if ( $types->is_hidden_from_non_members( $space_type ) ) {
 					return new WP_Error(
 						'space_not_found',
 						__( 'Space not found.', 'buddynext' ),

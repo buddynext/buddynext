@@ -352,7 +352,7 @@ final class Field {
 		if ( null !== $this->value_callback ) {
 			return call_user_func( $this->value_callback );
 		}
-		return get_option( $this->key, $this->default );
+		return get_option( $this->key, $this->resolve_default() );
 	}
 
 	/**

@@ -212,6 +212,7 @@ class Plugin {
 		// wp-admin, so this front-end applier is what actually makes those saved
 		// settings take effect.
 		( new \BuddyNext\Nav\NavOverrides() )->register();
+		( new \BuddyNext\Nav\PartnerMobileBar() )->register();
 
 		// Demo members use the undeliverable .invalid domain; never attempt mail to them.
 		add_filter( 'pre_wp_mail', array( \BuddyNext\Demo\DemoDataService::class, 'skip_demo_mail' ), 10, 2 );
@@ -222,6 +223,7 @@ class Plugin {
 		// notifications, the member directory and integration-bridge rows, and any
 		// future endpoint under the namespace.
 		\BuddyNext\Core\Dates::register();
+		\BuddyNext\Core\PlainNames::register();
 
 		// Front-end cookie-consent banner (no-op unless the Privacy setting is on).
 		( new \BuddyNext\Privacy\CookieConsentService() )->register();
@@ -367,10 +369,11 @@ class Plugin {
 				static function (): void {
 					// Only consume the one-shot activation redirect on a genuine,
 					// user-facing admin page load. admin_init also fires for AJAX,
-					// REST, cron and Heartbeat requests; letting any of those
+					// REST, cron, Heartbeat and WP-CLI plugin commands (where the redirect's exit
+					// ends the command with nothing done); letting any of those
 					// read-and-delete the transient was a race that swallowed the
 					// redirect before the browser reached the Plugins page.
-					if ( wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+					if ( wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 						return;
 					}
 					// Browser page loads are GET; ignore POST/PUT admin actions.
@@ -742,6 +745,7 @@ class Plugin {
 
 		// Register Gutenberg blocks and block patterns.
 		( new BlockRegistrar() )->init();
+		\BuddyNext\Blocks\BlockOutput::boot();
 
 		// Resolve BuddyNext `#bn-*` menu items to the current member in any WP
 		// menu (and hide items that do not match the visitor's login state).
@@ -1340,21 +1344,8 @@ class Plugin {
 			return;
 		}
 
-		foreach ( HubRegistry::instance()->all() as $hub ) {
-			if ( ! $hub->backing_page ) {
-				continue;
-			}
-
-			$page_id = (int) get_option( $hub->page_option, 0 );
-			if ( $page_id > 0 && 'publish' === get_post_status( $page_id ) ) {
-				continue;
-			}
-
-			// Something is missing AND now allowed — let the installer build it.
-			if ( (bool) apply_filters( 'buddynext_create_hub_page', true, $hub ) ) {
-				Installer::create_hub_pages();
-				return;
-			}
+		if ( Installer::missing_hub_pages() ) {
+			Installer::create_hub_pages();
 		}
 	}
 }

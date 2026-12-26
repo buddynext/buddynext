@@ -39,7 +39,7 @@ Each integration has its own setup page in this section - open the page for the 
 
 The plugin that owns the data owns its rules, wording, links and emails. BuddyNext displays what that plugin gives it and calls it when a member acts. Two things follow:
 
-- **One bell.** Notifications from Jetonomy, WP Career Board, Learnomy, Eventonomy, WB Gamification and MediaVerse arrive in the BuddyNext bell in the partner's own words. Each plugin's notification types get their own switches in members' notification settings (grouped as Forums, Jobs, Courses, Events, Achievements and Media). While BuddyNext is active, MediaVerse sends no activity emails of its own. Reactions are bell-only, with no reaction emails or digest.
+- **One bell.** Notifications from Jetonomy, WP Career Board, Learnomy, Eventonomy, WB Listora, WB Gamification and MediaVerse arrive in the BuddyNext bell in the partner's own words. Each plugin's notification types get their own switches in members' notification settings (grouped as Forums, Jobs, Courses, Events, Listings, Achievements and Media). While BuddyNext is active, MediaVerse sends no activity emails of its own. Reactions are bell-only, with no reaction emails or digest.
 - **Switching an integration's navigation off does not silence its notifications.** The **Navigation** switch (see Integration Settings below) only hides the tab. Bell notifications follow whether the companion plugin is active, plus each member's own notification settings and blocks.
 
 ## How it works (for owners)
@@ -87,7 +87,7 @@ An integration is only active when its companion plugin is active. There is no s
 - To turn it off completely, deactivate the companion. BuddyNext stops showing it and the capability disappears cleanly - your members and feed simply no longer see it.
 - To keep the companion but hide parts of it, use the switches on Integration Settings.
 
-Some integrations also have per-space switches that a space owner sets under **Manage space > Integrations** (for example Discussions, Media tab, Files tab, Leaderboard tab, Events tab, Businesses tab, Articles tab or Share activity to the main feed). The Media, Files, Leaderboard, Events and Businesses tabs are on in every space while their plugin is active, and a space owner can switch any of them off; a discussion is created when the space owner turns on Discussions. Those are covered on the integration's own page.
+Some integrations also have per-space switches that a space owner sets under **Manage space > Integrations** (for example Discussions, Media tab, Files tab, Leaderboard tab, Events tab, Listings tab, Articles tab or Share activity to the main feed). The Media, Files, Leaderboard, Events and Listings tabs are on in every space while their plugin is active, and a space owner can switch any of them off; a discussion is created when the space owner turns on Discussions. Those are covered on the integration's own page.
 
 ### Choose where each integration appears (Integration Settings)
 
@@ -101,7 +101,7 @@ If a sub-tab needs something the partner cannot provide right now, its switch sh
 - **Option switches** - a few integrations add one more full-width switch under the three above. WB Member Blog has **Articles in Spaces**, which decides whether articles can be written for and listed in Spaces (see [WB Member Blog](09-member-blog.md)).
 - **Navigation sub-tabs** - integrations that add several member tabs (for example WP Career Board's Jobs and Resume, or Learnomy's Learning, Certifications and Teaching) let you switch each sub-tab individually.
 
-In **Settings > Navigation**, the Events and Businesses space tabs name their integration (Eventonomy, WB Listora) and show when Integration Settings has them off.
+In **Settings > Navigation**, the Events and Listings space tabs name their integration (Eventonomy, WB Listora) and show when Integration Settings has them off.
 
 This is the screen to visit when you want a companion's data without its menu clutter - for example, keeping forum posts in the feed while hiding the Discussions tab from navigation. Turning a navigation or feed switch off never deletes anything; it only hides the surface.
 

@@ -445,6 +445,64 @@ class PrivacyService {
 	}
 
 	/**
+	 * Whether $viewer_id may see who $owner_id follows and is followed by.
+	 *
+	 * The follower / following lists were public, so a private account that 404s its
+	 * profile still leaked its whole graph. They default to the profile's own
+	 * visibility (public / followers / connections / private + block), and a site can
+	 * narrow it further with a "who can see my connections" preference via the filter.
+	 * The REST lists and the who-to-follow "Followed by" reason both read this one rule.
+	 *
+	 * @param int $viewer_id Who is asking.
+	 * @param int $owner_id  Whose connections.
+	 * @return bool
+	 */
+	public function can_view_connections( int $viewer_id, int $owner_id ): bool {
+		/**
+		 * Filter whether a viewer may see a user's followers / following lists.
+		 *
+		 * @param bool $can       Default: the viewer can view the profile.
+		 * @param int  $owner_id  Whose connections.
+		 * @param int  $viewer_id Who is asking.
+		 */
+		return (bool) apply_filters( 'buddynext_can_view_connections', $this->can_view_profile( $viewer_id, $owner_id ), $owner_id, $viewer_id );
+	}
+
+	/**
+	 * The can_view_connections() rule for a list of owners, batched: one query each
+	 * for follows, connections, blocks/moderation and user meta, however many owners.
+	 *
+	 * @param int   $viewer_id Who is asking.
+	 * @param int[] $owner_ids Whose connections.
+	 * @return int[] The owners whose follow lists the viewer may see, in input order.
+	 */
+	public function connections_visible_ids( int $viewer_id, array $owner_ids ): array {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $owner_ids ) ) ) );
+		if ( empty( $ids ) ) {
+			return array();
+		}
+		update_meta_cache( 'user', $ids ); // get_preference() reads each owner's meta.
+		$hidden      = array_flip( $this->hidden_member_ids( $viewer_id, $ids ) );
+		$following   = $viewer_id > 0 ? $this->follows->following_map( $viewer_id, $ids ) : array();
+		$connections = $viewer_id > 0 ? $this->connections->statuses_for( $viewer_id, $ids ) : array();
+
+		$out = array();
+		foreach ( $ids as $owner_id ) {
+			$is_follower  = ! empty( $following[ $owner_id ] );
+			$is_connected = 'accepted' === ( $connections[ $owner_id ] ?? '' );
+			$can          = $owner_id === $viewer_id || (
+				! isset( $hidden[ $owner_id ] )
+				&& $this->profile_audience_allows( $owner_id, static fn(): bool => $is_follower, static fn(): bool => $is_connected )
+			);
+			/** This filter is documented in includes/SocialGraph/PrivacyService.php (can_view_connections). */
+			if ( apply_filters( 'buddynext_can_view_connections', $can, $owner_id, $viewer_id ) ) {
+				$out[] = $owner_id;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Whether search engines may index a member's profile.
 	 *
 	 * Only a profile a logged-out visitor can see, whose owner left "Show my profile

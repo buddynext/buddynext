@@ -835,6 +835,60 @@ final class ResponseSchema {
 				'resource' => 'featured_spaces',
 				'shape'    => 'item',
 			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/demo',
+				'resource' => 'admin_demo',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/describe',
+				'resource' => 'admin_describe',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/invites',
+				'resource' => 'admin_invites',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/members/export',
+				'resource' => 'admin_members_export',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/navigation',
+				'resource' => 'admin_navigation',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/pending-members',
+				'resource' => 'admin_pending_members',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/settings',
+				'resource' => 'admin_settings',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/admin/setup',
+				'resource' => 'admin_setup',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
+				'path'     => '/spaces/{id}/auto-join/apply',
+				'resource' => 'space_auto_join',
+				'shape'    => 'item',
+			),
 		);
 	}
 
@@ -979,6 +1033,7 @@ final class ResponseSchema {
 						'type'       => 'object',
 						'properties' => array(
 							'id'           => array( 'type' => 'integer' ),
+							'post_id'      => array( 'type' => 'integer' ),
 							'co_written'   => array( 'type' => 'boolean' ),
 							'co_writers'   => array(
 								'type'  => 'array',
@@ -1084,6 +1139,7 @@ final class ResponseSchema {
 				'fields'            => array( 'type' => array( 'object', 'array' ) ),
 				'parent'            => array( 'type' => array( 'object', 'null' ) ),
 				'landing_tab'       => array( 'type' => 'string' ),
+				'gate_plan'         => array( 'type' => 'string' ),
 				'can_add_subspace'  => array( 'type' => 'boolean' ),
 				'linked_source'     => array(
 					'type'        => array( 'object', 'null' ),
@@ -1145,6 +1201,9 @@ final class ResponseSchema {
 				'can_manage'        => array( 'type' => 'boolean' ),
 				'can_edit_space'    => array( 'type' => 'boolean' ),
 				'can_change_roles'  => array( 'type' => 'boolean' ),
+				'can_post'          => array( 'type' => 'boolean' ),
+				'can_post_reason'   => array( 'type' => array( 'string', 'null' ) ),
+				'url'               => array( 'type' => 'string' ),
 			),
 		);
 	}
@@ -1224,6 +1283,9 @@ final class ResponseSchema {
 				'can_manage'         => array( 'type' => 'boolean' ),
 				'can_edit_space'     => array( 'type' => 'boolean' ),
 				'can_change_roles'   => array( 'type' => 'boolean' ),
+				'can_post'           => array( 'type' => 'boolean' ),
+				'can_post_reason'    => array( 'type' => array( 'string', 'null' ) ),
+				'url'                => array( 'type' => 'string' ),
 			),
 		);
 	}
@@ -1245,6 +1307,9 @@ final class ResponseSchema {
 				'user_id'              => array( 'type' => 'integer' ),
 				'space_id'             => array( 'type' => array( 'integer', 'null' ) ),
 				'space_type'           => array( 'type' => array( 'string', 'null' ) ),
+				'space_name'           => array( 'type' => 'string' ),
+				'space_slug'           => array( 'type' => 'string' ),
+				'action_line'          => array( 'type' => 'string' ),
 				'shared_post_id'       => array( 'type' => array( 'integer', 'null' ) ),
 				// Only re-shares carry it (FeedController::embed_shared_posts), so a
 				// sample of ordinary posts is not drift.
@@ -1314,11 +1379,13 @@ final class ResponseSchema {
 						'is_online'    => array( 'type' => 'boolean' ),
 					),
 				),
+				'reaction_counts'      => self::reaction_counts(),
 				'top_reactors'         => array(
 					'type'  => 'array',
 					'items' => array( 'type' => 'object' ),
 				),
 				'preview_comment'      => array( 'type' => array( 'object', 'null' ) ),
+				'card'                 => self::feed_card(),
 				'content_html'         => array( 'type' => 'string' ),
 				'viewer_state'         => array(
 					'type'       => 'object',
@@ -1328,6 +1395,10 @@ final class ResponseSchema {
 						'my_voted_option_id' => array( 'type' => array( 'integer', 'null' ) ),
 						'my_share'           => array( 'type' => array( 'object', 'null' ) ),
 						'can_edit'           => array( 'type' => 'boolean' ),
+						'can_delete'         => array( 'type' => 'boolean' ),
+						'can_pin'            => array( 'type' => 'boolean' ),
+						'can_interact'       => array( 'type' => 'boolean' ),
+						'can_comment'        => array( 'type' => 'boolean' ),
 						'has_reported'       => array( 'type' => 'boolean' ),
 					),
 				),
@@ -1457,6 +1528,24 @@ final class ResponseSchema {
 	}
 
 	/**
+	 * Every reaction type on a post with its count, most used first ([] when none).
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function reaction_counts(): array {
+		return array(
+			'type'  => 'array',
+			'items' => array(
+				'type'       => 'object',
+				'properties' => array(
+					'slug'  => array( 'type' => 'string' ),
+					'count' => array( 'type' => 'integer' ),
+				),
+			),
+		);
+	}
+
+	/**
 	 * A reactor entry (GET /reactions/list — requires object_type + object_id).
 	 * Envelope {items,total}; each item is a member who reacted + emoji slug.
 	 *
@@ -1496,7 +1585,7 @@ final class ResponseSchema {
 			'title'      => 'poll',
 			'type'       => 'object',
 			'properties' => array(
-				'results' => array(
+				'results'    => array(
 					'type'  => 'array',
 					'items' => array(
 						'type'       => 'object',
@@ -1508,13 +1597,16 @@ final class ResponseSchema {
 						),
 					),
 				),
+				// True once the deadline has passed: no vote, change or take-back.
+				'vote_final' => array( 'type' => 'boolean' ),
 			),
 		);
 	}
 
 	/**
-	 * The current user's composer draft (GET /me/drafts). {payload:<object>}; the
-	 * payload is stored verbatim from the client composer, so it is a freeform object.
+	 * The current user's composer draft (GET /me/drafts). {payload:<object>}: content,
+	 * composerType, privacy, spaceId, savedAt, linkUrl, pollOptions, contentWarning and
+	 * contentWarningType; no draft is an empty object.
 	 *
 	 * @return array<string,mixed>
 	 */
@@ -1883,10 +1975,11 @@ final class ResponseSchema {
 				'spaces'           => array(
 					'type'       => 'object',
 					'properties' => array(
-						'can_create'       => array( 'type' => 'boolean' ),
-						'types'            => array( 'type' => 'array' ),
-						'default_type'     => array( 'type' => 'string' ),
-						'default_category' => array( 'type' => 'integer' ),
+						'can_create'            => array( 'type' => 'boolean' ),
+						'create_blocked_reason' => array( 'type' => array( 'string', 'null' ) ),
+						'types'                 => array( 'type' => 'array' ),
+						'default_type'          => array( 'type' => 'string' ),
+						'default_category'      => array( 'type' => 'integer' ),
 					),
 				),
 				'posting'          => array(
@@ -1897,6 +1990,9 @@ final class ResponseSchema {
 						'link_preview'        => array( 'type' => 'boolean' ),
 						'emoji_picker'        => array( 'type' => 'boolean' ),
 						'media_max_mb'        => array( 'type' => 'integer' ),
+						'media_max_count'     => array( 'type' => 'integer' ),
+						'can_schedule'        => array( 'type' => 'boolean' ),
+						'can_members_only'    => array( 'type' => 'boolean' ),
 						'report_reasons'      => array(
 							'type'  => 'array',
 							'items' => array(
@@ -2041,6 +2137,12 @@ final class ResponseSchema {
 				'owner'       => array(
 					'type' => 'integer',
 				),
+				'owner_name'  => array(
+					'type' => 'string',
+				),
+				'space_name'  => array(
+					'type' => 'string',
+				),
 				'media_count' => array(
 					'type' => 'integer',
 				),
@@ -2092,6 +2194,10 @@ final class ResponseSchema {
 				),
 				'user_id'        => array(
 					'type' => 'integer',
+				),
+				'suspension'     => array(
+					'type'        => 'string',
+					'description' => 'What the appeal is about: until when the member is suspended, and why. Empty when the suspension no longer exists.',
 				),
 				'message'        => array(
 					'type' => 'string',
@@ -2357,6 +2463,9 @@ final class ResponseSchema {
 				),
 				'space_id'             => array(),
 				'space_type'           => array( 'type' => array( 'string', 'null' ) ),
+				'space_name'           => array( 'type' => 'string' ),
+				'space_slug'           => array( 'type' => 'string' ),
+				'action_line'          => array( 'type' => 'string' ),
 				'shared_post_id'       => array(),
 				'type'                 => array(
 					'type' => 'string',
@@ -2438,6 +2547,7 @@ final class ResponseSchema {
 						),
 					),
 				),
+				'reaction_counts'      => self::reaction_counts(),
 				'top_reactors'         => array(
 					'type' => array(
 						'array',
@@ -2463,6 +2573,12 @@ final class ResponseSchema {
 						'can_edit'           => array(
 							'type' => 'boolean',
 						),
+						'can_delete'         => array(
+							'type' => 'boolean',
+						),
+						'can_pin'            => array(
+							'type' => 'boolean',
+						),
 						'has_reported'       => array(
 							'type' => 'boolean',
 						),
@@ -2481,6 +2597,11 @@ final class ResponseSchema {
 				'updated_at_gmt'       => array(
 					'type'   => 'string',
 					'format' => 'date-time',
+				),
+				'card'                 => self::feed_card(),
+				'preview_comment'      => array(
+					'type'             => array( 'object', 'null' ),
+					'x-bn-conditional' => true,
 				),
 				'scheduled_at_gmt'     => array(
 					'type'   => 'string',
@@ -2617,11 +2738,14 @@ final class ResponseSchema {
 			'title'      => 'follow-suggestions',
 			'type'       => 'object',
 			'properties' => array(
-				'ids' => array(
+				'ids'       => array(
 					'type' => array(
 						'array',
 						'object',
 					),
+				),
+				'exhausted' => array(
+					'type' => 'boolean',
 				),
 			),
 		);
@@ -2804,6 +2928,7 @@ final class ResponseSchema {
 							'author'               => array(
 								'type' => 'object',
 							),
+							'reaction_counts'      => self::reaction_counts(),
 							'top_reactors'         => array(
 								'type' => 'array',
 							),
@@ -3039,20 +3164,6 @@ final class ResponseSchema {
 					'type' => array(
 						'array',
 						'object',
-					),
-				),
-				'deprecated'  => array(
-					'type'       => 'object',
-					'properties' => array(
-						'param'   => array(
-							'type' => 'string',
-						),
-						'use'     => array(
-							'type' => 'string',
-						),
-						'message' => array(
-							'type' => 'string',
-						),
 					),
 				),
 			),
@@ -3335,6 +3446,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3359,6 +3473,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3387,6 +3504,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3411,6 +3531,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3439,6 +3562,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3463,6 +3589,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3491,6 +3620,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3515,6 +3647,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3543,6 +3678,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3567,6 +3705,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3595,6 +3736,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3619,6 +3763,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3647,6 +3794,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3671,6 +3821,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3699,6 +3852,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3723,6 +3879,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3751,6 +3910,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3775,6 +3937,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3803,6 +3968,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3827,6 +3995,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3855,6 +4026,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3879,6 +4053,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3907,6 +4084,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3931,6 +4111,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -3959,6 +4142,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -3983,6 +4169,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4011,6 +4200,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4035,6 +4227,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4063,6 +4258,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4087,6 +4285,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4115,6 +4316,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4139,6 +4343,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4167,6 +4374,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4191,6 +4401,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4219,6 +4432,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4243,6 +4459,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4271,6 +4490,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4295,6 +4517,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4323,6 +4548,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4347,6 +4575,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4375,6 +4606,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4399,6 +4633,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4427,6 +4664,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4451,6 +4691,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4479,6 +4722,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4503,6 +4749,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4531,6 +4780,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4555,6 +4807,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4583,6 +4838,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4607,6 +4865,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4635,6 +4896,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4659,6 +4923,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4687,6 +4954,9 @@ final class ResponseSchema {
 								'group'       => array(
 									'type' => 'string',
 								),
+								'group_label' => array(
+									'type' => 'string',
+								),
 								'can_email'   => array(
 									'type' => 'boolean',
 								),
@@ -4711,6 +4981,9 @@ final class ResponseSchema {
 									'type' => 'string',
 								),
 								'group'       => array(
+									'type' => 'string',
+								),
+								'group_label' => array(
 									'type' => 'string',
 								),
 								'can_email'   => array(
@@ -4885,8 +5158,14 @@ final class ResponseSchema {
 							'is_required'          => array(
 								'type' => 'boolean',
 							),
+							'max_length'           => array(
+								'type' => 'integer',
+							),
 							'sort_order'           => array(
 								'type' => 'integer',
+							),
+							'show_in_header'       => array(
+								'type' => 'boolean',
 							),
 							'value'                => array(
 								'type' => 'string',
@@ -4943,6 +5222,7 @@ final class ResponseSchema {
 					),
 				),
 				'pending_email'     => array( 'type' => 'string' ),
+				'profile_url'       => array( 'type' => 'string' ),
 				'privacy'           => array(
 					'type'       => 'object',
 					'properties' => array(
@@ -5182,7 +5462,19 @@ final class ResponseSchema {
 								'type' => 'string',
 							),
 							'items'         => array(
-								'type' => 'array',
+								'type'  => 'array',
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										// Optional: the object the item opens in the app (the feed card's type + the partner's id).
+										'object_type' => array(
+											'type' => 'string',
+										),
+										'object_id'   => array(
+											'type' => 'integer',
+										),
+									),
+								),
 							),
 						),
 					),
@@ -5378,7 +5670,8 @@ final class ResponseSchema {
 			'title'      => 'posts-my-vote',
 			'type'       => 'object',
 			'properties' => array(
-				'option_id' => array(),
+				'option_id'  => array(),
+				'vote_final' => array( 'type' => 'boolean' ),
 			),
 		);
 	}
@@ -5958,6 +6251,10 @@ final class ResponseSchema {
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
+				'is_following'  => array( 'type' => 'boolean' ),
+				'is_pending'    => array( 'type' => 'boolean' ),
+				'can_follow'    => array( 'type' => 'boolean' ),
+				'can_unfollow'  => array( 'type' => 'boolean' ),
 			),
 		);
 	}
@@ -6453,8 +6750,14 @@ final class ResponseSchema {
 							'is_required'          => array(
 								'type' => 'boolean',
 							),
+							'max_length'           => array(
+								'type' => 'integer',
+							),
 							'sort_order'           => array(
 								'type' => 'integer',
+							),
+							'show_in_header'       => array(
+								'type' => 'boolean',
 							),
 							'value'                => array(
 								'type' => 'string',
@@ -6588,6 +6891,7 @@ final class ResponseSchema {
 						),
 					),
 				),
+				'profile_url'       => array( 'type' => 'string' ),
 				'account_status'    => array(
 					'type'       => 'object',
 					'properties' => array(
@@ -7082,6 +7386,353 @@ final class ResponseSchema {
 					'display_order' => array( 'type' => 'integer' ),
 					'vote_count'    => array( 'type' => 'integer' ),
 					'end_date'      => array( 'type' => array( 'string', 'null' ) ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Demo data on the site: whether it is there, the next step to run and what was made (GET /admin/demo).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_demo(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-demo',
+			'type'       => 'object',
+			'properties' => array(
+				'present'   => array( 'type' => 'boolean' ),
+				'complete'  => array( 'type' => 'boolean' ),
+				'next_step' => array( 'type' => array( 'string', 'null' ) ),
+				'counts'    => array(
+					'type'                 => 'object',
+					'additionalProperties' => array( 'type' => 'integer' ),
+				),
+				'build'     => array( 'type' => 'string' ),
+			),
+		);
+	}
+
+	/**
+	 * What BuddyNext is and offers on this site, for setup tools (GET /admin/describe).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_describe(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-describe',
+			'type'       => 'object',
+			'properties' => array(
+				'name'              => array( 'type' => 'string' ),
+				'summary'           => array( 'type' => 'string' ),
+				'version'           => array( 'type' => 'string' ),
+				'pro_active'        => array( 'type' => 'boolean' ),
+				'pro_version'       => array( 'type' => 'string' ),
+				'license'           => array( 'type' => 'string' ),
+				'does'              => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'string' ),
+				),
+				'demo_kinds'        => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'      => array( 'type' => 'string' ),
+							'label'   => array( 'type' => 'string' ),
+							'default' => array( 'type' => 'integer' ),
+							'max'     => array( 'type' => 'integer' ),
+						),
+					),
+				),
+				'settings_sections' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'    => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+							'count' => array( 'type' => 'integer' ),
+						),
+					),
+				),
+				'needs'             => array(
+					'type'  => 'array',
+					'items' => array( 'type' => 'string' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * One page of invitations and how many there are (GET /admin/invites).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_invites(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-invites',
+			'type'       => 'object',
+			'properties' => array(
+				'items' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'         => array( 'type' => 'integer' ),
+							'email'      => array( 'type' => 'string' ),
+							'status'     => array( 'type' => 'string' ),
+							'space_id'   => array( 'type' => 'integer' ),
+							'created_at' => array( 'type' => 'string' ),
+							'expires_at' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'total' => array( 'type' => 'integer' ),
+			),
+		);
+	}
+
+	/**
+	 * One batch of members as CSV text; ask again with next_cursor while has_more is true (GET /admin/members/export).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_members_export(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-members-export',
+			'type'       => 'object',
+			'properties' => array(
+				'csv'         => array( 'type' => 'string' ),
+				'has_more'    => array( 'type' => 'boolean' ),
+				'next_cursor' => array( 'type' => array( 'integer', 'null' ) ),
+			),
+		);
+	}
+
+	/**
+	 * The tabs of one menu, in order (GET /admin/navigation).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_navigation(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-navigation',
+			'type'       => 'object',
+			'properties' => array(
+				'tabs' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'slug'           => array( 'type' => 'string' ),
+							'label'          => array( 'type' => 'string' ),
+							'order'          => array( 'type' => 'integer' ),
+							'hidden'         => array( 'type' => 'boolean' ),
+							'visibility'     => array( 'type' => 'string' ),
+							'login_required' => array( 'type' => 'boolean' ),
+							'parent'         => array( 'type' => 'string' ),
+							'url'            => array( 'type' => 'string' ),
+							'custom'         => array( 'type' => 'boolean' ),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Accounts that wait for approval, with their sign-up answers (GET /admin/pending-members).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_pending_members(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-pending-members',
+			'type'       => 'object',
+			'properties' => array(
+				'items' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'         => array( 'type' => 'integer' ),
+							'name'       => array( 'type' => 'string' ),
+							'login'      => array( 'type' => 'string' ),
+							'email'      => array( 'type' => 'string' ),
+							'registered' => array( 'type' => 'string' ),
+							'answers'    => array(
+								'type'  => 'array',
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										'label' => array( 'type' => 'string' ),
+										'value' => array( 'type' => 'string' ),
+									),
+								),
+							),
+						),
+					),
+				),
+				'total' => array( 'type' => 'integer' ),
+			),
+		);
+	}
+
+	/**
+	 * One page of settings with their current values. A value and its default have the type the setting names (GET /admin/settings).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_settings(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-settings',
+			'type'       => 'object',
+			'properties' => array(
+				'settings' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'          => array( 'type' => 'string' ),
+							'label'       => array( 'type' => 'string' ),
+							'description' => array( 'type' => 'string' ),
+							'section'     => array( 'type' => 'string' ),
+							'where'       => array( 'type' => 'string' ),
+							'type'        => array( 'type' => 'string' ),
+							'value'       => array(),
+							'default'     => array(),
+							'editable'    => array( 'type' => 'boolean' ),
+							'choices'     => array(
+								'type'  => 'array',
+								'items' => array(
+									'type'       => 'object',
+									'properties' => array(
+										'value' => array( 'type' => 'string' ),
+										'label' => array( 'type' => 'string' ),
+									),
+								),
+							),
+						),
+					),
+				),
+				'total'    => array( 'type' => 'integer' ),
+				'pages'    => array( 'type' => 'integer' ),
+				'has_more' => array( 'type' => 'boolean' ),
+				'sections' => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'    => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+							'count' => array( 'type' => 'integer' ),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * The setup steps and which are done (GET /admin/setup).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function admin_setup(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'admin-setup',
+			'type'       => 'object',
+			'properties' => array(
+				'complete' => array( 'type' => 'boolean' ),
+				'steps'    => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'id'       => array( 'type' => 'string' ),
+							'label'    => array( 'type' => 'string' ),
+							'required' => array( 'type' => 'boolean' ),
+							'done'     => array( 'type' => 'boolean' ),
+							'missing'  => array( 'type' => 'string' ),
+							'where'    => array( 'type' => 'string' ),
+						),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Whether new members join this space by themselves, and the job that adds existing ones (GET /spaces/{id}/auto-join/apply).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function space_auto_join(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'space-auto-join',
+			'type'       => 'object',
+			'properties' => array(
+				'enabled' => array( 'type' => 'boolean' ),
+				'running' => array( 'type' => 'boolean' ),
+				'pending' => array( 'type' => 'integer' ),
+			),
+		);
+	}
+
+	/**
+	 * What a partner's card shows on a feed item (IntegrationActivity::enrich_item()). Absent on a plain post
+	 * and on a card the viewer may not open.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function feed_card(): array {
+		return array(
+			'type'             => 'object',
+			'x-bn-conditional' => true,
+			'properties'       => array(
+				'facts'        => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'icon' => array( 'type' => 'string' ),
+							'text' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'actions'      => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'label' => array( 'type' => 'string' ),
+							'url'   => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'title'        => array( 'type' => 'string' ),
+				'text'         => array( 'type' => 'string' ),
+				'url'          => array( 'type' => 'string' ),
+				'image'        => array( 'type' => 'string' ),
+				'object_type'  => array( 'type' => array( 'string', 'null' ) ),
+				'object_id'    => array( 'type' => array( 'integer', 'null' ) ),
+				'congratulate' => array(
+					'type'       => 'object',
+					'properties' => array(
+						'allowed' => array( 'type' => 'boolean' ),
+						'done'    => array( 'type' => 'boolean' ),
+						'prefill' => array( 'type' => 'string' ),
+					),
 				),
 			),
 		);

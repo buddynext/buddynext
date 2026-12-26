@@ -12,10 +12,10 @@ namespace BuddyNext\Feed;
 use BuddyNext\Contracts\ListenerInterface;
 
 /**
- * Keeps the Explore decks from lying about the two things that matter.
+ * Keeps the Explore decks from lying about the things that matter.
  *
  * The decks are cached per viewer with a short TTL, which is fine for a discovery
- * surface — except for two events, where waiting out a TTL is not a delay, it is a bug:
+ * surface — except for a few events, where waiting out a TTL is not a delay, it is a bug:
  *
  *   A BLOCK. Blocking somebody and then being shown their posts for the next five
  *   minutes is the block failing at the only job it has. This is a safety control, not a
@@ -23,6 +23,10 @@ use BuddyNext\Contracts\ListenerInterface;
  *
  *   A MEMBER'S OWN NEW POST. Posting and not seeing it on the landing surface reads as
  *   the post having been lost, and the member posts it again.
+ *
+ *   CONTENT THAT WAS TAKEN AWAY. A post made private, deleted or hidden, a Space made
+ *   private, a member suspended: the deck holds the text itself, so until it is busted
+ *   it still shows people what they may no longer read.
  *
  * Space creation and new members bust it too, for the same reason in a milder form: a
  * discovery surface that does not show the thing that was just created is not
@@ -45,6 +49,22 @@ class ExploreListener implements ListenerInterface {
 				'user_register',
 				// A Private account switch changes whose posts discovery may show.
 				'buddynext_user_search_visibility_changed',
+				// Content, a Space or a member that may no longer be shown (or may be shown again).
+				'buddynext_post_updated',
+				'buddynext_post_deleted',
+				'buddynext_post_auto_hidden',
+				'buddynext_post_restored',
+				'buddynext_post_approved',
+				'buddynext_post_rejected',
+				'buddynext_space_updated',
+				'buddynext_space_archived',
+				'buddynext_space_unarchived',
+				'buddynext_space_deleted',
+				'buddynext_user_suspended',
+				'buddynext_user_unsuspended',
+				'buddynext_user_shadow_banned',
+				'buddynext_user_shadow_ban_removed',
+				'deleted_user',
 			) as $hook
 		) {
 			add_action( $hook, array( $this, 'flush' ), 10, 0 );

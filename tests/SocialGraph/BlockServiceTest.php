@@ -143,4 +143,23 @@ class BlockServiceTest extends \WP_UnitTestCase {
 		$this->assertTrue( $result );
 		$this->assertCount( 1, $this->service->blocked_users( $this->alice ) );
 	}
+
+	/** Many members in one query, both directions, every member asked for is a key. */
+	public function test_block_related_map_answers_a_batch_in_one_query(): void {
+		global $wpdb;
+		$this->service->block( $this->alice, $this->bob );
+		$this->service->block( $this->carol, $this->alice );
+		$this->service->mute( $this->bob, $this->carol );
+
+		$before = $wpdb->num_queries;
+		$map    = $this->service->block_related_map( array( $this->alice, $this->bob, $this->carol, 0, $this->bob ) );
+
+		$this->assertSame( 1, $wpdb->num_queries - $before );
+		$this->assertEqualsCanonicalizing( array( $this->bob, $this->carol ), $map[ $this->alice ] );
+		$this->assertSame( array( $this->alice ), $map[ $this->bob ], 'A mute is not a block.' );
+		$this->assertSame( array( $this->alice ), $map[ $this->carol ] );
+		$this->assertCount( 3, $map );
+		$this->assertSame( array(), $this->service->block_related_map( array() ) );
+		$this->assertEqualsCanonicalizing( $map[ $this->alice ], $this->service->block_related_ids( $this->alice ) );
+	}
 }

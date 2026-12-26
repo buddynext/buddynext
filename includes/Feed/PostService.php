@@ -415,8 +415,9 @@ class PostService {
 	}
 
 	/**
-	 * Every privacy a stored post can carry: the writer values plus 'members', which only a partner card
-	 * published through IntegrationActivity::publish() can store (signed-in members only).
+	 * Every privacy a stored post can carry: the writer values plus 'members' (signed-in members only), stored
+	 * by a partner card published through IntegrationActivity::publish() and by a photo post whose upload
+	 * audience is Members.
 	 *
 	 * @since 1.3.1
 	 *
@@ -763,6 +764,16 @@ class PostService {
 			return $owned_media;
 		}
 		$data['media_ids'] = $owned_media;
+
+		// Photos and videos keep to the audience the site owner set for uploads. A space or a
+		// partner plugin decides for its own posts.
+		if ( array() !== $owned_media && $target_space_id <= 0 && ! IntegrationActivity::is_system_publish() ) {
+			// The upload box offers "Members" as a real level; normalize_privacy() reads that word as public.
+			if ( 'members' === ( $data['privacy'] ?? '' ) && empty( $data['members_only'] ) ) {
+				$privacy = 'members';
+			}
+			$privacy = \BuddyNext\Bridges\WPMediaVerseBridge::media_post_audience( $privacy, $user_id );
+		}
 
 		global $wpdb;
 
@@ -1342,8 +1353,9 @@ class PostService {
 
 		if ( false !== $cached ) {
 			// The cached copy froze the source post's title and cover at the time it was
-			// stored; read them live again, as hydrate() does.
-			return null === $cached ? null : self::with_live_source( (array) $cached );
+			// stored; read them live again, as hydrate() does. Redis hands a stored null (a
+			// missing post) back as '', so anything but an array is "no such post".
+			return is_array( $cached ) ? self::with_live_source( $cached ) : null;
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -2880,6 +2892,19 @@ class PostService {
 				$formats[] = '%s';
 			}
 		}
+
+		// The same upload rule as create(), when an edit changes the audience or adds a file.
+		$media_after = null !== $media_change ? $media_change['all'] : (array) json_decode( (string) ( $row['media_ids'] ?? '' ), true );
+		if ( array() !== $media_after && (int) ( $row['space_id'] ?? 0 ) <= 0 && ( isset( $fields['privacy'] ) || ! empty( $media_change['added'] ) ) ) {
+			$asked  = (string) ( $fields['privacy'] ?? $row['privacy'] ?? 'public' );
+			$capped = \BuddyNext\Bridges\WPMediaVerseBridge::media_post_audience( $asked, (int) ( $row['user_id'] ?? 0 ) );
+			if ( $capped !== $asked ) {
+				if ( ! isset( $fields['privacy'] ) ) {
+					$formats[] = '%s';
+				}
+				$fields['privacy'] = $capped;
+			}
+		}
 		if ( array_key_exists( 'content_warning', $data ) ) {
 			$fields['content_warning'] = ! empty( $data['content_warning'] ) ? 1 : 0;
 			$formats[]                 = '%d';
@@ -4031,6 +4056,11 @@ class PostService {
 	}
 
 	/**
+	 * Cards one whole-type audience change takes per call.
+	 */
+	public const AUDIENCE_BATCH = 500;
+
+	/**
 	 * Set the audience of every card of a type whose link_meta id matches: signed-in members only, or everyone.
 	 *
 	 * Used through IntegrationActivity::set_audience_by_meta() when a partner item's visibility level changes.
@@ -4040,8 +4070,10 @@ class PostService {
 	 *
 	 * @since 1.3.1
 	 *
+	 * An empty $meta_key takes every card of the type, AUDIENCE_BATCH at a time: call again until fewer come back.
+	 *
 	 * @param string $type     Post type marker (e.g. 'event').
-	 * @param string $meta_key link_meta field name (e.g. 'event_id').
+	 * @param string $meta_key link_meta field name (e.g. 'event_id'), or '' for the whole type.
 	 * @param int    $value    Value to match.
 	 * @param bool   $members  True for signed-in members only, false for everyone.
 	 * @return int Cards changed.
@@ -4052,13 +4084,19 @@ class PostService {
 		$match = 'type = %s AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
 			   AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, %s ) ) AS UNSIGNED ) = %d';
 		$args  = array( $type, '$.' . $meta_key, $value );
+		$limit = '';
+		if ( '' === $meta_key ) {
+			$match = 'type = %s';
+			$args  = array( $type );
+			$limit = ' LIMIT ' . self::AUDIENCE_BATCH;
+		}
 		// Fixed SQL fragments, chosen by the flag; no caller input reaches them.
 		$from_privacy = $members ? "privacy IN ( 'public', 'space_members' )" : "privacy = 'members'";
 		$to_privacy   = $members ? "'members'" : "IF( COALESCE( space_id, 0 ) > 0, 'space_members', 'public' )";
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $match is a fixed fragment that carries its own placeholders.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND {$from_privacy}",
+				"SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE {$match} AND {$from_privacy}{$limit}",
 				...$args
 			),
 			ARRAY_A
@@ -4088,6 +4126,7 @@ class PostService {
 			do_action( 'buddynext_space_posts_changed', $sid );
 		}
 
+		ExploreService::flush_decks();
 		return is_int( $changed ) ? $changed : 0;
 	}
 
@@ -4158,7 +4197,80 @@ class PostService {
 			do_action( 'buddynext_space_posts_changed', $sid );
 		}
 
+		ExploreService::flush_decks();
 		return is_int( $moved ) ? $moved : 0;
+	}
+
+	/**
+	 * Cards about a WordPress post, and the link_meta field that holds its id.
+	 */
+	private const POST_CARD_KEYS = array(
+		'article' => 'source_post_id',
+		'job'     => 'job_id',
+		'listing' => 'listing_id',
+	);
+
+	/**
+	 * Give a member's article, job and listing cards to the post's current author.
+	 *
+	 * WordPress can hand a deleted member's posts to someone else, and does it with a direct query that
+	 * fires no save hook. The card then still belonged to the old author and was removed with them. A card
+	 * whose post is still theirs, or whose new author no longer exists, stays.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id The previous author.
+	 * @return int Cards moved.
+	 */
+	public function follow_source_authors( int $user_id ): int {
+		global $wpdb;
+
+		$total   = 0;
+		$authors = array();
+		$spaces  = array();
+		foreach ( self::POST_CARD_KEYS as $type => $key ) {
+			do {
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$rows  = (array) $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT c.id, c.space_id, p.post_author
+						   FROM {$wpdb->prefix}bn_posts c
+						   JOIN {$wpdb->posts} p ON p.ID = CAST( JSON_UNQUOTE( JSON_EXTRACT( c.link_meta, %s ) ) AS UNSIGNED )
+						   JOIN {$wpdb->users} u ON u.ID = p.post_author
+						  WHERE c.user_id = %d AND c.type = %s AND c.link_meta IS NOT NULL AND JSON_VALID( c.link_meta )
+						    AND p.post_author <> %d
+						  LIMIT 500",
+						'$.' . $key,
+						$user_id,
+						$type,
+						$user_id
+					),
+					ARRAY_A
+				);
+				$moved = 0;
+				foreach ( $rows as $row ) {
+					$moved += (int) $wpdb->update( $wpdb->prefix . 'bn_posts', array( 'user_id' => (int) $row['post_author'] ), array( 'id' => (int) $row['id'] ), array( '%d' ), array( '%d' ) );
+					wp_cache_delete( 'post_' . (int) $row['id'], self::CACHE_GROUP );
+					$authors[ (int) $row['post_author'] ] = true;
+					$spaces[ (int) $row['space_id'] ]     = true;
+				}
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$total += $moved;
+			} while ( $moved > 0 && 500 === count( $rows ) ); // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found -- one page of rows.
+		}
+
+		foreach ( array_keys( $authors ) as $author ) {
+			buddynext_service( 'feed_cache' )->invalidate_writer( $author );
+			// Re-indexes that member's posts for search, so a moved card is found under its new author.
+			/** Documented in ProfileController. */
+			do_action( 'buddynext_user_search_visibility_changed', $author );
+		}
+		foreach ( array_filter( array_keys( $spaces ) ) as $space_id ) {
+			/** Documented in create(). */
+			do_action( 'buddynext_space_posts_changed', $space_id );
+		}
+
+		return $total;
 	}
 
 	/**
@@ -4296,6 +4408,7 @@ class PostService {
 			do_action( 'buddynext_space_posts_changed', $space_id );
 		}
 
+		ExploreService::flush_decks();
 		return is_int( $moved ) ? $moved : 0;
 	}
 
@@ -4590,21 +4703,44 @@ class PostService {
 	}
 
 	/**
-	 * Pin a post to the author's own profile.
+	 * Whether a member may take part in a post: react, share, save, vote.
 	 *
-	 * Profile-only: spaces surface important content through Announcements, not
-	 * pins, so a post that lives in a space cannot be pinned.
+	 * The one rule for the offer: the website card and the feed's viewer_state.can_interact
+	 * both ask here. They hold "React, share, bookmark and vote" (a suspended member does
+	 * not), are not banned from the post's Space, and the post is published. Each feature's own
+	 * switch and the commenting rule (CommentService::viewer_can_comment()) are separate.
 	 *
-	 * @param int $post_id Post to pin.
-	 * @param int $user_id Requesting user (must be the post owner).
-	 * @return true|WP_Error
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $post   Post row (`status`, `space_id`).
+	 * @param int                 $viewer Member (0 = guest).
+	 * @return bool
 	 */
-	public function pin( int $post_id, int $user_id ): bool|WP_Error {
-		$post = $this->get( $post_id );
-		if ( null === $post ) {
-			return new WP_Error( 'post_not_found', __( 'Post not found.', 'buddynext' ), array( 'status' => 404 ) );
+	public static function viewer_can_interact( array $post, int $viewer ): bool {
+		if ( $viewer <= 0 || empty( self::STATUSES[ (string) ( $post['status'] ?? 'published' ) ]['readable'] ) ) {
+			return false;
 		}
+		$space_id = (int) ( $post['space_id'] ?? 0 );
+		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+			return false;
+		}
+		return buddynext_can( $viewer, 'buddynext-feed/interact' );
+	}
 
+	/**
+	 * Why a member may not pin this post, or null when they may.
+	 *
+	 * The one rule for "may this member pin this post": pin() refuses with it and
+	 * the feed's viewer_state.can_pin reports it, so the control and the route can
+	 * never disagree. Reads only the post row, so it costs nothing per feed card.
+	 * The per-member pin limit is NOT part of it: that is a count, answered by
+	 * pin() with an actionable pin_limit_reached error.
+	 *
+	 * @param array<string,mixed> $post    Hydrated post (user_id, space_id, status).
+	 * @param int                 $user_id Member asking.
+	 * @return WP_Error|null
+	 */
+	public static function pin_refusal( array $post, int $user_id ): ?WP_Error {
 		// Pinning is PROFILE-ONLY. Space posts are featured through Announcements
 		// (admin-controlled, expiring, dismissible), so a post in a space can never
 		// be pinned — refuse it explicitly rather than silently no-op.
@@ -4620,7 +4756,7 @@ class PostService {
 		// or moderator pins another member's post. assert_owner() is deliberately
 		// NOT used: its admin escape hatch would rearrange how a member presents
 		// themselves on their own profile.
-		if ( (int) $post['user_id'] !== $user_id ) {
+		if ( $user_id <= 0 || (int) ( $post['user_id'] ?? 0 ) !== $user_id ) {
 			return new WP_Error( 'not_post_owner', __( 'You are not the owner of this post.', 'buddynext' ) );
 		}
 
@@ -4628,6 +4764,30 @@ class PostService {
 		// or one hidden by reports is not on the profile to be featured.
 		if ( 'published' !== (string) ( $post['status'] ?? '' ) ) {
 			return new WP_Error( 'pin_not_published', __( 'Only a published post can be pinned.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
+		return null;
+	}
+
+	/**
+	 * Pin a post to the author's own profile.
+	 *
+	 * Profile-only: spaces surface important content through Announcements, not
+	 * pins, so a post that lives in a space cannot be pinned.
+	 *
+	 * @param int $post_id Post to pin.
+	 * @param int $user_id Requesting user (must be the post owner).
+	 * @return true|WP_Error
+	 */
+	public function pin( int $post_id, int $user_id ): bool|WP_Error {
+		$post = $this->get( $post_id );
+		if ( null === $post ) {
+			return new WP_Error( 'post_not_found', __( 'Post not found.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+
+		$refusal = self::pin_refusal( $post, $user_id );
+		if ( null !== $refusal ) {
+			return $refusal;
 		}
 
 		global $wpdb;
@@ -5524,7 +5684,7 @@ class PostService {
 			$where[]  = '( p.content LIKE %s OR p.user_id IN ( SELECT ID FROM ' . $wpdb->users . ' WHERE user_login LIKE %s OR display_name LIKE %s ) )';
 			$params[] = $like;
 			$params[] = $like;
-			$params[] = $like;
+			$params[] = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%'; // WordPress stores a name's & as &amp;.
 		}
 
 		$where_sql = implode( ' AND ', $where );
@@ -6097,14 +6257,20 @@ class PostService {
 		// feed spanning several spaces costs one cached lookup each (never one per
 		// post) AND never serves a stale type after an open→private change, which a
 		// process-lifetime static memo would.
+		// The space's name and slug ride the same cached read, so a client can head a
+		// card "Alice ▸ Design Guild" and link the space without a lookup per card
+		// (the feed pages prime every space on the page in one query first).
+		$space = null;
+		if ( $post['space_id'] && function_exists( 'buddynext_service' ) ) {
+			$space = buddynext_service( 'spaces' )->get( (int) $post['space_id'] );
+		}
 		if ( isset( $row['space_type'] ) ) {
 			$post['space_type'] = (string) $row['space_type'];
-		} elseif ( $post['space_id'] && function_exists( 'buddynext_service' ) ) {
-			$space              = buddynext_service( 'spaces' )->get( (int) $post['space_id'] );
-			$post['space_type'] = is_array( $space ) ? (string) ( $space['type'] ?? '' ) : '';
 		} else {
-			$post['space_type'] = '';
+			$post['space_type'] = is_array( $space ) ? (string) ( $space['type'] ?? '' ) : '';
 		}
+		$post['space_name'] = is_array( $space ) ? \BuddyNext\Profile\FieldType::plain_text( (string) ( $space['name'] ?? '' ) ) : '';
+		$post['space_slug'] = is_array( $space ) ? (string) ( $space['slug'] ?? '' ) : '';
 
 		if ( 'poll' === ( $row['type'] ?? '' ) ) {
 			$post['poll_options'] = $this->fetch_poll_options( (int) $row['id'] );

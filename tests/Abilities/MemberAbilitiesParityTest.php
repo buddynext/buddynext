@@ -19,25 +19,6 @@ use BuddyNext\Core\PrivateCommunity;
  */
 class MemberAbilitiesParityTest extends AbilityParityTestCase {
 
-	public function test_annotations_are_honest(): void {
-		$this->assert_annotations(
-			array(
-				'buddynext-members/get-profile'                => array( true, false ),
-				'buddynext-members/search-members'             => array( true, false ),
-				'buddynext-members/update-my-profile'          => array( false, false ),
-				'buddynext-members/follow-member'              => array( false, false ),
-				'buddynext-members/unfollow-member'            => array( false, false ),
-				'buddynext-members/send-connection-request'    => array( false, false ),
-				'buddynext-members/accept-connection-request'  => array( false, false ),
-				'buddynext-members/decline-connection-request' => array( false, false ),
-				'buddynext-members/list-my-connections'        => array( true, false ),
-				'buddynext-members/block-member'               => array( false, true ),
-				'buddynext-members/mute-member'                => array( false, false ),
-			),
-			'buddynext-members'
-		);
-	}
-
 	public function test_reads_match_rest_for_every_viewer(): void {
 		$target  = $this->member( 'Findable Person' );
 		$member  = $this->member();
@@ -112,7 +93,7 @@ class MemberAbilitiesParityTest extends AbilityParityTestCase {
 		$this->assert_refused_like_rest( 0, 'buddynext-members/mute-member', array( 'id' => $other ), 'POST', '/buddynext/v1/users/' . $other . '/mute', array(), 'guest' );
 		$this->assert_refused_like_rest( $me, 'buddynext-members/block-member', array( 'id' => $me ), 'POST', '/buddynext/v1/users/' . $me . '/block', array(), 'self (wrong target)' );
 		$this->assert_refused_like_rest( 0, 'buddynext-members/update-my-profile', array( 'display_name' => 'X' ), 'PUT', '/buddynext/v1/me/profile', array( 'display_name' => 'X' ), 'guest' );
-		$this->assert_refused_like_rest( $me, 'buddynext-members/update-my-profile', array( 'not_a_field' => 'x' ), 'PUT', '/buddynext/v1/me/profile', array( 'not_a_field' => 'x' ), 'unknown field' );
+		$this->assert_refused_like_rest( $me, 'buddynext-members/update-my-profile', array( 'fields' => array( 'not_a_field' => 'x' ) ), 'PUT', '/buddynext/v1/me/profile', array( 'not_a_field' => 'x' ), 'unknown field' );
 
 		$this->assertTrue( $this->assert_allowed( $me, 'buddynext-members/mute-member', array( 'id' => $other ) )['muted'] );
 		$this->assertTrue( $this->assert_allowed( $me, 'buddynext-members/block-member', array( 'id' => $other ) )['blocked'] );

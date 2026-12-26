@@ -81,6 +81,7 @@ test.beforeAll(async () => {
         foreach ( get_posts( array( 'post_type' => 'product', 'title' => '${PRODUCT_TITLE}', 'post_status' => 'any', 'fields' => 'ids', 'numberposts' => -1 ) ) as $stale_id ) {
             wp_delete_post( $stale_id, true );
         }
+        wp_cache_flush(); // Rows removed behind the service: a persistent cache still holds them.
 
         $tiers   = new \\BuddyNextPro\\Membership\\MembershipTierService();
         $tier_id = $tiers->create_tier(
@@ -182,7 +183,7 @@ test("J-975 admin sees the granted plan, its WooCommerce source, and the sale on
     );
     expect(active.map((row) => row.source), 'the granted subscription row and its source').toEqual(['woocommerce']);
     const invoice = await php(
-        `global $wpdb; echo (string) $wpdb->get_var( $wpdb->prepare( "SELECT CONCAT_WS('|', gateway, status, total) FROM {$wpdb->prefix}bn_invoices WHERE user_id = %d AND plan_id = %d ORDER BY id DESC LIMIT 1", ${fx.memberId}, ${fx.tierId} ) );`
+        `global $wpdb; echo (string) $wpdb->get_var( $wpdb->prepare( "SELECT CONCAT_WS('|', gateway, status, ROUND( total, 2 )) FROM {$wpdb->prefix}bn_invoices WHERE user_id = %d AND plan_id = %d ORDER BY id DESC LIMIT 1", ${fx.memberId}, ${fx.tierId} ) );`
     );
     expect(invoice, 'the recorded invoice row (gateway|status|total)').toBe('woocommerce|paid|9.99');
 });

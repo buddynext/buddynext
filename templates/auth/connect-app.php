@@ -21,6 +21,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
+use BuddyNext\App\AppConfigController;
 use BuddyNext\App\AppConnectService;
 
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only render params; the one-time bridge token (minted below) gates the actual mint.
@@ -33,21 +34,37 @@ $bn_state    = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( (strin
 $bn_scheme_ok = AppConnectService::allowed_scheme( $bn_scheme );
 $bn_user      = wp_get_current_user();
 $bn_app_label = '' !== $bn_app_name ? $bn_app_name : __( 'the app', 'buddynext' );
+
+// A screen that cannot connect shows why and no Connect button: a bad link, or the app turned
+// off for this site (the same refusal /app/config and every credential door give).
+$bn_refusal = null;
+if ( ! $bn_scheme_ok ) {
+	$bn_refusal = array(
+		'code'    => 'invalid_scheme',
+		'title'   => __( 'This connection link is not valid', 'buddynext' ),
+		'message' => __( 'The link that opened this page did not come from an app this site recognises. Go back to the app and try connecting again.', 'buddynext' ),
+	);
+} elseif ( ! AppConfigController::app_enabled() ) {
+	$bn_reason  = AppConfigController::disabled_reason();
+	$bn_refusal = array(
+		'code'    => $bn_reason['code'],
+		'title'   => $bn_reason['message'],
+		'message' => __( 'You can keep using the community here on the website.', 'buddynext' ),
+	);
+}
 ?>
 
 <div class="bn-auth-page">
 	<div class="bn-auth-shell" data-panel="<?php echo (bool) get_option( 'buddynext_auth_panel_show', true ) ? 'on' : 'off'; ?>">
 	<?php buddynext_get_template( 'auth/parts/auth-aside.php', array() ); ?>
 
-	<?php if ( ! $bn_scheme_ok ) : ?>
-		<div class="bn-auth-card" data-variant="login">
+	<?php if ( null !== $bn_refusal ) : ?>
+		<div class="bn-auth-card" data-variant="login" data-refusal="<?php echo esc_attr( $bn_refusal['code'] ); ?>">
 			<div class="bn-auth-body">
 				<section class="bn-auth-panel" data-active>
 					<?php buddynext_get_template( 'auth/parts/auth-form-logo.php', array() ); ?>
-					<h1 class="bn-auth-title"><?php esc_html_e( 'This connection link is not valid', 'buddynext' ); ?></h1>
-					<p class="bn-auth-sub">
-						<?php esc_html_e( 'The link that opened this page did not come from an app this site recognises. Go back to the app and try connecting again.', 'buddynext' ); ?>
-					</p>
+					<h1 class="bn-auth-title"><?php echo esc_html( $bn_refusal['title'] ); ?></h1>
+					<p class="bn-auth-sub"><?php echo esc_html( $bn_refusal['message'] ); ?></p>
 					<a class="bn-btn" data-variant="primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 						<?php esc_html_e( 'Back to the site', 'buddynext' ); ?>
 					</a>

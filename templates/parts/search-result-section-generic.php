@@ -42,7 +42,15 @@ if ( empty( $bn_items ) || '' === $bn_type ) {
 }
 
 $bn_section_id = 'bn-search-section-' . $bn_type;
-$bn_item_badge = ucfirst( str_replace( array( '-', '_' ), ' ', $bn_type ) );
+// One result's own name; a type another plugin registers shows the label it gave its section.
+$bn_item_badges = array(
+	'discussion' => __( 'Discussion', 'buddynext' ),
+	'job'        => __( 'Job', 'buddynext' ),
+	'listing'    => __( 'Listing', 'buddynext' ),
+	'event'      => __( 'Event', 'buddynext' ),
+	'course'     => __( 'Course', 'buddynext' ),
+);
+$bn_item_badge  = $bn_item_badges[ $bn_type ] ?? $bn_label;
 ?>
 <section class="bn-search-section bn-search-section--<?php echo esc_attr( $bn_type ); ?>" aria-labelledby="<?php echo esc_attr( $bn_section_id ); ?>">
 	<header class="bn-search-section__header">

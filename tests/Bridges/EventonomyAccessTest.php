@@ -40,6 +40,14 @@ class EventonomyAccessTest extends \WP_UnitTestCase {
 		$this->access->init();
 	}
 
+	public function test_events_of_people_blocked_either_way_are_left_out_for_that_member_only(): void {
+		( new \BuddyNext\SocialGraph\BlockService() )->block( $this->member, $this->outsider );
+
+		$this->assertSame( array( 7, $this->outsider ), apply_filters( 'evnm_hidden_author_ids', array( 7 ), $this->member ), 'With whom they hid in Eventonomy.' );
+		$this->assertSame( array( $this->member ), apply_filters( 'evnm_hidden_author_ids', array(), $this->outsider ), 'The blocked person does not see theirs either.' );
+		$this->assertSame( array(), apply_filters( 'evnm_hidden_author_ids', array(), $this->owner ), 'Nobody else is affected.' );
+	}
+
 	private function space( string $type, string $ability = '' ): int {
 		global $wpdb;
 		$id = (int) ( new SpaceService() )->create(
@@ -416,5 +424,17 @@ class EventonomyAccessTest extends \WP_UnitTestCase {
 		$this->assertWPError( $result );
 		$this->assertStringContainsString( 'suspended', $result->get_error_message() );
 		$this->assertSame( \BuddyNext\Core\PageRouter::account_status_url(), $result->get_error_data()['appeal_url'] ?? '', 'The refusal carries the appeal link (card 10552473233).' );
+	}
+
+	public function test_a_host_name_opens_the_members_profile_unless_the_viewer_may_not_see_it(): void {
+		wp_set_current_user( $this->outsider );
+		$url = \BuddyNext\Core\PageRouter::profile_url( $this->owner );
+
+		$this->assertSame( $url, apply_filters( 'evnm_member_profile_url', '', $this->owner ) );
+		$this->assertSame( 'https://example.org/me', apply_filters( 'evnm_member_profile_url', 'https://example.org/me', $this->owner ), 'A URL already given is kept.' );
+		$this->assertSame( '', apply_filters( 'evnm_member_profile_url', '', 0 ), 'No member, no link.' );
+
+		buddynext_service( 'blocks' )->block( $this->owner, $this->outsider );
+		$this->assertSame( '', apply_filters( 'evnm_member_profile_url', '', $this->owner ), 'A profile the viewer cannot open is not linked.' );
 	}
 }

@@ -99,6 +99,27 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	}
 
 	/**
+	 * The settings tabs this class owns: slug => label.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function tab_labels(): array {
+		return array(
+			'general'       => __( 'General', 'buddynext' ),
+			'features'      => __( 'Features', 'buddynext' ),
+			'registration'  => __( 'Registration & Login', 'buddynext' ),
+			'social'        => __( 'Social', 'buddynext' ),
+			'spaces'        => __( 'Space settings', 'buddynext' ),
+			'notifications' => __( 'Notifications', 'buddynext' ),
+			'email'         => __( 'Email', 'buddynext' ),
+			'moderation'    => __( 'Controls', 'buddynext' ),
+			'integrations'  => __( 'Add-ons', 'buddynext' ),
+			'privacy'       => __( 'Privacy & Data', 'buddynext' ),
+			'webhooks'      => __( 'Webhooks', 'buddynext' ),
+		);
+	}
+
+	/**
 	 * Hook the admin menu and settings registration into WordPress.
 	 *
 	 * @return void
@@ -135,19 +156,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// the canonical wording; AdminHub's central placement map owns which
 		// section each tab lands in and its order, so this class stays agnostic
 		// of the final information architecture.
-		$tabs = array(
-			'general'       => __( 'General', 'buddynext' ),
-			'features'      => __( 'Features', 'buddynext' ),
-			'registration'  => __( 'Registration & Login', 'buddynext' ),
-			'social'        => __( 'Social', 'buddynext' ),
-			'spaces'        => __( 'Space settings', 'buddynext' ),
-			'notifications' => __( 'Notifications', 'buddynext' ),
-			'email'         => __( 'Email', 'buddynext' ),
-			'moderation'    => __( 'Controls', 'buddynext' ),
-			'integrations'  => __( 'Add-ons', 'buddynext' ),
-			'privacy'       => __( 'Privacy & Data', 'buddynext' ),
-			'webhooks'      => __( 'Webhooks', 'buddynext' ),
-		);
+		$tabs = self::tab_labels();
 		foreach ( $tabs as $slug => $label ) {
 			AdminHub::register_tab(
 				'settings',
@@ -554,7 +563,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		<div class="bn-card bn-recommended-card">
 			<h2 class="bn-recommended-card__title"><?php esc_html_e( 'Recommended for new communities', 'buddynext' ); ?></h2>
 			<p class="bn-recommended-card__text">
-				<?php esc_html_e( 'Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, bookmarks, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards.', 'buddynext' ); ?>
+				<?php esc_html_e( 'Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards.', 'buddynext' ); ?>
 			</p>
 			<p class="bn-recommended-card__actions">
 				<a class="bn-btn" data-variant="primary" href="<?php echo esc_url( $apply_url ); ?>"><?php esc_html_e( 'Apply recommended settings', 'buddynext' ); ?></a>
@@ -581,7 +590,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// Comparison rows: label + whether the Free plan already includes it.
 		// Pro includes every row. Sourced from docs/specs/features/FREE-VS-PRO.md.
 		$rows = array(
-			array( __( 'Activity feed: posts, polls, reactions, comments, shares, bookmarks', 'buddynext' ), true ),
+			array( __( 'Activity feed: posts, polls, reactions, comments, shares, saved posts', 'buddynext' ), true ),
 			array( __( 'Spaces, member directory, profiles, full-text search', 'buddynext' ), true ),
 			array( __( '1:1 direct messages (via MediaVerse)', 'buddynext' ), true ),
 			array( __( 'In-app bell + transactional email notifications', 'buddynext' ), true ),
@@ -1396,7 +1405,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		?>
 		<div class="bn-field">
 			<span class="bn-tl-title"><?php esc_html_e( 'Who can create spaces', 'buddynext' ); ?></span>
-			<span class="bn-tl-desc"><?php esc_html_e( 'Set under Members > Roles & Capabilities.', 'buddynext' ); ?></span>
+			<span class="bn-tl-desc"><?php esc_html_e( 'Set under People > Roles & Capabilities.', 'buddynext' ); ?></span>
 			<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( AdminHub::tab_url( 'settings', 'roles' ) ); ?>"><?php esc_html_e( 'Change in Roles & Capabilities', 'buddynext' ); ?></a>
 		</div>
 		<?php
@@ -2126,13 +2135,15 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						array(
 							'key'        => 'buddynext_terms_page_id',
 							'resettable' => false,
-							'type'       => 'select',
+							'type'       => 'number',
 							'label'      => __( 'Terms of Service page', 'buddynext' ),
 							'sanitize'   => 'absint',
-							'hint'       => __( 'Linked from the sign-up consent line.', 'buddynext' ),
+							'hint'       => __( 'Linked from the sign-up consent line. The ID of the page; 0 for none.', 'buddynext' ),
 						)
 					),
-				)
+				),
+				null,
+				static fn( array $changes ): ?\WP_Error => ! $changes['buddynext_terms_page_id'] || 'page' === get_post_type( $changes['buddynext_terms_page_id'] ) ? null : new \WP_Error( 'buddynext_bad_setting', __( 'There is no page with that ID for the Terms of Service.', 'buddynext' ) )
 			),
 			new Section(
 				'registration',
@@ -2503,7 +2514,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					? ( $is_textarea ? sanitize_textarea_field( (string) $p[ $field ] ) : sanitize_text_field( (string) $p[ $field ] ) )
 					: '';
 
-				if ( ! empty( $descriptor['secret'] ) ) {
+				if ( \BuddyNext\Auth\SocialLogin::is_secret_credential( $descriptor ) ) {
 					// Write-only: the field renders empty, so a blank submit means
 					// "leave it alone" — not "wipe my credentials".
 					$stored = isset( $existing[ $id ][ $field ] ) ? (string) $existing[ $id ][ $field ] : '';
@@ -3041,8 +3052,8 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			$bn_reg_hint .= ' ' . sprintf(
 				/* translators: %s: number of members. */
 				_n(
-					'%s member is waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide.',
-					'%s members are waiting for approval. Changing the mode does not approve them: they stay in Members > Pending and cannot sign in until you decide.',
+					'%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide.',
+					'%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide.',
 					$bn_waiting,
 					'buddynext'
 				),
@@ -3395,6 +3406,19 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			<?php esc_html_e( 'Let people sign in with an account they already have. For each network you want, create a free "developer app" on their site, paste the two keys it gives you (a Client ID and a Client Secret), and copy the redirect link below back into their app. Once enabled, a button appears on your Login and Sign-up screens. No coding required.', 'buddynext' ); ?>
 		</p>
 		<?php
+		// App Store Guideline 4.8: an iOS app that offers another network's sign-in must offer Sign in with Apple too.
+		$bn_ready_ids = wp_list_pluck( \BuddyNext\Auth\SocialLogin::ready_providers(), 'id' );
+		if ( array() !== array_diff( $bn_ready_ids, array( 'apple' ) ) && ! in_array( 'apple', $bn_ready_ids, true ) ) :
+			?>
+			<div class="bn-notice bn-notice-warning" role="status">
+				<p>
+					<?php esc_html_e( 'Apple requires Sign in with Apple in an iPhone app that offers other social sign-in buttons (App Store rule 4.8). Apple is not set up yet, so set it up before the mobile app goes to members.', 'buddynext' ); ?>
+					<a href="#bn-social-apple"><?php esc_html_e( 'Set up Apple', 'buddynext' ); ?></a>
+				</p>
+			</div>
+			<?php
+		endif;
+
 		foreach ( \BuddyNext\Auth\SocialLogin::get_providers() as $pid => $def ) {
 			$cfg     = isset( $social[ $pid ] ) && is_array( $social[ $pid ] ) ? $social[ $pid ] : array();
 			$enabled = ! empty( $cfg['enabled'] );
@@ -3443,7 +3467,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 				$status_text  = __( 'Not set up', 'buddynext' );
 			}
 			?>
-			<div class="bn-social-card">
+			<div class="bn-social-card" id="<?php echo esc_attr( 'bn-social-' . sanitize_key( $pid ) ); ?>">
 				<div class="bn-social-card__head">
 					<span class="bn-social-card__icon"><?php echo \BuddyNext\Core\IconService::render( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitized via wp_kses(). ?></span>
 					<span class="bn-social-card__name"><?php echo esc_html( $label ); ?></span>
@@ -3476,7 +3500,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						$cred_name   = 'buddynext_social_login[' . $pid . '][' . $cred_key . ']';
 						$cred_label  = (string) ( $descriptor['label'] ?? ucfirst( str_replace( '_', ' ', (string) $cred_key ) ) );
 						$cred_type   = (string) ( $descriptor['type'] ?? 'text' );
-						$cred_secret = ! empty( $descriptor['secret'] ) || 'password' === $cred_type;
+						$cred_secret = \BuddyNext\Auth\SocialLogin::is_secret_credential( $descriptor );
 						$cred_stored = (string) ( $cfg[ $cred_key ] ?? '' );
 
 						// WRITE-ONLY secrets. The stored value is never echoed back into
@@ -4100,7 +4124,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 								}
 								?>
 							</td>
-							<td data-colname="<?php esc_attr_e( 'Created', 'buddynext' ); ?>"><?php echo esc_html( (string) ( $hook['created_at'] ?? '' ) ); ?></td>
+							<td data-colname="<?php esc_attr_e( 'Created', 'buddynext' ); ?>"><?php echo esc_html( \BuddyNext\Core\Dates::relative( (string) ( $hook['created_at'] ?? '' ) ) ); ?></td>
 							<td data-colname="<?php esc_attr_e( 'Actions', 'buddynext' ); ?>">
 								<div class="bn-row-actions">
 									<?php if ( empty( $hook['is_active'] ) ) : ?>

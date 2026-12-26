@@ -66,7 +66,7 @@ $bn_members_cta    = $bn_members_locked ? (array) ( $bn_post['members_only_cta']
 // The text as displayed: a locked post carries its teaser, an earlier-version row is converted (buddynext_member_text()).
 $post_content = $bn_members_locked ? (string) ( $bn_post['content'] ?? '' ) : buddynext_member_text( 'post', (int) ( $bn_post['id'] ?? 0 ), (string) ( $bn_post['content'] ?? '' ) );
 $post_privacy = $bn_post['privacy'] ?? 'public';
-$post_privacy = in_array( $post_privacy, PostService::valid_privacy_values(), true )
+$post_privacy = in_array( $post_privacy, PostService::stored_privacy_values(), true )
 	? $post_privacy
 	: 'public';
 $is_pinned    = ! empty( $bn_post['is_pinned'] );
@@ -265,25 +265,14 @@ $can_delete = $is_own_post || ( $current_user_id > 0 && buddynext_can( $current_
 // such a post also appears in the member's own profile feed — so it must be
 // excluded here too, or the control renders where it can only 403. No admin/
 // moderator pinning of a member's post either — that is the member's own
-// curation. Mirrors the server gate in PostService::pin().
-$can_pin = $is_own_post && 'profile' === $context && 0 === $bn_space_id;
+// curation. The rule itself is PostService::pin_refusal(), the route's own gate.
+$can_pin = 'profile' === $context && null === \BuddyNext\Feed\PostService::pin_refusal( $bn_post, $current_user_id );
 
-// A suspended member keeps read access but loses every write affordance (owner
-// decision 3, card 10264293681). Resolve that write gate ONCE here, through the
-// same buddynext_can() seam the REST engagement routes enforce on, and AND it
-// into every interaction control below — so a held member sees no button that
-// would 403 on click, from one source of truth rather than a per-control
-// suspension check the next new control would forget to add. Normal members hold
-// buddynext-feed/interact (member cap), so nothing changes for them.
-$bn_can_interact = ( $current_user_id > 0
-	&& ( ! function_exists( 'buddynext_can' ) || buddynext_can( $current_user_id, 'buddynext-feed/interact' ) ) );
-
-// A member banned from this post's space can still read an open space but not
-// take part (the REST engagement gate refuses it), so no write control renders.
-// Report stays: a banned member can still flag harmful content.
-$bn_space_banned = $current_user_id > 0 && $bn_space_id > 0 && function_exists( 'buddynext_service' )
-	&& buddynext_service( 'permissions' )->is_space_banned( $current_user_id, $bn_space_id );
-$bn_can_interact = $bn_can_interact && ! $bn_space_banned;
+// Whether the viewer may react, share, save and vote here: one rule with the REST
+// feed's viewer_state.can_interact. A suspended member, or one banned from this
+// post's space, still reads but sees no write control. Report stays: a banned
+// member can still flag harmful content.
+$bn_can_interact = \BuddyNext\Feed\PostService::viewer_can_interact( (array) $bn_post, $current_user_id );
 
 // Commenting and reporting each have their own ability on Roles & Capabilities
 // (and their own server gate), so each control follows its own: an owner who
@@ -402,6 +391,7 @@ $has_reported = $can_report
 // ── Privacy label ──────────────────────────────────────────────────────────────
 $privacy_labels = array(
 	'public'        => __( 'Public', 'buddynext' ),
+	'members'       => __( 'Members', 'buddynext' ),
 	'followers'     => __( 'Followers only', 'buddynext' ),
 	'connections'   => __( 'Connections only', 'buddynext' ),
 	'space_members' => __( 'Space members', 'buddynext' ),
@@ -409,6 +399,7 @@ $privacy_labels = array(
 );
 $privacy_icons  = array(
 	'public'        => buddynext_get_icon( 'globe' ),
+	'members'       => buddynext_get_icon( 'users' ),
 	'followers'     => buddynext_get_icon( 'user' ),
 	'connections'   => buddynext_get_icon( 'users' ),
 	'space_members' => buddynext_get_icon( 'lock' ),
@@ -441,8 +432,8 @@ $bn_privacy_is_open = 'space_members' === $post_privacy && 'open' === $bn_space_
 $privacy_label      = ( 'public' !== $post_privacy && ! $bn_privacy_is_open && isset( $privacy_labels[ $post_privacy ] ) )
 	? esc_html( $privacy_labels[ $post_privacy ] )
 	: '';
-// $post_privacy is validated to one of the five keys above, and $privacy_icons
-// carries all five, so the offset always exists here — no null-coalesce needed.
+// $post_privacy is validated to one of the keys above, and $privacy_icons
+// carries all of them, so the offset always exists here — no null-coalesce needed.
 $privacy_icon = '' !== $privacy_label ? $privacy_icons[ $post_privacy ] : '';
 
 /*

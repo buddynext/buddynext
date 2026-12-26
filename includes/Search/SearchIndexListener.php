@@ -13,6 +13,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Search;
 
+use BuddyNext\Feed\BlogPostListener;
+
 use BuddyNext\Contracts\ListenerInterface;
 use BuddyNext\Spaces\SpaceFieldRegistry;
 
@@ -84,6 +86,26 @@ class SearchIndexListener implements ListenerInterface {
 		// existing content back into the index, in the background.
 		add_action( 'buddynext_integration_search_enabled', array( $this, 'schedule_integration_reindex' ), 10, 1 );
 		add_action( self::INTEGRATION_REINDEX_HOOK, array( $this, 'handle_integration_reindex' ), 10, 2 );
+		// Content a partner already had is not in the index when the partner, or the Pro bridges, are switched on later.
+		add_action( 'activated_plugin', array( $this, 'on_plugin_activated' ), 10, 1 );
+	}
+
+	/**
+	 * Queue the content of a partner that was just activated. The job runs in a later request, with its bridge loaded.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $basename Plugin file.
+	 * @return void
+	 */
+	public function on_plugin_activated( $basename ): void {
+		foreach ( \BuddyNext\Integrations\CompanionRegistry::all() as $entry ) {
+			// Pro brings the bridges of several partners at once.
+			$own = ( $entry['free']['basename'] ?? '' ) === $basename || ( 'buddynext-pro/buddynext-pro.php' === $basename && ! empty( $entry['needs_pro'] ) );
+			if ( $own && ! empty( $entry['integration'] ) ) {
+				self::queue_integration_reindex( (string) $entry['integration'], 0 );
+			}
+		}
 	}
 
 	/**
@@ -566,7 +588,7 @@ class SearchIndexListener implements ListenerInterface {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT id, user_id, content, privacy, members_only, status, space_id
+				"SELECT id, user_id, type, content, link_meta, privacy, members_only, status, space_id
 				 FROM {$wpdb->prefix}bn_posts
 				 WHERE id = %d",
 				$post_id
@@ -580,7 +602,7 @@ class SearchIndexListener implements ListenerInterface {
 
 		$author_id  = (int) $row['user_id'];
 		$visibility = self::post_index_visibility( $row );
-		$content    = self::post_index_text( $post_id, (string) $row['content'] );
+		$content    = self::post_index_text( $row );
 
 		buddynext_service( 'search' )->index(
 			'post',
@@ -600,12 +622,23 @@ class SearchIndexListener implements ListenerInterface {
 	 * The text is stored entity-escaped, the form SearchSnippet reads: it strips
 	 * real tags, then decodes, so the member's own "<" and ">" come back as typed.
 	 *
-	 * @param int    $post_id Post id.
-	 * @param string $stored  Post content as stored.
+	 * An article card has no text of its own, so it is found by the article's title and summary,
+	 * read from the article itself: the copy on the card is from the day it was published.
+	 *
+	 * @param array<string,mixed> $row Post row with id, type, content and link_meta.
 	 * @return string Index text.
 	 */
-	private static function post_index_text( int $post_id, string $stored ): string {
-		return buddynext_text_to_html( buddynext_member_text( 'post', $post_id, $stored ) );
+	private static function post_index_text( array $row ): string {
+		$text = buddynext_text_to_html( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) );
+		if ( BlogPostListener::TYPE !== $row['type'] ) {
+			return $text;
+		}
+
+		$meta  = json_decode( (string) $row['link_meta'], true );
+		$meta  = is_array( $meta ) ? BlogPostListener::live_link_meta( $meta ) : array();
+		$words = implode( ' ', array_filter( array( $meta['title'] ?? '', $meta['description'] ?? '' ) ) );
+
+		return trim( $text . ' ' . buddynext_text_to_html( html_entity_decode( $words, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) ); // decode-ok: escaped again in the same call, stored as text.
 	}
 
 	/**
@@ -727,7 +760,7 @@ class SearchIndexListener implements ListenerInterface {
 	}
 
 	/**
-	 * Perform the full batch reindex of all posts, users, and spaces.
+	 * Perform the full batch reindex of all posts, users and spaces, and queue each integration's own content.
 	 *
 	 * This is the handler for the `buddynext_reindex_all` action hook. It does
 	 * the actual indexing work in batches of 100 rows per entity type and fires
@@ -755,7 +788,7 @@ class SearchIndexListener implements ListenerInterface {
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, user_id, content, privacy, members_only, status, space_id
+					"SELECT id, user_id, type, content, link_meta, privacy, members_only, status, space_id
 					 FROM {$wpdb->prefix}bn_posts
 					 WHERE status = 'published' AND id > %d
 					 ORDER BY id ASC
@@ -767,6 +800,7 @@ class SearchIndexListener implements ListenerInterface {
 			);
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 
+			BlogPostListener::prime_sources( (array) $rows );
 			foreach ( (array) $rows as $row ) {
 				$visibility = self::post_index_visibility( $row );
 
@@ -774,7 +808,7 @@ class SearchIndexListener implements ListenerInterface {
 					'post',
 					(int) $row['id'],
 					'',
-					self::post_index_text( (int) $row['id'], (string) $row['content'] ),
+					self::post_index_text( $row ),
 					(int) $row['user_id'],
 					$visibility,
 					(int) $row['space_id']
@@ -837,6 +871,13 @@ class SearchIndexListener implements ListenerInterface {
 				$after_space = (int) end( $space_rows )['id'];
 			}
 		} while ( $fetched_spaces === $batch_size );
+
+		// Forum topics, events, jobs and listings live in their own plugins, so each bridge re-indexes its own in the background.
+		foreach ( buddynext_integrations() as $key => $entry ) {
+			if ( $entry['has_search'] ) {
+				self::queue_integration_reindex( (string) $key, 0 );
+			}
+		}
 
 		// Record completion so the admin Tools screen can show when the index was
 		// last fully rebuilt (SearchService::index_stats()).

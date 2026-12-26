@@ -200,12 +200,8 @@ class SpaceCategoryService {
 		$spaces = $wpdb->prefix . 'bn_spaces';
 
 		if ( $visible_only ) {
-			// Registry keys are sanitize_key()'d, so each is bound as a %s.
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			$listed   = $unlisted
-				? 'type NOT IN ( ' . implode( ', ', array_fill( 0, count( $unlisted ), '%s' ) ) . ' )'
-				: '1 = 1';
-			$sql      = "SELECT c.*, COALESCE( n.total, 0 ) AS space_total, COALESCE( n.listed, 0 ) AS space_count
+			$listed = SpaceTypeRegistry::instance()->listed_sql();
+			$sql    = "SELECT c.*, COALESCE( n.total, 0 ) AS space_total, COALESCE( n.listed, 0 ) AS space_count
 				 FROM {$cats} c
 				 LEFT JOIN (
 					SELECT category_id, COUNT(*) AS total,
@@ -216,8 +212,8 @@ class SpaceCategoryService {
 				 ) n ON n.category_id = c.id
 				WHERE c.show_in_dir = 1
 				ORDER BY c.sort_order ASC, c.name ASC";
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are prefix constants; the type list is %s placeholders bound here.
-			$rows = $wpdb->get_results( $unlisted ? $wpdb->prepare( $sql, ...$unlisted ) : $sql, ARRAY_A );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names are prefix constants; the type list is the registry's sanitize_key()'d slugs.
+			$rows = $wpdb->get_results( $sql, ARRAY_A );
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 		} else {
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- LITERAL query; only the prefixed table names are interpolated.

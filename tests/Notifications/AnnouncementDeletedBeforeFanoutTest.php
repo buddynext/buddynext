@@ -103,6 +103,48 @@ class AnnouncementDeletedBeforeFanoutTest extends WP_UnitTestCase {
 		$this->assertSame( 3, $this->mails, 'positive control: one email per member' );
 	}
 
+	/** Someone still waiting for approval hears nothing from inside: site-wide, Space announcement or Space post. */
+	public function test_a_person_awaiting_approval_gets_no_bell_and_no_email(): void {
+		global $wpdb;
+		$held = $this->members[1];
+		update_user_meta( $held, 'bn_pending_approval', '1' );
+		$to = array();
+		add_filter(
+			'pre_wp_mail',
+			static function ( $sent, array $mail ) use ( &$to ) {
+				$to = array_merge( $to, (array) $mail['to'] );
+				return true;
+			},
+			20,
+			2
+		);
+
+		$in_space = $this->announcement();
+		$wpdb->insert(
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'user_id'         => $this->owner,
+				'content'         => 'Heads up, everyone',
+				'status'          => 'published',
+				'type'            => 'announcement',
+				'is_announcement' => 1,
+			)
+		);
+		$site_wide = (int) $wpdb->insert_id;
+		do_action( 'buddynext_announcement_published', $site_wide, $this->owner, 0 );
+		$post = (int) buddynext_service( 'post_service' )->create( $this->owner, array( 'type' => 'text', 'content' => 'New in the Space', 'space_id' => $this->space ) );
+		$this->drain();
+
+		foreach ( array( $in_space, $site_wide, $post ) as $id ) {
+			$told = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT recipient_id FROM {$wpdb->prefix}bn_notifications WHERE object_type = 'post' AND object_id = %d", $id ) ) );
+			$this->assertContains( $this->members[0], $told, 'positive control: a member is told' );
+			$this->assertContains( $this->members[2], $told, 'and the member after the held one' );
+			$this->assertNotContains( $held, $told, 'no row for the person awaiting approval' );
+		}
+		$this->assertContains( get_userdata( $this->members[0] )->user_email, $to );
+		$this->assertNotContains( get_userdata( $held )->user_email, $to );
+	}
+
 	public function test_announcement_deleted_before_the_queue_runs_sends_nothing(): void {
 		$post_id = $this->announcement();
 		buddynext_service( 'post_service' )->delete( $post_id, $this->owner );

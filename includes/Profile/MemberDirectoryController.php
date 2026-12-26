@@ -9,13 +9,15 @@
  * Route (under buddynext/v1):
  *   GET /members
  *     - search        string  Search by display name / login
- *     - sort          string  newest | alphabetical | online (alias: most_active); default per viewer
+ *     - sort          string  newest | alphabetical | online (aliases: most_active, active); default per viewer
  *     - relation      string  all | following | connections
  *     - member_type   string  Type slug
  *     - location      string  LIKE match against the location field mirror
  *     - online        bool    Restrict to users active in the last 5 minutes
  *     - cursor        string  Opaque pagination cursor
  *     - per_page      int     1-50 (default 24, filterable)
+ *     - messageable   bool    Only people the viewer can message
+ *     - for_group     bool    With messageable: only people who can be added to a group chat
  *
  * Each item in the response includes pre-computed view fields used by the
  * client renderer: display_name, handle, avatar_url, bio_excerpt,
@@ -31,6 +33,7 @@ namespace BuddyNext\Profile;
 
 use BuddyNext\Core\PageRouter;
 use BuddyNext\MemberTypes\MemberTypeService;
+use BuddyNext\Messages\MessagesData;
 use BuddyNext\SocialGraph\BlockService;
 use BuddyNext\SocialGraph\ConnectionService;
 use BuddyNext\REST\BaseRestController;
@@ -58,53 +61,65 @@ class MemberDirectoryController extends BaseRestController {
 			'buddynext/v1',
 			'/members',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'list_members' ),
-				'permission_callback' => '__return_true',
-				'args'                => array(
-					'search'      => array(
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'list_members' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
+				'args'                               => array(
+					'search'        => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'default'           => '',
 					),
-					'sort'        => array(
+					'sort'          => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						// Empty = the directory's default sort for this viewer.
 						'default'           => '',
 					),
-					'relation'    => array(
+					'relation'      => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'default'           => 'all',
 					),
-					'member_type' => array(
+					'member_type'   => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'default'           => '',
 					),
-					'location'    => array(
+					'location'      => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'default'           => '',
 					),
-					'online'      => array(
+					'online'        => array(
 						'type'    => 'boolean',
 						'default' => false,
 					),
-					'cursor'      => array(
+					'cursor'        => array(
 						'type'    => 'string',
 						'default' => '',
 					),
-					'per_page'    => array(
+					'per_page'      => array(
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 						'default'           => MemberDirectoryService::page_size(),
 					),
-					'messageable' => array(
+					'messageable'   => array(
 						'type'        => 'boolean',
 						'default'     => false,
-						'description' => 'When true, exclude members the current viewer cannot direct-message (mvs_can_send_message) - used by the DM recipient picker so it never offers someone the send route would refuse.',
+						'description' => 'When true, exclude members the current viewer cannot direct-message - used by the DM recipient picker so it never offers someone the send route would refuse.',
+					),
+					'for_group'     => array(
+						'type'        => 'boolean',
+						'default'     => false,
+						'description' => 'With messageable: also leave out people the viewer could only send a message request, because they cannot be added to a group chat.',
+					),
+					'exclude_space' => array(
+						'type'              => 'integer',
+						'sanitize_callback' => 'absint',
+						'default'           => 0,
+						'description'       => 'Space ID. Leave out the active members of this space, and its banned members when the viewer can read its ban list - used by the space invite picker so it never offers someone the invite route would refuse. Ignored when the viewer cannot see that space roster.',
 					),
 				),
 			)
@@ -161,6 +176,19 @@ class MemberDirectoryController extends BaseRestController {
 			$filters['member_type'] = $type_slug;
 		}
 
+		// Only a viewer who may read the roster learns who is in it, so a secret
+		// space's membership cannot be probed by searching with this parameter.
+		$exclude_space = (int) $request->get_param( 'exclude_space' );
+		if ( $exclude_space > 0 ) {
+			$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $exclude_space );
+			if ( \BuddyNext\Spaces\SpaceVisibility::can_view_roster( $space, $viewer_id ) ) {
+				$filters['exclude_space_id'] = $exclude_space;
+				// Banned members too, but only for a viewer who may already read the ban
+				// list; for anyone else a missing name would reveal the ban.
+				$filters['exclude_space_bans'] = buddynext_can( $viewer_id, 'buddynext-moderate-space', array( 'space_id' => $exclude_space ) );
+			}
+		}
+
 		$directory = buddynext_service( 'member_directory' );
 
 		$page = $directory->list_members( $viewer_id, '' === $cursor ? null : $cursor, $per_page, $filters );
@@ -171,59 +199,44 @@ class MemberDirectoryController extends BaseRestController {
 		$rows  = (array) $page['items'];
 		$items = $this->prime_and_shape_members( $rows, $viewer_id );
 
-		// Recipient-picker mode: the DM composer asks for candidates the viewer can
-		// actually message, so a member who has turned DMs off (or any pair the send
-		// route would 403 with dms_disabled) is never offered and then refused once a
-		// message is typed (card 10297758738). mvs_can_send_message is the SAME
-		// predicate the send path enforces, so the picker and the send route cannot
-		// drift.
+		// Recipient-picker mode: only people the viewer can actually message, by
+		// WPMediaVerse's own answer (blocks, suspension, the site's and the member's
+		// "who can message me"), so nobody is offered and then refused on sending.
 		if ( $viewer_id > 0 && (bool) $request->get_param( 'messageable' ) ) {
-			$can_message = static function ( array $item ) use ( $viewer_id ): bool {
+			$for_group   = (bool) $request->get_param( 'for_group' );
+			$can_message = static function ( array $item ) use ( $viewer_id, $for_group ): bool {
 				$uid = (int) ( $item['user_id'] ?? 0 );
-				return $uid > 0 && (bool) apply_filters( 'mvs_can_send_message', true, $viewer_id, $uid );
+				if ( ! MessagesData::available() ) {
+					return $uid > 0 && (bool) apply_filters( 'mvs_can_send_message', true, $viewer_id, $uid );
+				}
+				$answer = MessagesData::can_message_result( $viewer_id, $uid );
+				// A message request is fine for a 1:1 chat, but a group refuses such a person.
+				return $answer['allowed'] && ! ( $for_group && 'request' === $answer['reason'] );
 			};
 
-			// Page OVER the predicate, not under it. mvs_can_send_message is a PHP
-			// filter (BN + MVS hook it), not a SQL clause, so it can only run after the
-			// query. Filtering a single already-paginated page let a page come back
-			// EMPTY while messageable matches sat on later pages — and the composer
-			// fetches one page and does not follow the cursor, so the member saw "No
-			// people found" with many messageable members (card 10297758738 bounce).
-			// Keep pulling source pages until we have a full page of messageable
-			// candidates, the source runs out, or the scan cap trips (so a community
-			// where DMs-off is common cannot turn one picker search into an unbounded
-			// scan).
+			// The answer is PHP, not SQL, so it runs after the query: keep reading until
+			// the page is full, the list ends, or the scan cap trips. Each further read
+			// asks only for the places still open, so the page never overflows and the
+			// cursor always stands right after the last person looked at.
 			$collected   = array_values( array_filter( $items, $can_message ) );
-			$have        = count( $collected );
 			$next_cursor = $page['next_cursor'] ?? null;
-			$scans       = 0;
-			while ( $have < $per_page && null !== $next_cursor && $scans < self::MESSAGEABLE_MAX_SCANS ) {
-				$more_page = $directory->list_members( $viewer_id, $next_cursor, $per_page, $filters );
-				$more_rows = (array) ( $more_page['items'] ?? array() );
-				if ( ! $more_rows ) {
-					$next_cursor = null;
+			for ( $scans = 0; $scans < self::MESSAGEABLE_MAX_SCANS && null !== $next_cursor; $scans++ ) {
+				$open = $per_page - count( $collected );
+				if ( $open <= 0 ) {
 					break;
 				}
-				$collected   = array_merge(
-					$collected,
-					array_values( array_filter( $this->prime_and_shape_members( $more_rows, $viewer_id ), $can_message ) )
-				);
-				$have        = count( $collected );
+				$more_page   = $directory->list_members( $viewer_id, $next_cursor, $open, $filters );
+				$more_items  = $this->prime_and_shape_members( (array) ( $more_page['items'] ?? array() ), $viewer_id );
+				$collected   = array_merge( $collected, array_values( array_filter( $more_items, $can_message ) ) );
 				$next_cursor = $more_page['next_cursor'] ?? null;
-				++$scans;
 			}
 
-			// has_more replaces total in this mode: an exact messageable count is not
-			// cheap, and a total carried over from the unfiltered query contradicted the
-			// list it described. More may exist if the source cursor is still live or we
-			// collected an overflow beyond this page.
-			$has_more = $have > $per_page || null !== $next_cursor;
-
+			// has_more replaces total here: an exact count of messageable people is not cheap.
 			return new WP_REST_Response(
 				array(
-					'items'       => array_slice( $collected, 0, $per_page ),
-					'next_cursor' => $has_more ? $next_cursor : null,
-					'has_more'    => $has_more,
+					'items'       => $collected,
+					'next_cursor' => $next_cursor,
+					'has_more'    => null !== $next_cursor,
 				)
 			);
 		}
@@ -417,7 +430,7 @@ class MemberDirectoryController extends BaseRestController {
 			'handle'         => $handle,
 			// Profession tagline for the card (matches member-card.php), already
 			// reduced to what this viewer may read (ProfileService::card_identity_for).
-			'headline'       => (string) ( $row['headline'] ?? '' ),
+			'headline'       => FieldType::plain_text( (string) ( $row['headline'] ?? '' ) ),
 			'avatar_url'     => (string) ( $row['avatar_url'] ?? '' ),
 			// The member's real cover, so a directory card shows what their own
 			// profile shows. Without it every card fell back to the tone gradient
@@ -439,7 +452,7 @@ class MemberDirectoryController extends BaseRestController {
 				: '',
 			'profile_url'    => PageRouter::profile_url( $uid ),
 			'messages_url'   => $messages_url,
-			'bio_excerpt'    => '' !== $bio ? wp_trim_words( $bio, 18 ) : '',
+			'bio_excerpt'    => FieldType::plain_text( wp_trim_words( $bio, 18 ) ),
 			'is_online'      => (bool) ( $row['is_online'] ?? false ),
 			'follower_count' => (int) ( $row['follower_count'] ?? 0 ),
 			'mutual_count'   => (int) ( $row['mutual_connection_count'] ?? 0 ),

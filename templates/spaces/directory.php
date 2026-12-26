@@ -118,35 +118,9 @@ if ( $bn_render_sections ) {
 	$bn_spaces    = $bn_listing['items'];
 	$total_spaces = (int) $bn_listing['total'];
 } else {
-	// Featured spaces pin to the top of page 1 of the plain, unfiltered "All
-	// Spaces" view — the one thing every new member actually lands on,
-	// regardless of which sort they have chosen (sort still governs the
-	// regular spaces below the pin). Only page 1, no active category/type
-	// filter: a featured space that does not match the filter has no
-	// business appearing in it.
-	//
-	// ponytail: page 2+ do not exclude the pinned ids from their own
-	// (unmodified) query, so a featured space can in principle appear a
-	// second time in its natural rank on a later page — acceptable because a
-	// featured space is, by definition, a low-traffic pick an owner just
-	// curated, so under every sort but "Newest" its natural rank sinks to the
-	// LAST page, not page 2. Upgrade path if that stops holding: thread
-	// exclude_space_ids through every page and shift the offset by the
-	// pinned count, not just page 1.
-	$bn_featured_pinned = array();
-	if ( 1 === $bn_paged && '' === $bn_visibility && '' === $bn_cat_slug && ! isset( $bn_query_args['member'] ) ) {
-		$bn_featured_pinned = $bn_space_service->featured_spaces( $current_user_id, 6, 'directory_grid' );
-	}
-
-	$bn_rest_args = $bn_query_args;
-	if ( $bn_featured_pinned ) {
-		$bn_rest_args['exclude_space_ids'] = array_map( static fn( $s ) => (int) $s['id'], $bn_featured_pinned );
-		$bn_rest_args['per_page']          = max( 0, $bn_per_page - count( $bn_featured_pinned ) );
-	}
-
-	$bn_listing   = $bn_space_service->list_spaces_with_total( $bn_rest_args );
-	$bn_spaces    = array_merge( $bn_featured_pinned, $bn_listing['items'] );
-	$total_spaces = (int) $bn_listing['total'] + count( $bn_featured_pinned );
+	$bn_listing   = $bn_space_service->directory_page( $bn_query_args );
+	$bn_spaces    = $bn_listing['items'];
+	$total_spaces = (int) $bn_listing['total'];
 }
 
 $total_pages = (int) ceil( $total_spaces / $bn_per_page );
@@ -455,6 +429,12 @@ $bn_subtitle = sprintf(
 	// by CSS. Server-rendered; self-hides when nothing is featured.
 	$bn_sd_featured = ( new \BuddyNext\Spaces\SpaceService() )->featured_spaces( get_current_user_id(), 6, 'directory_mobile' );
 	if ( ! empty( $bn_sd_featured ) ) :
+		$bn_sd_featured_map = array();
+		if ( $current_user_id ) {
+			$bn_sd_featured_ids = array_map( 'intval', array_column( $bn_sd_featured, 'id' ) );
+			$bn_sd_featured_map = ( new \BuddyNext\Spaces\SpaceMemberService() )->membership_map( $current_user_id, $bn_sd_featured_ids );
+			buddynext_service( 'permissions' )->prime_space_bans( $current_user_id, $bn_sd_featured_ids );
+		}
 		?>
 		<section class="bn-sd-featured-strip" aria-label="<?php esc_attr_e( 'Featured spaces', 'buddynext' ); ?>">
 			<h2 class="bn-sd-featured-strip__title"><?php buddynext_icon( 'star' ); ?> <?php esc_html_e( 'Featured spaces', 'buddynext' ); ?></h2>
@@ -465,7 +445,7 @@ $bn_subtitle = sprintf(
 					$bn_sd_fs_count = (int) ( $bn_sd_fs['member_count'] ?? 0 );
 					$bn_sd_fs_av    = (string) ( $bn_sd_fs['avatar_url'] ?? '' );
 					?>
-					<article class="bn-sd-featured-strip__card" data-space-id="<?php echo esc_attr( (string) $bn_sd_fs_id ); ?>">
+					<article class="bn-sd-featured-strip__card" data-space-id="<?php echo esc_attr( (string) $bn_sd_fs_id ); ?>" data-join-method="<?php echo esc_attr( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->join_method( (string) ( $bn_sd_fs['type'] ?? 'open' ) ) ); ?>">
 						<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::space_url( $bn_sd_fs_id ) ); ?>" class="bn-sd-featured-strip__link">
 							<span class="bn-avatar bn-sd-featured-strip__avatar" data-size="md" aria-hidden="true">
 								<?php if ( '' !== $bn_sd_fs_av ) : ?>
@@ -480,15 +460,16 @@ $bn_subtitle = sprintf(
 								?>
 							</span>
 						</a>
-						<button
-							type="button"
-							class="bn-btn bn-sd-featured-strip__join"
-							data-variant="primary"
-							data-size="sm"
-							data-current-state="join"
-							data-space-id="<?php echo esc_attr( (string) $bn_sd_fs_id ); ?>"
-							data-wp-on--click="actions.joinSpace"
-						><?php esc_html_e( 'Join', 'buddynext' ); ?></button>
+						<?php
+						buddynext_get_template(
+							'parts/space-join-action.php',
+							array(
+								'space'           => $bn_sd_fs,
+								'membership'      => $bn_sd_featured_map[ $bn_sd_fs_id ] ?? null,
+								'current_user_id' => $current_user_id,
+							)
+						);
+						?>
 					</article>
 				<?php endforeach; ?>
 			</div>

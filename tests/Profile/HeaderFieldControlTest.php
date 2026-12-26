@@ -76,6 +76,24 @@ class HeaderFieldControlTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The profile payload marks the header fields, so the app shows the same row.
+	 */
+	public function test_profile_payload_marks_the_header_fields(): void {
+		$user_id = self::factory()->user->create();
+		wp_set_current_user( $user_id );
+		$this->set_header( 'website', 0 );
+		$marked = array();
+		foreach ( rest_do_request( new \WP_REST_Request( 'GET', "/buddynext/v1/users/{$user_id}/profile" ) )->get_data()['groups'] as $group ) {
+			foreach ( $group['fields'] ?? array() as $field ) {
+				if ( $field['show_in_header'] ) {
+					$marked[] = $field['field_key'];
+				}
+			}
+		}
+		$this->assertSame( array( 'location' ), $marked );
+	}
+
+	/**
 	 * Order follows the field's sort_order, so reordering fields reorders the
 	 * header — not a fixed hardcoded sequence.
 	 */

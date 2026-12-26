@@ -89,6 +89,9 @@ $msg_ts = is_numeric( $msg_at ) ? (int) $msg_at : strtotime( (string) $msg_at );
 $clock  = '' === (string) $msg_at ? '' : buddynext_date_local( (int) $msg_ts, (string) get_option( 'time_format', 'g:i A' ) );
 $iso    = '' === (string) $msg_at ? '' : gmdate( 'c', $msg_ts );
 
+// The day the line above it is drawn for, in the site zone; store.js reads it when messages come and go.
+$msg_day = '' === $iso ? '' : buddynext_date_local( (int) $msg_ts, 'Y-m-d' );
+
 // A system line ("X added Y") is the engine's note, not anyone's message: a
 // centred line with no avatar, bubble, actions, reactions or receipt.
 $is_system  = 'system' === (string) ( $msg['message_type'] ?? '' );
@@ -97,6 +100,10 @@ if ( $is_system ) {
 	$bn_classes[] = 'bn-dm-msg--system';
 } elseif ( $is_mine ) {
 	$bn_classes[] = 'is-mine';
+}
+$is_deleted = ! empty( $msg['deleted'] );
+if ( $is_deleted ) {
+	$bn_classes[] = 'is-deleted';
 }
 /** Computed root-class list. @var array<int,string> $bn_classes */
 $bn_classes = (array) apply_filters( 'buddynext_part_dm_message_classes', $bn_classes, $args );
@@ -118,13 +125,13 @@ do_action( 'buddynext_part_dm_message_before', $args );
 
 if ( $is_system ) :
 	?>
-	<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" role="note"><?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() above. ?></div>
+	<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" data-day="<?php echo esc_attr( $msg_day ); ?>" role="note"><?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() above. ?></div>
 	<?php
 	do_action( 'buddynext_part_dm_message_after', $args );
 	return;
 endif;
 ?>
-<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>">
+<div class="<?php echo esc_attr( $bn_class ); ?>" data-msg-id="<?php echo esc_attr( (string) $msg_id ); ?>" data-day="<?php echo esc_attr( $msg_day ); ?>">
 	<?php if ( ! $is_mine ) : ?>
 		<span class="bn-avatar bn-dm-avatar bn-dm-tone-<?php echo (int) $th_tone; ?>" data-size="sm" aria-hidden="true">
 			<?php if ( false !== strpos( $th_avatar, 'src=' ) ) : ?>
@@ -210,9 +217,9 @@ endif;
 		$bn_has_text  = '' !== trim( (string) $msg_body );
 		if ( $bn_has_quote || $bn_has_text ) :
 			?>
-			<div class="bn-dm-bubble<?php echo $is_mine ? ' is-mine' : ''; ?>">
+			<div class="bn-dm-bubble<?php echo $is_deleted ? ' bn-dm-bubble--gone' : ''; ?><?php echo $is_mine ? ' is-mine' : ''; ?>">
 				<?php if ( $bn_has_quote ) : ?>
-					<div class="bn-dm-bubble__quoted">
+					<div class="bn-dm-bubble__quoted" data-quote-id="<?php echo absint( $reply_to['id'] ?? 0 ); ?>">
 						<?php echo esc_html( wp_trim_words( sanitize_text_field( $reply_to['body'] ), 15 ) ); ?>
 					</div>
 				<?php endif; ?>
@@ -220,7 +227,11 @@ endif;
 			</div>
 		<?php endif; ?>
 
-		<?php buddynext_get_template( 'parts/dm-msg-actions.php' ); ?>
+		<?php
+		if ( ! $is_deleted ) {
+			buddynext_get_template( 'parts/dm-msg-actions.php' );
+		}
+		?>
 
 		<div class="bn-dm-msg__meta">
 			<time class="bn-dm-msg__time" datetime="<?php echo esc_attr( $iso ); ?>"><?php echo esc_html( $clock ); ?></time>
@@ -242,6 +253,10 @@ endif;
 				if ( '' === $bn_re_slug ) {
 					continue;
 				}
+				// An emoji that has no reaction here is its own picture and name.
+				$bn_re_named   = sanitize_key( $bn_re_slug ) === $bn_re_slug;
+				$bn_re_label   = $bn_re_named ? \BuddyNext\Reactions\ReactionService::label( $bn_re_slug ) : $bn_re_slug;
+				$bn_re_picture = $bn_re_named ? \BuddyNext\Core\IconService::render_emoji( $bn_re_slug, '', '' ) : '';
 				?>
 				<button
 					type="button"
@@ -249,9 +264,9 @@ endif;
 					data-bn-action="react-toggle"
 					data-slug="<?php echo esc_attr( $bn_re_slug ); ?>"
 					aria-pressed="<?php echo $bn_re_mine ? 'true' : 'false'; ?>"
-					aria-label="<?php echo esc_attr( ucfirst( $bn_re_slug ) . ' (' . $bn_re_count . ')' ); ?>"
+					aria-label="<?php echo esc_attr( $bn_re_label . ' (' . $bn_re_count . ')' ); ?>"
 				>
-					<?php echo \BuddyNext\Core\IconService::render_emoji( $bn_re_slug ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitized SVG. ?>
+					<?php echo '' !== $bn_re_picture ? $bn_re_picture : esc_html( $bn_re_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_emoji() escapes its img. ?>
 					<span class="bn-dm-msg__reaction-count"><?php echo (int) $bn_re_count; ?></span>
 				</button>
 			<?php endforeach; ?>

@@ -15,6 +15,9 @@
  * @var WP_User[]   $members      Keyset page of members for the grid.
  * @var WP_User[]   $pending      Owner-only pending requests (follow or connection).
  * @var array       $pending_notes Owner-only. requester_id => note, for connection requests.
+ * @var WP_User[]   $sent         Owner-only, connections tab. Pending requests the owner sent.
+ * @var array       $sent_at      Owner-only. recipient_id => UTC "Y-m-d H:i:s" the request was sent.
+ * @var int         $sent_total   Owner-only. COUNT(*) of the owner's pending sent requests.
  * @var int         $viewer_id    Current viewer user ID.
  * @var bool        $is_owner     Whether the viewer owns this profile.
  * @var string      $display_name Profile display name (empty states).
@@ -30,6 +33,9 @@ $bn_pp_relation = isset( $relation ) ? (string) $relation : 'followers';
 $bn_pp_members  = isset( $members ) && is_array( $members ) ? $members : array();
 $bn_pp_pending  = isset( $pending ) && is_array( $pending ) ? $pending : array();
 $bn_pp_notes    = isset( $pending_notes ) && is_array( $pending_notes ) ? $pending_notes : array();
+$bn_pp_sent     = isset( $sent ) && is_array( $sent ) ? $sent : array();
+$bn_pp_sent_at  = isset( $sent_at ) && is_array( $sent_at ) ? $sent_at : array();
+$bn_pp_sent_n   = isset( $sent_total ) ? (int) $sent_total : 0;
 $bn_pp_viewer   = isset( $viewer_id ) ? (int) $viewer_id : 0;
 $bn_pp_is_owner = ! empty( $is_owner );
 $bn_pp_name     = isset( $display_name ) ? (string) $display_name : '';
@@ -166,6 +172,77 @@ if ( ! empty( $bn_pp_pending ) && 'following' !== $bn_pp_relation ) :
 							<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-on--click="actions.reject"><?php esc_html_e( 'Decline', 'buddynext' ); ?></button>
 							<button type="button" class="bn-btn" data-variant="primary" data-size="sm" data-wp-on--click="actions.approve"><?php esc_html_e( 'Approve', 'buddynext' ); ?></button>
 						<?php endif; ?>
+					</div>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</section>
+<?php endif; ?>
+
+<?php
+// Requests the owner sent that are still waiting, each with Cancel (DELETE
+// /users/{id}/connect behind a confirm). Same row grammar as the inbox above;
+// a cancelled row hides and the section goes once the last one is cancelled.
+if ( ! empty( $bn_pp_sent ) && $bn_pp_is_conn ) :
+	\BuddyNext\Profile\AvatarService::prime( wp_list_pluck( $bn_pp_sent, 'ID' ) );
+	// The badge counts every pending request (COUNT(*)), not just the rows shown.
+	$bn_pp_sent_n = max( $bn_pp_sent_n, count( $bn_pp_sent ) );
+	?>
+	<section id="bn-sent-requests" class="bn-follow-requests bn-follow-requests--sent" data-wp-interactive="buddynext/connection-requests" data-wp-context='<?php echo esc_attr( (string) wp_json_encode( array( 'pending' => $bn_pp_sent_n ) ) ); ?>' data-wp-bind--hidden="state.sectionHidden" aria-label="<?php esc_attr_e( 'Connection requests you sent', 'buddynext' ); ?>">
+		<header class="bn-follow-requests__head">
+			<h3 class="bn-follow-requests__title">
+				<?php
+				printf(
+					'%s <span class="bn-follow-requests__count" data-wp-text="context.pending">%d</span>',
+					esc_html__( 'Sent requests', 'buddynext' ),
+					(int) $bn_pp_sent_n
+				);
+				?>
+			</h3>
+			<p class="bn-follow-requests__sub"><?php esc_html_e( 'Waiting for them to accept. You can cancel a request at any time.', 'buddynext' ); ?></p>
+		</header>
+		<ul class="bn-follow-requests__list" role="list">
+			<?php
+			foreach ( $bn_pp_sent as $bn_pp_to ) :
+				if ( ! $bn_pp_to instanceof WP_User ) {
+					continue;
+				}
+				$bn_pp_tid     = (int) $bn_pp_to->ID;
+				$bn_pp_turl    = \BuddyNext\Core\PageRouter::profile_url( $bn_pp_tid );
+				$bn_pp_thandle = \BuddyNext\Core\PageRouter::member_handle( $bn_pp_tid );
+				$bn_pp_when    = \BuddyNext\Core\Dates::relative( (string) ( $bn_pp_sent_at[ $bn_pp_tid ] ?? '' ) );
+				?>
+				<li class="bn-follow-requests__row" data-wp-key="sent-<?php echo absint( $bn_pp_tid ); ?>" data-wp-context='
+				<?php
+				echo esc_attr(
+					(string) wp_json_encode(
+						array(
+							'recipientId' => $bn_pp_tid,
+							'targetName'  => $bn_pp_thandle,
+							'hidden'      => false,
+							'busy'        => false,
+						)
+					)
+				);
+				?>
+																		' data-wp-bind--hidden="state.rowHidden">
+					<a href="<?php echo esc_url( $bn_pp_turl ); ?>" class="bn-follow-requests__avatar" aria-hidden="true" tabindex="-1">
+						<img src="<?php echo esc_url( get_avatar_url( $bn_pp_tid, array( 'size' => 96 ) ) ); ?>" alt="" loading="lazy" />
+					</a>
+					<div class="bn-follow-requests__id">
+						<a href="<?php echo esc_url( $bn_pp_turl ); ?>" class="bn-follow-requests__name"><?php echo esc_html( $bn_pp_to->display_name ); ?></a>
+						<span class="bn-follow-requests__handle"><bdi dir="ltr">@<?php echo esc_html( $bn_pp_thandle ); ?></bdi></span>
+						<?php if ( '' !== $bn_pp_when ) : ?>
+							<span class="bn-follow-requests__mutual">
+								<?php
+								/* translators: %s: how long ago the request was sent, e.g. "2 days ago". */
+								echo esc_html( sprintf( __( 'Sent %s', 'buddynext' ), $bn_pp_when ) );
+								?>
+							</span>
+						<?php endif; ?>
+					</div>
+					<div class="bn-follow-requests__actions">
+						<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-on--click="actions.cancel" data-wp-bind--disabled="context.busy" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: member display name. */ __( 'Cancel your request to %s', 'buddynext' ), $bn_pp_to->display_name ) ); ?>"><?php esc_html_e( 'Cancel request', 'buddynext' ); ?></button>
 					</div>
 				</li>
 			<?php endforeach; ?>

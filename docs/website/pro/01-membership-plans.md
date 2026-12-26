@@ -90,7 +90,7 @@ All plan and subscription management lives in wp-admin under BuddyNext, in the M
 
 ### Community access
 
-The Plans tab starts with **Community access**, which sets who can use the community after signing up (registration itself is set under Members > Registration & Login):
+The Plans tab starts with **Community access**, which sets who can use the community after signing up (registration itself is set under People > Registration & Login):
 
 | Choice | What members get |
 | --- | --- |
@@ -291,7 +291,7 @@ Apps and other sites get the same link from the plan list API (`url` on `GET /bu
 
 The Subscriptions tab is your record of who has access. It lists each subscription with the member, the plan, the status, the source (how it was created), the start date, and the expiry.
 
-- Filter by status - switch between All, Active, Trialing, Past due, Expired, and Cancelled. The tab opens on Active.
+- Filter by status - switch between All, Active, Free trial, Past due, Expired, and Cancelled. The tab opens on Active.
 - Filter by plan - narrow the list to one plan. A search box finds a member by name, email, invoice number, or payment reference.
 - Revoke - on an active subscription, immediately ends access and cancels billing at the payment provider first. The record is labelled **Revoked**, so you can tell it from a subscription that simply ran out (**Expired**). If the change cannot be saved, the member keeps access and you see an error, instead of losing access over a record that is still live. If the provider refuses the cancellation, a notice on every admin screen names the memberships and the reference to cancel by hand in the provider's dashboard.
 - Reinstate - on an expired or cancelled row, makes it active again from today.
@@ -328,9 +328,19 @@ For a member who pays by card (Stripe), the next charge moves to the same date, 
 
 A member does not have to cancel one plan and buy another to move between paid plans. From Settings > Membership they can use **Move to another plan**, and BuddyNext converts whatever time is left on their current plan into time on the new one - **no money changes hands for the switch itself**. Moving to a cheaper plan buys more days; moving to a pricier one buys fewer. This is deliberately not a refund-and-recharge: half of BuddyNext's memberships are billed by another system entirely (WooCommerce, a plan granted through Learnomy, and so on), and a rule that only works when BuddyNext holds the card would mean two different products. Converting time works the same way no matter who took the original payment.
 
+The time left counts for what the member paid for this period, before tax:
+
+- At full price, all of it moves across.
+- After a coupon or a partial refund, only the paid share does. Example: a $15 plan bought for $7.50 and moved the same day to a $5 plan gives about 45 days, not 90.
+- A plan you gave by hand, with no payment, counts at the plan's full price.
+- After a renewal at full price, an earlier coupon no longer matters.
+
+The same rule sets the days a member keeps when they switch the same plan from monthly to yearly.
+
 A change is refused, with a plain-language reason, when:
 
 - The member is still in a free trial (nothing has been paid for yet to convert).
+- A coupon paid for the whole current period, or the time left is worth less than a day on the new plan. The member sees a button to the pricing page and buys the new plan there.
 - Their current plan never expires (a lifetime grant) - there is no remaining time to move, so this needs a manual switch.
 - Either plan is a one-time purchase with no billing term.
 - Either plan is priced in points rather than money, or the two plans use different currencies.
@@ -357,7 +367,7 @@ Not every member ends up on a plan through checkout. An owner can put a member o
 1. Open the member's edit screen (see [Admin Editing a Member](../members/14-admin-editing-a-member.md)).
 2. In the **Membership** section, pick a plan under **Assign a plan**.
 3. Set **Access until** to an end date in the future, or tick **Never expires**.
-4. Save the profile. Any plan the member is on now ends, including its billing at the payment provider.
+4. Save the profile. Billing for the current plan stops at the payment provider. If that plan has an end date, access to it runs until then; otherwise it ends now.
 
 The same section shows the member's **Billing history** and links to all their orders. Unlisted plans can be assigned this way. Apps and scripts use the cap-gated REST action `POST /buddynext-pro/v1/users/{id}/subscriptions`, with a matching `.../subscriptions/{sub_id}/cancel` to revoke it immediately. A subscription created this way is recorded with the source **Granted by admin**, as described above.
 

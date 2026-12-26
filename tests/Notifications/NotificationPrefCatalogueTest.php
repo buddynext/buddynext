@@ -382,4 +382,26 @@ class NotificationPrefCatalogueTest extends \WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Digests are off', $html );
 		$this->assertMatchesRegularExpression( '/data-type="bn\.new_follower"\s+data-freq="off"[^>]*aria-pressed="true"/', $html );
 	}
+
+	/**
+	 * Every row carries its section's human name, so a client never prints a raw group key
+	 * ('career_board' read as "Career_board").
+	 *
+	 * @return void
+	 */
+	public function test_each_row_carries_its_group_human_label(): void {
+		$add = static function ( array $catalogue ): array {
+			$catalogue['career_board.application_received'] = array(
+				'label' => 'Application received',
+				'group' => 'career_board',
+			);
+			return $catalogue;
+		};
+		add_filter( 'buddynext_notification_prefs_catalogue', $add );
+		$resolved = ( new NotificationPrefCatalogue() )->resolve_for_user( array() );
+		remove_filter( 'buddynext_notification_prefs_catalogue', $add );
+
+		$this->assertSame( 'Jobs', $resolved['career_board.application_received']['group_label'] ?? null );
+		$this->assertSame( 'Follows and connections', $resolved['bn.new_follower']['group_label'] ?? null );
+	}
 }

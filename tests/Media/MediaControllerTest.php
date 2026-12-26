@@ -86,6 +86,37 @@ class MediaControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * With "Only organisers can create albums" on, a member may still add to an album, and the read says so. Edit stays
+	 * with the maker, and someone outside the Space may do neither.
+	 */
+	public function test_an_album_says_who_may_add_apart_from_who_may_edit(): void {
+		if ( ! post_type_exists( 'mvs_album' ) ) {
+			register_post_type( 'mvs_album', array( 'public' => true ) );
+		}
+		$owner   = self::factory()->user->create();
+		$outside = self::factory()->user->create();
+		$space   = buddynext_service( 'spaces' )->create( $owner, array( 'name' => 'Curated', 'slug' => 'curated-albums', 'type' => 'open' ) );
+		buddynext_service( 'space_members' )->join( $space, $this->member );
+		\BuddyNext\Spaces\SpaceFieldRegistry::instance()->save_for_space( $space, array( 'album_creators' => 'admins' ), $owner );
+		$album = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $owner ) );
+		update_post_meta( $album, Galleries::SPACE_META, $space );
+
+		$read = function ( int $user ) use ( $album ): array {
+			wp_set_current_user( $user );
+			$request = new WP_REST_Request( 'GET', '/buddynext/v1/albums/' . $album );
+			$request->set_param( 'id', $album );
+			$request->set_param( 'per_page', 1 );
+			$data = $this->controller->get_album( $request )->get_data();
+			return array( $data['can_add'], $data['is_owner'] );
+		};
+
+		$this->assertFalse( Galleries::can_create_space_album( $space, $this->member ), 'The switch is on.' );
+		$this->assertSame( array( true, false ), $read( $this->member ), 'A member adds and does not edit.' );
+		$this->assertSame( array( true, true ), $read( $owner ) );
+		$this->assertSame( array( false, false ), $read( $outside ), 'Not a member of the Space.' );
+	}
+
+	/**
 	 * An album title with an apostrophe or a dash reaches the screen as the characters typed, not as HTML entities.
 	 */
 	public function test_space_album_titles_are_plain_text_not_entities(): void {

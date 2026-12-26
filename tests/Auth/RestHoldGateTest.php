@@ -229,6 +229,46 @@ class RestHoldGateTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Signing out removes the phone before the app's password goes, so a suspended or
+	 * held member must be able to do it: refused once, the phone keeps their notifications.
+	 * Adding a phone, and everybody else's writes, stay held.
+	 *
+	 * @return void
+	 */
+	public function test_a_held_member_can_still_remove_their_own_phone(): void {
+		wp_set_current_user( $this->member );
+		$gate   = new RestHoldGate();
+		$bridge = new \BuddyNext\Bridges\JetonomyBridge();
+		$remove = array( '/buddynext-pro/v1/me/push-tokens/7', '/jetonomy/v1/push/register-device', '/jetonomy/v1/push/subscribe', '/mvs-pro/v1/push/register-device', '/mvs/v1/me/devices' );
+		$answer = static function ( string $method, string $route ) use ( $gate, $bridge ): bool {
+			$request = new WP_REST_Request( $method, $route );
+			return null === $gate->gate( null, null, $request )
+				&& null === $bridge->hold_forum_rest( null, null, $request )
+				&& ( ! str_starts_with( $route, '/mvs' ) || $gate->partner_gate_allows( true, $request ) );
+		};
+
+		$this->suspend_member();
+		$this->assertTrue( $answer( 'DELETE', $remove[0] ), 'Suspended: the phone can be removed.' );
+		$this->assertFalse( $answer( 'POST', '/buddynext-pro/v1/me/push-tokens' ), 'Suspended: other writes stay held.' );
+		$this->assertFalse( $answer( 'DELETE', '/buddynext/v1/posts/7' ), 'Suspended: other removals stay held.' );
+
+		( new \BuddyNext\Moderation\ModerationService() )->unsuspend( $this->member );
+		add_filter(
+			'buddynext_member_hold',
+			static fn() => array(
+				'code'    => 'test_hold',
+				'message' => 'Held.',
+				'url'     => home_url( '/held/' ),
+			)
+		);
+		foreach ( $remove as $route ) {
+			$this->assertTrue( $answer( 'DELETE', $route ), "Held: {$route}" );
+			$this->assertFalse( $answer( 'POST', $route ), "Held: adding stays refused, {$route}" );
+		}
+		remove_all_filters( 'buddynext_member_hold' );
+	}
+
+	/**
 	 * The hold this class was written for.
 	 *
 	 * @return void

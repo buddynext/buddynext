@@ -72,6 +72,9 @@ class HubPagedRedirectTest extends \WP_UnitTestCase {
 		$this->assertSame( home_url( '/notifications/page/2/' ), $this->redirect( '/notifications/?paged=2', '/notifications/page/2/' ) );
 		$this->assertSame( home_url( '/members/page/3/' ), $this->redirect( '/members/?paged=3', '/members/page/3/' ) );
 		$this->assertSame( home_url( '/spaces/design/feed/page/2/' ), $this->redirect( '/spaces/design/feed/?paged=2', '/spaces/design/feed/page/2/' ) );
+		// Both My Spaces buckets; their pager links straight to this address.
+		$this->assertSame( home_url( '/spaces/mine/managed/page/2/' ), $this->redirect( '/spaces/mine/managed/?paged=2', '/spaces/mine/managed/page/2/' ) );
+		$this->assertSame( home_url( '/spaces/mine/joined/page/2/' ), $this->redirect( '/spaces/mine/joined/?paged=2', '/spaces/mine/joined/page/2/' ) );
 	}
 
 	/**

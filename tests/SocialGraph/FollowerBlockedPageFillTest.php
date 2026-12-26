@@ -170,7 +170,7 @@ class FollowerBlockedPageFillTest extends \WP_UnitTestCase {
 
 	/**
 	 * A request that still sends the retired `page` param gets a loud deprecation
-	 * signal — a Deprecation header and a `deprecated` note in the payload.
+	 * signal in the headers only; the body keeps its shape.
 	 *
 	 * @return void
 	 */
@@ -181,10 +181,9 @@ class FollowerBlockedPageFillTest extends \WP_UnitTestCase {
 
 		$headers = $response->get_headers();
 		$this->assertArrayHasKey( 'Deprecation', $headers, 'A page= request must carry a Deprecation header.' );
+		$this->assertArrayHasKey( 'Warning', $headers, 'A page= request must carry a Warning header.' );
 
-		$body = $response->get_data();
-		$this->assertArrayHasKey( 'deprecated', $body, 'A page= request must carry a deprecated note in the payload.' );
-		$this->assertSame( 'page', $body['deprecated']['param'] ?? '' );
+		$this->assertArrayNotHasKey( 'deprecated', $response->get_data(), 'Deprecation is signalled in headers, never by changing the body.' );
 	}
 
 	/**
@@ -197,5 +196,21 @@ class FollowerBlockedPageFillTest extends \WP_UnitTestCase {
 
 		$this->assertArrayNotHasKey( 'Deprecation', $response->get_headers() );
 		$this->assertArrayNotHasKey( 'deprecated', $response->get_data() );
+	}
+
+	/**
+	 * /me/follow-requests has no cursor, so page= is its only paging and is not flagged.
+	 *
+	 * @return void
+	 */
+	public function test_follow_requests_page_param_is_not_flagged_deprecated(): void {
+		wp_set_current_user( $this->profile );
+		$request = new WP_REST_Request( 'GET', '/buddynext/v1/me/follow-requests' );
+		$request->set_param( 'page', 1 );
+		$response = rest_do_request( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertArrayNotHasKey( 'Deprecation', $response->get_headers() );
+		$this->assertArrayNotHasKey( 'Warning', $response->get_headers() );
 	}
 }

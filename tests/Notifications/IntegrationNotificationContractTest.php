@@ -84,6 +84,29 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bn_notifications WHERE recipient_id = %d AND type = 'jetonomy.reply_to_post'", $this->recipient ), ARRAY_A );
 	}
 
+	public function test_a_title_with_an_encoded_bracket_reads_as_typed_and_stays_text(): void {
+		$this->fire(
+			array(
+				'message'         => 'Aisha replied to "QA &lt;3 & more &lt;b&gt;x&lt;/b&gt;" <b>now</b>.',
+				'message_grouped' => '{actor} and {others} replied to "QA &lt;3".',
+			)
+		);
+		$rows     = $this->rows();
+		$composed = ( new NotificationMessageService() )->compose( $rows[0] );
+		$this->assertSame( 'Aisha replied to "QA <3 & more <b>x</b>" now.', $composed['message'] );
+		$this->assertStringContainsString( 'QA <3', json_decode( $rows[0]['data'], true )['message_grouped'] );
+
+		$notif_row     = (object) $rows[0];
+		$payload       = $composed;
+		$render_avatar = static fn(): string => '';
+		$time_ago      = static fn(): string => '';
+		ob_start();
+		include dirname( __DIR__, 2 ) . '/templates/parts/notification-row.php';
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'QA &lt;3 &amp; more &lt;b&gt;x&lt;/b&gt;', $html, 'The bell row escapes the sentence.' );
+		$this->assertStringNotContainsString( '<b>x</b>', $html );
+	}
+
 	public function test_payload_as_last_argument_creates_one_namespaced_row(): void {
 		$this->fire();
 		$rows = $this->rows();
@@ -155,6 +178,37 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 		$this->assertSame( 2, (int) $rows[0]['group_count'] );
 		$composed = ( new NotificationMessageService() )->compose( $rows[0] );
 		$this->assertSame( 'Ben and 1 other replied to "Welcome thread".', $composed['message'] );
+	}
+
+	/**
+	 * A partner that sends no "X and N others" sentence: the row speaks about its newest event, so the
+	 * person it names is its sender and leaves with their account.
+	 *
+	 * @return void
+	 */
+	public function test_a_shared_row_without_a_grouped_sentence_names_its_newest_person(): void {
+		$plain = array( 'message_grouped' => '' );
+		$this->fire( $plain );
+		$ben = self::factory()->user->create( array( 'display_name' => 'Ben' ) );
+		$this->fire( $plain + array( 'actor_id' => $ben, 'message' => 'Ben replied to "Welcome thread".', 'url' => 'https://example.org/t/welcome/#reply-89' ) );
+
+		$rows = $this->rows();
+		$this->assertCount( 1, $rows );
+		$this->assertSame( array( $ben, 2 ), array( (int) $rows[0]['sender_id'], (int) $rows[0]['group_count'] ) );
+		$composed = ( new NotificationMessageService() )->compose( $rows[0] );
+		$this->assertSame( array( 'Ben replied to "Welcome thread".', 'https://example.org/t/welcome/#reply-89' ), array( $composed['message'], $composed['url'] ) );
+
+		// The partner's next version sends the sentence: the row it already has uses it.
+		$cem = self::factory()->user->create( array( 'display_name' => 'Cem' ) );
+		$this->fire( array( 'actor_id' => $cem, 'message' => 'Cem replied to "Welcome thread".' ) );
+		$this->assertSame( 'Cem and 1 other replied to "Welcome thread".', ( new NotificationMessageService() )->compose( $this->rows()[0] )['message'] );
+
+		( new \BuddyNext\Profile\MemberCleanupService() )->purge_user_relations( $cem );
+		$this->assertCount( 1, $this->rows(), 'Ben is still in it.' );
+		$this->assertStringNotContainsString( 'Cem', $this->rows()[0]['data'], 'The newest person leaves no name behind.' );
+
+		wp_delete_user( $this->actor );
+		$this->assertStringNotContainsString( 'Aisha', (string) wp_json_encode( $this->rows() ) );
 	}
 
 	public function test_dropped_for_self_and_block_but_not_for_hidden_tab(): void {
@@ -323,5 +377,30 @@ class IntegrationNotificationContractTest extends \WP_UnitTestCase {
 	private function contract_rows( array $page ): array {
 		$items = $page['items'] ?? $page;
 		return array_values( array_filter( (array) $items, static fn( $r ) => 'jetonomy.reply_to_post' === ( $r['type'] ?? '' ) ) );
+	}
+
+	/**
+	 * A work notice (a sale, a quiz to grade) reaches a reader who blocked the
+	 * member it names, and stays listed and counted; a social one does not.
+	 */
+	public function test_a_block_hides_a_social_notice_but_never_a_work_one(): void {
+		add_filter(
+			'jetonomy_community_notification_types',
+			static fn( array $types ): array => $types + array(
+				'sale'  => array( 'label' => 'Sale', 'audience' => 'owner' ),
+				'grade' => array( 'label' => 'To grade', 'work' => true ),
+			)
+		);
+		buddynext_service( 'blocks' )->block( $this->recipient, $this->actor );
+
+		$this->fire();
+		$this->fire( array( 'type' => 'sale', 'group_key' => 'sale_1' ) );
+		$this->fire( array( 'type' => 'grade', 'group_key' => 'grade_1' ) );
+
+		$service = new \BuddyNext\Notifications\NotificationService();
+		$types   = array_column( $service->list_for_user( $this->recipient )['items'], 'type' );
+		sort( $types );
+		$this->assertSame( array( 'jetonomy.grade', 'jetonomy.sale' ), $types );
+		$this->assertSame( 2, $service->unread_count( $this->recipient ) );
 	}
 }

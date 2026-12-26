@@ -8,7 +8,7 @@
  *   POST   /users/{id}/connect/accept  — accept incoming request from {id}
  *   POST   /users/{id}/connect/decline — decline incoming request from {id}
  *   GET    /me/connections             — list accepted connections
- *   GET    /me/connection-requests     — list pending received requests
+ *   GET    /me/connection-requests     — list pending received requests (filter=sent: the ones you sent)
  *
  * @package BuddyNext\SocialGraph
  */
@@ -116,6 +116,12 @@ class ConnectionController extends BaseRestController {
 						'type'              => 'integer',
 						'default'           => 1,
 						'sanitize_callback' => 'absint',
+					),
+					'filter'   => array(
+						'type'        => 'string',
+						'enum'        => array( 'received', 'sent' ),
+						'default'     => 'received',
+						'description' => 'received (default): requests waiting for you. sent: requests you sent that are still pending, with total and sent_at.',
 					),
 				),
 			)
@@ -414,6 +420,10 @@ class ConnectionController extends BaseRestController {
 		$per_page   = max( 1, min( 50, (int) $request->get_param( 'per_page' ) ) );
 		$page       = max( 1, (int) $request->get_param( 'page' ) );
 
+		if ( 'sent' === $request->get_param( 'filter' ) ) {
+			return $this->sent_requests_response( $request, $current_id, $per_page, $page );
+		}
+
 		// One row more than the page, so "is there another page" is known without a
 		// count query. A full last page used to say has_more and cost the app an
 		// empty extra call.
@@ -445,5 +455,53 @@ class ConnectionController extends BaseRestController {
 		// stamp `page` as deprecated in favour of a cursor this route does not
 		// return, sending a client to an argument that does not exist.
 		return new WP_REST_Response( $body, 200 );
+	}
+
+	/**
+	 * GET /me/connection-requests?filter=sent: the viewer's pending outgoing requests.
+	 *
+	 * Same page envelope as the received inbox, plus the COUNT(*) total and when each
+	 * request was sent (UTC ISO-8601, keyed by recipient id). Cancel is the existing
+	 * DELETE /users/{id}/connect.
+	 *
+	 * @param WP_REST_Request $request    Incoming request.
+	 * @param int             $current_id Viewer.
+	 * @param int             $per_page   Page size.
+	 * @param int             $page       1-based page.
+	 * @return WP_REST_Response
+	 */
+	private function sent_requests_response( WP_REST_Request $request, int $current_id, int $per_page, int $page ): WP_REST_Response {
+		$service  = buddynext_service( 'connections' );
+		$rows     = $service->pending_sent_rows( $current_id, $per_page + 1, ( $page - 1 ) * $per_page );
+		$has_more = count( $rows ) > $per_page;
+		$rows     = array_slice( $rows, 0, $per_page, true );
+		$ids      = array_keys( $rows );
+
+		$sent_at = array();
+		foreach ( $rows as $recipient_id => $created_at ) {
+			$sent_at[ $recipient_id ] = \BuddyNext\Core\Dates::iso8601( $created_at );
+		}
+
+		$total = $service->pending_sent_count( $current_id );
+		$body  = array(
+			'filter'   => 'sent',
+			'page'     => $page,
+			'per_page' => $per_page,
+			'has_more' => $has_more,
+			'total'    => $total,
+			'sent_at'  => (object) $sent_at,
+		);
+
+		$expanded = $this->maybe_expand_members( $request, $ids, $current_id );
+		if ( null !== $expanded ) {
+			$body['items'] = $expanded;
+		} else {
+			$body['ids'] = $ids;
+		}
+
+		$response = new WP_REST_Response( $body, 200 );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / $per_page ) );
+		return $response;
 	}
 }

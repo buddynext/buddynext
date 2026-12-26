@@ -63,6 +63,21 @@ class VerificationServiceTest extends \WP_UnitTestCase {
 		$this->assertSame( (string) $this->user_id, (string) $row->user_id );
 	}
 
+	/**
+	 * A link sent to the old address must not confirm the new one; any other profile edit keeps it.
+	 */
+	public function test_a_link_dies_with_the_address_it_was_sent_to(): void {
+		( new \BuddyNext\Auth\VerificationListener( $this->service ) )->register();
+		$token = $this->service->create_token( $this->user_id );
+
+		wp_update_user( array( 'ID' => $this->user_id, 'display_name' => 'New name' ) );
+		$this->assertSame( $this->user_id, $this->service->verify( $token ) );
+
+		$token = $this->service->create_token( $this->user_id );
+		wp_update_user( array( 'ID' => $this->user_id, 'user_email' => 'somebody.else@example.com' ) );
+		$this->assertWPError( $this->service->verify( $token ) );
+	}
+
 	public function test_create_token_replaces_existing(): void {
 		global $wpdb;
 
@@ -314,5 +329,25 @@ class VerificationServiceTest extends \WP_UnitTestCase {
 		$this->service->create_token( $this->user_id );
 
 		$this->assertContains( $this->user_id, $fired_ids );
+	}
+
+	/**
+	 * An address confirmed through Learnomy's link needs no second click, and only while we ask for one.
+	 */
+	public function test_an_address_confirmed_in_learnomy_counts_here(): void {
+		( new \BuddyNext\Auth\VerificationListener( $this->service ) )->register();
+		$token = $this->service->create_token( $this->user_id );
+		$told  = did_action( 'buddynext_user_verified' );
+
+		do_action( 'learnomy_email_verified', $this->user_id );
+		do_action( 'learnomy_email_verified', $this->user_id );
+		$this->assertTrue( $this->service->is_verified( $this->user_id ) );
+		$this->assertSame( $told + 1, did_action( 'buddynext_user_verified' ), 'One confirmation, one welcome.' );
+		$this->assertWPError( $this->service->verify( $token ), 'Our own link is spent.' );
+
+		update_option( 'buddynext_email_verify', false );
+		$other = self::factory()->user->create();
+		do_action( 'learnomy_email_verified', $other );
+		$this->assertSame( '', get_user_meta( $other, 'buddynext_email_verified', true ) );
 	}
 }

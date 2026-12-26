@@ -503,50 +503,13 @@ class IntegrationControlsAdmin {
 			$nav_was = ! empty( $entry['has_nav'] ) && buddynext_integration_enabled( $key, 'nav' );
 
 			if ( ! empty( $entry['has_nav'] ) ) {
-				$ok = $this->write_flag( "buddynext_integration_{$key}_nav", ! empty( $nav[ $key ] ) ) && $ok;
+				$ok = self::write_flag( "buddynext_integration_{$key}_nav", ! empty( $nav[ $key ] ) ) && $ok;
 			}
 			if ( ! empty( $entry['has_feed'] ) ) {
-				$ok = $this->write_flag( "buddynext_integration_{$key}_feed", ! empty( $feed[ $key ] ) ) && $ok;
+				$ok = self::write_flag( "buddynext_integration_{$key}_feed", ! empty( $feed[ $key ] ) ) && $ok;
 			}
 			if ( ! empty( $entry['has_search'] ) ) {
-				$was = buddynext_integration_enabled( $key, 'search' );
-				$now = ! empty( $search[ $key ] );
-
-				$ok = $this->write_flag( "buddynext_integration_{$key}_search", $now ) && $ok;
-
-				// Only on an actual transition — re-saving the settings page must not purge
-				// and rebuild the index of every integration that was already switched off.
-				if ( $was !== $now ) {
-					if ( $now ) {
-						/**
-						 * An integration's search indexing was switched ON.
-						 *
-						 * The integration's own bridge listens for its key and backfills
-						 * its content, because only the bridge knows which object_type it
-						 * owns. Free deliberately does not: it must never learn that
-						 * 'careerboard' means 'job'.
-						 *
-						 * @since 1.0.8
-						 *
-						 * @param string $key Integration key.
-						 */
-						do_action( 'buddynext_integration_search_enabled', $key );
-					} else {
-						/**
-						 * An integration's search indexing was switched OFF.
-						 *
-						 * The bridge listens for its key and calls
-						 * SearchService::deindex_type() for the type it owns. Gating new
-						 * writes is not enough on its own — everything indexed while the
-						 * integration was on would otherwise keep surfacing forever.
-						 *
-						 * @since 1.0.8
-						 *
-						 * @param string $key Integration key.
-						 */
-						do_action( 'buddynext_integration_search_disabled', $key );
-					}
-				}
+				$ok = self::set_search( $key, ! empty( $search[ $key ] ) ) && $ok;
 			}
 			foreach ( (array) ( $entry['subtabs'] ?? array() ) as $sub => $unused_label ) {
 				$sub = sanitize_key( (string) $sub );
@@ -559,25 +522,7 @@ class IntegrationControlsAdmin {
 				if ( isset( $entry['subtab_options'][ $sub ] ) && ! empty( $entry['has_nav'] ) && ( ! $nav_was || empty( $nav[ $key ] ) ) ) {
 					continue;
 				}
-				$was = '0' !== (string) get_option( "buddynext_integration_{$key}_subtab_{$sub}", '1' );
-				$on  = isset( $subtab[ $key ] ) && is_array( $subtab[ $key ] ) && ! empty( $subtab[ $key ][ $sub ] );
-				$ok  = $this->write_flag( "buddynext_integration_{$key}_subtab_{$sub}", $on ) && $ok;
-
-				if ( $was !== $on ) {
-					/**
-					 * A sub-tab switch of an integration was changed.
-					 *
-					 * Fires once, on the transition only (re-saving the screen is silent), so a
-					 * listener can re-place the content the switch governs in batches.
-					 *
-					 * @since 1.3.0
-					 *
-					 * @param string $key Integration key.
-					 * @param string $sub Sub-tab key.
-					 * @param bool   $on  New state.
-					 */
-					do_action( 'buddynext_integration_subtab_changed', $key, $sub, $on );
-				}
+				$ok = self::set_subtab( $key, $sub, isset( $subtab[ $key ] ) && is_array( $subtab[ $key ] ) && ! empty( $subtab[ $key ][ $sub ] ) ) && $ok;
 			}
 			$ok = ( new \BuddyNext\Addons\AddonSettingsForm() )->save( $key ) && $ok;
 		}
@@ -591,13 +536,90 @@ class IntegrationControlsAdmin {
 	}
 
 	/**
+	 * Switch an integration's search indexing, telling its bridge when that is a change.
+	 *
+	 * @param string $key Integration key.
+	 * @param bool   $now New state.
+	 * @return bool True when the option holds the intended value.
+	 */
+	public static function set_search( string $key, bool $now ): bool {
+		$was = buddynext_integration_enabled( $key, 'search' );
+		$ok  = self::write_flag( "buddynext_integration_{$key}_search", $now );
+
+		// Only on an actual transition — re-saving the settings page must not purge
+		// and rebuild the index of every integration that was already switched off.
+		if ( $was !== $now ) {
+			if ( $now ) {
+				/**
+				 * An integration's search indexing was switched ON.
+				 *
+				 * The integration's own bridge listens for its key and backfills
+				 * its content, because only the bridge knows which object_type it
+				 * owns. Free deliberately does not: it must never learn that
+				 * 'careerboard' means 'job'.
+				 *
+				 * @since 1.0.8
+				 *
+				 * @param string $key Integration key.
+				 */
+				do_action( 'buddynext_integration_search_enabled', $key );
+			} else {
+				/**
+				 * An integration's search indexing was switched OFF.
+				 *
+				 * The bridge listens for its key and calls
+				 * SearchService::deindex_type() for the type it owns. Gating new
+				 * writes is not enough on its own — everything indexed while the
+				 * integration was on would otherwise keep surfacing forever.
+				 *
+				 * @since 1.0.8
+				 *
+				 * @param string $key Integration key.
+				 */
+				do_action( 'buddynext_integration_search_disabled', $key );
+			}
+		}
+		return $ok;
+	}
+
+	/**
+	 * Switch one of an integration's sub-tabs, telling listeners when that is a change.
+	 *
+	 * @param string $key Integration key.
+	 * @param string $sub Sub-tab key.
+	 * @param bool   $on  New state.
+	 * @return bool True when the option holds the intended value.
+	 */
+	public static function set_subtab( string $key, string $sub, bool $on ): bool {
+		$was = '0' !== (string) get_option( "buddynext_integration_{$key}_subtab_{$sub}", '1' );
+		$ok  = self::write_flag( "buddynext_integration_{$key}_subtab_{$sub}", $on );
+
+		if ( $was !== $on ) {
+			/**
+			 * A sub-tab switch of an integration was changed.
+			 *
+			 * Fires once, on the transition only (re-saving the screen is silent), so a
+			 * listener can re-place the content the switch governs in batches.
+			 *
+			 * @since 1.3.0
+			 *
+			 * @param string $key Integration key.
+			 * @param string $sub Sub-tab key.
+			 * @param bool   $on  New state.
+			 */
+			do_action( 'buddynext_integration_subtab_changed', $key, $sub, $on );
+		}
+		return $ok;
+	}
+
+	/**
 	 * Store a single on/off flag option, treating an unchanged value as success.
 	 *
 	 * @param string $option Option name.
 	 * @param bool   $on     Enabled state.
 	 * @return bool True when the option holds the intended value.
 	 */
-	private function write_flag( string $option, bool $on ): bool {
+	public static function write_flag( string $option, bool $on ): bool {
 		$value   = $on ? '1' : '0';
 		$current = (string) get_option( $option, '1' );
 		return ( $current === $value ) || update_option( $option, $value, false );

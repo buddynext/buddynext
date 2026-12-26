@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,14 +70,156 @@ Yes. Network Activate it (BuddyNext first, then Pro). One community runs on the 
 
 = Does messaging require another plugin? =
 
-Direct messaging and media are powered by the MediaVerse companion plugin. BuddyNext gates those surfaces until it is active.
+Yes. BuddyNext requires the MediaVerse plugin, which runs direct messages, photos and files. Install and activate MediaVerse first, then BuddyNext.
 
 == Credits ==
 
 * Reaction emoji: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Copyright 2013 Google, Inc., licensed under the Apache License 2.0. The files are unmodified; the licence text and a checksum for each file are in assets/emoji/NOTICE.
+* Demo pictures (assets/demo): public domain (CC0) photos; the source of each is in assets/demo/CREDITS.txt.
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
+
+= 1.3.5 - December 2026 =
+
+Before you update: install and activate WPMediaVerse. BuddyNext now needs it for messages, photos and files, and WordPress may switch BuddyNext off without it.
+
+* New      - WB Listora notifications (listing approved, new review, owner reply, claim result) appear in the bell, with a switch for each kind. Needs WB Listora 2.2.0.
+* New      - Your connections page lists the requests you sent, with a Cancel request action.
+* New      - Not now on a People to follow suggestion is remembered on your account, with Reset skipped suggestions under Settings > Privacy > Your data.
+* New      - A site administrator can find and change every community setting through the REST API and AI tools: by plain words, checked before anything is saved.
+* New      - AI tools and other apps can check what is left to set up and finish the setup, through REST and the Abilities API; your own choices are kept.
+* New      - The demo community can be loaded and removed through REST and the Abilities API too, in short steps that go on where they stopped.
+* New      - AI tools can do what a site administrator does on the Space, member, invite, menu, moderation, webhook and tools screens: 71 more abilities, for administrators only.
+* Improve  - The profile REST payload marks the fields the owner shows in the profile header (show_in_header), so the app shows the same ones.
+* Improve  - The demo community has a poll with votes, links with previews and dates spread over three months, and it sends no email and no notification to your real members.
+* Improve  - AI tools get short lists: 10 rows at a time with the name, date and link of each, and the address of the page where the site owner finds the rest.
+* Improve  - Abilities for AI tools: only a site administrator can run them, removing or overwriting something needs a confirm, and every ability says whether it reads, removes or sends something.
+* Improve  - An article opened from a profile in the app has its likes and comments, and names its other writers.
+* Improve  - A post draft started on the website continues in the app, and the reverse.
+* Improve  - The activity feed and every Space keep their own post draft, so a draft in one place stays when you write or post in another.
+* Improve  - Activating Jetonomy on a BuddyNext site no longer opens Jetonomy's own setup wizard.
+* Improve  - Career Board, Eventonomy and WB Listora send a member on hold to the page that clears the hold.
+* Improve  - Media search results show the photo or video, with the title, description and member on their own lines, and the Media tab has pages.
+* Improve  - The question before you block a member also says what Career Board, Eventonomy, WB Listora and Jetonomy will hide.
+* Improve  - An email address confirmed through Learnomy's link counts as confirmed here too, so a student does not need a second email. Needs Learnomy 2.5.0.
+* Improve  - A member who waits for approval can log in to buy and take a Learnomy course, while the community stays closed to them until you approve. Needs Learnomy 2.5.0.
+* Improve  - Demo data: every demo Space has a post, members joined, met and talked over the past three months instead of just now, and moderators, join requests, member types and a Space announcement are included.
+* Improve  - Demo data: members, Spaces and albums have real photos, and mentions, replies, pinned posts, followed hashtags, a group chat, a profile album and a reported post are included.
+* Improve  - In dark mode, filled buttons and badges use a deeper shade of your brand colour with white text.
+* Improve  - Saved has a link to the photos and videos you saved from a member's media.
+* Improve  - On a phone, courses, events, listings, jobs, media, blogs, forums and gamification pages all have the same bottom bar as the community; a full-screen lesson has none.
+* Improve  - On a phone the photo viewer keeps the member, the time and Close at the top, with one Save button.
+* Improve  - "Listings" and "Save" replace "Businesses", "Bookmark" and "Favorite" everywhere in the community.
+* Improve  - A Space has one Manage button that leads to its members, settings and moderation; Manage and Settings show the Space's own side blocks.
+* Improve  - Only a site administrator can turn on auto-join for a Space or change who it adds; Spaces that already use it keep it.
+* Improve  - The Moderation Log finds a moderator, a member and a Space by name.
+* Improve  - Appeals show the message and the decision together, so both fit on a phone, and say which suspension they are about: until when, and why.
+* Improve  - Creating a Space asks for a "Web address" instead of a "Slug".
+* Fix      - Search finds forum topics, events, jobs and listings published before BuddyNext, or before their plugin or BuddyNext Pro was switched on; Rebuild search index includes them.
+* Fix      - An article is found in search by its title and summary; run Rebuild search index once for older articles.
+* Fix      - A member who has not finished the welcome steps is no longer sent away from a shop checkout or from job, event and listing pages.
+* Fix      - The membership rule for a private community no longer applies while the community is open.
+* Fix      - The Followers number on a profile changes as soon as you follow or unfollow.
+* Fix      - People to follow on a profile no longer suggests the member whose profile is open.
+* Fix      - The Sub-spaces box beside a Space shows each sub-space's picture instead of its first letter, and the Member of box on a profile shows each Space's picture.
+* Fix      - Loading the demo community no longer makes the admin warn that BuddyNext email is failing to send.
+* Fix      - A main button that is switched off looks grey on sites with an accent colour, like every other button.
+* Fix      - Activating another plugin with WP-CLI right after BuddyNext works the first time.
+* Fix      - With only organisers allowed to create albums in a Space, members can still add photos to its albums; Edit shows only to the album's maker and the organisers.
+* Fix      - Messages show the day line at once for a new day, without a reload; Delete conversation moved from the header into Info.
+* Fix      - An announcement in a paid Space reaches the members whose plan is active, and the Space's pictures and files follow the plan too.
+* Fix      - With Private Community on, your theme's own search page shows community results to signed-in members only.
+* Fix      - People > Profile Fields shows the whole Visible to choice, keeps Edit and Delete in view, and uses one name for the registration form setting.
+* Fix      - Explore, Spaces and Community pulse show the same number of Spaces.
+* Fix      - The WordPress side menu highlights the right BuddyNext entry on every tab.
+* Fix      - After you send a reply, the emoji picker no longer opens on top of it.
+* Fix      - A new profile photo shows in the Profile Preview card at once.
+* Fix      - The Report box fits its panel on a phone, with any theme.
+* Fix      - The setup wizard and settings name the People menu correctly.
+* Fix      - The profile More menu has an icon on every row, and Edit Profile no longer crowds the settings button.
+* Fix      - AI tools can set a number setting to 0 or 1, such as no Terms of Service page; it was refused before.
+* Fix      - Demo members added by our other plugins no longer get a welcome email.
+* Fix      - Removing the demo while it is still being built now asks you to wait, so nothing of it is left behind.
+* Fix      - Names with & or an apostrophe are shown as typed in search results and people suggestions in the app.
+* Fix      - Media search stays fast on a site with thousands of sign-ups waiting for approval.
+* Fix      - Renaming an item of the account menu is kept when you save the Navigation screen again.
+* Fix      - The short search address keeps a "<" in the search word.
+* Fix      - With Admin Approval on, a sign-up through Career Board's or Jetonomy's own form, or WordPress's form, also waits for approval.
+* Fix      - Text in BuddyNext blocks and shortcodes is printed exactly as it was typed.
+* Fix      - Links in every email follow your brand colour, in dark mode too, a link colour you typed yourself is kept, and a light brand colour no longer makes the button text hard to read.
+* Fix      - Search results in the app show the title of a topic, job, event or listing as it was typed, without codes such as "&lt;".
+* Fix      - A space's name, description and rules keep text typed after a "<", when you create the space and when you edit it.
+* Fix      - A bio, headline or other text field keeps everything you type, such as "if a<b and c>d", on the website and in the app.
+* Fix      - The sign-in page shows the message another plugin adds above WordPress's own sign-in form, such as "email confirmed".
+* Fix      - Signing in after WordPress's "log out" question goes to your After login page instead of back to that question, and the Log Out menu item follows After logout.
+* Fix      - Featuring spaces no longer hides other spaces from the Spaces directory, and a featured space shows once.
+* Fix      - Page 2 and later of My Spaces > Managed and Joined open instead of "Page not found".
+* Fix      - An album's description shows "&" and "<" as typed, and Add media says that a photo moves out of its other album.
+* Fix      - Picking people for a message or group chat offers everybody who can be messaged and nobody who would be refused.
+* Fix      - The member count reads "1 member" and "2 members" right after joining or leaving a space.
+* Fix      - Text typed after a "<" is no longer lost in website messages or on a discussion's feed card, and a new message shows "&" and "<" as typed without a reload.
+* Fix      - The app is told the site's real limits for a connection note, a username and each profile field, and the website's note box follows a shorter limit.
+* Fix      - On a phone, the Featured spaces row shows the right button for each space (Joined, Request to join, Manage, Log in to join) instead of always Join.
+* Fix      - A reaction to your photo opens the post in the app, as a comment on it does.
+* Fix      - A suspended member, one on hold, or one your private community's access rules keep out, who signs out of the app stops getting notifications on that phone.
+* Fix      - On a phone, the chat button and pop-up messages no longer cover Save changes in a space's settings.
+* Fix      - On a phone, the dismiss button of a notification sits in the row's top corner instead of on a line of its own.
+* Fix      - The remove and cover buttons on your own photos, and the remove button on files you are adding, show a white icon in dark mode too.
+* Fix      - The host's name on an Eventonomy event opens their BuddyNext profile, when the visitor may see it. Needs Eventonomy 2.2.0.
+* Fix      - Events created by someone a member blocked, or who blocked them, stay out of that member's event lists. Needs Eventonomy 2.2.1.
+* Fix      - Forum topics in search, the feed and spaces follow Jetonomy's Community Access setting.
+* Fix      - The repair-discussion-visibility command also corrects who can join a forum, and no longer reopens the forum of a space whose Discussions are off.
+* Fix      - A private community also closes Career Board, WB Listora and Jetonomy pages to signed-out visitors. Needs Career Board 1.8.7, WB Listora 2.2.0 and Jetonomy 2.2.2.
+* Fix      - A private community also leaves members who do not write blog posts out of WordPress's own user list, author pages, sitemap, link previews and RSS feeds for signed-out visitors.
+* Fix      - The spaces directory's Sort menu opens inside its own column and above theme side panels, and the search box lines up with the page.
+* Fix      - A suspended member is no longer offered posting, uploads or Start a discussion in a space, and a member banned from a space can no longer be invited to it.
+* Fix      - The app can tell which posts a suspended or banned member may not react to or comment on (`can_interact` and `can_comment` in a post's `viewer_state`).
+* Fix      - A reaction to a message looks the same on the website and in the app, and a Like from each counts as 2. Needs WPMediaVerse 2.8.2.
+* Fix      - Replying to a reply shows only that message above the text box, not the message it quoted as well.
+* Fix      - The discard draft button stays while a draft exists.
+* Fix      - Admin warnings that describe the current setup stay until dismissed, and notice text meets 4.5:1 contrast in light and dark mode.
+* Fix      - The unread count drops when a reply to your photo comment is withdrawn.
+* Fix      - Initials in a member's avatar are centred in the iPhone app.
+* Fix      - The photo and video viewer shows the title and description, and an edit appears as soon as it is saved.
+* Fix      - Media search finds photos and videos by their tag, and lists every match on a library of any size. Needs WPMediaVerse 2.8.2.
+* Fix      - Choosing Specific People for a photo or video asks which members, and shows the list when you edit it again. Needs WPMediaVerse Pro 2.8.2.
+* Fix      - A deleted message says "This message was deleted" instead of an empty row, also in a conversation someone has open and in replies that quote it. Live updates need WPMediaVerse 2.8.2.
+* Fix      - A post with a document shows the file's name, type and size in the app too, for whoever may open it.
+* Fix      - When several people share one alert from Learnomy, Eventonomy or Career Board, it names the newest person instead of the first, so a deleted member's name no longer stays in it.
+* Fix      - Deleting a member no longer removes an alert that also names other people, such as "X and 3 others are going", and leaves no trace of the member's name in it.
+* Fix      - A reply that arrives in an open conversation shows the message it answers.
+* Fix      - The app can offer Delete on your own post at any time, as the website does, not only while the post can still be edited.
+* Fix      - The dashboard's Recent Comments no longer show a member's picture on top of the text of a lesson or media comment.
+* Fix      - A notice about work, such as a sale or a quiz to grade, reaches the owner or instructor even when they muted or blocked the member it names.
+* Fix      - Where the site owner sets who can see uploads, a post with photos or videos is never shown to more people than that, and the upload box starts at the site's default.
+* Fix      - The upload box on the Media tab takes as many files as one post may hold, and if the post cannot be shared it keeps the files and says why.
+* Fix      - Articles on a profile show Edit and Manage articles only to a member who may still write.
+* Fix      - Deleting a member and giving their content to someone else keeps the feed cards of their articles, jobs and listings, under the new author.
+* Fix      - An invite link to the forum of a private or invitation-only space says what happened (your request was sent, or ask for an invite to the space) instead of saying you joined. Needs Jetonomy 2.2.2.
+* Fix      - A name with & in it, such as Smith & Sons, reads the same in Edit Profile, messages, dialogs, member search and CSV exports, and typing it finds that member.
+* Fix      - The question before you delete an edited post quotes your words only, without "(edited)".
+* Fix      - An appeal leaves the Appeals list once its suspension is lifted or has ended, so the member is not told "denied" after "restored".
+* Fix      - A sign-up stopped by a spam check can be tried again: the right answer to the sign-up question still counts, without reloading the page.
+* Fix      - A space can no longer be handed to a suspended member, by its owner, in wp-admin or when the owner's account is deleted.
+* Fix      - On sites with Redis, a second request for a deleted post now answers not found, instead of saying it was deleted again.
+* Fix      - With the Sidebar feature switched off, the REST API answers that the feature is turned off when asked for the This week numbers, instead of a server error.
+* Fix      - On sites with Redis, Trending Topics can no longer stop updating and keep showing a tag whose posts were deleted.
+* Fix      - In the photo viewer a new message replaces the last one, so a solved error no longer stays over the buttons.
+* Fix      - Announcements and new Space posts are no longer sent, by email or bell, to someone still waiting for approval.
+* Fix      - On sites with Redis or Memcached, a post made private, deleted or hidden now leaves Explore at once instead of up to five minutes later. The same goes for private Spaces and suspended members.
+* Fix      - Names that were always in English now follow the site language: the type of a search result, connection levels, Space types, document types and the reactions in messages.
+* Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
+* Security - Update details from our store are read as plain data only.
+* Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
+* Security - The photos, videos, audio and documents of a members-only post open only for people who may read the post. They were listed in the space's Media tab and could be opened without access; files of existing posts are corrected in the background after the update.
+* Security - A space of a type added with the buddynext_space_types filter keeps that type and its rules. It was saved without one, so anyone could join it and read its posts.
+* Dev      - Posts in the REST API carry `reaction_counts`: every reaction type with its count, most used first.
+* Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
+* Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
+* Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
+* Compat   - BuddyNext now needs WPMediaVerse, which runs messages, photos and files. Activate it before you update, or WordPress may switch BuddyNext off until it is active.
+* Compat   - Aligned with BuddyNext Pro 1.3.5. Install both updates together.
 
 = 1.3.4 - December 2026 =
 

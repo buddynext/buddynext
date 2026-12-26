@@ -96,7 +96,8 @@ class MemberDirectoryService {
 		 */
 		$minimum = (int) apply_filters( 'buddynext_member_card_min_bio_remainder', 12 );
 
-		return strlen( $remainder ) >= $minimum ? $remainder : '';
+		// Back to the stored form, as the other returns are: a caller that shortens it strips tags.
+		return strlen( $remainder ) >= $minimum ? str_replace( '<', '&lt;', $remainder ) : '';
 	}
 
 	/**
@@ -279,6 +280,10 @@ class MemberDirectoryService {
 	 *                                   may read: public for everyone, members-only too
 	 *                                   for a logged-in viewer.
 	 *   'space_id'          (int)     — restrict to active members of this space.
+	 *   'exclude_space_id'  (int)     — leave out active members of this space (the invite
+	 *                                   picker). The caller gates it on the roster.
+	 *   'exclude_space_bans' (bool)    — with exclude_space_id, also leave out users banned
+	 *                                   from it. The caller gates it on the ban list.
 	 *   'connection_status' (string)  — 'connections' restricts to accepted connections
 	 *                                   of the viewer. 'everyone' (default) applies no filter.
 	 *   'online_only'       (bool)    — restrict to users active within PresenceService::online_window().
@@ -312,6 +317,7 @@ class MemberDirectoryService {
 		}
 		$member_type       = isset( $filters['member_type'] ) ? sanitize_key( (string) $filters['member_type'] ) : '';
 		$space_id          = isset( $filters['space_id'] ) ? (int) $filters['space_id'] : 0;
+		$exclude_space_id  = isset( $filters['exclude_space_id'] ) ? (int) $filters['exclude_space_id'] : 0;
 		$connection_status = isset( $filters['connection_status'] ) ? (string) $filters['connection_status'] : 'everyone';
 		$relation          = isset( $filters['relation'] ) ? (string) $filters['relation'] : '';
 		$online_only       = ! empty( $filters['online_only'] );
@@ -502,6 +508,18 @@ class MemberDirectoryService {
 			$mt_id           = ( is_array( $mt_row ) && isset( $mt_row['id'] ) ) ? (int) $mt_row['id'] : 0;
 			$where_clauses[] = "EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_member_type_assignments mta WHERE mta.user_id = u.ID AND mta.type_id = %d )";
 			$params[]        = $mt_id;
+		}
+
+		if ( $exclude_space_id > 0 ) {
+			// In SQL, before the count snapshot, so pages stay full and the total matches.
+			// A primary-key (space_id, user_id) probe per row.
+			$where_clauses[] = "NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_space_members sx WHERE sx.space_id = %d AND sx.user_id = u.ID AND sx.status = 'active' )";
+			$params[]        = $exclude_space_id;
+			if ( ! empty( $filters['exclude_space_bans'] ) ) {
+				// Primary-key (space_id, user_id) probe, as above.
+				$where_clauses[] = "NOT EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_space_bans bx WHERE bx.space_id = %d AND bx.user_id = u.ID )";
+				$params[]        = $exclude_space_id;
+			}
 		}
 
 		if ( $online_only ) {
@@ -1159,6 +1177,7 @@ class MemberDirectoryService {
 		'display_name' => 'alphabetical',
 		'post_count'   => 'online',
 		'most_active'  => 'online',
+		'active'       => 'online',
 	);
 
 	/**

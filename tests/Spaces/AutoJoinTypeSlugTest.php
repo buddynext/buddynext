@@ -178,18 +178,35 @@ class AutoJoinTypeSlugTest extends \WP_UnitTestCase {
 		$this->assertSame( '0', get_space_meta( $space, 'auto_join_on_signup', true ) );
 	}
 
+	/** A site admin: the only role that may set auto-join. */
+	private function admin(): int {
+		return self::factory()->user->create( array( 'role' => 'administrator' ) );
+	}
+
+	public function test_only_a_site_admin_sets_auto_join(): void {
+		$this->type( 'keeper' );
+		$space    = $this->space( 'hands-off', 'keeper' );
+		$registry = \BuddyNext\Spaces\SpaceFieldRegistry::instance();
+
+		foreach ( array( 'auto_join_on_signup' => '0', 'auto_join_member_types' => array() ) as $key => $value ) {
+			$this->assertArrayHasKey( $key, $registry->save_for_space( $space, array( $key => $value ), $this->owner )['errors'], $key );
+			$this->assertSame( array(), $registry->save_for_space( $space, array( $key => $value ), $this->admin() )['errors'], $key );
+		}
+		$this->assertSame( array(), $registry->save_for_space( $space, array( 'who_can_post' => 'mods' ), $this->owner )['errors'], 'The owner keeps the other settings.' );
+	}
+
 	public function test_settings_save_naming_only_dead_types_switches_auto_join_off(): void {
 		$this->type( 'keeper' );
 		$space = $this->space( 'stale-form', 'keeper' );
 
-		// The owner's settings form (or the REST fields route) posts a type deleted meanwhile.
+		// The settings form (or the REST fields route) posts a type deleted meanwhile.
 		$result = \BuddyNext\Spaces\SpaceFieldRegistry::instance()->save_for_space(
 			$space,
 			array(
 				'auto_join_on_signup'    => '1',
 				'auto_join_member_types' => array( 'ghost' ),
 			),
-			$this->owner
+			$this->admin()
 		);
 
 		$this->assertSame( array(), $result['errors'] );
@@ -200,7 +217,7 @@ class AutoJoinTypeSlugTest extends \WP_UnitTestCase {
 	public function test_rest_fields_route_naming_only_dead_types_switches_auto_join_off(): void {
 		$this->type( 'keeper' );
 		$space = $this->space( 'stale-rest', 'keeper' );
-		wp_set_current_user( $this->owner );
+		wp_set_current_user( $this->admin() );
 
 		$request = new \WP_REST_Request( 'POST', "/buddynext/v1/spaces/{$space}/fields" );
 		$request->set_param(
@@ -216,7 +233,7 @@ class AutoJoinTypeSlugTest extends \WP_UnitTestCase {
 		$this->assertSame( '0', (string) get_space_meta( $space, 'auto_join_on_signup', true ) );
 	}
 
-	public function test_an_owner_who_clears_the_filter_still_auto_joins_everyone(): void {
+	public function test_an_admin_who_clears_the_filter_still_auto_joins_everyone(): void {
 		$this->type( 'keeper' );
 		$space = $this->space( 'open-door', 'keeper' );
 
@@ -226,7 +243,7 @@ class AutoJoinTypeSlugTest extends \WP_UnitTestCase {
 				'auto_join_on_signup'    => '1',
 				'auto_join_member_types' => array(),
 			),
-			$this->owner
+			$this->admin()
 		);
 
 		$this->assertSame( '1', (string) get_space_meta( $space, 'auto_join_on_signup', true ) );

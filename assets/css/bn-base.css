@@ -529,8 +529,8 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 	--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
 	--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
 	--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
-	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(15% 0.008 var(--bn-hue)));
-	--bn-accent-solid: var(--bn-accent);
+	--bn-accent-fg:  var(--bn-accent-fg-auto, oklch(99% 0 0));
+	--bn-accent-solid: var(--bn-accent-solid-auto, color-mix(in oklab, var(--bn-accent) 60%, black));
 
 	--bn-success-bg: oklch(25% 0.05 145);
 	--bn-warn-bg:    oklch(25% 0.05 75);
@@ -638,8 +638,8 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
  * Luminance, not OKLCH lightness: the two disagree on saturated hues (teal, cyan,
  * emerald). One rule for BN's palette, the Appearance picker and every host theme
  * that remaps --bn-accent (Reign, BuddyX); declared on every element that can set
- * --bn-accent so it follows that element's accent. Dark mode keeps its own rule
- * below: its accent is light by design, with a dark label on it.
+ * --bn-accent so it follows that element's accent. Dark mode has its own rule
+ * below: every fill is deep, so its label is always white.
  * Browsers without relative colour or sign() keep the literal fallbacks above.
  */
 @supports (color: color(from red srgb-linear r g b)) and (width: calc(1px * sign(1))) {
@@ -662,9 +662,7 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		   a blue button on a red-accent site. */
 		--bn-accent-fg: var(--bn-accent-fg-auto);
 		--bn-accent-solid: var(--bn-accent-solid-auto);
-		/* The label for --bn-accent-solid-auto in every mode: dark mode redefines
-		   --bn-accent-fg-auto for its light text accent, the filled primary button
-		   still needs the 0.45 switch its fill was built with. */
+		/* The label for --bn-accent-solid-auto. */
 		--bn-accent-solid-fg-auto: color(from var(--bn-accent) srgb-linear
 			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
 			clamp(0, sign(0.45 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
@@ -682,24 +680,26 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--auth-grad-to:  color-mix(in oklab, var(--auth-grad-from) 60%, black);
 	}
 
-	/* Dark mode: the accent is light by design; whichever label contrasts more. */
+	/* Dark mode: the accent is light by design, for text and outlines. A fill never is: it is the
+	   accent's own hue at one fixed depth, so its label is always white (owner, 2026-12-21). A pale accent
+	   regains some colour, or the fill would read as grey. */
 	[data-bn-theme="dark"],
 	[data-theme="dark"],
 	[data-bx-mode="dark"] {
-		--bn-accent-fg-auto: color(from var(--bn-accent) srgb-linear
-			clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-			clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-			clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1));
-		--bn-accent-solid: var(--bn-accent);
+		--bn-accent-fg-auto: #fff;
+		--bn-accent-solid-fg-auto: #fff;
+		--bn-accent-solid-auto: oklch(from var(--bn-accent) 0.5 min(calc(c * 1.8), 0.17) h);
+		--bn-accent-fg: #fff;
+		--bn-accent-solid: var(--bn-accent-solid-auto);
 	}
 
 	@media (prefers-color-scheme: dark) {
 		[data-bn-theme="auto"] {
-			--bn-accent-fg-auto: color(from var(--bn-accent) srgb-linear
-				clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-				clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1)
-				clamp(0, sign(0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)), 1));
-			--bn-accent-solid: var(--bn-accent);
+			--bn-accent-fg-auto: #fff;
+			--bn-accent-solid-fg-auto: #fff;
+			--bn-accent-solid-auto: oklch(from var(--bn-accent) 0.5 min(calc(c * 1.8), 0.17) h);
+			--bn-accent-fg: #fff;
+			--bn-accent-solid: var(--bn-accent-solid-auto);
 		}
 	}
 }
@@ -799,8 +799,8 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
 		--bn-info-text: color-mix(in oklab, var(--bn-info) 60%, var(--bn-ink));
 		--bn-success-text: color-mix(in oklab, var(--bn-success) 60%, var(--bn-ink));
 		--bn-paid-text: color-mix(in oklab, var(--bn-paid) 60%, var(--bn-ink));
-		--bn-accent-fg:  #15161f;
-		--bn-accent-solid: #8d96e0;
+		--bn-accent-fg:  #ffffff;
+		--bn-accent-solid: #4754ad;
 
 		--bn-success-bg: #1a3a2a;
 		--bn-warn-bg:    #3a2e1a;
@@ -1014,17 +1014,17 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
  * differently, and three of them getting it wrong.
  */
 /* A screen with the sticky Save bar (.bn-ep-save-bar: profile edit, notification
-   preferences) pins that bar to the bottom, and the toast used to land on top of
+   preferences; .bn-space-settings__savebar: space settings, while it shows) pins that bar to the bottom, and the toast used to land on top of
    it: at 390px it covered "Unsaved changes" and most of the Save button, and took
    the tap, so after a refused save the member could not press Save again until
    the toast left. The toast sits above the bar on every width. */
-body:has(.bn-ep-save-bar) .bn-toast-container {
+body:has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) .bn-toast-container {
 	bottom: calc(var(--bn-save-bar-h) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 }
 
 /* MediaVerse's floating chat button (bottom: 20px + --mvs-chat-offset-bottom) sat on
    the Save button and took part of its taps; it clears the bar the same way. */
-body:has(.bn-ep-save-bar) {
+body:has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) {
 	--mvs-chat-offset-bottom: var(--bn-save-bar-h);
 }
 
@@ -1034,12 +1034,17 @@ body:has(.bn-ep-save-bar) {
 		bottom: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 	}
 
-	body:has(.bn-mobile-nav):has(.bn-ep-save-bar) .bn-toast-container {
+	body:has(.bn-mobile-nav):has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) .bn-toast-container {
 		bottom: calc(var(--bn-mobile-nav-h, 60px) + var(--bn-save-bar-h) + var(--bn-s4) + var(--bn-cookie-h, 0px));
 	}
 
-	body:has(.bn-mobile-nav):has(.bn-ep-save-bar) {
+	body:has(.bn-mobile-nav):has(:is(.bn-ep-save-bar, .bn-space-settings__savebar:not([hidden]))) {
 		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) + var(--bn-save-bar-h));
+	}
+
+	/* The chat button clears a partner page's fixed action bar too (one 40-44px button plus its padding). */
+	body:has(.bn-mobile-nav):has(:is(.lrn-sticky-buy-bar, .listora-detail__mobile-bar, .bpmb-composer__bar)) {
+		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) + 68px);
 	}
 
 	body:has(.bn-mobile-nav) .bn-cookie-consent {
@@ -1547,8 +1552,17 @@ button.bn-toast__action:hover {
 /* MediaVerse's floating chat sits on the phone bar: the variable is the bar's height
    (safe area included), and MediaVerse adds its own gap above it. */
 @media (max-width: 768px) {
+	/* A partner page's own bottom bar (buy, contact, compare, save) sits above ours, not under it.
+	   !important: Listora resets every property inside its blocks from an ID-strength selector. */
+	body:has(.bn-mobile-nav) :is(.lrn-sticky-buy-bar, .lrn-quiz-classic__bottom-bar, .listora-detail__mobile-bar, .listora-compare-bar, .listora-dashboard__profile-actions, .listora-submission--single-form .listora-submission__nav, .bpmb-composer__bar) {
+		inset-block-end: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px))) !important;
+	}
 	body:has(.bn-mobile-nav) {
 		--mvs-chat-offset-bottom: var(--bn-mobile-nav-h, calc(60px + env(safe-area-inset-bottom, 0px)));
+	}
+	/* Two bars: the chat button clears both (4.75rem is Listora's own bar height). */
+	body:has(.bn-mobile-nav):has(:is(.listora-detail__mobile-bar, .listora-compare-bar:not([hidden]), .listora-dashboard__panel:not([hidden]) .listora-dashboard__profile-actions, .listora-submission--single-form .listora-submission__nav)) {
+		--mvs-chat-offset-bottom: calc(var(--bn-mobile-nav-h, 60px) + 4.75rem);
 	}
 }
 @media (max-width: 768px) {
@@ -2591,6 +2605,8 @@ button.bn-toast__action:hover {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+/* A reason or status line ("Followed by Maya", "Request sent") is words, not a handle. */
+.bn-member-row__meta--text { font-family: var(--bn-font-ui, var(--bn-font-body)); }
 /* Compact, fixed action so the name column keeps the width. follow-button.php
    wraps its .bn-btn in .bn-follow-btn-wrap, so pin both. */
 .bn-member-row > .bn-follow-btn-wrap,
@@ -2600,6 +2616,26 @@ button.bn-toast__action:hover {
 	--bn-btn-px: var(--bn-s3);
 	font-size: var(--text-xs);
 }
+/* "Not now" on a who-to-follow row: a quiet icon button, 40px tap floor, after the Follow action. */
+.bn-member-row__dismiss {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 40px;
+	block-size: 40px;
+	margin-inline-end: calc(var(--bn-s2) * -1);
+	padding: 0;
+	border: 0;
+	border-radius: var(--bn-r-sm);
+	background: transparent;
+	color: var(--text-3);
+	cursor: pointer;
+}
+.bn-member-row__dismiss svg { inline-size: 16px; block-size: 16px; }
+.bn-member-row__dismiss:hover,
+.bn-member-row__dismiss:focus-visible { color: var(--text-1); background: var(--bn-line-faint); }
+.bn-member-row__dismiss:disabled { opacity: .5; cursor: default; }
 /* Follow in a sidebar row is a light outline, not the shared solid block.
    Three or four solid accent buttons stacked in a 280px widget outshouted the
    page's own main action, and the shared 100px width pin left the name ~100px,
@@ -3283,6 +3319,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 .bn-input,
 .bn-textarea,
 .bn-select {
+	box-sizing: border-box; /* Pop-ups sit outside .bn-app, and not every theme resets this. */
 	width: 100%;
 	padding: 0 var(--bn-s3);
 	height: 40px;
@@ -3772,6 +3809,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	background-color: transparent;
 }
 
+/* Reign spaces a submit button that follows a select; in our filter rows both share one line. */
+.bn-app select + .bn-btn[type="submit"] { margin-block-start: 0; }
+
 /* Resting colour and fill of the icon-only and chip buttons, pinned at 0,2,0.
    A host theme's bare `button:focus` / `button:hover` (0,1,1: white text on a
    grey or brand fill, plus its own padding) otherwise lands on these, because
@@ -4115,11 +4155,6 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	font-weight: var(--bn-fw-semibold);
 	font-size: var(--bn-text-sm);
 	color: var(--bn-ink);
-}
-.bn-suspend-dialog .bn-input,
-.bn-suspend-dialog .bn-textarea {
-	width: 100%;
-	box-sizing: border-box;
 }
 .bn-suspend-dialog .bn-textarea {
 	resize: vertical;
@@ -5355,7 +5390,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
 /* ── Toast — v2 tone API on the existing container ──────────────────── */
 .bn-toast[data-tone="success"] { background: var(--bn-success); color: var(--bn-accent-fg); }
-.bn-toast[data-tone="warn"]    { background: var(--bn-warn);    color: var(--bn-accent-fg); }
+.bn-toast[data-tone="warn"]    { background: var(--bn-warn);    color: oklch(15% 0 0); } /* Amber: only a dark label reads on it. */
 .bn-toast[data-tone="danger"]  { background: var(--bn-danger);  color: var(--bn-danger-fg); }
 .bn-toast[data-tone="info"]    { background: var(--bn-info);    color: var(--bn-accent-fg); }
 
@@ -5772,7 +5807,6 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 /* ── Phone tap targets: a finger needs 40px ───────────────────────────────────────────────────────────────────── */
 @media (max-width: 640px) {
 	/* Element-qualified so these win over the component rules that set the 28-32px sizes and load after this file. */
-	button.bn-composer__draft-discard,
 	a.bn-btn.bn-sh-side-mod__msg {
 		inline-size: 40px;
 		block-size: 40px;

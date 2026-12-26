@@ -223,6 +223,10 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		$noop = static fn( $html ) => $html;
 		add_filter( 'buddynext_render_post_body_' . $type, $noop );
 		add_filter( 'buddynext_discussion_card_url', $noop );
+		// These ids have no partner row; only the block rule is under test.
+		remove_all_actions( 'buddynext_object_exists_prime' );
+		remove_all_filters( 'buddynext_object_exists' );
+		remove_all_filters( 'buddynext_search_viewable_ids' );
 		$this->assertNotContains( $type, \BuddyNext\Search\SearchService::orphaned_object_types() );
 
 		$viewer   = self::factory()->user->create();
@@ -350,6 +354,9 @@ class SearchServiceTest extends \WP_UnitTestCase {
 			public function query_count( array $args ): int {
 				return count( $this->query( $args ) );
 			}
+			public function get( int $media_id, string $field ): string {
+				return 'media_type' === $field ? 'image' : '';
+			}
 			public function get_permalink( int $media_id ): string {
 				return home_url( '/media/' . $media_id . '/' );
 			}
@@ -383,7 +390,7 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		buddynext_get_template( 'search/results.php' );
 		$page = (string) ob_get_clean();
 		$_GET = array();
-		$this->assertStringContainsString( 'class="bn-search-row__text bn-search-row__open" href="' . home_url( '/media/701/' ) . '"', $page, 'A search result opens the item.' );
+		$this->assertStringContainsString( 'class="bn-search-row__title bn-search-row__open" href="' . home_url( '/media/701/' ) . '"', $page, 'A search result opens the item.' );
 		$this->assertSame( 'visible', $asked[0]['privacy'], 'MediaVerse\'s member privacy rule decides.' );
 		$this->assertSame( $stranger, $asked[0]['viewer_id'] );
 
@@ -394,5 +401,26 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		$closed = $this->service->search( 'Meadow', 'media', 12, 1, $stranger );
 		$this->assertSame( array(), $found( $closed ), 'No privacy service: nothing listed.' );
 		$this->assertSame( 0, $closed['total'] );
+	}
+
+	public function test_a_space_name_is_plain_text_in_a_grouped_and_a_typed_search(): void {
+		$owner = self::factory()->user->create();
+		wp_set_current_user( $owner );
+		$request = new \WP_REST_Request( 'POST', '/buddynext/v1/spaces' );
+		$request->set_body_params( array( 'name' => 'Lanterns a<b club' ) );
+		$id = (int) rest_do_request( $request )->get_data()['id'];
+
+		$titles = array_column( $this->service->search( 'Lanterns', 'space', 10, 1, $owner )['items'], 'title', 'object_id' );
+		$this->assertSame( 'Lanterns a<b club', $titles[ $id ] );
+	}
+
+	public function test_titles_from_other_plugins_are_plain_text(): void {
+		$author = self::factory()->user->create();
+		foreach ( array( 'job', 'event', 'listing' ) as $i => $type ) {
+			add_filter( 'buddynext_render_post_body_' . $type, static fn( $html ) => $html ); // The partner plugin is active.
+			$this->service->index( $type, 990 + $i, 'Lanterns if 5k&lt;30 &amp; more', 'lanterns', $author );
+			$titles = array_column( $this->service->search( 'lanterns', $type, 10, 1, $author )['items'], 'title' );
+			$this->assertSame( array( 'Lanterns if 5k<30 & more' ), $titles, $type );
+		}
 	}
 }

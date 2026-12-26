@@ -588,4 +588,40 @@ class PageRouterTest extends \WP_UnitTestCase {
 			);
 		}
 	}
+
+	/**
+	 * Both search redirects keep the word as typed.
+	 *
+	 * @return void
+	 */
+	public function test_search_redirects_keep_the_word_as_typed(): void {
+		$target = static function ( string $url ): string {
+			throw new \RuntimeException( esc_url_raw( $url ) );
+		};
+		add_filter( 'wp_redirect', $target );
+		add_filter( 'buddynext_route_core_search', '__return_true' );
+
+		$found = array();
+		$this->go_to( home_url( '/?q=' . rawurlencode( 'a<b' ) ) );
+		set_query_var( 'bn_legacy_search', '1' );
+		foreach ( array( 'short address', 'core search' ) as $case ) {
+			if ( 'core search' === $case ) {
+				$this->go_to( home_url( '/?s=' . rawurlencode( 'a<b' ) ) );
+			}
+			try {
+				( new PageRouter() )->dispatch_hub_template();
+			} catch ( \RuntimeException $e ) {
+				$found[ $case ] = substr( $e->getMessage(), strpos( $e->getMessage(), 'q=' ) );
+			}
+		}
+		remove_filter( 'wp_redirect', $target );
+
+		$this->assertSame(
+			array(
+				'short address' => 'q=a%3Cb',
+				'core search'   => 'q=a%3Cb',
+			),
+			$found
+		);
+	}
 }

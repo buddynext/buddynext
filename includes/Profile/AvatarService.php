@@ -228,6 +228,13 @@ class AvatarService {
 	 * @return array
 	 */
 	public function filter_avatar_fallback( array $args, $id_or_email ): array {
+		// WordPress gives other plugins' comment types no avatar (get_avatar_comment_types), and its dashboard
+		// leaves no room for one. Answering for them, ours or a sibling's, put the photo on top of the text.
+		if ( $id_or_email instanceof \WP_Comment && ! is_avatar_comment_type( get_comment_type( $id_or_email ) ) ) {
+			$args['url'] = false;
+			return $args;
+		}
+
 		// Someone already answered — a real avatar from any source outranks ours.
 		if ( ! empty( $args['url'] ) ) {
 			return $args;
@@ -605,7 +612,8 @@ class AvatarService {
 		$svg = sprintf(
 			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
 			. '<rect width="40" height="40" rx="20" fill="%s"/>'
-			. '<text x="20" y="20" text-anchor="middle" dominant-baseline="central" '
+			// dy, not dominant-baseline: the phone app's SVG renderer on iOS ignores the latter.
+			. '<text x="20" y="20" dy="0.35em" text-anchor="middle" '
 			. 'font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" '
 			. 'font-size="16" font-weight="700" fill="#ffffff">%s</text>'
 			. '</svg>',

@@ -62,7 +62,7 @@ class AddonHubSeamsTest extends WP_UnitTestCase {
 		global $wpdb;
 		$wpdb->insert(
 			$wpdb->prefix . 'bn_spaces',
-			array( 'name' => 'S' . wp_rand(), 'slug' => 's-' . wp_rand( 1000, 9999 ), 'owner_id' => 1, 'parent_id' => null, 'category_id' => $category, 'is_archived' => 0, 'type' => 'public' ),
+			array( 'name' => 'S' . wp_rand(), 'slug' => 's-' . wp_rand( 1000, 9999 ), 'owner_id' => 1, 'parent_id' => null, 'category_id' => $category, 'is_archived' => 0, 'type' => 'open' ),
 			array( '%s', '%s', '%d', '%d', '%d', '%d', '%s' )
 		);
 		$space = (int) $wpdb->insert_id;

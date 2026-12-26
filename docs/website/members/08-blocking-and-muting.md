@@ -32,12 +32,15 @@ The block applies in both directions, and the confirmation dialog lists the same
 - They cannot follow you, message you, invite you or notify you, and you cannot do those things to them either.
 - Any connection or follow between you is removed.
 - Notifications either of you had from the other before the block disappear.
+- With Eventonomy 2.2.1 or later, you do not see each other's events in event lists. An event you registered for or saved stays in your own lists.
 
 Community moderators and site administrators still see both of you, so a block never hides anything from the people who keep the community safe. Moderation notices, such as a warning or a suspension, still reach you whoever sent them.
 
 Because blocking is a strong, hard-to-miss change, BuddyNext asks you to confirm in a short dialog before the block goes through. After you block someone, you can undo it later from your profile settings. A conversation with someone you blocked turns read-only for both of you and shows **You blocked** with an **Unblock** button, and the **Message** link on their profile opens that same screen, so you can unblock without leaving it.
 
 > **Note:** Blocking is mutual in effect - once you block a person, the wall sits between both of you, not just on your side.
+
+A block also covers the products connected to your community. With Jetonomy, Learnomy or WB Listora active, you no longer see that person's forum posts, course reviews and lesson comments, or listing reviews. Learnomy and WB Listora need BuddyNext Pro.
 
 ### Mute
 

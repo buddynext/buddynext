@@ -136,7 +136,7 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 			}
 			?>
 			<div class="bn-dm-divider" role="separator">
-				<time datetime="<?php echo esc_attr( gmdate( 'Y-m-d', $msg_ts ) ); ?>">
+				<time datetime="<?php echo esc_attr( $msg_date ); ?>">
 					<?php echo esc_html( $date_label ); ?>
 				</time>
 			</div>

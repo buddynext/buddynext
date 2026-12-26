@@ -3,7 +3,7 @@
  * Plugin Name: BuddyNext
  * Plugin URI:  https://buddynext.com/
  * Description: The social layer for WordPress.
- * Version:     1.3.4
+ * Version:     1.3.5
  * Author:      Wbcom Designs
  * Author URI:  https://wbcomdesigns.com
  * License:     GPLv2 or later
@@ -12,6 +12,7 @@
  * Domain Path: /languages
  * Requires at least: 6.9
  * Requires PHP: 8.1
+ * Requires Plugins: wpmediaverse
  * Network: true
  *
  * @package BuddyNext

@@ -20,6 +20,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Media;
 
+use BuddyNext\Profile\FieldType;
 use BuddyNext\REST\BaseRestController;
 use WP_Error;
 use WP_REST_Request;
@@ -330,8 +331,8 @@ class MediaController extends BaseRestController {
 		);
 
 		$args = array(
-			'title'       => sanitize_text_field( (string) $request->get_param( 'title' ) ),
-			'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+			'title'       => self::typed_text( $request->get_param( 'title' ) ),
+			'description' => self::typed_text( $request->get_param( 'description' ), true ),
 			'privacy'     => $this->sanitize_privacy( (string) $request->get_param( 'privacy' ), absint( $request->get_param( 'space_id' ) ) ),
 		);
 
@@ -644,6 +645,20 @@ class MediaController extends BaseRestController {
 	}
 
 	/**
+	 * A typed title or description, ready to store. Both are plain text here, so a "<" is kept as "&lt;":
+	 * WordPress's cleaning would drop what follows it. Galleries reads it back as typed.
+	 *
+	 * @param mixed $typed     Value from the request.
+	 * @param bool  $multiline Keep line breaks (a description).
+	 * @return string
+	 */
+	private static function typed_text( $typed, bool $multiline = false ): string {
+		$text = is_scalar( $typed ) ? str_replace( '<', '&lt;', (string) $typed ) : '';
+
+		return $multiline ? sanitize_textarea_field( $text ) : sanitize_text_field( $text );
+	}
+
+	/**
 	 * Run the banned-words / blocklist scan over an album's title and description.
 	 *
 	 * Title and description are scanned as separate calls so the rejection copy
@@ -711,7 +726,7 @@ class MediaController extends BaseRestController {
 			);
 		}
 
-		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
+		$title = self::typed_text( $request->get_param( 'title' ) );
 		if ( '' === $title ) {
 			return new WP_Error( 'bn_album_title_required', __( 'An album needs a name.', 'buddynext' ), array( 'status' => 422 ) );
 		}
@@ -730,7 +745,7 @@ class MediaController extends BaseRestController {
 			get_current_user_id(),
 			array(
 				'title'       => $title,
-				'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+				'description' => self::typed_text( $request->get_param( 'description' ), true ),
 				// Privacy is NOT taken from the request: a space album's audience
 				// is the space's audience, and a per-album setting on top of that
 				// is a second privacy system to leak through.
@@ -760,7 +775,7 @@ class MediaController extends BaseRestController {
 			return new WP_Error( 'bn_albums_unavailable', __( 'Albums are unavailable right now.', 'buddynext' ), array( 'status' => 503 ) );
 		}
 
-		$title = sanitize_text_field( (string) $request->get_param( 'title' ) );
+		$title = self::typed_text( $request->get_param( 'title' ) );
 		if ( '' === $title ) {
 			return new WP_Error( 'bn_album_title_required', __( 'An album needs a name.', 'buddynext' ), array( 'status' => 422 ) );
 		}
@@ -779,7 +794,7 @@ class MediaController extends BaseRestController {
 			get_current_user_id(),
 			array(
 				'title'       => $title,
-				'description' => sanitize_textarea_field( (string) $request->get_param( 'description' ) ),
+				'description' => self::typed_text( $request->get_param( 'description' ), true ),
 				'privacy'     => $this->sanitize_album_privacy( (string) $request->get_param( 'privacy' ) ),
 			)
 		);
@@ -822,12 +837,19 @@ class MediaController extends BaseRestController {
 
 		$ids     = Galleries::album_media_ids( $album_id, $viewer, $per_page, $offset );
 		$summary = Galleries::album_summary( $album_id, $viewer );
+		$owner   = get_userdata( (int) $summary['owner'] );
+		$space   = $summary['space_id'] ? buddynext_service( 'spaces' )->get( (int) $summary['space_id'] ) : null;
 
 		return new WP_REST_Response(
 			array_merge(
 				$summary,
 				array(
+					// Names, so a client can say whose album this is without loading (and counting a visit to) the profile.
+					'owner_name'  => $owner ? FieldType::plain_text( (string) $owner->display_name ) : '',
+					'space_name'  => is_array( $space ) ? FieldType::plain_text( (string) ( $space['name'] ?? '' ) ) : '',
 					'is_owner'    => $is_owner,
+					// The rule POST /me/albums/{id}/items applies: a space album takes photos from anyone who may post there.
+					'can_add'     => $summary['space_id'] ? $this->can_contribute_to_space( (int) $summary['space_id'] ) : $is_owner,
 					// BuddyNext's gate and MediaVerse's, so Delete shows only where it works.
 					'can_delete'  => $is_owner && MediaClient::can_delete_album( $album_id, $viewer ),
 					'html'        => MediaRenderer::gallery( array_map( 'absint', $ids ), array( 'user_id' => (int) $summary['owner'] ) ),
@@ -1095,7 +1117,7 @@ class MediaController extends BaseRestController {
 
 		$title = $request->get_param( 'title' );
 		if ( null !== $title ) {
-			$title = sanitize_text_field( (string) $title );
+			$title = self::typed_text( $title );
 			if ( '' === $title ) {
 				return new WP_Error( 'bn_album_title_required', __( 'An album needs a name.', 'buddynext' ), array( 'status' => 422 ) );
 			}
@@ -1104,7 +1126,7 @@ class MediaController extends BaseRestController {
 
 		$desc = $request->get_param( 'description' );
 		if ( null !== $desc ) {
-			$album_fields['description'] = sanitize_textarea_field( (string) $desc );
+			$album_fields['description'] = self::typed_text( $desc, true );
 		}
 
 		// Renaming an album must run the same banned-words / blocklist scan as
@@ -1338,8 +1360,8 @@ class MediaController extends BaseRestController {
 	 *
 	 * The same answer the post-privacy sync and the repair command use
 	 * (WPMediaVerseBridge::media_privacy_for_post), so an upload and a later
-	 * privacy change can never disagree. No choice sent means the composer's own
-	 * default, public; a word nobody knows is private.
+	 * privacy change can never disagree. No choice sent means the site's default
+	 * for uploads (public in a space, which decides itself); a word nobody knows is private.
 	 *
 	 * @param string $privacy  Post-vocabulary privacy (public/followers/connections/space_members/private).
 	 * @param int    $space_id Space the upload is for, or 0.
@@ -1348,7 +1370,11 @@ class MediaController extends BaseRestController {
 	private function sanitize_privacy( string $privacy, int $space_id = 0 ): string {
 		$privacy = sanitize_key( $privacy );
 
-		return \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post( '' === $privacy ? 'public' : $privacy, $space_id, get_current_user_id() );
+		if ( '' === $privacy ) {
+			$privacy = $space_id > 0 ? 'public' : \BuddyNext\Bridges\WPMediaVerseBridge::default_media_audience();
+		}
+
+		return \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post( $privacy, $space_id, get_current_user_id() );
 	}
 
 	/**

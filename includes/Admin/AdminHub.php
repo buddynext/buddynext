@@ -1525,7 +1525,8 @@ class AdminHub {
 	/**
 	 * The submenu entry for this page's section, whichever of its tabs is open, or null.
 	 *
-	 * Section entries link to their first tab, so core lit nothing on any other tab (Settings > AI).
+	 * The menu lists the hub's groups, so the open tab's group is the entry to light (Webhooks lights Connect), as in
+	 * the hub's own top bar. A page no group links to falls back to the entry that names it.
 	 *
 	 * @return array<int, mixed>|null The $submenu row.
 	 */
@@ -1535,6 +1536,19 @@ class AdminHub {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( '' === $page ) {
 			return null;
+		}
+		$section = self::instance()->section_from_slug( $page );
+		$groups  = null === $section ? array() : self::visible_groups();
+		foreach ( null === $section ? array() : self::get_tabs( $section ) as $slug => $tab ) {
+			$group = self::tab_group( $section, $tab );
+			if ( ! self::is_tab_active( (string) $slug ) || ! isset( $groups[ $group ] ) ) {
+				continue;
+			}
+			foreach ( (array) ( $GLOBALS['submenu'][ self::TOP_SLUG ] ?? array() ) as $item ) {
+				if ( esc_url( $groups[ $group ]['url'] ) === ( $item[2] ?? '' ) ) {
+					return (array) $item;
+				}
+			}
 		}
 		foreach ( (array) ( $GLOBALS['submenu'][ self::TOP_SLUG ] ?? array() ) as $item ) {
 			wp_parse_str( (string) wp_parse_url( html_entity_decode( (string) ( $item[2] ?? '' ) ), PHP_URL_QUERY ), $query ); // decode-ok: our own submenu slug, decoded only to compare its query args; the undecoded slug is returned.

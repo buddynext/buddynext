@@ -2093,8 +2093,8 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	width: 32px;
 	height: 32px;
 	border-radius: var(--bn-r-full);
-	background: var(--bn-accent);
-	color: var(--bn-surface);
+	background: var(--bn-accent-solid);
+	color: var(--bn-accent-fg);
 	font-size: var(--bn-text-xs);
 	font-weight: 600;
 	display: flex;
@@ -3619,7 +3619,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	display: block;
 	margin: 0 auto var(--bn-s3);
 	padding: var(--bn-s2) var(--bn-s4);
-	background: var(--bn-accent, #3b82f6);
+	background: var(--bn-accent-solid, #3b82f6);
 	color: var( --bn-accent-fg, #fff );
 	border: 0;
 	border-radius: var(--bn-r-full, 999px);
@@ -3780,25 +3780,14 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-style: italic;
 }
 
-.bn-composer__draft-discard {
-	/* Icon button, matching the toolbar tools (32px square) instead of a text
-	 * link — consistent with the other composer controls, with a tooltip via
-	 * the title/aria-label. (border reserved by the geometry-stability rule.) */
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 32px;
-	height: 32px;
-	padding: 0;
-	background: transparent;
-	color: var(--text-3);
-	cursor: pointer;
-	border-radius: var(--bn-r-md);
-	transition: background 0.12s, color 0.12s;
+/* Empty between saves: the status times out, the discard button stays. */
+.bn-composer__draft-status:empty {
+	display: none;
 }
-.bn-composer__draft-discard .bn-icon,
-.bn-composer__draft-discard svg { width: 18px; height: 18px; }
-.bn-composer__draft-discard:hover { background: var(--bg-hover); color: var(--bn-danger-text); }
+
+/* Geometry, resting colour, focus ring and theme-proofing come from
+ * .bn-composer__tool (the composer's icon-button); only the destructive hover is its own. */
+.bn-composer__draft-discard:hover { color: var(--bn-danger-text); }
 .bn-composer__draft-discard[hidden] { display: none; }
 
 /* Phone width: the submit row holds the character count, privacy chip and Post,
@@ -3889,6 +3878,13 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 .bn-composer__story .bn-field-hint {
 	grid-column: 2;
 	margin: 0;
+	color: var(--bn-ink-3);
+	font-size: var(--bn-text-xs);
+}
+
+/* Who can see a photo post when the site owner limits it, under the thumbs. */
+.bn-composer__media-limit {
+	margin-block: var(--bn-s2) 0;
 	color: var(--bn-ink-3);
 	font-size: var(--bn-text-xs);
 }
@@ -4045,7 +4041,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--text-on-brand);
+	color: var(--bn-on-fill-static);
 	font-size: 14px;
 	line-height: 1;
 	cursor: pointer;
@@ -4120,7 +4116,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	border: none;
 	border-radius: var(--bn-r-full);
 	background: var(--bn-overlay);
-	color: var(--text-on-brand);
+	color: var(--bn-on-fill-static);
 	cursor: pointer;
 	display: flex;
 	align-items: center;
@@ -4957,6 +4953,9 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	margin: 0;
 	font-size: var(--text-sm);
 }
+.bn-bookmarks__media {
+	margin-block-start: var(--bn-s3);
+}
 .bn-bookmarks__list {
 	display: flex;
 	flex-direction: column;
@@ -5253,8 +5252,8 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	block-size: 28px;
 	border-radius: var(--bn-r-full);
 	overflow: hidden;
-	background: var(--bn-accent);
-	color: var(--bn-surface);
+	background: var(--bn-accent-solid);
+	color: var(--bn-accent-fg);
 	font-size: var(--bn-text-2xs);
 	font-weight: 600;
 	text-decoration: none;

@@ -14,7 +14,7 @@
  * Two seams:
  *   - Pages: PageRouter::dispatch_hub_template() redirects logged-out hub visitors
  *            to the auth page (this class only supplies is_enabled()).
- *   - REST:  gate_rest() below returns 401 for any buddynext(-pro)/v1 route except
+ *   - REST:  gate_rest() below returns 401 (403 to a signed-in member) for any buddynext(-pro)/v1 route except
  *            the /auth/ surface, so the data cannot be read out from under the pages.
  *
  * @package BuddyNext\Core
@@ -47,6 +47,39 @@ final class PrivateCommunity {
 	public static function is_enabled(): bool {
 		return (bool) get_option( self::OPTION, false );
 	}
+
+	/**
+	 * Blocks a guest needs to join or sign in, small ones that print nothing for a guest, and one file the owner put on a page.
+	 */
+	private const OPEN_BLOCKS = array(
+		'buddynext/membership-*',
+		'buddynext/header-user-menu',
+		'buddynext/search-bar',
+		'buddynext/notification-bell',
+		'buddynext/profile-completion-bar',
+		'buddynext/follow-button',
+		'buddynext/connection-button',
+		'wb-gamification/user-status-bar',
+		'mvs/media-player',
+		'mvs/pdf-viewer',
+		'mvs/pro-document-embed',
+	);
+
+	/**
+	 * The same for shortcodes. members_only is the owner's own page content.
+	 */
+	private const OPEN_SHORTCODES = array(
+		'buddynext_auth',
+		'buddynext_user_menu',
+		'buddynext_membership_*',
+		'buddynext_my_membership',
+		'buddynext_plan_button',
+		'buddynext_members_only',
+		'mvs_player',
+		'mvs_pdf_viewer',
+		'mvs_document',
+		'mvs_lock_overlay',
+	);
 
 	/**
 	 * Learnomy's private-academy gate: on when Learnomy's own toggle is on OR
@@ -127,6 +160,30 @@ final class PrivateCommunity {
 	}
 
 	/**
+	 * MediaVerse's REST gate: can_access(), except that a signed-in member may always remove their own phone.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $prior   Decision so far; a refusal stands.
+	 * @param mixed $request Current REST request, or null outside one.
+	 * @return bool
+	 */
+	public static function partner_rest_allows( $prior, $request = null ): bool {
+		return self::is_own_device_removal( $request ) ? (bool) $prior : self::can_access( $prior );
+	}
+
+	/**
+	 * Whether a signed-in member is only taking their own phone off push, which no membership rule may stop:
+	 * signing out asks once, and a refusal leaves the phone showing their notifications.
+	 *
+	 * @param mixed $request Current REST request, or null outside one.
+	 * @return bool
+	 */
+	private static function is_own_device_removal( $request ): bool {
+		return is_user_logged_in() && \BuddyNext\Auth\RestHoldGate::removes_own_device( $request );
+	}
+
+	/**
 	 * Wire the REST gate. The page gate lives in
 	 * PageRouter::dispatch_hub_template() (it needs the resolved hub).
 	 *
@@ -134,6 +191,20 @@ final class PrivateCommunity {
 	 */
 	public static function register(): void {
 		add_filter( 'rest_pre_dispatch', array( self::class, 'gate_rest' ), 10, 3 );
+
+		// WordPress lists anyone with a published post of any type, so a member who posted a job or an album
+		// was named to guests. The blog stays public, and so do the people who write it.
+		add_filter( 'rest_user_query', array( self::class, 'only_blog_writers' ) );
+		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'only_blog_writers' ) );
+		add_filter( 'oembed_response_data', array( self::class, 'unnamed_link_preview' ), 10, 2 );
+		add_filter( 'the_author', array( self::class, 'unnamed_feed_author' ) );
+		add_filter( 'get_the_author_user_url', array( self::class, 'unnamed_feed_website' ), 10, 2 );
+		add_action( 'template_redirect', array( self::class, 'gate_author_page' ), 1 ); // Before redirect_canonical() names the member of ?author=5.
+
+		// Blocks, shortcodes and widgets print the community on the site's ordinary pages, which no hub gate covers.
+		add_filter( 'pre_render_block', array( self::class, 'close_block' ), 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', array( self::class, 'close_shortcode' ), 10, 2 );
+		add_filter( 'widget_display_callback', array( self::class, 'close_widget' ), 10, 2 );
 
 		// Extend the same lockdown to MediaVerse's REST surface. The BN gate above
 		// only covers the buddynext(-pro)/v1 namespace, so mvs/v1 (media, DMs,
@@ -143,7 +214,7 @@ final class PrivateCommunity {
 		// MediaVerse standalone (nobody setting these) is unaffected. Any other
 		// integration can adopt the same two-filter contract.
 		add_filter( 'mvs_rest_require_auth', array( self::class, 'is_enabled' ) );
-		add_filter( 'mvs_rest_can_access', array( self::class, 'can_access' ) );
+		add_filter( 'mvs_rest_can_access', array( self::class, 'partner_rest_allows' ), 10, 2 );
 
 		// MediaVerse's page-layer gate (2.3.2+) turns guests away from its
 		// server-rendered pages when the filters above arm it. Send them to
@@ -175,6 +246,19 @@ final class PrivateCommunity {
 		// and returns to the event afterwards. Inert on an Eventonomy that never asks.
 		add_filter( 'evnm_require_login_for_content', array( self::class, 'require_login' ) );
 		add_filter( 'evnm_content_can_access', array( self::class, 'can_access_user' ), 10, 2 );
+
+		// The same pair in Career Board (jobs, companies, resumes), Listora (listings) and Jetonomy (forums).
+		// Inert until the installed version asks.
+		foreach ( array( 'wcb', 'wb_listora', 'jetonomy' ) as $partner ) {
+			add_filter( "{$partner}_require_login_for_content", array( self::class, 'require_login' ) );
+			add_filter( "{$partner}_content_can_access", array( self::class, 'can_access_user' ), 10, 2 );
+		}
+
+		// Where a held member clears the hold, asked before a partner says "contact the site owner". Not
+		// partner_login_url(): its login page answer would loop a signed-in member who has no hold.
+		foreach ( array( 'evnm', 'wcb', 'wb_listora' ) as $partner ) {
+			add_filter( "{$partner}_hold_page_url", array( self::class, 'partner_hold_url' ) );
+		}
 	}
 
 	/**
@@ -193,6 +277,17 @@ final class PrivateCommunity {
 	}
 
 	/**
+	 * The page where the current member clears the hold that keeps them out, else the address given.
+	 *
+	 * @param string $url Address so far.
+	 * @return string
+	 */
+	public static function partner_hold_url( $url = '' ): string {
+		$hold = ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url();
+		return '' !== $hold ? $hold : (string) $url;
+	}
+
+	/**
 	 * Answer Learnomy's per-viewer half of the private-academy gate.
 	 *
 	 * Learnomy asks about a SPECIFIC user - `can_view_course()` is routinely
@@ -207,7 +302,8 @@ final class PrivateCommunity {
 	 * @return bool
 	 */
 	public static function can_access_user( $allowed, $user_id = 0 ): bool {
-		if ( get_current_user_id() !== (int) $user_id ) {
+		// Community open: the partner asks because of its own private setting, so its own answer stands.
+		if ( ! self::is_enabled() || get_current_user_id() !== (int) $user_id ) {
 			return (bool) $allowed;
 		}
 
@@ -216,7 +312,7 @@ final class PrivateCommunity {
 		// A suspension counts only on a write (current_member_is_held() reads the real HTTP method): reading
 		// stays open, and a partner write that asks this wall (a Learnomy enrolment, review or lesson
 		// completion) is still refused.
-		if ( self::is_enabled() && ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
+		if ( ( new \BuddyNext\Auth\RestHoldGate() )->current_member_is_held() ) {
 			return false;
 		}
 
@@ -228,8 +324,8 @@ final class PrivateCommunity {
 	 *
 	 * The /auth/ surface stays open so a guest can still log in, register, reset a
 	 * password, verify email, or refresh a nonce; every other buddynext(-pro)/v1
-	 * route returns 401. Non-BuddyNext namespaces (wp/v2, other plugins) are never
-	 * touched. Runs before dispatch so no controller callback executes.
+	 * route returns 401. Other namespaces are not touched, except one member's record
+	 * in wp/v2/users. Runs before dispatch so no controller callback executes.
 	 *
 	 * @param mixed            $result  Pre-dispatch short-circuit (WP_Error/response) or null.
 	 * @param \WP_REST_Server  $server  REST server (unused).
@@ -240,7 +336,7 @@ final class PrivateCommunity {
 		if ( null !== $result || ! self::is_enabled() || self::can_access() ) {
 			return $result;
 		}
-		if ( ! $request instanceof \WP_REST_Request ) {
+		if ( ! $request instanceof \WP_REST_Request || self::is_own_device_removal( $request ) ) {
 			return $result;
 		}
 
@@ -249,6 +345,10 @@ final class PrivateCommunity {
 		// and let it reach a __return_true controller — the private-community bypass
 		// (Zoho #41763). Matched against lower-cased literals below via the same seam.
 		$route = RestRoute::normalize( $request );
+		// One member by number, from WordPress's own list (see only_blog_writers()).
+		if ( preg_match( '#^/wp/v2/users/(\d+)$#', $route, $user ) && self::is_hidden_member( (int) $user[1] ) ) {
+			return self::rest_refusal();
+		}
 		// Only our namespaces.
 		if ( ! preg_match( '#^/buddynext(?:-pro)?/v1/#', $route ) ) {
 			return $result;
@@ -299,10 +399,174 @@ final class PrivateCommunity {
 				return $result;
 			}
 		}
+		return self::rest_refusal();
+	}
+
+	/**
+	 * Keep a community block from this visitor on a private community.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|null         $html  Earlier answer, or null to render the block.
+	 * @param array<string,mixed> $block Parsed block.
+	 * @return string|null
+	 */
+	public static function close_block( $html, $block ) {
+		$name = (string) ( $block['blockName'] ?? '' );
+		return null === $html && self::is_closed( $name, array( 'buddynext/*', 'wb-gamification/*', 'mvs/*' ), self::OPEN_BLOCKS ) ? self::closed_html() : $html;
+	}
+
+	/**
+	 * The same for a shortcode.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|false $html Earlier answer, or false to run the shortcode.
+	 * @param string       $tag  Shortcode name.
+	 * @return string|false
+	 */
+	public static function close_shortcode( $html, $tag ) {
+		return false === $html && self::is_closed( (string) $tag, array( 'buddynext_*', 'wb_gam_*', 'mvs_*' ), self::OPEN_SHORTCODES ) ? self::closed_html() : $html;
+	}
+
+	/**
+	 * The same for a BuddyNext widget: a sidebar box goes with its title.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed>|false $instance Widget settings, false hides it.
+	 * @param \WP_Widget                $widget   Widget.
+	 * @return array<string,mixed>|false
+	 */
+	public static function close_widget( $instance, $widget ) {
+		// Forward slashes: fnmatch() reads a backslash as an escape.
+		return self::is_closed( str_replace( '\\', '/', get_class( $widget ) ), array( 'BuddyNext/Widgets/*' ), array() ) ? false : $instance;
+	}
+
+	/**
+	 * Whether a named piece of the community is closed to this visitor.
+	 *
+	 * @param string   $name      Block, shortcode or widget name.
+	 * @param string[] $community Name patterns the community answers for.
+	 * @param string[] $open      Name patterns that stay open.
+	 * @return bool
+	 */
+	private static function is_closed( string $name, array $community, array $open ): bool {
+		$matches = static fn( array $patterns ): bool => (bool) array_filter( $patterns, static fn( string $pattern ): bool => fnmatch( $pattern, $name ) );
+		return $matches( $community ) && ! $matches( $open ) && self::is_enabled() && ! self::can_access();
+	}
+
+	/**
+	 * What stands in place of a closed block or shortcode.
+	 *
+	 * @return string
+	 */
+	private static function closed_html(): string {
+		$html = esc_html__( 'This community is private.', 'buddynext' );
+		if ( ! is_user_logged_in() ) {
+			$html .= sprintf( ' <a href="%s">%s</a>', esc_url( PageRouter::login_url() ), esc_html__( 'Log in', 'buddynext' ) );
+		}
+		return '<p class="bn-login-required">' . $html . '</p>';
+	}
+
+	/**
+	 * What a refused REST request is told.
+	 *
+	 * @return \WP_Error
+	 */
+	private static function rest_refusal(): \WP_Error {
 		return new \WP_Error(
 			'buddynext_private_community',
-			__( 'This community is private. Please log in to view it.', 'buddynext' ),
-			array( 'status' => 401 )
+			is_user_logged_in() ? __( 'This community is private, and your account does not have access to it.', 'buddynext' ) : __( 'This community is private. Please log in to view it.', 'buddynext' ),
+			// 403 for a signed-in member a membership plugin refuses: the apps end the session on a 401.
+			array( 'status' => rest_authorization_required_code() )
 		);
+	}
+
+	/**
+	 * Keep members out of WordPress's own user lists (REST and sitemap) while the community is closed to this visitor.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $args WP_User_Query arguments.
+	 * @return array<string,mixed>
+	 */
+	public static function only_blog_writers( $args ): array {
+		$args = (array) $args;
+		if ( self::is_enabled() && ! self::can_access() ) {
+			$args['has_published_posts'] = array( 'post' );
+		}
+		return $args;
+	}
+
+	/**
+	 * Send a visitor who opens a member's author page to the login page. A blog writer's page stays public.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return void
+	 */
+	public static function gate_author_page(): void {
+		if ( ! is_author() || ! self::is_enabled() || self::can_access() || ! self::is_hidden_member( (int) get_queried_object_id() ) ) {
+			return;
+		}
+		wp_safe_redirect( self::partner_login_url() );
+		exit;
+	}
+
+	/**
+	 * Name the site, not the member, in WordPress's link preview of something a member published.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $data Preview data.
+	 * @param \WP_Post            $post Post being previewed.
+	 * @return array<string,mixed>
+	 */
+	public static function unnamed_link_preview( $data, $post ): array {
+		$data = (array) $data;
+		if ( self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) $post->post_author ) ) {
+			$data['author_name'] = buddynext_site_name(); // As core does for a post without an author.
+			$data['author_url']  = get_home_url();
+		}
+		return $data;
+	}
+
+	/**
+	 * Name the site, not the member, in WordPress's RSS and Atom feeds.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|null $name Author's display name.
+	 * @return string|null
+	 */
+	public static function unnamed_feed_author( $name ) {
+		if ( is_feed() && self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) get_the_author_meta( 'ID' ) ) ) {
+			return buddynext_site_name();
+		}
+		return $name;
+	}
+
+	/**
+	 * Leave the member's website out of WordPress's Atom feed.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string   $url     Author's website.
+	 * @param int|bool $user_id Author.
+	 * @return string
+	 */
+	public static function unnamed_feed_website( $url, $user_id ): string {
+		return is_feed() && self::is_enabled() && ! self::can_access() && self::is_hidden_member( (int) $user_id ) ? '' : (string) $url;
+	}
+
+	/**
+	 * Whether this visitor may not be shown this member: not themselves, and not someone who writes the public blog.
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	private static function is_hidden_member( int $user_id ): bool {
+		return get_current_user_id() !== $user_id && 0 === (int) count_user_posts( $user_id, 'post', true );
 	}
 }

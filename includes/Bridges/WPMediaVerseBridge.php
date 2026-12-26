@@ -129,6 +129,8 @@ class WPMediaVerseBridge {
 			return;
 		}
 
+		add_filter( 'mvs_media_response', array( $this, 'add_time_label' ) );
+
 		// Gate DMs on bn_blocks.
 		add_filter( 'mvs_can_send_message', array( $this, 'check_block' ), 10, 3 );
 		// Say why: a suspended sender is told so, not that they were blocked.
@@ -143,6 +145,19 @@ class WPMediaVerseBridge {
 		// A suspended member cannot start a group conversation either. The filter
 		// exists from WPMediaVerse 2.7.1; on older versions it is never fired.
 		add_filter( 'mvs_can_create_conversation', array( $this, 'check_can_create_conversation' ), 10, 2 );
+	}
+
+	/**
+	 * Say when a media item was added in the words the feed uses, for the photo viewer.
+	 *
+	 * @param mixed $data Media REST response.
+	 * @return mixed
+	 */
+	public function add_time_label( $data ) {
+		if ( is_array( $data ) && ! empty( $data['date'] ) ) {
+			$data['bn_time_label'] = \BuddyNext\Core\Dates::relative( (string) $data['date'] );
+		}
+		return $data;
 	}
 
 	/**
@@ -294,12 +309,21 @@ class WPMediaVerseBridge {
 		// so a private document's title is never snapshotted into someone else's
 		// feed.
 		add_filter( 'buddynext_render_post_body_document', array( $this, 'render_document_card' ), 10, 2 );
+		add_filter( 'buddynext_feed_item_enriched', array( $this, 'fill_document_card' ), 21 );
 
 		// One notification per action (owner decision 2026-09-27): for the types
 		// BuddyNext notifies itself - follows, media comments, favorites and direct
-		// messages - WPMediaVerse skips its own copy, so a member gets one bell row,
-		// one email and one push. Reactions and mentions stay WPMediaVerse's.
-		add_filter( 'mvs_should_send_notification', array( $this, 'skip_duplicate_mvs_notification' ), 10, 3 );
+		// messages - BuddyNext keeps the bell row and the email. Reactions and mentions
+		// stay WPMediaVerse's. The push goes to one app (decision 8, 2026-12-20): from
+		// MediaVerse 2.8.2 a host-owned type still reaches the member's MediaVerse app,
+		// and BuddyNext skips its own push when they have that app. An older MediaVerse
+		// has no such filter, so it is told to skip the type outright, as before.
+		if ( self::mediaverse_has_host_owned_types() ) {
+			add_filter( 'mvs_host_owned_notification_types', array( $this, 'host_owned_mvs_types' ) );
+		} else {
+			add_filter( 'mvs_should_send_notification', array( $this, 'skip_duplicate_mvs_notification' ), 10, 3 );
+		}
+		add_filter( 'buddynext_notification_product', array( $this, 'product_of_type' ), 10, 2 );
 
 		// Media bell rows follow WPMediaVerse's own "who may see this media" rule.
 		add_filter( 'buddynext_notification_visible_rows', array( $this, 'filter_visible_media_rows' ) );
@@ -351,6 +375,7 @@ class WPMediaVerseBridge {
 		// Followers-only media: BuddyNext's own follow list has the last word. Late,
 		// so a grant another rule already made (a competition entry) is left alone.
 		add_filter( 'mvs_privacy_can_view', array( $this, 'followers_only_needs_a_bn_follow' ), 20, 4 );
+		add_filter( 'mvs_privacy_can_view', array( $this, 'members_only_opens_media' ), 10, 4 );
 
 		// A BuddyNext block is a block here too: the blocked member cannot open,
 		// favourite, react to or comment on the blocker's media, and either side
@@ -358,6 +383,8 @@ class WPMediaVerseBridge {
 		// these two filters add BuddyNext's to it. MediaVerse 2.6.5+.
 		add_filter( 'mvs_safety_refuses', array( $this, 'bn_block_refuses_media' ), 10, 4 );
 		add_filter( 'mvs_blocked_either_way_ids', array( $this, 'bn_blocked_ids' ), 10, 2 );
+		// The files of a members-only post are part of what is locked.
+		add_filter( 'mvs_safety_refuses', array( $this, 'members_only_refuses_media' ), 10, 4 );
 
 		// A media report lands in the one BuddyNext moderation queue, where the
 		// moderator's Remove, Warn, Strike and Suspend already work. MediaVerse
@@ -436,6 +463,8 @@ class WPMediaVerseBridge {
 		add_filter( 'buddynext_notification_should_send', array( $this, 'mute_mirror_notifications' ) );
 		// Media notifications open the post the media is in, or the media page.
 		add_filter( 'buddynext_media_notification_url', array( $this, 'media_notification_url' ), 10, 2 );
+		// After the contract listener (10), which answers with MediaVerse's own /media/ link.
+		add_filter( 'buddynext_notification_url', array( $this, 'mediaverse_notice_url' ), 20, 5 );
 
 		// Surface standalone WPMediaVerse uploads in the activity feed. The
 		// upload itself fired no feed entry before, so media shared from the
@@ -1126,13 +1155,24 @@ class WPMediaVerseBridge {
 			}
 			self::$players[ $post_id ] = $d;
 			$answer                    = array(
-				'title' => (string) $d['title'],
-				'url'   => (string) $d['permalink'],
+				'title'       => (string) $d['title'],
+				'url'         => (string) $d['permalink'],
+				'object_type' => 'media',
+				'object_id'   => $media_id,
 			);
-			if ( '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ) {
-				$answer['image'] = (string) $d['thumb'];
+			$poster                    = '' !== (string) $d['thumb'] && MediaClient::default_video_poster() !== (string) $d['thumb'] ? (string) $d['thumb'] : '';
+			if ( '' !== $poster ) {
+				$answer['image'] = $poster;
 			}
-			$length = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );
+			// What the web player card plays, for a client to play in place: the same signed
+			// address, given only to a viewer playable_descriptor() let through.
+			$answer['media'] = array(
+				'kind'     => (string) $d['type'],
+				'src'      => (string) $d['url'],
+				'poster'   => $poster,
+				'duration' => (int) $d['duration'],
+			);
+			$length          = \BuddyNext\Media\MediaRenderer::duration_label( (int) $d['duration'] );
 			if ( '' !== $length ) {
 				$answer['facts'] = array(
 					array(
@@ -1570,7 +1610,7 @@ class WPMediaVerseBridge {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT user_id, space_id, type, privacy, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
+				"SELECT user_id, space_id, type, privacy, members_only, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
 				$post_id
 			),
 			ARRAY_A
@@ -1585,7 +1625,8 @@ class WPMediaVerseBridge {
 				(int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 ),
 				(int) $row['user_id'],
 				(int) $row['space_id'],
-				(string) ( $row['privacy'] ?? 'public' )
+				(string) ( $row['privacy'] ?? 'public' ),
+				! empty( $row['members_only'] )
 			);
 		}
 
@@ -1599,7 +1640,7 @@ class WPMediaVerseBridge {
 		}
 
 		$space_id = (int) $row['space_id'];
-		$target   = self::media_privacy_for_post( (string) ( $row['privacy'] ?? 'public' ), $space_id, (int) $row['user_id'] );
+		$target   = self::media_privacy_for_post( (string) ( $row['privacy'] ?? 'public' ), $space_id, (int) $row['user_id'], ! empty( $row['members_only'] ) );
 
 		foreach ( $media_ids as $media_id ) {
 			$media_id = (int) $media_id;
@@ -1750,15 +1791,19 @@ class WPMediaVerseBridge {
 	 * @param int    $author_id    Post author.
 	 * @param int    $space_id     Post space, or 0.
 	 * @param string $post_privacy BuddyNext post privacy.
+	 * @param bool   $members_only Whether the post is behind the members-only paywall.
 	 * @return void
 	 */
-	private static function share_document_with_post_audience( int $doc_id, int $author_id, int $space_id, string $post_privacy ): void {
+	private static function share_document_with_post_audience( int $doc_id, int $author_id, int $space_id, string $post_privacy, bool $members_only = false ): void {
 		if ( $doc_id <= 0 || $author_id <= 0 || ! self::documents_available() ) {
 			return;
 		}
 
 		$space   = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
 		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id );
+		if ( $members_only && 'public' === $privacy ) {
+			$privacy = 'members'; // A document has no `custom`; its lists ask members_only_refuses_media().
+		}
 		// A document can hold fewer levels than a photo (no followers, no friends).
 		// One it cannot hold stays with its author, never wider than the post: the
 		// old answer, `members`, showed a followers-only file to every member.
@@ -1767,7 +1812,7 @@ class WPMediaVerseBridge {
 			$privacy = 'private';
 		}
 		if ( is_array( $space ) ) {
-			$privacy = 'open' === (string) ( $space['type'] ?? '' ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? 'public' : 'private';
+			$privacy = 'open' === (string) ( $space['type'] ?? '' ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
 		}
 
 		$actor = get_current_user_id();
@@ -1833,6 +1878,10 @@ class WPMediaVerseBridge {
 	 * @param string $post_privacy BuddyNext post privacy.
 	 * @param int    $space_id     Space the post is in, or 0.
 	 * @param int    $author_id    Post author, or 0 when not known.
+	 * @param bool   $members_only Whether the post is behind the members-only paywall. Its file is
+	 *                             `custom` (specific people), the one level no general list shows and
+	 *                             that stays closed without BuddyNext. Who may open it is
+	 *                             members_only_opens_media().
 	 * @return string Engine media privacy.
 	 *
 	 * Public because the backfill command (MediaPrivacyRepairCommand) must derive
@@ -1841,7 +1890,7 @@ class WPMediaVerseBridge {
 	 *
 	 * @internal
 	 */
-	public static function media_privacy_for_post( string $post_privacy, int $space_id = 0, int $author_id = 0 ): string {
+	public static function media_privacy_for_post( string $post_privacy, int $space_id = 0, int $author_id = 0, bool $members_only = false ): string {
 		$word = sanitize_key( $post_privacy );
 
 		// MediaVerse owns the vocabulary (2.6.2): followers stay followers,
@@ -1874,7 +1923,11 @@ class WPMediaVerseBridge {
 				return in_array( $level, array( 'public', 'space' ), true ) ? 'space' : 'private';
 			}
 
-			return $level;
+			return $members_only && 'private' !== $level ? 'custom' : $level;
+		}
+
+		if ( $members_only && 'private' !== $level ) {
+			return 'custom';
 		}
 
 		// A private account's own-timeline post is for its approved followers even
@@ -2332,12 +2385,102 @@ class WPMediaVerseBridge {
 	 * applies its default to every upload and refuses a change, so a picker that still
 	 * showed would be a choice that does nothing. True when MediaVerse does not say.
 	 *
+	 * @since 1.3.5 Takes a member id.
+	 *
+	 * @param int $user_id Member, or 0 for the signed-in one.
 	 * @return bool
 	 */
-	public static function members_may_choose_privacy(): bool {
+	public static function members_may_choose_privacy( int $user_id = 0 ): bool {
 		$callback = array( '\\WPMediaVerse\\Services\\PrivacyService', 'user_may_choose_privacy' );
 
-		return ! is_callable( $callback ) || (bool) $callback();
+		return ! is_callable( $callback ) || (bool) $callback( $user_id );
+	}
+
+	/**
+	 * The site's default audience for photos and videos, in BuddyNext's words.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string public|members|followers|connections|private
+	 */
+	public static function default_media_audience(): string {
+		$callback = array( '\\WPMediaVerse\\Core\\SettingsHelper', 'get_default_privacy' );
+
+		return self::audience_word( is_callable( $callback ) ? (string) $callback() : 'public' );
+	}
+
+	/**
+	 * The audience a post with photos or videos is stored at.
+	 *
+	 * While the site owner sets who can see uploads, a post never shows them to more people
+	 * than that default. A member's own narrower choice is kept (settle_level() decides).
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $privacy   Audience asked for, a post privacy word.
+	 * @param int    $author_id Post author.
+	 * @return string A post privacy word.
+	 */
+	public static function media_post_audience( string $privacy, int $author_id ): string {
+		if ( self::members_may_choose_privacy( $author_id ) ) {
+			return $privacy;
+		}
+		$level  = static fn( string $word ): string => 'connections' === $word ? 'friends' : $word;
+		$capped = self::settle_level( $level( $privacy ), $level( self::default_media_audience() ) );
+
+		return '' === $capped ? $privacy : self::audience_word( $capped );
+	}
+
+	/**
+	 * The audiences an upload can have: post privacy word => label.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return array<string,string>
+	 */
+	public static function media_audience_labels(): array {
+		return array(
+			'public'      => __( 'Public', 'buddynext' ),
+			'members'     => __( 'Members', 'buddynext' ),
+			'followers'   => __( 'Followers', 'buddynext' ),
+			'connections' => __( 'Connections', 'buddynext' ),
+			'private'     => __( 'Only me', 'buddynext' ),
+		);
+	}
+
+	/**
+	 * What the composer says under a photo while the site owner limits who can see uploads, or ''.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return string
+	 */
+	public static function media_audience_limit_note(): string {
+		$audience = self::default_media_audience();
+		if ( 'public' === $audience || self::members_may_choose_privacy() ) {
+			return '';
+		}
+
+		/* translators: %s: audience, e.g. "Only me". */
+		return sprintf( __( 'With photos or videos, the widest audience is: %s. The site owner sets this.', 'buddynext' ), self::media_audience_labels()[ $audience ] );
+	}
+
+	/**
+	 * A MediaVerse level as the post privacy word for the same people; private when there is none.
+	 *
+	 * @param string $level MediaVerse level.
+	 * @return string
+	 */
+	private static function audience_word( string $level ): string {
+		$words = array(
+			'public'    => 'public',
+			'members'   => 'members',
+			'loggedin'  => 'members',
+			'followers' => 'followers',
+			'friends'   => 'connections',
+		);
+
+		return $words[ $level ] ?? 'private';
 	}
 
 	/**
@@ -2523,22 +2666,15 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * How many matching library items the search Media tab walks.
-	 *
-	 * Shortcut: MediaVerse's query cannot exclude authors, so the hidden-author and
-	 * per-item checks run in PHP over this window and the tab counts only what
-	 * passed; a library with more matches than this lists the first ones. Upgrade
-	 * when MediaVerse's query takes an author exclusion.
-	 */
-	private const SEARCH_LIBRARY_WINDOW = 200;
-
-	/**
 	 * Media library items for the search Media tab: MediaVerse's own items whose
-	 * title or description match. MediaVerse owns the rules (its member privacy
-	 * rule, published and approved only, never a chat file or a document, blocks
-	 * either way, and its can_view() on every item); search's own author rules
-	 * then drop items by authors it hides (the read rule, mute and restrict either
-	 * way, an approval hold). The total counts only what passed.
+	 * title, description or tag matches. MediaVerse owns the rules (its member
+	 * privacy rule, published and approved only, never a chat file or a document,
+	 * blocks either way); its query also leaves out the authors search hides (the
+	 * read rule, mute and restrict either way, an approval hold), so pages and total
+	 * are exact however large the library is. Each item of the page is still asked
+	 * for its can_view() and its author, and one that fails leaves the total too.
+	 * MediaVerse before 2.8.2 ignores the author and tag arguments: a page can then
+	 * be short, never wrong.
 	 *
 	 * Hooked on: buddynext_search_media_library.
 	 *
@@ -2551,7 +2687,7 @@ class WPMediaVerseBridge {
 	 */
 	public function search_media_library( $result, string $query, int $viewer_id, int $limit, int $offset ) {
 		$repo = MediaClient::repo();
-		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) ) {
+		if ( null !== $result || '' === $query || ! is_object( $repo ) || ! method_exists( $repo, 'query' ) || ! method_exists( $repo, 'query_count' ) ) {
 			return $result;
 		}
 
@@ -2564,33 +2700,36 @@ class WPMediaVerseBridge {
 			);
 		}
 
-		$rows = (array) $repo->query(
-			array(
-				'search'            => $query,
-				'privacy'           => 'visible',
-				'viewer_id'         => $viewer_id,
-				'moderation_status' => 'approved',
-				'limit'             => self::SEARCH_LIBRARY_WINDOW,
-				'offset'            => 0,
-			)
+		global $wpdb;
+		$search = buddynext_service( 'search' );
+		$args   = array(
+			'search'            => $query,
+			'search_tags'       => true,
+			'privacy'           => 'visible',
+			'viewer_id'         => $viewer_id,
+			'moderation_status' => 'approved',
+			'authors_not_in'    => $search->unlisted_author_ids( $viewer_id, "EXISTS ( SELECT 1 FROM {$wpdb->prefix}mvs_media_index mi WHERE mi.post_author = um.user_id )" ),
 		);
+		$total  = (int) $repo->query_count( $args );
+		$rows   = $limit > 0 && $total > $offset
+			? (array) $repo->query(
+				$args + array(
+					'limit'  => $limit,
+					'offset' => max( 0, $offset ),
+				)
+			)
+			: array();
 		if ( $rows && method_exists( $repo, 'prefetch' ) ) {
 			$repo->prefetch( array_map( 'intval', array_column( $rows, 'media_id' ) ) );
 		}
 
-		$listable = buddynext_service( 'search' )->listable_author_ids( array_column( $rows, 'post_author' ), $viewer_id );
-		$visible  = array();
+		$listable = $search->listable_author_ids( array_column( $rows, 'post_author' ), $viewer_id );
+		$items    = array();
 		foreach ( $rows as $row ) {
-			$id     = (int) ( $row['media_id'] ?? 0 );
-			$author = (int) ( $row['post_author'] ?? 0 );
-			if ( $id > 0 && in_array( $author, $listable, true ) && $privacy->can_view( $id, $viewer_id ) ) {
-				$visible[] = $row;
+			$id = (int) ( $row['media_id'] ?? 0 );
+			if ( $id <= 0 || ! in_array( (int) ( $row['post_author'] ?? 0 ), $listable, true ) || ! $privacy->can_view( $id, $viewer_id ) ) {
+				continue;
 			}
-		}
-
-		$items = array();
-		foreach ( array_slice( $visible, max( 0, $offset ), max( 0, $limit ) ) as $row ) {
-			$id      = (int) $row['media_id'];
 			$title   = (string) ( $row['title'] ?? '' );
 			$items[] = array(
 				'object_type' => 'media',
@@ -2606,7 +2745,7 @@ class WPMediaVerseBridge {
 
 		return array(
 			'items' => $items,
-			'total' => count( $visible ),
+			'total' => max( 0, $total - ( count( $rows ) - count( $items ) ) ),
 		);
 	}
 
@@ -2750,7 +2889,7 @@ class WPMediaVerseBridge {
 				// Tested against the 2.6.2 branch on 2026-10-11.
 				// 2.7.1 (2026-12-04): every mvs_/wpmediaverse_ hook BN listens to fires the same at the tag, and every MediaVerse (and MediaVerse Pro 2.7.1) class method BN calls is still there. The unreleased 2.7.2 branch (2278bd6b) was checked the same way; raise this at its release.
 				// 2.8.0 (2026-12-09): all 54 mvs_/wpmediaverse_ hooks BN listens to still fire, and all 14 MediaVerse / MediaVerse Pro classes and 8 static methods BN calls are present.
-				'tested_version' => '2.8.1', // Verified 2026-12-20 on BuddyNext 1.3.4: the functional suite's bridge checks pass against this release.
+				'tested_version' => '2.8.2', // Verified 2026-12-25 on BuddyNext 1.3.5: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
 				'has_nav'        => true,
 				'nav_label'      => __( 'Media', 'buddynext' ),
 				'has_feed'       => true,
@@ -2768,6 +2907,13 @@ class WPMediaVerseBridge {
 	 * @var string[]
 	 */
 	private const BN_OWNED_MVS_NOTIFICATIONS = array( 'new_follower', 'media_comment', 'media_favorite', 'new_message' );
+
+	/**
+	 * BuddyNext's notification type for each of those events. MediaVerse pushes them to its own app.
+	 *
+	 * @var string[]
+	 */
+	private const BN_TYPES_OF_MVS_EVENTS = array( 'bn.new_follower', 'bn.media_commented', 'bn.media_favorited', 'bn.new_message' );
 
 	/**
 	 * The bell's object_type for a WPMediaVerse media id (namespaced, so it is
@@ -2905,6 +3051,46 @@ class WPMediaVerseBridge {
 	 */
 	public function skip_duplicate_mvs_notification( $send, $user_id, $type ): bool {
 		return (bool) $send && ! in_array( (string) $type, self::BN_OWNED_MVS_NOTIFICATIONS, true );
+	}
+
+	/**
+	 * Whether this MediaVerse reads mvs_host_owned_notification_types (2.8.2, which added PushService::member_has_app()).
+	 *
+	 * @return bool
+	 */
+	private static function mediaverse_has_host_owned_types(): bool {
+		$class = 'WPMediaVerse\\Social\\PushService';
+		return class_exists( $class ) && in_array( 'member_has_app', get_class_methods( $class ), true );
+	}
+
+	/**
+	 * The MediaVerse types BuddyNext shows in its own bell and email (MediaVerse 2.8.2+).
+	 *
+	 * MediaVerse stores no row of its own for these but still pushes them to its own app;
+	 * its blocks and mutes still apply. Hooked on: mvs_host_owned_notification_types.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $types Types other hosts listed.
+	 * @return string[]
+	 */
+	public function host_owned_mvs_types( $types ): array {
+		return array_values( array_unique( array_merge( (array) $types, self::BN_OWNED_MVS_NOTIFICATIONS ) ) );
+	}
+
+	/**
+	 * The follow, media comment, favorite and direct-message types are MediaVerse events, which MediaVerse also
+	 * pushes to its own app (decision 8). MediaVerse 2.8.2 answers mediaverse_app_reaches_user. Hooked on:
+	 * buddynext_notification_product.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param mixed $source Answer so far.
+	 * @param mixed $type   BuddyNext notification type.
+	 * @return string
+	 */
+	public function product_of_type( $source, $type ): string {
+		return in_array( (string) $type, self::BN_TYPES_OF_MVS_EVENTS, true ) ? 'mediaverse' : (string) $source;
 	}
 
 	/**
@@ -3326,6 +3512,96 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Refuse a file whose posts are all locked for this viewer by the members-only paywall.
+	 *
+	 * MediaVerse asks this before any privacy decision, on every read (page, REST, file
+	 * link, album, document), so the file stays as closed as its post. A file the author
+	 * also shares in a post this viewer may read in full stays open. The author and
+	 * MediaVerse moderators never reach this filter.
+	 *
+	 * shortcut: one indexed lookup per file, answered once per request by MediaVerse's own
+	 * can_view() memo; prime it per page if a grid ever shows hundreds of files.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param bool  $refuses  What the rules before this one decided.
+	 * @param int   $media_id Item id.
+	 * @param int   $user_id  Viewer, 0 for a visitor.
+	 * @param array $args     The caller's values; is_media is false for an album or collection.
+	 * @return bool
+	 */
+	public function members_only_refuses_media( $refuses, $media_id, $user_id, $args = array() ): bool {
+		if ( $refuses || false === ( $args['is_media'] ?? true ) ) {
+			return (bool) $refuses;
+		}
+
+		$posts    = buddynext_service( 'post_service' );
+		$post_ids = $this->posts_carrying( (int) $media_id );
+
+		foreach ( $post_ids as $post_id ) {
+			if ( ! $posts->members_only_gate( (array) $posts->get( (int) $post_id ), (int) $user_id )['locked'] ) {
+				return false;
+			}
+		}
+
+		return array() !== $post_ids;
+	}
+
+	/**
+	 * Open the file of a members-only post to whoever may read one of its posts in full.
+	 *
+	 * Such a file is stored `custom` (media_privacy_for_post()), which MediaVerse alone
+	 * opens to nobody. A file its author gave to specific people, on no members-only
+	 * post, is left to MediaVerse.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param bool|null $result   Earlier answer; null when nobody has decided.
+	 * @param int       $media_id Media id.
+	 * @param int       $user_id  Viewer, 0 for a visitor.
+	 * @param string    $privacy  The item's privacy level.
+	 * @return bool|null
+	 */
+	public function members_only_opens_media( $result, $media_id, $user_id, $privacy ) {
+		if ( null !== $result || 'custom' !== $privacy ) {
+			return $result;
+		}
+
+		$posts    = buddynext_service( 'post_service' );
+		$paid     = false;
+		$readable = false;
+		foreach ( $this->posts_carrying( (int) $media_id ) as $post_id ) {
+			$post     = (array) $posts->get( (int) $post_id );
+			$paid     = $paid || ! empty( $post['members_only'] );
+			$readable = $readable || ( 'published' === ( $post['status'] ?? '' ) && ! $posts->members_only_gate( $post, (int) $user_id )['locked']
+				&& null === $posts->visibility_error( (int) $post_id, (int) $user_id ) );
+		}
+
+		return $paid && $readable ? true : $result;
+	}
+
+	/**
+	 * The posts that carry a file, whichever way their type stores it.
+	 *
+	 * @param int $media_id Media id.
+	 * @return int[]
+	 */
+	private function posts_carrying( int $media_id ): array {
+		$posts    = buddynext_service( 'post_service' );
+		$post_ids = $posts->ids_with_media( (int) $media_id, 'published', 'scheduled', 'pending', 'under_review' );
+		if ( array() === $post_ids ) {
+			$repo = MediaClient::repo();
+			$type = is_object( $repo ) ? (string) $repo->get( (int) $media_id, 'media_type' ) : '';
+			// A document post keeps its file in link_meta; a video or audio card, in its link.
+			$post_ids = 'document' === $type
+				? array_column( $posts->document_posts( (int) $repo->get( (int) $media_id, 'post_author' ), (int) $media_id ), 'id' )
+				: array_filter( array( $this->source_post_for_media( (int) $media_id ) ) );
+		}
+
+		return $post_ids;
+	}
+
+	/**
 	 * Add the members hidden from the viewer by BuddyNext (blocks either way, plus
 	 * the site's hide-posts and shadow-banned members; none for staff) to
 	 * MediaVerse's hidden list. Guests get the moderation set.
@@ -3706,6 +3982,10 @@ class WPMediaVerseBridge {
 			return $level;
 		}
 		$role = buddynext_service( 'space_members' )->get_role( $drive_id, $user_id );
+		// A member whose plan ended stays on the roster, but the Space's content is closed to them (as in SpacePostGuard).
+		if ( 'member' === $role && ! SpaceVisibility::can_view_content( $space, $user_id ) ) {
+			return 'none';
+		}
 		if ( null !== $role ) {
 			// A member's level follows the Space's own rule for putting something in
 			// it: the same one that gates a post. In a Space where only the owner
@@ -4531,12 +4811,12 @@ class WPMediaVerseBridge {
 	 * @return array<string,mixed>|null The document, or null when the viewer may not see it.
 	 */
 	private static function fetch_document_as_viewer( int $doc_id ): ?array {
-		if ( $doc_id <= 0 || ! self::documents_available() ) {
-			return null;
-		}
 		$key = get_current_user_id() . ':' . $doc_id;
 		if ( array_key_exists( $key, self::$document_memo ) ) {
 			return self::$document_memo[ $key ];
+		}
+		if ( $doc_id <= 0 || ! self::documents_available() ) {
+			return null;
 		}
 		$req = new \WP_REST_Request( 'GET', '/mvs-pro/v1/documents/' . $doc_id );
 		$res = rest_do_request( $req );
@@ -4568,16 +4848,37 @@ class WPMediaVerseBridge {
 			return $html;
 		}
 
-		$doc = self::fetch_document_as_viewer( $doc_id );
-		if ( null === $doc ) {
+		// Reference, not embed: the card links OUT to the document; BuddyNext
+		// never renders its bytes. Build the preview fresh, per viewer.
+		$preview = self::document_preview( $doc_id, isset( $args['bn_post'] ) && is_array( $args['bn_post'] ) ? $args['bn_post'] : array() );
+		if ( null === $preview ) {
 			return self::render_document_unavailable();
 		}
+		$args['link_preview'] = $preview;
 
-		$title = isset( $doc['title'] ) && '' !== (string) $doc['title'] ? (string) $doc['title'] : __( 'Document', 'buddynext' );
-		$size  = isset( $doc['file_size'] ) ? (int) $doc['file_size'] : 0;
-		$link  = isset( $doc['links']['download'] ) ? (string) $doc['links']['download'] : '';
-		if ( '' === $link ) {
-			return self::render_document_unavailable();
+		// What the author typed with the file is shown above its card, as it is on the post's own page.
+		$caption      = trim( (string) ( $args['post_content'] ?? '' ) );
+		$caption_html = '' !== $caption
+			? '<div class="bn-post-card__content">' . wp_kses_post( nl2br( buddynext_format_content( $caption ) ) ) . '</div>'
+			: '';
+
+		return $caption_html . IntegrationActivity::render_bridge_card( $args );
+	}
+
+	/**
+	 * What a document card shows the current viewer, for the website's card and the API's alike.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int                 $doc_id Document (MediaVerse media) ID.
+	 * @param array<string,mixed> $post   The post that carries it.
+	 * @return array<string,mixed>|null Address, title, facts and the Download button; null when the viewer may not open it.
+	 */
+	private static function document_preview( int $doc_id, array $post ): ?array {
+		$doc  = self::fetch_document_as_viewer( $doc_id );
+		$link = (string) ( $doc['links']['download'] ?? '' );
+		if ( null === $doc || '' === $link ) {
+			return null;
 		}
 		// A cookie-auth GET needs a nonce (same as the Files tab download links).
 		$download = add_query_arg( '_wpnonce', wp_create_nonce( 'wp_rest' ), $link );
@@ -4588,7 +4889,6 @@ class WPMediaVerseBridge {
 		// guaranteed to exist for the viewer (a profile's Files tab is its owner's
 		// alone), so the download stays: every destination must open for whoever
 		// can see the card.
-		$post     = isset( $args['bn_post'] ) && is_array( $args['bn_post'] ) ? $args['bn_post'] : array();
 		$space_id = (int) ( $post['space_id'] ?? 0 );
 		if ( $space_id > 0 && \BuddyNext\Nav\Providers\SpaceNav::files_tab_visible( $space_id ) ) {
 			$url = trailingslashit( \BuddyNext\Core\PageRouter::space_url( $space_id ) ) . 'files/' . $doc_id . '/';
@@ -4607,13 +4907,11 @@ class WPMediaVerseBridge {
 		 */
 		$url = (string) apply_filters( 'buddynext_document_card_url', $url, $doc_id, $post );
 
-		// Reference, not embed: the card links OUT to the document; BuddyNext
-		// never renders its bytes. Build the preview fresh, per viewer.
-		$args['link_preview'] = array(
+		return array(
 			'url'     => $url,
-			'title'   => $title,
+			'title'   => isset( $doc['title'] ) && '' !== (string) $doc['title'] ? (string) $doc['title'] : __( 'Document', 'buddynext' ),
 			'desc'    => '',
-			'facts'   => self::document_facts( $doc, $size ),
+			'facts'   => self::document_facts( $doc, (int) ( $doc['file_size'] ?? 0 ) ),
 			// The title opens the file page; Download is the one thing it cannot do. When the title already
 			// downloads, the card drops the button (see IntegrationActivity::resolve()).
 			'actions' => array(
@@ -4623,14 +4921,39 @@ class WPMediaVerseBridge {
 				),
 			),
 		);
+	}
 
-		// What the author typed with the file is shown above its card, as it is on the post's own page.
-		$caption      = trim( (string) ( $args['post_content'] ?? '' ) );
-		$caption_html = '' !== $caption
-			? '<div class="bn-post-card__content">' . wp_kses_post( nl2br( buddynext_format_content( $caption ) ) ) . '</div>'
-			: '';
-
-		return $caption_html . IntegrationActivity::render_bridge_card( $args );
+	/**
+	 * Fill the `card` of a document post in the API, so an app shows the file the website's card shows.
+	 *
+	 * Hooked on `buddynext_feed_item_enriched`, after IntegrationActivity::enrich_item(). A viewer who may
+	 * not open the document keeps the empty card: its name is never given.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $item The enriched feed item.
+	 * @return array<string,mixed>
+	 */
+	public function fill_document_card( $item ): array {
+		$item   = (array) $item;
+		$meta   = is_array( $item['link_meta'] ?? null ) ? $item['link_meta'] : array();
+		$doc_id = (int) ( $meta['doc_id'] ?? 0 );
+		if ( 'document' !== ( $item['type'] ?? '' ) || $doc_id <= 0 || ! empty( $item['is_locked'] ) || ! empty( $item['card_unavailable'] ) ) {
+			return $item;
+		}
+		$preview = self::document_preview( $doc_id, $item );
+		if ( null !== $preview ) {
+			$item['card'] = array_merge(
+				IntegrationActivity::resolve( 'document', $preview, $meta, (int) ( $item['id'] ?? 0 ) ),
+				array(
+					'title'       => $preview['title'],
+					'url'         => esc_url_raw( $preview['url'], array( 'http', 'https' ) ),
+					'object_type' => 'document',
+					'object_id'   => $doc_id,
+				)
+			);
+		}
+		return $item;
 	}
 
 	/**
@@ -4648,7 +4971,7 @@ class WPMediaVerseBridge {
 		$mime  = (string) ( $doc['mime_type'] ?? '' );
 		$kinds = array(
 			'application/pdf'    => 'PDF',
-			'text/plain'         => 'Text',
+			'text/plain'         => __( 'Text', 'buddynext' ),
 			'text/csv'           => 'CSV',
 			'application/zip'    => 'ZIP',
 			'application/msword' => 'Word',
@@ -4662,14 +4985,18 @@ class WPMediaVerseBridge {
 			} elseif ( false !== strpos( $mime, 'presentationml' ) || false !== strpos( $mime, 'ms-powerpoint' ) ) {
 				$kind = 'PowerPoint';
 			} else {
-				$kind = (string) ( $doc['doc_type'] ?? '' );
+				// MediaVerse names its own document types; without one it is simply a document.
+				$type = (string) ( $doc['doc_type'] ?? '' );
+				$kind = '' !== $type && is_callable( array( '\\WPMediaVerse\\Core\\DocumentTypes', 'label' ) )
+					? \WPMediaVerse\Core\DocumentTypes::label( $type )
+					: __( 'Document', 'buddynext' );
 			}
 		}
 
 		return array(
 			array(
 				'icon' => 'file-text',
-				'text' => ucfirst( $kind ),
+				'text' => $kind,
 			),
 			array(
 				'icon' => 'download',
@@ -4963,20 +5290,26 @@ class WPMediaVerseBridge {
 		if ( $mirror > 0 ) {
 			buddynext_service( 'comments' )->delete( $mirror, (int) $comment->user_id );
 		}
-		$this->forget_media_owner_counts( $media_id );
+		$this->forget_comment_counts( $media_id, $comment );
 	}
 
 	/**
-	 * Refresh the media owner's bell counts, which read comment rows by their live comments.
+	 * Refresh the bell counts of everyone a lightbox comment notified: the media owner and,
+	 * for a reply, the author of the comment it answers. Their counts read comment rows by
+	 * their live comments, so a cached count stays one too high until it expires otherwise.
 	 *
-	 * @param int $media_id Media id.
+	 * @param int         $media_id Media id.
+	 * @param \WP_Comment $comment  The comment withdrawn or restored.
 	 * @return void
 	 */
-	private function forget_media_owner_counts( int $media_id ): void {
-		$repo  = MediaClient::repo();
-		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
-		if ( $owner > 0 ) {
-			buddynext_service( 'notifications' )->forget_counts_for( array( $owner ) );
+	private function forget_comment_counts( int $media_id, \WP_Comment $comment ): void {
+		$repo   = MediaClient::repo();
+		$ids    = array( $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0 );
+		$parent = (int) $comment->comment_parent > 0 ? get_comment( (int) $comment->comment_parent ) : null;
+		$ids[]  = $parent ? (int) $parent->user_id : 0;
+		$ids    = array_values( array_unique( array_filter( $ids ) ) );
+		if ( $ids ) {
+			buddynext_service( 'notifications' )->forget_counts_for( $ids );
 		}
 	}
 
@@ -5014,7 +5347,7 @@ class WPMediaVerseBridge {
 		if ( $copy > 0 ) {
 			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
-		$this->forget_media_owner_counts( $media_id );
+		$this->forget_comment_counts( $media_id, $comment );
 	}
 
 	/**
@@ -5288,6 +5621,30 @@ class WPMediaVerseBridge {
 		$link = ( is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ) ? (string) $repo->get_permalink( $media_id ) : '';
 		return '' !== $link ? $link : (string) $url;
 	}
+
+	/**
+	 * A MediaVerse notice about a media item (a reaction) opens where BuddyNext's own media notices do.
+	 *
+	 * Its stored /media/ link redirects there, but only in a browser: the app cannot read it.
+	 *
+	 * Hooked on: buddynext_notification_url.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string              $url       URL so far.
+	 * @param string              $type      Notification type.
+	 * @param int                 $actor_id  Actor (unused).
+	 * @param int                 $object_id Object id (unused).
+	 * @param array<string,mixed> $data      Row data.
+	 * @return string
+	 */
+	public function mediaverse_notice_url( $url, string $type, int $actor_id, int $object_id, array $data ): string {
+		$context = (array) ( $data['context'] ?? array() );
+		return str_starts_with( $type, 'mediaverse.' ) && 'media' === ( $context['type'] ?? '' )
+			? $this->media_notification_url( $url, (int) ( $context['id'] ?? 0 ) )
+			: (string) $url;
+	}
+
 	/**
 	 * Tell MediaVerse a member HAS a custom avatar when BuddyNext holds one.
 	 *

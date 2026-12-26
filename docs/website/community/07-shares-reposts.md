@@ -62,4 +62,4 @@ When the setting is off, the share action no longer appears and members cannot r
 
 - [Activity Feed](01-activity-feed.md) - where reshare cards land
 - [Post Composer](02-post-composer.md) - the composer whose posts get reshared
-- [Bookmarks](08-bookmarks.md) - the private-save action on the same post card
+- [Saved posts](08-bookmarks.md) - the private-save action on the same post card

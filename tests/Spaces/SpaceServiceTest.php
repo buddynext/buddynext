@@ -358,9 +358,9 @@ class SpaceServiceTest extends \WP_UnitTestCase {
 		$this->assertSame( 'Secret', SpaceService::type_label( 'secret' ) );
 	}
 
-	public function test_type_label_unknown_falls_back_to_open(): void {
-		$this->assertSame( 'Open', SpaceService::type_label( 'bogus' ) );
-		$this->assertSame( 'Open', SpaceService::type_label( '' ) );
+	public function test_type_label_unknown_is_never_open(): void {
+		$this->assertSame( 'Secret', SpaceService::type_label( 'bogus' ) );
+		$this->assertSame( 'Secret', SpaceService::type_label( '' ) );
 	}
 
 	public function test_type_label_never_returns_public_legacy_string(): void {

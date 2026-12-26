@@ -273,4 +273,25 @@ class ProfileTextCapTest extends WP_UnitTestCase {
 			FieldType::render_input( array( 'field_key' => 'qa_story', 'type' => 'textarea' ), '', 'qa_story' )
 		);
 	}
+
+	/**
+	 * GET /me/profile tells the app each field's limit, so it stops where the server does.
+	 *
+	 * @return void
+	 */
+	public function test_profile_answer_carries_each_field_limit(): void {
+		$groups = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/buddynext/v1/me/profile' ) )->get_data()['groups'];
+		$fields = array();
+		foreach ( $groups as $group ) {
+			foreach ( (array) ( $group['fields'] ?? array() ) as $field ) {
+				$fields[ $field['field_key'] ] = $field;
+			}
+		}
+
+		$this->assertSame( FieldType::text_cap( array( 'field_key' => 'bio', 'type' => 'textarea' ) ), $fields['bio']['max_length'] );
+		$this->assertGreaterThan( 0, $fields['bio']['max_length'] );
+		foreach ( $fields as $field ) {
+			$this->assertSame( FieldType::text_cap( $field ), $field['max_length'], $field['field_key'] );
+		}
+	}
 }

@@ -143,7 +143,7 @@ if [ -x vendor/bin/phpcs ]; then
 			fi
 		fi
 	else
-		if vendor/bin/phpcs; then
+		if vendor/bin/phpcs -d memory_limit=2G; then
 			ok "all PHP clean"
 		else
 			fail "WPCS violations"

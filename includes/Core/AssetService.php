@@ -1175,6 +1175,10 @@ class AssetService {
 					/* translators: %s: the member's public handle. */
 					'toastRequestDeclined'    => __( 'Request from @%s declined', 'buddynext' ),
 					'toastDeclineFailed'      => __( 'Could not decline request. Try again.', 'buddynext' ),
+					// Who to follow: "Not now".
+					/* translators: %s: the member's public handle. */
+					'toastSuggestionSkipped'  => __( 'We will not suggest @%s for now.', 'buddynext' ),
+					'toastSkipFailed'         => __( 'Could not skip this suggestion. Try again.', 'buddynext' ),
 					// Connection button labels.
 					'connect'                 => __( 'Connect', 'buddynext' ),
 					'connected'               => __( 'Connected', 'buddynext' ),
@@ -1187,6 +1191,12 @@ class AssetService {
 					/* translators: %s: the member's public handle. */
 					'toastRequestWithdrawn'   => __( 'Request to @%s withdrawn', 'buddynext' ),
 					'toastCouldNotWithdraw'   => __( 'Could not withdraw request. Try again.', 'buddynext' ),
+					// Sent-requests section: cancel confirm.
+					/* translators: %s: the member's public handle. */
+					'cancelRequestTitle'      => __( 'Cancel your request to @%s?', 'buddynext' ),
+					'cancelRequestBody'       => __( 'They will not be told. You can send a new request later.', 'buddynext' ),
+					'cancelRequestConfirm'    => __( 'Cancel request', 'buddynext' ),
+					'keepRequest'             => __( 'Keep request', 'buddynext' ),
 					/* translators: %s: the member's public handle. */
 					'toastConnectedWith'      => __( 'Connected with @%s', 'buddynext' ),
 					'toastCouldNotAccept'     => __( 'Could not accept request. Try again.', 'buddynext' ),
@@ -1294,7 +1304,6 @@ class AssetService {
 					'unpin'                     => __( 'Unpin', 'buddynext' ),
 					'pinned'                    => __( 'Pinned', 'buddynext' ),
 					'edited'                    => __( '(edited)', 'buddynext' ),
-					'editedSpaced'              => __( ' (edited)', 'buddynext' ),
 					'cannotBeUndone'            => __( 'This cannot be undone.', 'buddynext' ),
 					'networkError'              => __( 'Network error. Try again.', 'buddynext' ),
 					'emoji'                     => __( 'Emoji', 'buddynext' ),
@@ -1367,6 +1376,7 @@ class AssetService {
 					'postPinFailed'             => __( 'Could not pin this post. Try again.', 'buddynext' ),
 					'postUnpinFailed'           => __( 'Could not unpin this post. Try again.', 'buddynext' ),
 					'voteRecorded'              => __( 'Vote recorded', 'buddynext' ),
+					'voteRemoved'               => __( 'Vote removed', 'buddynext' ),
 					'voteFailed'                => __( 'Could not record your vote. Try again.', 'buddynext' ),
 					'announcementEnded'         => __( 'Announcement ended', 'buddynext' ),
 					'announcementEndFailed'     => __( 'Could not end the announcement. Try again.', 'buddynext' ),
@@ -1824,20 +1834,33 @@ class AssetService {
 	 * @return void
 	 */
 	private function i18n_messages(): void {
+		global $wp_locale;
 		wp_interactivity_state(
 			'buddynext/messages',
 			array(
-				// Live-drawn bubbles print their clock like the server ones
+				// Live-drawn bubbles and day lines print their time like the server ones
 				// (templates/parts/dm-message.php: wp_date( time_format ) in the site zone).
 				'clock'     => array(
-					'offset' => (int) timezone_offset_get( wp_timezone(), new \DateTime( 'now', new \DateTimeZone( 'UTC' ) ) ),
-					'format' => (string) get_option( 'time_format', 'g:i A' ),
+					'offset'     => (int) timezone_offset_get( wp_timezone(), new \DateTime( 'now', new \DateTimeZone( 'UTC' ) ) ),
+					'format'     => (string) get_option( 'time_format', 'g:i A' ),
+					'dateFormat' => (string) get_option( 'date_format', 'F j, Y' ),
+					'names'      => array(
+						'month'      => array_values( $wp_locale->month_genitive ),
+						'monthShort' => array_values( $wp_locale->month_abbrev ),
+						'day'        => array_values( $wp_locale->weekday ),
+						'dayShort'   => array_values( $wp_locale->weekday_abbrev ),
+					),
 				),
 				// The engine's site-wide download switch (no item = the switch alone),
 				// for live-drawn media whose payload carries no per-item answer.
 				'downloads' => \BuddyNext\Media\MediaClient::downloads_allowed( 0 ),
+				// Picture and name of every reaction on the site: a live chip can carry one this viewer cannot pick.
+				'reactions' => \BuddyNext\Reactions\ReactionService::pictures(),
 				'i18n'      => array(
+					'reaction'                  => __( 'Reaction', 'buddynext' ),
 					'sendFailed'                => __( 'Could not send. Try again.', 'buddynext' ),
+					'today'                     => __( 'Today', 'buddynext' ),
+					'yesterday'                 => __( 'Yesterday', 'buddynext' ),
 					'composeNewGroup'           => __( 'New group', 'buddynext' ),
 					'composeNewMessage'         => __( 'New message', 'buddynext' ),
 					'composeHint'               => __( 'Search for a person to message.', 'buddynext' ),
@@ -2053,6 +2076,8 @@ class AssetService {
 					'backupCodesLeftPlural'            => __( '%d backup codes left.', 'buddynext' ),
 					'dataExportDownloaded'             => __( 'Your data export has downloaded.', 'buddynext' ),
 					'dataExportFailed'                 => __( 'Could not export your data. Try again.', 'buddynext' ),
+					'skippedSuggestionsReset'          => __( 'Skipped suggestions are back.', 'buddynext' ),
+					'skippedSuggestionsResetFailed'    => __( 'Could not reset skipped suggestions. Try again.', 'buddynext' ),
 					'deleteAccountTitle'               => __( 'Delete your account?', 'buddynext' ),
 					'deleteAccountMessage'             => __( 'This permanently deletes your account and removes your data. This cannot be undone.', 'buddynext' ),
 					'deleteAccountConfirm'             => __( 'Delete my account', 'buddynext' ),

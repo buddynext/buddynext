@@ -52,7 +52,7 @@ Everything BuddyNext can do, and the page that documents it. This is the exhaust
 - [Comments](../community/05-comments.md) **(Free)**
 - [Polls](../community/06-polls.md) **(Free)**
 - [Shares and Reposts](../community/07-shares-reposts.md) **(Free)**
-- [Bookmarks](../community/08-bookmarks.md) **(Free)**
+- [Saved posts](../community/08-bookmarks.md) **(Free)**
 - [Hashtags](../community/09-hashtags.md) **(Free)**
 - [Mentions](../community/10-mentions.md) **(Free)**
 - [Announcements](../community/11-announcements.md) **(Free)**

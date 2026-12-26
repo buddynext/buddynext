@@ -410,9 +410,10 @@ class ProfileController extends BaseRestController {
 			'buddynext/v1',
 			'/users/(?P<id>[\d]+)/profile',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_profile' ),
-				'permission_callback' => '__return_true',
+				'methods'                            => 'GET',
+				'callback'                           => array( $this, 'get_profile' ),
+				\BuddyNext\REST\ConditionalGet::FLAG => true,
+				'permission_callback'                => '__return_true',
 			)
 		);
 
@@ -849,6 +850,17 @@ class ProfileController extends BaseRestController {
 				),
 			)
 		);
+
+		// The apps ask for deletion through WordPress's erasure request instead.
+		register_rest_route(
+			'buddynext/v1',
+			'/me/account/erasure-request',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'request_account_erasure' ),
+				'permission_callback' => array( $this, 'require_auth' ),
+			)
+		);
 	}
 
 	/**
@@ -861,7 +873,7 @@ class ProfileController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function export_my_data(): WP_REST_Response|WP_Error {
-		if ( ! (bool) get_option( 'buddynext_allow_data_export', true ) ) {
+		if ( ! self::export_allowed() ) {
 			return new WP_Error(
 				'export_disabled',
 				__( 'Data export is not available on this community.', 'buddynext' ),
@@ -881,13 +893,27 @@ class ProfileController extends BaseRestController {
 		if ( $cooldown > 0 ) {
 			$throttle_key = 'bn_data_export_' . (int) $user->ID;
 			if ( RateLimiter::is_marked( $throttle_key ) ) {
-				return new WP_Error(
-					'export_rate_limited',
-					__( 'You recently requested an export. Please wait a few minutes before trying again.', 'buddynext' ),
-					array( 'status' => 429 )
+				// The marker's value is the time the window ends (set below), so the
+				// seconds left need no second stored key. A marker written before this
+				// held 1, which reads as the full window.
+				$left = RateLimiter::count( $throttle_key ) - time();
+				$wait = $left > 0 && $left <= $cooldown ? $left : $cooldown;
+				// A WP_Error cannot carry a header, so answer with the same body shape
+				// rest_ensure_response() gives an error, plus Retry-After.
+				return new WP_REST_Response(
+					array(
+						'code'    => 'export_rate_limited',
+						'message' => __( 'You recently requested an export. Please wait a few minutes before trying again.', 'buddynext' ),
+						'data'    => array(
+							'status'      => 429,
+							'retry_after' => $wait,
+						),
+					),
+					429,
+					array( 'Retry-After' => (string) $wait )
 				);
 			}
-			RateLimiter::mark( $throttle_key, $cooldown );
+			RateLimiter::set( $throttle_key, time() + $cooldown, $cooldown );
 		}
 
 		$privacy = new \BuddyNext\Privacy\PrivacyTools();
@@ -930,6 +956,71 @@ class ProfileController extends BaseRestController {
 	}
 
 	/**
+	 * Whether members may delete their account (Settings - Privacy). The one reader:
+	 * the delete route, the erasure-request route, the settings page and /app/config.
+	 *
+	 * @return bool
+	 */
+	public static function deletion_allowed(): bool {
+		return (bool) get_option( 'buddynext_allow_account_deletion', true );
+	}
+
+	/**
+	 * Whether members may export their data (Settings - Privacy). The one reader.
+	 *
+	 * @return bool
+	 */
+	public static function export_allowed(): bool {
+		return (bool) get_option( 'buddynext_allow_data_export', true );
+	}
+
+	/**
+	 * POST /me/account/erasure-request - ask the site owner to erase this account.
+	 *
+	 * The apps' account deletion (owner, 2026-12-20): WordPress's own personal-data
+	 * erasure request. Core emails the member a confirmation link; once confirmed,
+	 * the owner completes it in Tools - Erase Personal Data, where BuddyNext's eraser
+	 * runs. A second request while one is open answers the open one, not an error.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function request_account_erasure(): WP_REST_Response|WP_Error {
+		if ( ! self::deletion_allowed() ) {
+			return new WP_Error(
+				'deletion_disabled',
+				__( 'Account deletion is not available on this community.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		$user       = wp_get_current_user();
+		$request_id = wp_create_user_request( $user->user_email, 'remove_personal_data' );
+
+		if ( is_wp_error( $request_id ) ) {
+			if ( 'duplicate_request' === $request_id->get_error_code() ) {
+				return new WP_REST_Response(
+					array(
+						'status'  => 'pending',
+						'message' => __( 'Your deletion request is already with the site owner. Check your email for the confirmation link.', 'buddynext' ),
+					),
+					200
+				);
+			}
+			return new WP_Error( 'erasure_request_failed', $request_id->get_error_message(), array( 'status' => 500 ) );
+		}
+
+		wp_send_user_request( $request_id );
+
+		return new WP_REST_Response(
+			array(
+				'status'  => 'requested',
+				'message' => __( 'Check your email and confirm the request. The site owner then deletes your account and data.', 'buddynext' ),
+			),
+			201
+		);
+	}
+
+	/**
 	 * DELETE /me/account — let a member delete their own account.
 	 *
 	 * Gated by the Privacy → "Allow account deletion" setting. Scrubs the member's
@@ -946,7 +1037,7 @@ class ProfileController extends BaseRestController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function delete_my_account( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		if ( ! (bool) get_option( 'buddynext_allow_account_deletion', true ) ) {
+		if ( ! self::deletion_allowed() ) {
 			return new WP_Error(
 				'deletion_disabled',
 				__( 'Account deletion is not available on this community.', 'buddynext' ),
@@ -1201,8 +1292,52 @@ class ProfileController extends BaseRestController {
 			'tabs'    => array_map( static fn( \BuddyNext\Nav\NavItem $item ): array => $item->to_array(), array_values( $bn_nav->layer( 'primary' ) ) ),
 			'metrics' => array_map( static fn( \BuddyNext\Nav\NavItem $item ): array => $item->to_array(), array_values( $bn_nav->layer( 'metric' ) ) ),
 		);
+		// The profile page's own address, so a client never rebuilds it from a tab url.
+		$profile['profile_url'] = \BuddyNext\Core\PageRouter::profile_url( $profile_user_id );
+		$profile['handle']      = \BuddyNext\Core\PageRouter::member_handle( $profile_user_id );
 
-		return new WP_REST_Response( $profile, 200 );
+		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
+	}
+
+	/**
+	 * A profile payload with its text as the member typed it.
+	 *
+	 * The service keeps the stored form, which pages print with esc_html(); a client renders plain text.
+	 *
+	 * @param array<string, mixed>|null $profile ProfileService::get_profile() payload.
+	 * @return array<string, mixed>|null
+	 */
+	private static function profile_as_typed( ?array $profile ): ?array {
+		if ( null === $profile ) {
+			return null;
+		}
+		$typed = static function ( array $fields ): array {
+			foreach ( $fields as &$field ) {
+				foreach ( array( 'value', 'value_raw', 'value_display' ) as $key ) {
+					if ( isset( $field[ $key ] ) ) {
+						$field[ $key ] = FieldType::as_typed( $field, $field[ $key ] );
+					}
+				}
+			}
+			return $fields;
+		};
+
+		foreach ( $profile['groups'] ?? array() as $i => $group ) {
+			if ( isset( $group['fields'] ) ) {
+				$profile['groups'][ $i ]['fields'] = $typed( $group['fields'] );
+			}
+			if ( isset( $group['entries'] ) ) {
+				$profile['groups'][ $i ]['entries'] = array_map( $typed, $group['entries'] );
+			}
+		}
+		if ( isset( $profile['fields'] ) ) {
+			$profile['fields'] = $typed( $profile['fields'] );
+		}
+		if ( isset( $profile['bio'] ) ) {
+			$profile['bio'] = FieldType::plain_text( (string) $profile['bio'] );
+		}
+
+		return $profile;
 	}
 
 	/**
@@ -1259,8 +1394,9 @@ class ProfileController extends BaseRestController {
 		$profile['privacy'] = buddynext_service( 'privacy' )->member_settings( $user_id );
 		// An email change waiting for verification (Settings > Account notice); '' when none.
 		$profile['pending_email'] = (string) get_user_meta( $user_id, 'bn_pending_email', true );
+		$profile['profile_url']   = \BuddyNext\Core\PageRouter::profile_url( $user_id );
 
-		return new WP_REST_Response( $profile, 200 );
+		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
 	}
 
 	/**
@@ -1461,7 +1597,7 @@ class ProfileController extends BaseRestController {
 			array(
 				'saved'   => true,
 				'errors'  => array(),
-				'profile' => $profile,
+				'profile' => self::profile_as_typed( $profile ),
 			),
 			200
 		);
@@ -1886,7 +2022,7 @@ class ProfileController extends BaseRestController {
 		do_action( 'buddynext_index_user', $user_id );
 		$profile = $service->get_profile( $user_id, $user_id );
 
-		return new WP_REST_Response( $profile, 200 );
+		return new WP_REST_Response( self::profile_as_typed( $profile ), 200 );
 	}
 
 	/**
@@ -1923,7 +2059,7 @@ class ProfileController extends BaseRestController {
 		if ( '' === $requested_slug ) {
 			return new WP_Error(
 				'invalid_slug',
-				__( 'Slug cannot be empty.', 'buddynext' ),
+				__( 'The web address cannot be empty.', 'buddynext' ),
 				array( 'status' => 422 )
 			);
 		}

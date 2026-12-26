@@ -103,11 +103,12 @@ class WidgetService {
 	 * P2.1 (AI signals) will replace this with a precomputed affinity-ranked candidate
 	 * pool when AI Feed is enabled.
 	 *
-	 * @param int $user_id Viewer user ID. 0 returns empty.
-	 * @param int $limit   Max rows.
+	 * @param int $user_id   Viewer user ID. 0 returns empty.
+	 * @param int $limit     Max rows.
+	 * @param int $on_screen Member whose profile is open, left out of the rows. 0 for none.
 	 * @return array<int,object>
 	 */
-	public function suggested_follows( int $user_id, int $limit = 3 ): array {
+	public function suggested_follows( int $user_id, int $limit = 3, int $on_screen = 0 ): array {
 		$user_id = max( 0, $user_id );
 		$limit   = max( 1, min( $limit, 20 ) );
 		if ( 0 === $user_id ) {
@@ -146,8 +147,9 @@ class WidgetService {
 				}
 
 				if ( count( $candidate_ids ) < $pool_size ) {
-					$need          = $pool_size - count( $candidate_ids );
-					$exclude       = array_merge( array( $user_id ), $candidate_ids );
+					$need = $pool_size - count( $candidate_ids );
+					// A member skipped with "Not now" is not back through the random fill either.
+					$exclude       = array_merge( array( $user_id ), $candidate_ids, is_object( $follow_svc ) ? $follow_svc->dismissed_ids( $user_id ) : array() );
 					$candidate_ids = array_merge(
 						$candidate_ids,
 						self::random_discovery_fill( $user_id, $need, $exclude )
@@ -187,12 +189,29 @@ class WidgetService {
 			}
 		);
 
+		// After the cache, so every page shares one pool.
+		if ( $on_screen > 0 ) {
+			$pool = array_values( array_filter( $pool, static fn( $r ): bool => (int) ( $r->ID ?? 0 ) !== $on_screen ) );
+		}
+
 		// Per-load rotation: sample the display set from the top of the cached POOL
 		// on every render, so the widget varies each load even when the pool is
 		// served from a persistent object cache (the sample is never itself cached).
 		// Follow status is worked out on every render, for the shown sample only: it
 		// changes the moment the viewer acts, so it cannot live in the cached pool.
-		return $this->hydrate_follow_status( $user_id, buddynext_sample_ranked( $pool, $limit ) );
+		$rows = $this->hydrate_follow_status( $user_id, buddynext_sample_ranked( $pool, $limit ) );
+
+		// Why each shown person is suggested ("Followed by Maya"), live for the sample
+		// only, like follow status: privacy and membership change between renders.
+		$follow_svc = buddynext_service( 'follows' );
+		if ( $rows && is_object( $follow_svc ) && method_exists( $follow_svc, 'suggestion_reasons' ) ) {
+			$reasons = $follow_svc->suggestion_reasons( $user_id, array_map( static fn( $r ) => (int) ( $r->ID ?? 0 ), $rows ) );
+			foreach ( $rows as $row ) {
+				$row->reason_label = (string) ( $reasons[ (int) ( $row->ID ?? 0 ) ]['reason_label'] ?? '' );
+			}
+		}
+
+		return $rows;
 	}
 
 	/**

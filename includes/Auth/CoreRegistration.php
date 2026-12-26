@@ -45,6 +45,13 @@ class CoreRegistration {
 	private const ACTION_RECONCILE = 'buddynext_reconcile_registration';
 
 	/**
+	 * Emails that passed the policy in this request and have no account yet.
+	 *
+	 * @var array<string,true>
+	 */
+	private array $cleared = array();
+
+	/**
 	 * Wire the hooks.
 	 *
 	 * @return void
@@ -55,6 +62,8 @@ class CoreRegistration {
 		// they create a site, which BuddyNext's sign-up does not do.
 		add_action( 'before_signup_header', array( $this, 'maybe_redirect_network_signup' ) );
 		add_filter( 'registration_errors', array( $this, 'apply_policy' ), 10, 3 );
+		// Before the listeners that list or welcome a new member.
+		add_action( 'user_register', array( $this, 'hold_new_signup' ), 1 );
 		// A network's public signup (wp-signup.php) never reaches registration_errors, so the
 		// same policy has to be asked there too, or opening the network option would bypass it.
 		add_filter( 'wpmu_validate_user_signup', array( $this, 'apply_network_policy' ) );
@@ -82,6 +91,53 @@ class CoreRegistration {
 		// call to its documented filters; on a BuddyNext community, sign-up is ours to answer.
 		add_filter( 'wb_listora_login_modal_register_url', array( self::class, 'signup_offer_url' ) );
 		add_filter( 'wb_listora_submission_register_url', array( self::class, 'signup_offer_url' ) );
+
+		// Learnomy's sign-up is independent of ours (owner rule: a paying student is never stopped),
+		// unless the owner hands the whole way in to BuddyNext with learnomy_follow_community_flow.
+		add_filter( 'learnomy_account_fields_validate', array( $this, 'apply_policy_to_learnomy' ), 99, 3 );
+		add_filter( 'learnomy_student_registration_enabled', array( self::class, 'learnomy_signup_open' ), 99 );
+		add_filter( 'learnomy_instructor_registration_enabled', array( self::class, 'learnomy_signup_open' ), 99 );
+	}
+
+	/**
+	 * Whether the owner has put Learnomy's sign-up under the community's rules.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return bool
+	 */
+	private static function runs_learnomy_signup(): bool {
+		return function_exists( '\Learnomy\follows_community_flow' ) && \Learnomy\follows_community_flow();
+	}
+
+	/**
+	 * Learnomy's own sign-up forms close when strangers cannot join the community.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param bool $enabled Learnomy's own answer.
+	 * @return bool
+	 */
+	public static function learnomy_signup_open( $enabled ): bool {
+		return (bool) $enabled && ( ! self::runs_learnomy_signup() || RegistrationPolicy::public_signup_open() );
+	}
+
+	/**
+	 * Ask the community's sign-up rules before Learnomy makes an account.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param true|WP_Error    $valid   Learnomy's answer so far.
+	 * @param \WP_REST_Request $request The sign-up request.
+	 * @param string           $context The form: registration_student, registration_instructor or account.
+	 * @return true|WP_Error
+	 */
+	public function apply_policy_to_learnomy( $valid, $request, $context = '' ) {
+		if ( is_wp_error( $valid ) || ! str_starts_with( (string) $context, 'registration_' ) || ! self::runs_learnomy_signup() ) {
+			return $valid;
+		}
+		$errors = $this->apply_policy( new WP_Error(), (string) $request->get_param( 'username' ), (string) $request->get_param( 'email' ) );
+		return $errors->has_errors() ? $errors : $valid;
 	}
 
 	/**
@@ -605,8 +661,35 @@ class CoreRegistration {
 		);
 		if ( is_wp_error( $guard ) ) {
 			$errors->add( $guard->get_error_code(), $guard->get_error_message() );
+			return $errors;
 		}
 
+		// As WordPress will store it: it keeps "a&b@" as "a&amp;b@", and a miss here would leave the account open.
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filter on a stored address.
+		$this->cleared[ strtolower( wp_unslash( (string) apply_filters( 'pre_user_email', (string) $email ) ) ) ] = true;
+
 		return $errors;
+	}
+
+	/**
+	 * Hold a sign-up from the core form, or a partner plugin's form that asks the same policy, for approval.
+	 *
+	 * Only an account whose email passed apply_policy() in this request is a sign-up. One an
+	 * administrator, an import or an order makes is not, and stays free.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id New user id.
+	 * @return void
+	 */
+	public function hold_new_signup( $user_id ): void {
+		$user  = get_userdata( (int) $user_id );
+		$email = $user ? strtolower( $user->user_email ) : '';
+		if ( ! isset( $this->cleared[ $email ] ) ) {
+			return;
+		}
+
+		unset( $this->cleared[ $email ] );
+		RegistrationService::maybe_hold_for_approval( (int) $user_id, $user->user_email );
 	}
 }

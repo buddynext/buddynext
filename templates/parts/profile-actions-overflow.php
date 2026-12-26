@@ -124,21 +124,21 @@ $bn_ov_fit      = ! empty( $fit );
 		<?php if ( $bn_ov_safety ) : ?>
 			<button class="bn-more-menu-item"
 				role="menuitem"
-				data-wp-on--click="actions.toggleMute"
-				data-wp-text="state.muteLabel">
-				<?php esc_html_e( 'Mute', 'buddynext' ); ?>
+				data-wp-on--click="actions.toggleMute">
+				<?php buddynext_icon( 'bell-off' ); ?>
+				<span data-wp-text="state.muteLabel"><?php esc_html_e( 'Mute', 'buddynext' ); ?></span>
 			</button>
 			<button class="bn-more-menu-item"
 				role="menuitem"
-				data-wp-on--click="actions.toggleRestrict"
-				data-wp-text="state.restrictLabel">
-				<?php esc_html_e( 'Restrict', 'buddynext' ); ?>
+				data-wp-on--click="actions.toggleRestrict">
+				<?php buddynext_icon( 'eye-off' ); ?>
+				<span data-wp-text="state.restrictLabel"><?php esc_html_e( 'Restrict', 'buddynext' ); ?></span>
 			</button>
 			<button class="bn-more-menu-item bn-more-menu-item--danger"
 				role="menuitem"
-				data-wp-on--click="actions.toggleBlock"
-				data-wp-text="state.blockLabel">
-				<?php esc_html_e( 'Block', 'buddynext' ); ?>
+				data-wp-on--click="actions.toggleBlock">
+				<?php buddynext_icon( 'ban' ); ?>
+				<span data-wp-text="state.blockLabel"><?php esc_html_e( 'Block', 'buddynext' ); ?></span>
 			</button>
 			<?php if ( buddynext_can( get_current_user_id(), 'buddynext-moderation/report' ) ) : ?>
 			<span class="bn-report-slot" data-bn-report-slot role="none">
@@ -147,7 +147,8 @@ $bn_ov_fit      = ! empty( $fit );
 					data-bn-report
 					data-wp-on--click="actions.openReport"
 					<?php echo $bn_ov_reported ? 'hidden' : ''; ?>>
-					<?php esc_html_e( 'Report', 'buddynext' ); ?>
+					<?php buddynext_icon( 'flag' ); ?>
+					<span><?php esc_html_e( 'Report', 'buddynext' ); ?></span>
 				</button>
 				<span class="bn-more-menu-item bn-more-menu-item--reported"
 					role="menuitem"
@@ -155,7 +156,8 @@ $bn_ov_fit      = ! empty( $fit );
 					aria-label="<?php esc_attr_e( 'You reported this member', 'buddynext' ); ?>"
 					data-bn-reported
 					<?php echo $bn_ov_reported ? '' : 'hidden'; ?>>
-					<?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Reported', 'buddynext' ); ?>
+					<?php buddynext_icon( 'check' ); ?>
+					<span><?php esc_html_e( 'Reported', 'buddynext' ); ?></span>
 				</span>
 			</span>
 			<?php endif; ?>

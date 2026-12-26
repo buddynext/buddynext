@@ -115,6 +115,37 @@ class BlogPostListener implements ListenerInterface {
 	}
 
 	/**
+	 * The feed cards of a page of articles, in one query: the same pairing as card_id_for_post().
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int[] $post_ids WordPress post ids.
+	 * @return array<int,int> Card id by WordPress post id; a post without a card is absent.
+	 */
+	public static function card_ids_for_posts( array $post_ids ): array {
+		global $wpdb;
+
+		$ids = array_filter( array_map( 'intval', $post_ids ) );
+		if ( array() === $ids ) {
+			return array();
+		}
+		$path = '$."' . self::META_POST_ID . '"';
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- $in is a list of %d.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT MAX( id ) AS card_id, CAST( JSON_EXTRACT( link_meta, %s ) AS UNSIGNED ) AS post_id
+				   FROM {$wpdb->prefix}bn_posts
+				  WHERE type = %s AND JSON_EXTRACT( link_meta, %s ) IN ( {$in} )
+				  GROUP BY post_id",
+				array_merge( array( $path, self::TYPE, $path ), $ids )
+			)
+		);
+		// phpcs:enable
+		return array_map( 'intval', array_column( (array) $rows, 'card_id', 'post_id' ) );
+	}
+
+	/**
 	 * SQL that holds when the WordPress post in $column has a card: the same
 	 * pairing as card_id_for_post(), for set queries that must not ask per post.
 	 *
@@ -249,8 +280,15 @@ class BlogPostListener implements ListenerInterface {
 			return;
 		}
 
+		// A new author chosen in the editor takes the card along.
+		if ( $post_before instanceof \WP_Post && (int) $post_before->post_author !== (int) $post->post_author ) {
+			( new PostService() )->follow_source_authors( (int) $post_before->post_author );
+		}
+
 		if ( ! self::is_shareable( $post ) ) {
 			IntegrationActivity::withdraw_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID );
+			// The index holds its title and summary, so they leave search with the card.
+			do_action( 'buddynext_async_deindex_post', self::card_id_for_post( (int) $post->ID ) );
 			return;
 		}
 
@@ -266,7 +304,14 @@ class BlogPostListener implements ListenerInterface {
 		// a no-op when there is none yet or it is already where it belongs.
 		IntegrationActivity::set_space_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID, self::space_for( $post ) );
 
-		if ( IntegrationActivity::restore_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID ) > 0 ) {
+		$restored = IntegrationActivity::restore_by_meta( self::TYPE, self::META_POST_ID, (int) $post->ID ) > 0;
+
+		// Search finds the card by the article's title and summary, so an edit reaches it too.
+		$card_id = self::card_id_for_post( (int) $post->ID );
+		if ( $card_id > 0 ) {
+			do_action( 'buddynext_async_index_post', $card_id, (int) $post->post_author );
+		}
+		if ( $restored ) {
 			return;
 		}
 
@@ -532,11 +577,13 @@ class BlogPostListener implements ListenerInterface {
 	 *
 	 * @since 1.3.0
 	 *
-	 * @param int $space_id Space id.
-	 * @param int $author   Article author.
+	 * @param int  $space_id          Space id.
+	 * @param int  $author            Article author.
+	 * @param bool $stored            True when re-checking an association already
+	 *                                stored: the author's suspension is not applied.
 	 * @return bool
 	 */
-	public static function space_accepts_article( int $space_id, int $author ): bool {
+	public static function space_accepts_article( int $space_id, int $author, bool $stored = false ): bool {
 		if ( $space_id <= 0 || $author <= 0 || ! self::space_enabled( $space_id ) ) {
 			return false;
 		}
@@ -544,7 +591,9 @@ class BlogPostListener implements ListenerInterface {
 		if ( null === $space || \BuddyNext\Spaces\SpaceService::TYPE_OPEN !== (string) ( $space['type'] ?? '' ) ) {
 			return false;
 		}
-		return \BuddyNext\Spaces\SpacePostGuard::can_contribute( $space_id, $author );
+		return $stored
+			? \BuddyNext\Spaces\SpacePostGuard::can_contribute_ignoring_suspension( $space_id, $author )
+			: \BuddyNext\Spaces\SpacePostGuard::can_contribute( $space_id, $author );
 	}
 
 	/**
@@ -576,7 +625,10 @@ class BlogPostListener implements ListenerInterface {
 		if ( \BuddyNext\Spaces\SpaceService::TYPE_OPEN !== (string) ( $space['type'] ?? '' ) ) {
 			return $space_id;
 		}
-		return self::space_accepts_article( $space_id, (int) $post->post_author ) ? $space_id : 0;
+		// A suspension blocks new contributions only; it must not move an article
+		// already in the space out of it on a re-save (it would stay moved after the
+		// lift). Every other rule still applies.
+		return self::space_accepts_article( $space_id, (int) $post->post_author, true ) ? $space_id : 0;
 	}
 
 	/**
@@ -818,6 +870,7 @@ class BlogPostListener implements ListenerInterface {
 				'thumbnail'   => (string) ( $cover['url'] ?? '' ),
 				'cover_image' => $cover,
 				'thumb_image' => ArticleImage::for_post( $post, 'thumb' ),
+				'co_writers'  => \BuddyNext\Bridges\MemberBlogBridge::co_writers( $post, (int) $post->post_author ),
 			)
 		);
 	}
@@ -932,7 +985,8 @@ class BlogPostListener implements ListenerInterface {
 		$excerpt = wp_strip_all_tags( (string) $post->post_excerpt );
 
 		if ( '' === trim( $excerpt ) ) {
-			$excerpt = wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) );
+			// A block's end is a word break: a heading must not run into the text after it.
+			$excerpt = wp_strip_all_tags( (string) preg_replace( '#</(?:h[1-6]|p|li|div|blockquote|figcaption|td|th)>|<br\s*/?>#i', '$0 ', strip_shortcodes( (string) $post->post_content ) ) );
 		}
 
 		return wp_trim_words( $excerpt, $words, '…' );

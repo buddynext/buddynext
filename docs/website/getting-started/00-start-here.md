@@ -26,7 +26,7 @@ Everything BuddyNext can do, grouped. Free is complete on its own; Pro adds the 
 
 | Area | What you can do | Tier | Learn it |
 |---|---|---|---|
-| Posting and the feed | Post text, links, photos and polls; react, comment, share, bookmark, mention, report | Free | [Activity Feed](../community/01-activity-feed.md), [Post Composer](../community/02-post-composer.md) |
+| Posting and the feed | Post text, links, photos and polls; react, comment, share, save, mention, report | Free | [Activity Feed](../community/01-activity-feed.md), [Post Composer](../community/02-post-composer.md) |
 | Spaces (communities) | Public, private or secret sub-communities, each with its own feed, members, forum and media | Free | [Spaces Overview](../spaces/01-spaces-overview.md) |
 | Members and profiles | Rich profiles, custom fields, a searchable directory, member types and roles | Free | [Member Profiles](../members/01-member-profiles.md), [Directory](../members/04-member-directory.md) |
 | Social graph | Follow and connect, presence, blocking and muting | Free | [Following](../members/06-following.md), [Connections](../members/07-connections.md) |

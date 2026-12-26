@@ -310,4 +310,93 @@ class CoreRegistrationTest extends \WP_UnitTestCase {
 
 		unset( $_GET['page'], $_GET['tab'] );
 	}
+
+	/**
+	 * Sign up the way the core form and a partner plugin's own form do.
+	 *
+	 * @param string $login Username.
+	 * @param string $box   The address before the @; the username when empty.
+	 * @return int User id.
+	 */
+	private function sign_up( string $login, string $box = '' ): int {
+		$email = ( $box ?: $login ) . '@Example.com';
+		$this->assertSame( array(), apply_filters( 'registration_errors', new \WP_Error(), $login, $email )->get_error_messages() );
+		return (int) wp_insert_user( array( 'user_login' => $login, 'user_pass' => 'x', 'user_email' => $email ) );
+	}
+
+	/**
+	 * With admin approval on, a sign-up through any form that asks the policy waits for the owner.
+	 */
+	public function test_approval_mode_holds_a_partner_signup_once(): void {
+		update_option( 'buddynext_reg_mode', 'approval' );
+		$before = did_action( 'buddynext_registration_pending' );
+		$user   = $this->sign_up( 'jobseeker' );
+
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $user ) );
+		$this->assertSame( $before + 1, did_action( 'buddynext_registration_pending' ) );
+
+		add_filter( 'buddynext_register_rate_limit', static fn() => 99 );
+		// WordPress stores this one as "a&amp;b@example.com".
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $this->sign_up( 'odd', 'a&b' ) ) );
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( $this->sign_up( 'irish', "o'brien" ) ) );
+	}
+
+	/**
+	 * An account nobody signed up for (admin, import, order) is not held, and open mode holds no one.
+	 */
+	public function test_only_signups_are_held_and_only_in_approval_mode(): void {
+		update_option( 'buddynext_reg_mode', 'approval' );
+		$this->sign_up( 'first' );
+		$this->assertFalse( \BuddyNext\Auth\ApprovalGuard::is_held( self::factory()->user->create() ) );
+
+		update_option( 'buddynext_reg_mode', 'open' );
+		$this->assertFalse( \BuddyNext\Auth\ApprovalGuard::is_held( $this->sign_up( 'second' ) ) );
+	}
+
+	/**
+	 * What Learnomy's sign-up asks before it makes an account.
+	 *
+	 * @param string $login   Username.
+	 * @param string $context The form.
+	 * @return mixed
+	 */
+	private function learnomy_asks( string $login, string $context = 'registration_student' ) {
+		$request = new \WP_REST_Request( 'POST', '/learnomy/v1/auth/register' );
+		$request->set_param( 'username', $login );
+		$request->set_param( 'email', $login . '@example.com' );
+		return apply_filters( 'learnomy_account_fields_validate', true, $request, $context );
+	}
+
+	/**
+	 * Learnomy's sign-up is independent of the community's rules (owner rule), until the owner hands it over.
+	 */
+	public function test_learnomy_signup_follows_our_rules_only_when_the_owner_says_so(): void {
+		require_once dirname( __DIR__ ) . '/stubs/learnomy-community-flow.php';
+		add_filter( 'buddynext_register_rate_limit', static fn() => 99 );
+
+		update_option( 'buddynext_reg_mode', 'closed' );
+		$this->assertTrue( $this->learnomy_asks( 'alone' ) );
+		$this->assertTrue( apply_filters( 'learnomy_student_registration_enabled', true ) );
+		update_option( 'buddynext_reg_mode', 'approval' );
+		$this->assertTrue( $this->learnomy_asks( 'free' ) );
+		$this->assertFalse( \BuddyNext\Auth\ApprovalGuard::is_held( self::factory()->user->create( array( 'user_email' => 'free@example.com' ) ) ) );
+
+		add_filter( 'learnomy_follow_community_flow', '__return_true' );
+		$this->assertTrue( $this->learnomy_asks( 'asked', 'registration_instructor' ) );
+		$this->assertTrue( \BuddyNext\Auth\ApprovalGuard::is_held( self::factory()->user->create( array( 'user_email' => 'asked@example.com' ) ) ) );
+		$this->assertTrue( apply_filters( 'learnomy_student_registration_enabled', true ) );
+		$this->assertFalse( apply_filters( 'learnomy_student_registration_enabled', false ), 'Learnomy\'s own Off stays off.' );
+
+		foreach ( array( 'closed' => 'bn_reg_closed', 'invite' => 'bn_reg_invite' ) as $mode => $code ) {
+			update_option( 'buddynext_reg_mode', $mode );
+			$this->assertSame( $code, $this->learnomy_asks( $mode )->get_error_code() );
+			$this->assertFalse( apply_filters( 'learnomy_instructor_registration_enabled', true ) );
+			$this->assertTrue( $this->learnomy_asks( $mode, 'account' ), 'Saving account details is not a sign-up.' );
+		}
+
+		update_option( 'buddynext_reg_mode', 'open' );
+		$this->assertTrue( $this->learnomy_asks( 'fine' ) );
+		update_option( 'buddynext_allowed_domains', "acme.com\n" );
+		$this->assertWPError( $this->learnomy_asks( 'elsewhere' ) );
+	}
 }

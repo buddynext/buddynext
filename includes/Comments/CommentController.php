@@ -18,6 +18,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Comments;
 
 use BuddyNext\Comments\CommentService;
+use BuddyNext\REST\Idempotency;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -52,26 +53,27 @@ class CommentController extends BaseRestController {
 					'callback'            => array( $this, 'create' ),
 					'permission_callback' => array( $this, 'require_create_comment' ),
 					'args'                => array(
-						'object_type' => array(
+						'object_type'      => array(
 							'required'          => true,
 							'type'              => 'string',
 							'sanitize_callback' => 'sanitize_key',
 						),
-						'object_id'   => array(
+						'object_id'        => array(
 							'required' => true,
 							'type'     => 'integer',
 							'minimum'  => 1,
 						),
-						'content'     => array(
+						'content'          => array(
 							'required' => true,
 							'type'     => 'string',
 						),
-						'parent_id'   => array(
+						'parent_id'        => array(
 							'required' => false,
 							'type'     => 'integer',
 							'minimum'  => 1,
 						),
-						'render'      => self::RENDER_ARG,
+						'render'           => self::RENDER_ARG,
+						Idempotency::PARAM => Idempotency::arg(),
 					),
 				),
 				array(
@@ -195,12 +197,27 @@ class CommentController extends BaseRestController {
 	}
 
 	/**
-	 * Create a comment.
+	 * Create a comment. A retry with the same Idempotency-Key / client_request_id returns the first comment.
 	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		return Idempotency::run(
+			'comment',
+			$request,
+			fn() => $this->insert_comment( $request ),
+			fn( int $id ) => $this->created_comment( $id, get_current_user_id(), $request )
+		);
+	}
+
+	/**
+	 * Create the comment; create() wraps this in the idempotency key.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function insert_comment( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$service     = new CommentService();
 		$user_id     = get_current_user_id();
 		$object_type = (string) ( $request->get_param( 'object_type' ) ?? '' );
@@ -231,15 +248,32 @@ class CommentController extends BaseRestController {
 			return $result;
 		}
 
-		// Same shape as list_comments(), so the client can add it without a second request.
-		$created = ( new CommentThread() )->one( (int) $result, $user_id );
+		$created = $this->created_comment( (int) $result, $user_id, $request );
 		if ( null === $created ) {
 			return new WP_Error( 'create_failed', __( 'Comment could not be retrieved after creation.', 'buddynext' ), array( 'status' => 500 ) );
+		}
+
+		return new WP_REST_Response( $created, 201 );
+	}
+
+	/**
+	 * The create response for a comment, in the same shape as list_comments(), so the client can add it
+	 * without a second request. Also the idempotent replay. Null when the comment is gone.
+	 *
+	 * @param int             $comment_id Comment ID.
+	 * @param int             $user_id    Viewer (the author).
+	 * @param WP_REST_Request $request    The create request (render arg).
+	 * @return array<string,mixed>|null
+	 */
+	private function created_comment( int $comment_id, int $user_id, WP_REST_Request $request ): ?array {
+		$created = ( new CommentThread() )->one( $comment_id, $user_id );
+		if ( null === $created ) {
+			return null;
 		}
 		$created                  = $this->with_html( $created, $request );
 		$created['comment_count'] = $this->stored_comment_count( (string) ( $created['object_type'] ?? '' ), (int) ( $created['object_id'] ?? 0 ) );
 
-		return new WP_REST_Response( $created, 201 );
+		return $created;
 	}
 
 	/**

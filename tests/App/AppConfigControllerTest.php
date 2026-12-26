@@ -63,6 +63,9 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_all_filters( 'buddynext_app_config' );
 		remove_all_filters( 'buddynext_min_app_version' );
+		remove_all_filters( 'buddynext_app_legal' );
+		delete_option( 'buddynext_terms_page_id' );
+		delete_option( 'buddynext_email_reply_to' );
 		parent::tear_down();
 	}
 
@@ -158,15 +161,11 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_pro_can_flip_app_enabled_through_the_filter(): void {
-		add_filter(
-			'buddynext_app_config',
-			static function ( array $data ): array {
-				$data['app_enabled'] = true;
-				return $data;
-			}
-		);
+		add_filter( 'buddynext_app_enabled', '__return_true' );
 
+		$this->assertNull( $this->get_config()['disabled'] );
 		$this->assertTrue( $this->get_config()['app_enabled'] );
+		remove_filter( 'buddynext_app_enabled', '__return_true' );
 	}
 
 	/**
@@ -302,8 +301,9 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_min_app_version_is_empty_by_default(): void {
-		$this->assertSame( '', $this->get_config()['min_app_version'] );
+	public function test_min_app_version_defaults_to_the_constant(): void {
+		$this->assertSame( \BuddyNext\App\AppConfigController::MIN_APP_VERSION, $this->get_config()['min_app_version'] );
+		$this->assertSame( '1.0.0', \BuddyNext\App\AppConfigController::MIN_APP_VERSION, 'The default floor is the first store release, so it walls off no one.' );
 	}
 
 	/**
@@ -368,6 +368,27 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The app is told the numbers the server enforces, and the owner's note switch.
+	 *
+	 * @return void
+	 */
+	public function test_limits_carry_the_note_and_username_rules(): void {
+		$limits = $this->get_config()['limits'];
+		$this->assertSame( 280, $limits['connect_note_max_length'] );
+		$this->assertFalse( $limits['connect_note_ask'] );
+		$this->assertSame( \BuddyNext\Profile\Handle::MIN_LENGTH, $limits['username_min_length'] );
+		$this->assertSame( \BuddyNext\Profile\Handle::MAX_LENGTH, $limits['username_max_length'] );
+
+		update_option( 'buddynext_connection_require_note', '1' );
+		add_filter( 'buddynext_connect_note_max_length', static fn() => 900 );
+		add_filter( 'buddynext_handle_length_bounds', static fn() => array( 5, 12 ) );
+		$limits = $this->get_config()['limits'];
+		$this->assertSame( 280, $limits['connect_note_max_length'], 'A filter cannot promise more than the server keeps.' );
+		$this->assertTrue( $limits['connect_note_ask'] );
+		$this->assertSame( array( 5, 12 ), array( $limits['username_min_length'], $limits['username_max_length'] ) );
+	}
+
+	/**
 	 * The composer block carries the viewer's article provider: the WordPress
 	 * editor for a member who can use it, null for a guest or a subscriber.
 	 *
@@ -384,6 +405,37 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 		$provider = $this->get_config()['posting']['article_provider'];
 		$this->assertSame( \BuddyNext\Feed\ArticleProvider::for_user( get_current_user_id() ), array_diff_key( $provider, array( 'counts' => true ) ) );
 		$this->assertTrue( $provider['can_write'] );
+	}
+
+	/**
+	 * The composer controls follow the web composer: only an admin may gate a main-feed post,
+	 * scheduling follows its feature, and the file limit follows the owner's filter.
+	 *
+	 * @return void
+	 */
+	public function test_posting_says_what_the_viewer_may_use(): void {
+		$guest = $this->get_config()['posting'];
+		$this->assertFalse( $guest['can_schedule'], 'Guest.' );
+		$this->assertFalse( $guest['can_members_only'], 'Guest.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$member = $this->get_config()['posting'];
+		$this->assertTrue( $member['can_schedule'], 'Member, feature on.' );
+		$this->assertFalse( $member['can_members_only'], 'Member.' );
+		$this->assertSame( \BuddyNext\Feed\PostService::max_media_per_post(), $member['media_max_count'] );
+
+		$ten = static fn() => 10;
+		add_filter( 'buddynext_max_media_per_post', $ten );
+		$this->assertSame( 10, $this->get_config()['posting']['media_max_count'] );
+		remove_filter( 'buddynext_max_media_per_post', $ten );
+
+		$saved = get_option( 'buddynext_features', array() );
+		update_option( 'buddynext_features', array_merge( (array) $saved, array( 'scheduled-posts' => false ) ) );
+		$this->assertFalse( $this->get_config()['posting']['can_schedule'], 'Feature off.' );
+		update_option( 'buddynext_features', $saved );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertTrue( $this->get_config()['posting']['can_members_only'], 'Admin.' );
 	}
 
 	/**
@@ -833,5 +885,171 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 		}
 		$this->assertSame( 200, $statuses[0] );
 		$this->assertContains( 429, $statuses );
+	}
+
+	/**
+	 * The shared top-level shape: app_enabled, disabled, features, auth, time and links sit at the top level.
+	 *
+	 * @return void
+	 */
+	public function test_shared_top_level_shape(): void {
+		$data = $this->get_config();
+
+		foreach ( array( 'app_enabled', 'disabled', 'features', 'auth', 'time', 'links', 'contract_version', 'min_app_version', 'legal', 'branding' ) as $key ) {
+			$this->assertArrayHasKey( $key, $data, $key );
+		}
+		$this->assertFalse( $data['app_enabled'], 'Free alone never admits the app.' );
+		$this->assertSame( 'app_disabled_no_license', $data['disabled']['code'] );
+		$this->assertNotSame( '', $data['disabled']['message'] );
+		$this->assertSame( home_url( '/' ), $data['links']['home'] );
+		$this->assertArrayHasKey( 'login', $data['links'] );
+		$this->assertNotContains( '', $data['links'], 'Empty links are dropped, not sent.' );
+	}
+
+	/**
+	 * The config answers with an ETag and a 304 for a matching If-None-Match, weak form included.
+	 *
+	 * @return void
+	 */
+	public function test_etag_and_not_modified(): void {
+		$first = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', $this->route ) );
+		$etag  = $first->get_headers()['ETag'] ?? '';
+		$this->assertMatchesRegularExpression( '/^"[a-f0-9]{32}"$/', $etag );
+
+		$again = new \WP_REST_Request( 'GET', $this->route );
+		$again->set_header( 'If-None-Match', $etag );
+		$second = rest_get_server()->dispatch( $again );
+		$this->assertSame( 304, $second->get_status() );
+		$this->assertNull( $second->get_data() );
+		$this->assertSame( $etag, $second->get_headers()['ETag'] );
+
+		$weak = new \WP_REST_Request( 'GET', $this->route );
+		$weak->set_header( 'If-None-Match', 'W/' . $etag );
+		$this->assertSame( 304, rest_get_server()->dispatch( $weak )->get_status(), 'A proxy-weakened tag still matches.' );
+
+		// A change to what the app reads changes the tag.
+		add_filter( 'buddynext_min_app_version', static fn(): string => '9.9.9' );
+		$changed = new \WP_REST_Request( 'GET', $this->route );
+		$changed->set_header( 'If-None-Match', $etag );
+		$this->assertSame( 200, rest_get_server()->dispatch( $changed )->get_status() );
+	}
+
+	/**
+	 * The clock is not part of the tag, or no read could ever be a 304.
+	 *
+	 * @return void
+	 */
+	public function test_server_time_is_left_out_of_the_etag(): void {
+		$a = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', $this->route ) )->get_headers()['ETag'];
+		add_filter(
+			'buddynext_app_config',
+			static function ( array $data ): array {
+				$data['time']['server_utc'] = '2000-01-01T00:00:00Z';
+				return $data;
+			}
+		);
+		$b = rest_get_server()->dispatch( new \WP_REST_Request( 'GET', $this->route ) )->get_headers()['ETag'];
+
+		$this->assertSame( $a, $b );
+	}
+
+	/**
+	 * Legal fields come from existing settings: terms page (also the EULA) and the email reply-to.
+	 *
+	 * @return void
+	 */
+	public function test_legal_fields_read_existing_settings(): void {
+		$page_id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish' ) );
+		update_option( 'buddynext_terms_page_id', $page_id );
+		update_option( 'buddynext_email_reply_to', 'help@example.org' );
+
+		$legal = $this->get_config()['legal'];
+
+		$this->assertSame( get_permalink( $page_id ), $legal['eula_url'] );
+		$this->assertSame( 'help@example.org', $legal['abuse_contact'] );
+		$this->assertSame( '', $legal['guidelines_url'], 'No setting exists for guidelines; only the filter supplies one.' );
+		$this->assertSame( get_permalink( $page_id ), $this->get_config()['links']['terms'] );
+	}
+
+	/**
+	 * A draft terms page is never sent: the app would open a 404.
+	 *
+	 * @return void
+	 */
+	public function test_draft_terms_page_is_not_sent(): void {
+		$page_id = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'draft' ) );
+		update_option( 'buddynext_terms_page_id', $page_id );
+
+		$data = $this->get_config();
+
+		$this->assertSame( '', $data['legal']['eula_url'] );
+		$this->assertArrayNotHasKey( 'terms', $data['links'] );
+	}
+
+	/**
+	 * Empty settings send empty legal fields, and the filter can supply guidelines.
+	 *
+	 * @return void
+	 */
+	public function test_empty_legal_and_the_filter(): void {
+		$legal = $this->get_config()['legal'];
+		$this->assertSame( '', $legal['eula_url'] );
+		$this->assertSame( '', $legal['abuse_contact'] );
+
+		add_filter(
+			'buddynext_app_legal',
+			static function ( array $legal ): array {
+				$legal['guidelines_url'] = 'https://example.org/guidelines/';
+				return $legal;
+			}
+		);
+		$this->assertSame( 'https://example.org/guidelines/', $this->get_config()['legal']['guidelines_url'] );
+	}
+
+	/**
+	 * A member who may not create a space is told why, in the create route's own words,
+	 * with no purchase link; one who may gets null.
+	 *
+	 * @return void
+	 */
+	public function test_spaces_carry_the_create_refusal_reason(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertTrue( $this->get_config()['spaces']['can_create'] );
+		$this->assertNull( $this->get_config()['spaces']['create_blocked_reason'] );
+
+		$deny = static fn( $allowed, $user_id, $capability ) => 'buddynext-spaces/create' === $capability ? false : $allowed;
+		add_filter( 'buddynext_user_can', $deny, 10, 3 );
+		$spaces = $this->get_config()['spaces'];
+		remove_filter( 'buddynext_user_can', $deny, 10 );
+
+		$this->assertFalse( $spaces['can_create'] );
+		$this->assertSame( \BuddyNext\Core\PermissionService::denied_error( get_current_user_id(), 'buddynext-spaces/create' )->get_error_message(), $spaces['create_blocked_reason'] );
+		$this->assertStringNotContainsString( 'http', (string) $spaces['create_blocked_reason'] );
+	}
+
+	/**
+	 * `live` is true unless the integration declares it is not open to members yet.
+	 *
+	 * @return void
+	 */
+	public function test_integrations_report_whether_the_partner_is_live(): void {
+		$this->register_integration( 'nolaunch', '1.0.0' );
+		add_filter(
+			'buddynext_integrations',
+			static function ( array $items ): array {
+				$items['prelaunch'] = array(
+					'label' => 'Prelaunch',
+					'live'  => false,
+				);
+				return $items;
+			}
+		);
+		\BuddyNext\Integrations\IntegrationRegistry::instance()->reset();
+
+		$integrations = $this->get_config()['integrations'];
+		$this->assertTrue( $integrations['nolaunch']['live'] );
+		$this->assertFalse( $integrations['prelaunch']['live'] );
+
+		$this->reset_integrations();
 	}
 }

@@ -603,7 +603,7 @@ a.bn-files__name:focus-visible {
 
 .bn-file-single__download:hover,
 .bn-file-single__download:focus-visible {
-	background: var(--bn-accent-600);
+	background: var(--bn-accent-solid);
 	color: var(--bn-accent-fg);
 }
 

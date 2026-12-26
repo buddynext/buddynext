@@ -39,10 +39,12 @@ class DemoCommand {
 			\WP_CLI::warning( 'Demo data is already installed. Run `wp buddynext demo cleanup` first.' );
 			return;
 		}
-		$summary = $service->seed(
-			static function ( string $message ): void {
-				\WP_CLI::log( $message );
-			}
+		$summary = $this->run_or_stop(
+			static fn(): array => $service->seed(
+				static function ( string $message ): void {
+					\WP_CLI::log( $message );
+				}
+			)
 		);
 		\WP_CLI::success(
 			sprintf(
@@ -90,7 +92,7 @@ class DemoCommand {
 
 		if ( $fresh && $service->is_seeded() ) {
 			\WP_CLI::log( 'Wiping existing demo data (--fresh) …' );
-			$service->cleanup( $log );
+			$this->run_or_stop( static fn(): array => $service->cleanup( $log ) );
 		}
 
 		$t       = microtime( true );
@@ -127,10 +129,12 @@ class DemoCommand {
 			\WP_CLI::warning( 'No demo data is installed.' );
 			return;
 		}
-		$removed = $service->cleanup(
-			static function ( string $message ): void {
-				\WP_CLI::log( $message );
-			}
+		$removed = $this->run_or_stop(
+			static fn(): array => $service->cleanup(
+				static function ( string $message ): void {
+					\WP_CLI::log( $message );
+				}
+			)
 		);
 		\WP_CLI::success(
 			sprintf(
@@ -165,5 +169,19 @@ class DemoCommand {
 		\WP_CLI::log( sprintf( 'Spaces:         %d', $s['spaces'] ) );
 		\WP_CLI::log( sprintf( 'Posts:          %d', $s['posts'] ) );
 		\WP_CLI::log( sprintf( 'Profile fields: %d', $s['fields'] ) );
+	}
+
+	/**
+	 * Build or remove the demo, or stop with the reason when it is busy.
+	 *
+	 * @param callable $work Builds or removes.
+	 * @return array<string,int>
+	 */
+	private function run_or_stop( callable $work ): array {
+		$done = DemoService::exclusive( $work );
+		if ( is_wp_error( $done ) ) {
+			\WP_CLI::error( $done->get_error_message() );
+		}
+		return $done;
 	}
 }

@@ -72,6 +72,7 @@ $bn_lb_can_interact = is_user_logged_in();
 			<?php // Private DM media has no social layer, so the side panel is dropped (.bn-lightbox--dm) and the media goes full-bleed. These floating controls over the stage carry the only chrome a 1:1 image needs: sender, download, close. Populated by assets/js/media/lightbox.js. ?>
 			<div class="bn-lightbox__dm-chrome">
 				<div class="bn-lightbox__dm-author" data-bn-lb-dm-author></div>
+				<time class="bn-lightbox__dm-time" data-bn-lb-dm-time></time>
 				<span class="bn-lightbox__dm-spacer"></span>
 				<a class="bn-lightbox__dm-btn" data-bn-lb-dm-download download target="_blank" rel="noopener" aria-label="<?php esc_attr_e( 'Download', 'buddynext' ); ?>"><?php buddynext_icon( 'download' ); ?></a>
 				<button type="button" class="bn-lightbox__dm-btn" data-bn-lb-close aria-label="<?php esc_attr_e( 'Close', 'buddynext' ); ?>"><?php buddynext_icon( 'x' ); ?></button>
@@ -80,12 +81,16 @@ $bn_lb_can_interact = is_user_logged_in();
 
 		<aside class="bn-lightbox__panel">
 			<header class="bn-lightbox__panel-head">
-				<div class="bn-lightbox__author" data-bn-lb-author></div>
+				<div class="bn-lightbox__byline">
+					<div class="bn-lightbox__author" data-bn-lb-author></div>
+					<time class="bn-lightbox__time" data-bn-lb-time></time>
+				</div>
 				<button type="button" class="bn-lightbox__fullscreen" data-bn-lb-fullscreen aria-pressed="false" aria-label="<?php esc_attr_e( 'Toggle fullscreen', 'buddynext' ); ?>"><?php buddynext_icon( 'maximize' ); ?></button>
 				<button type="button" class="bn-lightbox__close" data-bn-lb-close aria-label="<?php esc_attr_e( 'Close', 'buddynext' ); ?>"><?php buddynext_icon( 'x' ); ?></button>
 			</header>
 
 			<div class="bn-lightbox__panel-body">
+				<div class="bn-lightbox__caption" data-bn-lb-caption hidden></div>
 				<p class="bn-lightbox__views" data-bn-lb-views></p>
 
 				<?php if ( $bn_lb_can_interact && $bn_lb_reactions ) : ?>
@@ -114,8 +119,9 @@ $bn_lb_can_interact = is_user_logged_in();
 				?>
 				<div class="bn-lightbox__actions">
 					<?php if ( $bn_lb_can_interact ) : ?>
-					<button type="button" class="bn-lightbox__action" data-bn-lb-favorite aria-pressed="false" aria-label="<?php esc_attr_e( 'Favorite', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Favorite', 'buddynext' ); ?>">
-						<?php buddynext_icon( 'heart' ); ?>
+						<?php // Saves the media item itself, only for media with no post behind it; a post's photo has the post's own Save below. ?>
+					<button type="button" class="bn-lightbox__action" data-bn-lb-favorite aria-pressed="false" aria-label="<?php esc_attr_e( 'Save', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Save', 'buddynext' ); ?>">
+						<?php buddynext_icon( 'bookmark' ); ?>
 					</button>
 					<button type="button" class="bn-lightbox__action" data-bn-lb-share aria-label="<?php esc_attr_e( 'Share', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Share', 'buddynext' ); ?>">
 						<?php buddynext_icon( 'share' ); ?>

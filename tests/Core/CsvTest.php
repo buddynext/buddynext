@@ -39,6 +39,8 @@ class CsvTest extends \WP_UnitTestCase {
 			'empty'              => array( '', '' ),
 			'formula mid-string' => array( 'a=b', 'a=b' ),
 			'null'               => array( null, '' ),
+			'coded ampersand'    => array( 'Smith &amp; Sons', 'Smith & Sons' ),
+			'coded formula'      => array( '&#61;1+1', "'=1+1" ),
 		);
 	}
 
@@ -60,6 +62,17 @@ class CsvTest extends \WP_UnitTestCase {
 		fclose( $stream ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		$this->assertSame( "\"a\\\"\"b\",\"'=HYPERLINK(\"\"x\"\")\",-5\n", $line );
+	}
+
+	public function test_member_export_writes_the_name_as_typed(): void {
+		Installer::run();
+		self::factory()->user->create( array( 'display_name' => 'Smith &amp; Sons' ) );
+
+		ob_start();
+		( new MemberExport() )->export_members_csv( array( 'search' => 'Smith & S' ) );
+		$csv = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '"Smith & Sons"', $csv );
 	}
 
 	public function test_member_export_defuses_a_formula_display_name(): void {

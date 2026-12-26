@@ -95,7 +95,7 @@ class SpaceSuccession {
 	/**
 	 * Pick the heir for a space.
 	 *
-	 * Chain: longest-serving ACTIVE moderator, else the site-admin fallback.
+	 * Chain: longest-serving ACTIVE moderator who is not suspended, else the site-admin fallback.
 	 *
 	 * A plain member is deliberately NEVER promoted: an owner cannot leave a
 	 * space, so auto-promoting a passive member would trap them permanently in a
@@ -110,17 +110,21 @@ class SpaceSuccession {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$heir = (int) $wpdb->get_var(
+		$moderators = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT user_id FROM {$wpdb->prefix}bn_space_members
 				 WHERE space_id = %d AND status = 'active' AND role = 'moderator' AND user_id <> %d
 				 ORDER BY joined_at ASC, user_id ASC
-				 LIMIT 1",
+				 LIMIT 200",
 				$space_id,
 				$outgoing_owner_id
 			)
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		$moderators = array_map( 'intval', $moderators );
+		$eligible   = array_diff( $moderators, buddynext_service( 'moderation' )->filter_active_suspended( $moderators ) );
+		$heir       = (int) reset( $eligible );
 
 		if ( $heir <= 0 ) {
 			$heir = $this->fallback_admin_id( $space_id, $outgoing_owner_id );
@@ -155,14 +159,17 @@ class SpaceSuccession {
 	 * @return int Admin user id, or 0 when none can be resolved.
 	 */
 	private function fallback_admin_id( int $space_id, int $outgoing_owner_id ): int {
-		$admins = get_users(
-			array(
-				'role'    => 'administrator',
-				'exclude' => array( $outgoing_owner_id ),
-				'number'  => 1,
-				'orderby' => 'ID',
-				'order'   => 'ASC',
-				'fields'  => 'ID',
+		$admins = buddynext_service( 'moderation' )->within_suspension_status(
+			'active',
+			static fn(): array => get_users(
+				array(
+					'role'    => 'administrator',
+					'exclude' => array( $outgoing_owner_id ),
+					'number'  => 1,
+					'orderby' => 'ID',
+					'order'   => 'ASC',
+					'fields'  => 'ID',
+				)
 			)
 		);
 

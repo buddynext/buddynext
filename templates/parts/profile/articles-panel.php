@@ -20,7 +20,7 @@
  * @var int        $total_pages     Total pages.
  * @var string     $dashboard_url   The article provider's "my articles" address ('' = no affordance).
  * @var string     $write_url       The article provider's new-article address (falls back to the dashboard).
- * @var bool       $can_write       The article provider's can_write for the owner (hides the Write links when false).
+ * @var bool       $can_write       The article provider's can_write for the owner (hides the Write and Manage links when false).
  */
 
 declare( strict_types=1 );
@@ -35,17 +35,14 @@ $bn_ar_page      = isset( $page ) ? max( 1, (int) $page ) : 1;
 $bn_ar_pages     = isset( $total_pages ) ? max( 1, (int) $total_pages ) : 1;
 $bn_ar_dashboard = isset( $dashboard_url ) ? (string) $dashboard_url : '';
 $bn_ar_write     = isset( $write_url ) && '' !== (string) $write_url ? (string) $write_url : $bn_ar_dashboard;
-// Per-post edit address (post id => URL), from the bridge. A post without one
-// falls back to the dashboard.
+// Per-post edit address (post id => URL), from the bridge. A post without one has no Edit.
 $bn_ar_edit_urls = isset( $edit_urls ) && is_array( $edit_urls ) ? $edit_urls : array();
 $bn_ar_writers   = isset( $co_writers ) && is_array( $co_writers ) ? $co_writers : array();
 
 // The owner's route back to where they write. Shown ABOVE the list and also in the
 // empty state, because a member with nothing published is exactly who needs it.
-$bn_ar_manage = $bn_ar_owner && '' !== $bn_ar_dashboard;
-// Write links only for a member the article provider lets write;
-// a member who can no longer write still manages what they published.
-$bn_ar_can_write = $bn_ar_manage && ( ! isset( $can_write ) || (bool) $can_write );
+// Only for a member the article provider lets write: its pages refuse everyone else.
+$bn_ar_can_write = $bn_ar_owner && '' !== $bn_ar_dashboard && ( ! isset( $can_write ) || (bool) $can_write );
 
 if ( empty( $bn_ar_rows ) ) :
 	?>
@@ -71,14 +68,12 @@ if ( empty( $bn_ar_rows ) ) :
 endif;
 ?>
 
-<?php if ( $bn_ar_manage ) : ?>
+<?php if ( $bn_ar_can_write ) : ?>
 	<div class="bn-articles__manage">
-		<?php if ( $bn_ar_can_write ) : ?>
 		<a class="bn-btn" data-variant="primary" href="<?php echo esc_url( $bn_ar_write ); ?>">
 			<?php buddynext_icon( 'edit' ); ?>
 			<?php esc_html_e( 'Write a new article', 'buddynext' ); ?>
 		</a>
-		<?php endif; ?>
 		<a class="bn-btn" data-variant="secondary" href="<?php echo esc_url( $bn_ar_dashboard ); ?>">
 			<?php esc_html_e( 'Manage articles', 'buddynext' ); ?>
 		</a>
@@ -92,9 +87,7 @@ endif;
 			continue;
 		}
 
-		$bn_ar_id   = (int) $bn_ar_post->ID;
-		$bn_ar_edit = (string) ( $bn_ar_edit_urls[ $bn_ar_id ] ?? '' );
-		$bn_ar_edit = '' !== $bn_ar_edit ? $bn_ar_edit : $bn_ar_dashboard;
+		$bn_ar_id = (int) $bn_ar_post->ID;
 		?>
 		<li class="bn-articles__item">
 			<?php
@@ -109,7 +102,7 @@ endif;
 					'date_iso'   => (string) get_the_date( 'c', $bn_ar_id ),
 					'date_label' => (string) get_the_date( '', $bn_ar_id ),
 					'writers'    => (array) ( $bn_ar_writers[ $bn_ar_id ] ?? array() ),
-					'edit_url'   => $bn_ar_owner ? $bn_ar_edit : '',
+					'edit_url'   => $bn_ar_owner ? (string) ( $bn_ar_edit_urls[ $bn_ar_id ] ?? '' ) : '',
 				)
 			);
 			?>

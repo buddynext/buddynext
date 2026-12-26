@@ -80,7 +80,7 @@ class SpacePostGuard {
 		if ( ! self::can_post( $space_id, (int) $user_id ) ) {
 			return new WP_Error(
 				'forbidden',
-				__( 'You do not have permission to post in this space.', 'buddynext' ),
+				self::refusal_reason( $space_id, (int) $user_id ) ?? __( 'You do not have permission to post in this space.', 'buddynext' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -126,6 +126,11 @@ class SpacePostGuard {
 			return false;
 		}
 
+		// A member who may no longer read the Space (their plan ended) may not post into it either.
+		if ( 'member' === $role && ! SpaceVisibility::can_view_content( buddynext_service( 'spaces' )->get( $space_id ), $user_id ) ) {
+			return false;
+		}
+
 		$who = (string) buddynext_get_space_field( $space_id, 'who_can_post' );
 		$can = SpaceRoles::meets( $role, $who, 1 );
 
@@ -146,13 +151,31 @@ class SpacePostGuard {
 	 * Whether a member may put something INTO a space: a post, a photo, an album,
 	 * a file. One rule for all of them, so a Space set to "only owners post" is not
 	 * quietly open to members through the media drive, and an archived Space is
-	 * read-only for everyone, owner included.
+	 * read-only for everyone, owner included. A suspended member contributes
+	 * nothing (site admins exempt, as in PermissionService::can()), so the drive,
+	 * galleries and article association close with the post route.
 	 *
 	 * @param int $space_id Space ID.
 	 * @param int $user_id  User ID.
 	 * @return bool
 	 */
 	public static function can_contribute( int $space_id, int $user_id ): bool {
+		if ( $user_id > 0 && ! SpaceVisibility::is_site_admin( $user_id ) && buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return false;
+		}
+		return self::can_contribute_ignoring_suspension( $space_id, $user_id );
+	}
+
+	/**
+	 * The contribution rule without the suspension gate: archived, membership, ban
+	 * (a banned member has no active row) and who_can_post. Only for re-checking
+	 * something already in the space, which a suspension alone must not move.
+	 *
+	 * @param int $space_id Space ID.
+	 * @param int $user_id  User ID.
+	 * @return bool
+	 */
+	public static function can_contribute_ignoring_suspension( int $space_id, int $user_id ): bool {
 		if ( $space_id <= 0 || $user_id <= 0 ) {
 			return false;
 		}
@@ -160,5 +183,68 @@ class SpacePostGuard {
 			return false;
 		}
 		return self::can_post( $space_id, $user_id );
+	}
+
+	/**
+	 * Whether POST /posts with this space_id would let the member post: the
+	 * route's role-map gate (buddynext-spaces/post: role map and space ban) plus
+	 * can_contribute() (archived, suspension, who_can_post). Space
+	 * REST responses expose it as `can_post`, so the app shows its composer only
+	 * where the server accepts the post.
+	 *
+	 * @param int $space_id Space ID.
+	 * @param int $user_id  User ID.
+	 * @return bool
+	 */
+	public static function can_create_post( int $space_id, int $user_id ): bool {
+		return $user_id > 0
+			&& buddynext_can( $user_id, 'buddynext-spaces/post', array( 'space_id' => $space_id ) )
+			&& self::can_contribute( $space_id, $user_id );
+	}
+
+	/**
+	 * Why can_create_post() is false, in the wording the web composer and the space
+	 * feed panel show for that refusal. Null when the member may post. Space REST
+	 * responses expose it as `can_post_reason`, so the app shows the same sentence.
+	 *
+	 * @param int $space_id Space ID.
+	 * @param int $user_id  User ID.
+	 * @return string|null
+	 */
+	public static function refusal_reason( int $space_id, int $user_id ): ?string {
+		if ( self::can_create_post( $space_id, $user_id ) ) {
+			return null;
+		}
+		$members = new SpaceMemberService();
+		$status  = $user_id > 0 ? (string) $members->get_status( $space_id, $user_id ) : '';
+
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return __( 'This space is archived. You can still read past activity, but new posts, comments, and joins are disabled.', 'buddynext' );
+		}
+		if ( 'banned' === $status ) {
+			return __( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' );
+		}
+		if ( $user_id > 0 && ! SpaceVisibility::is_site_admin( $user_id ) && buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return __( 'Your account is suspended, so you cannot post right now.', 'buddynext' );
+		}
+		if ( 'active' !== $status ) {
+			return __( 'Join the space to post and reply.', 'buddynext' );
+		}
+		/** This filter is documented in templates/partials/space-content-gate.php */
+		$plan = (string) apply_filters( 'buddynext_space_gate_plan_name', '', (array) buddynext_service( 'spaces' )->get( $space_id ), $user_id );
+		if ( '' !== $plan ) {
+			/* translators: %s: membership plan name. */
+			return sprintf( __( 'You are a member of this space. Reading and posting here is included with %s.', 'buddynext' ), $plan );
+		}
+		// Name who may post from the space's own Who can post setting; any other
+		// reason (an add-on's buddynext_space_can_post rule) gets no false names.
+		$who = (string) buddynext_get_space_field( $space_id, 'who_can_post' );
+		if ( 'owner' === $who ) {
+			return __( 'Only the space owner can post here. You can still react and reply.', 'buddynext' );
+		}
+		if ( 'mods' === $who ) {
+			return __( 'Only the space owner and moderators can post here. You can still react and reply.', 'buddynext' );
+		}
+		return __( 'You cannot post here right now. You can still react and reply.', 'buddynext' );
 	}
 }

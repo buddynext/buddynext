@@ -87,19 +87,7 @@ class PollService {
 			);
 		}
 
-		// Reject votes once the poll's deadline has passed. end_date is stored on
-		// the option rows (the same poll-level value on each); compare the max
-		// against the DB's UTC clock, matching how the deadline is stored (UTC).
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$is_closed = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_poll_options
-				 WHERE post_id = %d AND end_date IS NOT NULL AND end_date <= UTC_TIMESTAMP()",
-				$post_id
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		if ( $is_closed > 0 ) {
+		if ( self::is_closed( $post_id ) ) {
 			return new WP_Error(
 				'poll_closed',
 				__( 'This poll has closed and is no longer accepting votes.', 'buddynext' ),
@@ -264,6 +252,48 @@ class PollService {
 		$this->invalidate_results( $post_id, $user_id );
 
 		return true;
+	}
+
+	/**
+	 * Whether the poll's deadline has passed, so votes are final: no new vote,
+	 * no change, no take-back. The one rule vote() enforces and the REST
+	 * responses report as `vote_final`.
+	 *
+	 * The deadline (end_date) is stored on every option row, the same poll-level UTC value,
+	 * and is compared against the database UTC clock, matching how it is stored.
+	 *
+	 * @param int $post_id Poll post ID.
+	 * @return bool
+	 */
+	public static function is_closed( int $post_id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- indexed on post_id; a cached answer would go stale the second the deadline passes.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_poll_options
+				 WHERE post_id = %d AND end_date IS NOT NULL AND end_date <= UTC_TIMESTAMP()",
+				$post_id
+			)
+		) > 0;
+	}
+
+	/**
+	 * The same rule as is_closed(), read from options a caller already holds
+	 * (a feed page), so a page of polls costs no query per card.
+	 *
+	 * @param array<int,array<string,mixed>> $options Poll option rows carrying `end_date` (UTC).
+	 * @return bool
+	 */
+	public static function closed_by_options( array $options ): bool {
+		$now = gmdate( 'Y-m-d H:i:s' );
+		foreach ( $options as $option ) {
+			$end = (string) ( $option['end_date'] ?? '' );
+			if ( '' !== $end && $end <= $now ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

@@ -1198,6 +1198,8 @@ class IntegrationActivity {
 			 * Return `array( post_id => array( 'facts' => array( array( 'icon' => ..., 'text' => ... ) ), 'actions' => array( array( 'label' => ..., 'url' => ... ) ) ) )`
 			 * for the ids you can answer. Load them in ONE call, not one per card. The first action is
 			 * the card's main button, the second is secondary, and no more than two are shown.
+			 * Add `object_type` + `object_id` (the partner object the card is about, e.g. 'job' + the job
+			 * id) and the REST item's `card` carries them, so an app opens the object without parsing URLs.
 			 *
 			 * @since 1.3.0
 			 *
@@ -1301,7 +1303,9 @@ class IntegrationActivity {
 	 */
 	public static function enrich_item( array $item, int $viewer ): array {
 		$type = (string) ( $item['type'] ?? '' );
-		if ( ! in_array( $type, self::live_types(), true ) ) {
+		// A members-only card the viewer is locked out of shows its teaser and nothing of the
+		// partner object: the live answer was primed before the gate, so it is never read here.
+		if ( ! in_array( $type, self::live_types(), true ) || ! empty( $item['is_locked'] ) ) {
 			return $item;
 		}
 		// The stored facts are a publish-time snapshot a client can read as-is, so they pass the same filter the rendered card does.
@@ -1465,7 +1469,7 @@ class IntegrationActivity {
 	 * @param array<string,mixed> $link      The card's link preview.
 	 * @param array<string,mixed> $link_meta The card's stored link meta.
 	 * @param int                 $post_id   Post id (0 when unknown).
-	 * @return array{facts:array<int,array{icon:string,text:string}>,actions:array<int,array{label:string,url:string}>,title:string,text:string,url:string,image:string} A live answer may also name a better title, the short text under it, the address the title opens and a cover for this viewer; '' = keep the stored ones.
+	 * @return array{facts:array<int,array{icon:string,text:string}>,actions:array<int,array{label:string,url:string}>,title:string,text:string,url:string,image:string,object_type:?string,object_id:?int} A live answer may also name a better title, the short text under it, the address the title opens and a cover for this viewer; '' = keep the stored ones. object_type/object_id: the partner object the card is about, null when the bridge named none.
 	 */
 	public static function resolve( string $type, array $link, array $link_meta, int $post_id ): array {
 		$live = $post_id > 0 ? ( self::$live[ $post_id ] ?? array() ) : array();
@@ -1520,7 +1524,50 @@ class IntegrationActivity {
 			'text'    => $text,
 			'url'     => esc_url_raw( $url, array( 'http', 'https' ) ),
 			'image'   => esc_url_raw( trim( (string) ( $live['image'] ?? '' ) ), array( 'http', 'https' ) ),
+		) + self::object_of( $live ) + self::media_of( $live );
+	}
+
+	/**
+	 * The playable clip a live answer names (video or audio), for a client to play in the card.
+	 *
+	 * @param array<string,mixed> $live The bridge's live answer for one card.
+	 * @return array{media?: array{kind:string,src:string,poster:string,duration:int}} Empty when the card has no clip.
+	 */
+	private static function media_of( array $live ): array {
+		$media = is_array( $live['media'] ?? null ) ? $live['media'] : array();
+		$kind  = sanitize_key( (string) ( $media['kind'] ?? '' ) );
+		$src   = esc_url_raw( trim( (string) ( $media['src'] ?? '' ) ), array( 'http', 'https' ) );
+		if ( ! in_array( $kind, array( 'video', 'audio' ), true ) || '' === $src ) {
+			return array();
+		}
+		return array(
+			'media' => array(
+				'kind'     => $kind,
+				'src'      => $src,
+				'poster'   => esc_url_raw( trim( (string) ( $media['poster'] ?? '' ) ), array( 'http', 'https' ) ),
+				'duration' => max( 0, (int) ( $media['duration'] ?? 0 ) ),
+			),
 		);
+	}
+
+	/**
+	 * The partner object a live answer names, for a client to route by: both set, or both null.
+	 *
+	 * @param array<string,mixed> $live The bridge's live answer for one card.
+	 * @return array{object_type:?string,object_id:?int}
+	 */
+	private static function object_of( array $live ): array {
+		$type = sanitize_key( (string) ( $live['object_type'] ?? '' ) );
+		$id   = (int) ( $live['object_id'] ?? 0 );
+		return '' !== $type && $id > 0
+			? array(
+				'object_type' => $type,
+				'object_id'   => $id,
+			)
+			: array(
+				'object_type' => null,
+				'object_id'   => null,
+			);
 	}
 
 	/**

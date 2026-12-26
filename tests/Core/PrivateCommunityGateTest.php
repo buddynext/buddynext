@@ -55,6 +55,31 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Gate on: a theme that asks the search and hashtag services directly gets nothing for a guest.
+	 */
+	public function test_gate_on_closes_direct_search_for_guests_only(): void {
+		\BuddyNext\Core\Installer::run();
+		$member = self::factory()->user->create();
+		buddynext_service( 'search' )->index( 'post', 9901, 'Quillwort notes', 'Quillwort', $member );
+		buddynext_service( 'hashtags' )->register( 'quillwort' );
+		wp_cache_flush();
+		$found = static fn(): array => array(
+			array() !== buddynext_service( 'search' )->grouped_search( 'Quillwort', get_current_user_id() )['types'],
+			array() !== buddynext_service( 'hashtags' )->autocomplete( 'quillwort' ),
+		);
+		wp_set_current_user( 0 );
+		$this->assertSame( array( true, true ), $found(), 'an open community answers a guest' );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertSame( array( false, false ), $found() );
+
+		// A background job that runs a member's saved search has no signed-in visitor.
+		$this->assertGreaterThan( 0, buddynext_service( 'search' )->search( 'Quillwort', 'post', 5, 1, $member )['total'] );
+		wp_set_current_user( $member );
+		$this->assertSame( array( true, true ), $found() );
+	}
+
+	/**
 	 * Gate on: members pass.
 	 */
 	public function test_gate_on_passes_members(): void {
@@ -217,6 +242,51 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 		$this->assertTrue( (bool) apply_filters( 'evnm_require_login_for_content', false ), 'Private community: events are walled.' );
 	}
 
+	/**
+	 * @dataProvider partner_walls
+	 */
+	public function test_partner_wall_follows_the_switch( string $partner ): void {
+		PrivateCommunity::register();
+		$member = self::factory()->user->create();
+
+		$this->assertFalse( (bool) apply_filters( "{$partner}_require_login_for_content", false ), 'Both off: stays public.' );
+		$this->assertTrue( (bool) apply_filters( "{$partner}_require_login_for_content", true ), 'The partner\'s own wall is kept.' );
+
+		update_option( PrivateCommunity::OPTION, 1 );
+		$this->assertTrue( (bool) apply_filters( "{$partner}_require_login_for_content", false ), 'Private community: walled.' );
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( (bool) apply_filters( "{$partner}_content_can_access", false, 0 ), 'A guest is refused.' );
+		wp_set_current_user( $member );
+		$this->assertTrue( (bool) apply_filters( "{$partner}_content_can_access", true, $member ), 'A member passes.' );
+		add_filter( 'buddynext_private_community_can_access', '__return_false' );
+		$this->assertFalse( (bool) apply_filters( "{$partner}_content_can_access", true, $member ), 'A membership plugin can still refuse.' );
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function partner_walls(): array {
+		return array(
+			'Career Board' => array( 'wcb' ),
+			'Listora'      => array( 'wb_listora' ),
+		);
+	}
+
+	/**
+	 * The apps end the session on a 401, so a signed-in member who is refused must get a 403.
+	 */
+	public function test_a_refused_member_gets_403_and_a_guest_401(): void {
+		update_option( PrivateCommunity::OPTION, 1 );
+		add_filter( 'buddynext_private_community_can_access', '__return_false' );
+		$request = new \WP_REST_Request( 'GET', '/buddynext/v1/spaces' );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 401, PrivateCommunity::gate_rest( null, rest_get_server(), $request )->get_error_data()['status'] );
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertSame( 403, PrivateCommunity::gate_rest( null, rest_get_server(), $request )->get_error_data()['status'] );
+	}
+
 	public function test_eventonomy_wall_lets_a_member_in_and_keeps_a_guest_out(): void {
 		PrivateCommunity::register();
 		update_option( PrivateCommunity::OPTION, 1 );
@@ -268,5 +338,74 @@ class PrivateCommunityGateTest extends WP_UnitTestCase {
 
 		delete_option( 'buddynext_email_verify' );
 		delete_option( 'buddynext_verify_enforcement' );
+	}
+
+	/**
+	 * WordPress's own user list and sitemap name blog writers only. A member who published another type stays hidden.
+	 */
+	public function test_core_user_lists_hide_members_who_do_not_write_the_blog(): void {
+		register_post_type( 'bn_test_job', array( 'public' => true, 'show_in_rest' => true ) );
+		$writer = self::factory()->user->create();
+		$member = self::factory()->user->create();
+		self::factory()->post->create( array( 'post_author' => $writer ) );
+		self::factory()->post->create( array( 'post_author' => $member, 'post_type' => 'bn_test_job' ) );
+		PrivateCommunity::register();
+		wp_set_current_user( 0 );
+		$listed  = static fn(): array => wp_list_pluck( rest_do_request( '/wp/v2/users' )->get_data(), 'id' );
+		$status  = static fn( int $id ): int => rest_do_request( "/wp/v2/users/{$id}" )->get_status();
+		$sitemap = static fn(): string => (string) wp_json_encode( ( new \WP_Sitemaps_Users() )->get_url_list( 1 ) );
+		$address = wp_json_encode( get_author_posts_url( $member ) );
+
+		$this->assertContains( $member, $listed(), 'Positive control: an open community lists the member.' );
+		$this->assertStringContainsString( $address, $sitemap() );
+		$this->assertSame( 200, $status( $member ) );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertNotContains( $member, $listed() );
+		$this->assertContains( $writer, $listed(), 'The blog stays public, with its writers.' );
+		$this->assertStringNotContainsString( $address, $sitemap() );
+		$this->assertSame( 401, $status( $member ) );
+		$this->assertSame( 200, $status( $writer ) );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertContains( $member, $listed(), 'A signed-in member sees them.' );
+		$this->assertSame( 200, $status( $member ) );
+		unregister_post_type( 'bn_test_job' );
+	}
+
+	/**
+	 * Link previews and feeds name the site, not the member, to a visitor. A blog writer keeps their name.
+	 */
+	public function test_link_previews_and_feeds_do_not_name_members(): void {
+		register_post_type( 'bn_test_job', array( 'public' => true ) );
+		$writer = self::factory()->user->create( array( 'display_name' => 'Wanda Writer' ) );
+		$member = self::factory()->user->create( array( 'display_name' => 'Mia Member', 'user_url' => 'https://mia.example' ) );
+		$blog   = self::factory()->post->create( array( 'post_author' => $writer ) );
+		$job    = self::factory()->post->create( array( 'post_author' => $member, 'post_type' => 'bn_test_job' ) );
+		PrivateCommunity::register();
+		wp_set_current_user( 0 );
+		$preview = static fn( int $id ): array => (array) get_oembed_response_data( $id, 600 );
+		$feed    = function ( int $id ): string {
+			$this->go_to( get_feed_link() );
+			setup_postdata( $GLOBALS['post'] = get_post( $id ) );
+			return (string) get_the_author();
+		};
+
+		$this->assertSame( 'Mia Member', $preview( $job )['author_name'], 'Positive control: an open community names the member.' );
+		$this->assertSame( 'Mia Member', $feed( $job ) );
+		$this->assertSame( 'https://mia.example', get_the_author_meta( 'url' ) );
+
+		update_option( PrivateCommunity::OPTION, true );
+		$this->assertSame( get_bloginfo( 'name' ), $preview( $job )['author_name'] );
+		$this->assertSame( get_home_url(), $preview( $job )['author_url'] );
+		$this->assertSame( get_bloginfo( 'name' ), $feed( $job ) );
+		$this->assertSame( '', get_the_author_meta( 'url' ), 'The Atom feed prints the website.' );
+		$this->assertSame( 'Wanda Writer', $preview( $blog )['author_name'], 'The blog stays public, with its writers.' );
+		$this->assertSame( 'Wanda Writer', $feed( $blog ) );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$this->assertSame( 'Mia Member', $preview( $job )['author_name'], 'A signed-in member sees them.' );
+		wp_reset_postdata();
+		unregister_post_type( 'bn_test_job' );
 	}
 }

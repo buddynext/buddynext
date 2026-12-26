@@ -19,6 +19,7 @@ A clean install is what makes BuddyNext work the moment you switch it on. Activa
 | PHP memory_limit | 512 MB recommended (128 MB can be exhausted with the full family active) |
 | Database | MySQL 5.7+ or MariaDB 10.3+ (standard WordPress) |
 | Permalinks | Pretty permalinks enabled (any setting other than Plain) |
+| MediaVerse | Installed and active first (free plugin; it runs messages and media) |
 
 > **Note:** BuddyNext uses pretty-permalink URLs for its community pages and cannot run on Plain links (`?p=123`). If your site is set to Plain, BuddyNext shows a notice across wp-admin with a **Use Post name permalinks** button that switches it in one click, plus a link to Settings > Permalinks if you prefer another structure. The Setup Checklist lists the same step.
 
@@ -26,8 +27,9 @@ A clean install is what makes BuddyNext work the moment you switch it on. Activa
 
 ## Steps: install the free plugin
 
-1. In wp-admin, go to **Plugins > Add New** and upload the BuddyNext zip, or install it from your download.
-2. Click **Activate**.
+1. Install and activate **MediaVerse** first. BuddyNext requires it, and WordPress will not activate BuddyNext without it (the Plugins screen shows it under "Requires").
+2. In wp-admin, go to **Plugins > Add New** and upload the BuddyNext zip, or install it from your download.
+3. Click **Activate**.
 3. On activation, BuddyNext sets everything up for you automatically:
    - Prepares the storage it needs for the feed, spaces, members, messaging, notifications, and moderation.
    - Creates the community pages (Activity, Members, Spaces, Notifications and Login, plus Messages when MediaVerse is active) with clean, readable links. Profiles, search and onboarding live under these addresses and need no page of their own.
@@ -48,17 +50,17 @@ Pro is a separate plugin that you install on top of the free one. It is not in t
 
 Licence checks and update checks go to `updates.wbcomdesigns.com` and fall back to `wbcomdesigns.com` on their own if that address cannot be reached. If your firewall limits outgoing requests, allow both addresses.
 
-Before an update of BuddyNext or BuddyNext Pro installs, BuddyNext checks that the package carries Wbcom's release signature. The result is recorded and the update installs either way; nothing for you to set up.
+Before an update of BuddyNext or BuddyNext Pro installs, BuddyNext checks that the package carries Wbcom's release signature. From version 1.3.5, an update that is changed or carries no valid signature is refused and your site stays on its current version. If you see "Update stopped: the package signature could not be verified", try again later, and contact support if it continues. There is nothing for you to set up.
 
 > **Note:** The license key gates **updates only**. It never unlocks or locks features. Pro is fully functional after activation, and the key simply lets your site receive Pro updates. Keep it active so you get security and feature updates.
 
 ## Optional companion plugins
 
-These companion plugins extend specific BuddyNext features. They are all optional - install only the ones whose features you want. Each installs with the **Install free** button under **BuddyNext > Connect > Add-ons** (the same catalog the setup wizard's Addons step offers). A plugin that is already installed shows **Activate** instead.
+These companion plugins extend specific BuddyNext features. Apart from MediaVerse, which BuddyNext requires, they are all optional - install only the ones whose features you want. Each installs with the **Install free** button under **BuddyNext > Connect > Add-ons** (the same catalog the setup wizard's Addons step offers). A plugin that is already installed shows **Activate** instead.
 
 | Companion | What it adds | Required for |
 |-----------|--------------|--------------|
-| **MediaVerse** | Direct messaging engine and photo/file uploads | The Messages tab and image posts. The DM tab is hidden until this is active. |
+| **MediaVerse** (required) | Direct messaging engine and photo/file uploads | BuddyNext itself: WordPress refuses to activate BuddyNext until MediaVerse is active, and will not deactivate MediaVerse while BuddyNext is on. |
 | **Jetonomy** | Discussions and forums | The optional Forum tab inside spaces |
 | **WB Gamification** | Points, badges, and levels | Member rewards and reputation |
 | **WP Career Board** | A jobs and applications board | Posting and applying to jobs in your community |

@@ -434,20 +434,20 @@ do_action( 'buddynext_part_space_settings_panel_integrations_before', $args );
 	<?php if ( $bn_live( 'listora' ) ) : ?>
 		<div class="bn-toggle-row">
 			<div class="bn-toggle-row__copy">
-				<div class="bn-toggle-row__label"><?php esc_html_e( 'Businesses tab', 'buddynext' ); ?></div>
-				<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show a Businesses tab so members can submit a listing they own for the team to approve and showcase.', 'buddynext' ); ?></div>
+				<div class="bn-toggle-row__label"><?php esc_html_e( 'Listings tab', 'buddynext' ); ?></div>
+				<div class="bn-toggle-row__desc"><?php esc_html_e( 'Show a Listings tab so members can submit a listing they own for the team to approve and showcase.', 'buddynext' ); ?></div>
 			</div>
-			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Businesses tab', 'buddynext' ); ?>">
+			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Enable Listings tab', 'buddynext' ); ?>">
 				<input type="checkbox" class="bn-space-settings__toggle-input" name="listora_listings_tab" value="1" <?php checked( $bn_biz_tab ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>
 		</div>
 		<div class="bn-toggle-row" data-bn-follows="listora_listings_tab"<?php echo $bn_biz_tab ? '' : ' hidden'; ?>>
 			<div class="bn-toggle-row__copy">
-				<div class="bn-toggle-row__label"><?php esc_html_e( 'Only organisers can submit businesses', 'buddynext' ); ?></div>
-				<div class="bn-toggle-row__desc"><?php esc_html_e( 'When off, any member can submit a business listing to this space. When on, only organisers can.', 'buddynext' ); ?></div>
+				<div class="bn-toggle-row__label"><?php esc_html_e( 'Only organisers can submit listings', 'buddynext' ); ?></div>
+				<div class="bn-toggle-row__desc"><?php esc_html_e( 'When off, any member can submit a listing to this space. When on, only organisers can.', 'buddynext' ); ?></div>
 			</div>
-			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Only organisers can submit businesses', 'buddynext' ); ?>">
+			<label class="bn-space-settings__toggle-shell" aria-label="<?php esc_attr_e( 'Only organisers can submit listings', 'buddynext' ); ?>">
 				<input type="checkbox" class="bn-space-settings__toggle-input" name="listing_creators_admins" value="1" <?php checked( 'admins' === $bn_listing_creators ); ?> <?php disabled( ! $args['is_space_owner'] ); ?>>
 				<span class="bn-toggle" aria-hidden="true"></span>
 			</label>

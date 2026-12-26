@@ -72,6 +72,7 @@ test.describe('pro / change payment method without support', () => {
     });
 
     test('the member is offered a self-service portal for a gateway-billed plan', async ({ page }, testInfo) => {
+        await page.context().clearCookies();
         await page.goto(`/?autologin=${MEMBER}`, { waitUntil: 'domcontentloaded' });
         await page.goto(PANEL, { waitUntil: 'domcontentloaded' });
 

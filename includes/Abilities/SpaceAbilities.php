@@ -13,6 +13,9 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Core\PageRouter;
+use BuddyNext\REST\ResponseSchema;
+
 /**
  * Registers the buddynext-spaces category and its abilities.
  */
@@ -24,11 +27,6 @@ final class SpaceAbilities {
 	 * @param Registry $registry The shared registry.
 	 */
 	public function register( Registry $registry ): void {
-		$registry->add_category(
-			'buddynext-spaces',
-			__( 'Community Spaces', 'buddynext' ),
-			__( 'Find, join and leave Spaces, and manage the members of Spaces you run.', 'buddynext' )
-		);
 
 		$space_id   = array(
 			'type'        => 'integer',
@@ -54,6 +52,7 @@ final class SpaceAbilities {
 				'member_count'      => array( 'type' => 'integer' ),
 				'join_method'       => array( 'type' => 'string' ),
 				'membership_status' => array( 'type' => 'string' ),
+				'url'               => array( 'type' => 'string' ),
 			),
 			array( 'id', 'name' )
 		);
@@ -97,10 +96,21 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Find Spaces', 'buddynext' ),
 				'description'   => __( 'Returns one page of the Spaces directory the current user may see. Secret Spaces appear only to their members.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces' ),
 				'fixed'         => array( 'paginate' => '1' ),
+				'more'          => Registry::screen(
+					'spaces',
+					'directory',
+					array(
+						'search' => 's',
+						'type'   => 'type',
+					)
+				),
 				'input_schema'  => $list_input,
 				'output_schema' => $directory,
 			)
@@ -111,13 +121,17 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'List my Spaces', 'buddynext' ),
 				'description'   => __( 'Returns one page of the Spaces the current member belongs to.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces' ),
 				'fixed'         => array(
 					'paginate' => '1',
 					'mine'     => '1',
 				),
+				'more'          => static fn(): string => PageRouter::spaces_url(),
 				'input_schema'  => $list_input,
 				'output_schema' => $directory,
 			)
@@ -128,8 +142,11 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Get a Space', 'buddynext' ),
 				'description'   => __( 'Returns one Space as the current user may see it, with the current user\'s membership in it. A secret Space answers "not found" to a non-member.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces/{id}' ),
 				'input_schema'  => Registry::input( array( 'id' => $space_id ), array( 'id' ) ),
 				'output_schema' => $space,
@@ -141,9 +158,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Join a Space', 'buddynext' ),
 				'description'   => __( 'Joins an open Space, or sends a join request to a private one. A Space that needs a membership plan refuses until the member holds one.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => false,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/join' ),
 				'input_schema'  => Registry::input( array( 'id' => $space_id ), array( 'id' ) ),
 				'output_schema' => Registry::output(
@@ -161,9 +179,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Leave a Space', 'buddynext' ),
 				'description'   => __( 'Removes the current member from a Space they belong to. The owner cannot leave their own Space.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/leave' ),
 				'input_schema'  => Registry::input( array( 'id' => $space_id ), array( 'id' ) ),
 				'output_schema' => Registry::output( array( 'left' => array( 'type' => 'boolean' ) ), array( 'left' ) ),
@@ -175,10 +194,15 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'List a Space\'s members', 'buddynext' ),
 				'description'   => __( 'Returns the members of a Space the current user may see, with their Space role. Members hidden from the viewer are left out.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces/{id}/members' ),
 				'list'          => true,
+				'row'           => static fn( array $row ): array => array( 'url' => PageRouter::profile_url( (int) $row['user_id'] ) ),
+				'more'          => static fn( array $input ): string => trailingslashit( PageRouter::space_url( (int) $input['id'] ) ) . 'members/',
 				'input_schema'  => Registry::input(
 					array(
 						'id'       => $space_id,
@@ -198,6 +222,7 @@ final class SpaceAbilities {
 						'display_name' => array( 'type' => 'string' ),
 						'role'         => array( 'type' => 'string' ),
 						'joined_at'    => array( 'type' => 'string' ),
+						'url'          => array( 'type' => 'string' ),
 					),
 					array( 'user_id' )
 				),
@@ -209,8 +234,11 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'List a Space\'s join requests', 'buddynext' ),
 				'description'   => __( 'Returns the pending join requests of a Space the current user manages.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/spaces/{id}/pending-requests' ),
 				'input_schema'  => Registry::input(
 					array(
@@ -224,7 +252,7 @@ final class SpaceAbilities {
 					array(
 						'items' => array(
 							'type'  => 'array',
-							'items' => array( 'type' => 'object' ),
+							'items' => Registry::output( ResponseSchema::spaces_pending_requests()['properties'], array( 'user_id' ) ),
 						),
 						'total' => array( 'type' => 'integer' ),
 					),
@@ -238,9 +266,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Approve a join request', 'buddynext' ),
 				'description'   => __( 'Lets a member who asked to join into a Space the current user manages.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => false,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/members/{user_id}/approve' ),
 				'input_schema'  => $in_space(),
 				'output_schema' => Registry::output( array( 'approved' => array( 'type' => 'boolean' ) ), array( 'approved' ) ),
@@ -252,9 +281,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Decline a join request', 'buddynext' ),
 				'description'   => __( 'Turns down a member\'s request to join a Space the current user manages.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/members/{user_id}/decline' ),
 				'input_schema'  => $in_space(),
 				'output_schema' => Registry::output( array( 'declined' => array( 'type' => 'boolean' ) ), array( 'declined' ) ),
@@ -275,9 +305,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Ban a member from a Space', 'buddynext' ),
 				'description'   => __( 'Removes a member from a Space the current user moderates and stops them rejoining. The Space owner cannot be banned.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
 				'destructive'   => true,
+				'idempotent'    => false,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/bans' ),
 				'input_schema'  => $in_space( array( 'reason' => array( 'type' => 'string' ) ) ),
 				'output_schema' => $banned,
@@ -289,9 +320,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Lift a Space ban', 'buddynext' ),
 				'description'   => __( 'Lets a banned member join a Space the current user moderates again.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'DELETE', '/buddynext/v1/spaces/{id}/bans/{user_id}' ),
 				'input_schema'  => $in_space(),
 				'output_schema' => $banned,
@@ -303,9 +335,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Change a member\'s Space role', 'buddynext' ),
 				'description'   => __( 'Makes a Space member a moderator or a plain member, in a Space whose roles the current user may change.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'PUT', '/buddynext/v1/spaces/{id}/members/{user_id}/role' ),
 				'input_schema'  => $in_space(
 					array(
@@ -325,8 +358,10 @@ final class SpaceAbilities {
 			array(
 				'label'         => __( 'Invite someone to a Space', 'buddynext' ),
 				'description'   => __( 'Invites a member, by user ID or by @handle, username or email, to a Space the current user may invite to. An email address without an account gets an invitation to join the community and the Space.', 'buddynext' ),
-				'category'      => 'buddynext-spaces',
 				'readonly'      => false,
+				'destructive'   => false,
+				'idempotent'    => false,
+				'open_world'    => true,
 				'rest'          => array( 'POST', '/buddynext/v1/spaces/{id}/invite' ),
 				'input_schema'  => Registry::input(
 					array(

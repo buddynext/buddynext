@@ -82,11 +82,11 @@ class SpaceHeroActionsTest extends \WP_UnitTestCase {
 	public function test_a_moderator_can_leave_and_the_owner_cannot(): void {
 		$moderator = $this->hero_as( $this->moderator );
 		$this->assertStringContainsString( 'actions.leaveSpace', $moderator );
-		$this->assertStringContainsString( '/settings/', $moderator );
+		$this->assertStringContainsString( '/admin/', $moderator );
 
 		$owner = $this->hero_as( $this->owner );
 		$this->assertStringNotContainsString( 'actions.leaveSpace', $owner );
-		$this->assertStringContainsString( '/settings/', $owner );
+		$this->assertStringContainsString( '/admin/', $owner );
 	}
 
 	public function test_invite_follows_can_invite_not_can_manage(): void {
@@ -107,7 +107,7 @@ class SpaceHeroActionsTest extends \WP_UnitTestCase {
 		wp_cache_flush();
 		$moderator = $this->hero_as( $this->moderator );
 		$this->assertStringNotContainsString( 'actions.openInviteModal', $moderator );
-		$this->assertStringContainsString( '/settings/', $moderator );
+		$this->assertStringContainsString( '/admin/', $moderator );
 		$this->assertStringContainsString( 'actions.openInviteModal', $this->hero_as( $this->owner ) );
 	}
 

@@ -104,7 +104,7 @@ const CONNECT_BTN = 'button[data-wp-on--click="actions.connect"]';
 const ACCEPT_BTN = 'button[data-wp-on--click="actions.acceptRequest"]';
 
 // ---- connections panel (people-panel.php) ---------------------------------
-const PENDING_SECTION = '.bn-follow-requests';
+const PENDING_SECTION = '#bn-requests';
 const PENDING_NAME = '.bn-follow-requests__name';
 
 const MEDIA_NAV_OPTION = 'buddynext_integration_media_nav';

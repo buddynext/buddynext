@@ -76,6 +76,18 @@ class FeedListener implements ListenerInterface {
 			add_action( $hook, array( $this, 'bust_writer' ), 10, 2 );
 		}
 
+		// A changed audience cannot wait out the TTL in other members' feeds: the cached page holds the post's text.
+		add_action(
+			'buddynext_post_updated',
+			function ( $post_id, $user_id, $fields ): void {
+				if ( isset( $fields['privacy'] ) ) {
+					$this->cache->invalidate_all_users();
+				}
+			},
+			10,
+			3
+		);
+
 		// A gained or lost ability changes which gated Spaces' posts this member may read, so
 		// their cached page-1 feeds must not keep serving the old answer for the 30s TTL.
 		foreach ( array( 'buddynext_ability_granted', 'buddynext_ability_revoked' ) as $hook ) {

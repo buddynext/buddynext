@@ -176,6 +176,7 @@ Routes Jetonomy forum events into BuddyNext search, the activity feed, the navig
 | Hook | Type | Fired when | Bridge handler |
 |---|---|---|---|
 | `jetonomy_post_publish_transition` | action (`$post_id`, `$delta`, `$created_at`) | A discussion enters or leaves `publish`: create, approve, restore, trash, scheduled publish, purge | `sync_discussion` |
+| `jetonomy_rest_prepare_post`, `jetonomy_rest_prepare_space` | filter (`$data`, `$row`) | A topic or forum answer is built | `add_space_to_rest` adds `buddynext_space` (`id`, `name`, `slug`), or `null` when the forum has no Space or the viewer may not see it |
 | `jetonomy_post_updated` | action (`$post_id`, `$space_id`, `$user_id`) | A discussion is edited | `sync_discussion` |
 | `jetonomy_after_create_post` | action (`$post_id`, `$space_id`) | A discussion is created | `on_post_created` (cache refresh + `buddynext_jetonomy_post_indexed`) |
 | `jetonomy_after_delete_post` | action (`$post_id`) | A discussion is purged | `on_post_hard_deleted` |
@@ -229,7 +230,7 @@ BuddyNext owns the member profile. Opening Jetonomy's own profile directly (`{ba
 A BuddyNext space links to a Jetonomy forum through the option `bn_space_{space_id}_jetonomy_forum_id`. The forum is created the first time a member opens a forumless space's Discussions tab (no empty forums are pre-created):
 
 - **Web:** the tab links to `/spaces/?bn_provision_forum={space_id}`; `maybe_provision_and_redirect()` (on `template_redirect:5`) provisions the forum and redirects to it.
-- **App / REST:** `POST /buddynext/v1/spaces/{id}/forum` provisions (or fetches) the forum and returns `{ forum_id, forum_url }`.
+- **App / REST:** `GET /buddynext/v1/spaces/{id}` carries `forum_id` and `can_provision` and never creates a forum; `POST /buddynext/v1/spaces/{id}/forum` is the explicit create (or fetch) and returns `{ forum_id, forum_url, can_provision }`.
 
 Both paths gate provisioning on `buddynext-moderate-space` (space owner/moderator, plus site admins) - an arbitrary logged-in member cannot provision a forum on a space they do not moderate.
 
@@ -243,9 +244,9 @@ curl -X POST "https://example.com/wp-json/buddynext/v1/spaces/42/forum" \
 
 When BuddyNext messaging is available, the bridge filters `option_jetonomy_pro_extensions` at read time to drop Jetonomy Pro's `private-messaging` extension, so BuddyNext owns the `/messages/` route. Nothing is persisted (the filter only changes the value front-end at read time) and it reverts automatically if BN messaging is disabled. The setting is left untouched in wp-admin so the Jetonomy extensions screen still reflects and saves the real value.
 
-## Notifications from Jetonomy, MediaVerse, WP Career Board and WB Gamification
+## Notifications from Jetonomy, MediaVerse, WP Career Board, WB Listora and WB Gamification
 
-These plugins send their notifications through the community notification contract, so BuddyNext has no listener of its own for them. Each plugin passes one payload as the last argument of its own notification hook (`jetonomy_notification_created`, `mvs_notification_created`, `wcb_notification_created`) and declares its types; `IntegrationNotificationListener` shows the row in the bell with the plugin's words, link and icon, never emails it, and drops it when the member has blocked the actor or the owner has switched the integration off. The full contract (payload, `{prefix}_community_notification_types`, `_visible`, `_removed`, grouped rows, quiet refresh) is in [Hooks: Notifications and Email](30-hooks-notifications-email.md).
+These plugins send their notifications through the community notification contract, so BuddyNext has no listener of its own for them. Each plugin passes one payload as the last argument of its own notification hook (`jetonomy_notification_created`, `mvs_notification_created`, `wcb_notification_created`, `wb_listora_notification_created`) and declares its types; `IntegrationNotificationListener` shows the row in the bell with the plugin's words, link and icon, never emails it, and drops it when the member has blocked the actor or the owner has switched the integration off. The full contract (payload, `{prefix}_community_notification_types`, `_visible`, `_removed`, grouped rows, quiet refresh) is in [Hooks: Notifications and Email](30-hooks-notifications-email.md).
 
 Cross-cutting rules:
 
@@ -472,7 +473,7 @@ WP Career Board is two Pro files (jobs are an application layer on the social co
 - **Card content:** rendered through the shared bridge-card seam (`IntegrationActivity::render_bridge_card`, type `store`) with an excerpt - the author's own excerpt, falling back to the opening of the content - and a featured-image thumbnail when set. Added because the card originally shipped as an icon, a label and a title with no description, the least informative shape the feed can carry for a listing.
 - **Both search and feed are gated on the owner's Integration Settings switches** (`buddynext_integration_enabled( 'listora', 'search' | 'feed' )`); `on_search_disabled()` purges the whole `listing` search-index type when the owner switches WB Listora's search off, the same behavior every other bridge's search toggle has.
 - **No notification mirror yet.** WB Listora owns its own dashboard notification center; the bridge only adds feed activity plus the profile Portfolio panel (`Integrations\Listora\ListoraSocial`), until WB Listora ships a creation hook to mirror from.
-- **Businesses-in-Spaces** - the curated per-space listing showcase members submit to and a space team approves - is a separate class, `ListoraSpaceShowcase` under `Integrations\Listora`, not part of `ListoraBridge` itself. See the WB Listora integration page for the member/owner-facing walkthrough.
+- **Listings in Spaces** - the curated per-space listing showcase members submit to and a space team approves - is a separate class, `ListoraSpaceShowcase` under `Integrations\Listora`, not part of `ListoraBridge` itself. See the WB Listora integration page for the member/owner-facing walkthrough.
 
 ## Learnomy bridge (registered in Pro)
 
@@ -592,4 +593,4 @@ The same flag switches the teasers on the gated Space's own page. The gate card 
 do_action( 'buddynext_space_content_gate_after', $space_id, $viewer_id ); // Under the lock card; never the Space's posts.
 ```
 
-Pro answers it with the Space's next upcoming Space members events as teasers (title, date and time, the Space, one join action), only for an open Space and only while the flag is true. The payload carries `time_label` beside `date_label`.
+Pro answers it with the Space's next upcoming Space members events as teasers (title, date and time, the Space, one join action), only for an open Space and only while the flag is true. The payload carries `when`, the date line in Eventonomy's own words as on every other event card ("Thu, Dec 31 · 6:00 pm UTC", since 1.3.5), beside `date_label` and `time_label`.

@@ -218,4 +218,24 @@ class FeedPageCacheTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( array(), $this->ids( $result ), 'A now-private profile still returned posts from cache.' );
 	}
+
+	/**
+	 * A post made private leaves a follower's cached home feed at once, not after the TTL.
+	 *
+	 * @return void
+	 */
+	public function test_a_post_made_private_leaves_other_home_feeds_immediately(): void {
+		$author = self::factory()->user->create();
+		$viewer = self::factory()->user->create();
+		buddynext_service( 'follows' )->follow( $viewer, $author );
+		$post = (int) ( new PostService() )->create( $author, array( 'content' => 'Words to take back' ) );
+
+		wp_set_current_user( $viewer );
+		$feed = buddynext_service( 'feed' );
+		$this->assertContains( $post, $this->ids( $feed->home_feed( $viewer ) ), 'Precondition: on the warm feed.' );
+
+		( new PostService() )->update( $post, $author, array( 'privacy' => 'private' ) );
+
+		$this->assertNotContains( $post, $this->ids( $feed->home_feed( $viewer ) ) );
+	}
 }

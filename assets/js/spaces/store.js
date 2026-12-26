@@ -707,10 +707,10 @@ function routeMembership( event, ownState ) {
  * would return the BUTTON, not its card.
  *
  * @param {Element|null} btn Membership button.
- * @return {Element|null} The .bn-sd-card element, or null outside a card (e.g. the space hero).
+ * @return {Element|null} The directory or featured-row card, or null outside a card (e.g. the space hero).
  */
 function spaceCardFor( btn ) {
-	return btn ? btn.closest( '.bn-sd-card' ) : null;
+	return btn ? btn.closest( '.bn-sd-card, .bn-sd-featured-strip__card' ) : null;
 }
 
 /**
@@ -761,15 +761,26 @@ function spaceNeedsRequest( btn ) {
  * @return {void}
  */
 function bumpMemberCount( card, delta ) {
-	var countEl = card ? card.querySelector( '.bn-sd-card__stats span' ) : null;
+	var countEl = card ? card.querySelector( '.bn-sd-card__stats span, .bn-sd-featured-strip__count' ) : null;
 	if ( ! countEl ) { return; }
 
-	var match = countEl.textContent.match( /(\d[\d,]*)/ );
-	if ( ! match ) { return; }
+	// Digits only: the server groups thousands the site's way ("1,234", "1.234").
+	var curr = parseInt( countEl.textContent.replace( /\D/g, '' ), 10 );
+	if ( isNaN( curr ) ) { return; }
 
-	var curr = parseInt( match[1].replace( /,/g, '' ), 10 );
-	var next = Math.max( 0, curr + delta );
-	countEl.textContent = countEl.textContent.replace( /\d[\d,]*/, next.toLocaleString() );
+	countEl.textContent = membersText( Math.max( 0, curr + delta ) );
+}
+
+/**
+ * "1 member" / "12 members". Both forms come from PHP, so the words are the translator's.
+ *
+ * @param {number} count Members.
+ * @return {string}
+ */
+function membersText( count ) {
+	return 1 === count
+		? t( 'membersCountSingular', '1 member' )
+		: fmt( t( 'membersCount', '%d members' ), count.toLocaleString() );
 }
 
 /**
@@ -2394,8 +2405,8 @@ var storeInstance = store( 'buddynext/spaces', {
 				// The chip is full-width below 480px (end-pinning correct), a
 				// 128px chip at the start of the row from 481px (list lands at
 				// -80px), and sidebar-indented from ~1024px (correct again).
-				// No static inset covers all three - measure and shift.
-				bnClampPopoverToViewport( list );
+				// No static inset covers all three - measure and shift, inside its own row.
+				bnClampPopoverToViewport( list, popover.parentElement );
 			} else {
 				list.setAttribute( 'hidden', '' );
 				trigger.setAttribute( 'aria-expanded', 'false' );
@@ -2595,7 +2606,8 @@ function buildJoinedButton( spaceId ) {
 function buildSpaceCard( row ) {
 	var name        = row.name || '';
 	var slug        = row.slug || '';
-	var description = row.description || '';
+	// HTML-safe text ("&lt;" for "<"); the parsed document is inert, nothing in it runs or loads.
+	var description = row.description ? new DOMParser().parseFromString( row.description, 'text/html' ).body.textContent : '';
 	var memberCount = ( row.member_count != null ) ? row.member_count : 0;
 	var type        = row.type || 'open';
 	var spaceId     = row.id;
@@ -2726,13 +2738,7 @@ function buildSpaceCard( row ) {
 	stats.className = 'bn-sd-card__stats';
 	var stat = document.createElement( 'span' );
 	stat.className   = 'bn-sd-card__stat';
-	// Both forms come from PHP so the plural rule is the translator's, not ours -
-	// the messages store already does this; the spaces store was formatting the
-	// plural string unconditionally and rendering "1 members".
-	stat.textContent =
-		1 === memberCount
-			? t( 'membersCountSingular', '1 member' )
-			: fmt( t( 'membersCount', '%d members' ), memberCount );
+	stat.textContent = membersText( Number( memberCount ) );
 	stats.appendChild( stat );
 
 	// Sub-space count chip (pre-join discovery) — mirrors space-directory-card.php.
@@ -2761,7 +2767,7 @@ function buildSpaceCard( row ) {
 	var ctaEl;
 	if ( isAdminMod ) {
 		ctaEl = document.createElement( 'a' );
-		ctaEl.href = baseUrl + 'settings/';
+		ctaEl.href = baseUrl + 'admin/';
 		ctaEl.className = 'bn-btn';
 		ctaEl.dataset.variant = 'secondary';
 		ctaEl.dataset.size    = 'sm';

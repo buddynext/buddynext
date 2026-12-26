@@ -72,6 +72,20 @@ class ConnectionService {
 	private const CACHE_TTL = 600;
 
 	/**
+	 * The longest connection note, in characters: the server, the website's note box and the app read it here.
+	 *
+	 * @return int
+	 */
+	public static function note_max(): int {
+		/**
+		 * Filter the maximum connection-note length (characters).
+		 *
+		 * @param int $max Default 280. Clamped to [0, 280] to respect the column.
+		 */
+		return max( 0, min( 280, (int) apply_filters( 'buddynext_connect_note_max_length', 280 ) ) );
+	}
+
+	/**
 	 * Send a connection request from one user to another.
 	 *
 	 * Returns WP_Error if the requester tries to connect with themselves or
@@ -109,16 +123,8 @@ class ConnectionService {
 
 		// Hard-cap the note so a stray client can't overflow the column. Strip
 		// tags + sanitize to plain text — the note renders inside notification
-		// text and the connection details panel. The cap is filterable but stays
-		// bounded to the column width (max 280) so a filter can shorten but never
-		// overflow the schema.
-		/**
-		 * Filter the maximum connection-note length (characters).
-		 *
-		 * @param int $max Default 280. Clamped to [0, 280] to respect the column.
-		 */
-		$note_max = (int) apply_filters( 'buddynext_connect_note_max_length', 280 );
-		$note_max = max( 0, min( 280, $note_max ) );
+		// text and the connection details panel.
+		$note_max = self::note_max();
 
 		$note = wp_strip_all_tags( $note );
 		if ( strlen( $note ) > $note_max ) {
@@ -854,9 +860,24 @@ class ConnectionService {
 	 * @return int[]
 	 */
 	public function pending_sent( int $user_id, int $limit = 20, int $offset = 0 ): array {
+		return array_keys( $this->pending_sent_rows( $user_id, $limit, $offset ) );
+	}
+
+	/**
+	 * A page of the user's pending outgoing requests with the time each was sent, newest first.
+	 *
+	 * Rides the requester_recent (requester_id, status, created_at) index. One query
+	 * gives the sent list its "Sent 2 days ago" line without a per-row lookup.
+	 *
+	 * @param int $user_id The requesting user.
+	 * @param int $limit   Maximum number of results to return. Default 20.
+	 * @param int $offset  Number of rows to skip. Default 0.
+	 * @return array<int,string> recipient_id => created_at (UTC "Y-m-d H:i:s"), in order.
+	 */
+	public function pending_sent_rows( int $user_id, int $limit = 20, int $offset = 0 ): array {
 		global $wpdb;
 
-		$cache_key = "pending_sent_{$user_id}_{$limit}_{$offset}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_id}" );
+		$cache_key = "pending_sent_rows_{$user_id}_{$limit}_{$offset}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_id}" );
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( false !== $cached ) {
@@ -864,12 +885,12 @@ class ConnectionService {
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rows = $wpdb->get_col(
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT recipient_id
+				"SELECT recipient_id, created_at
 				 FROM {$wpdb->prefix}bn_connections
 				 WHERE requester_id = %d AND status = 'pending'
-				 ORDER BY created_at DESC
+				 ORDER BY created_at DESC, id DESC
 				 LIMIT %d OFFSET %d",
 				$user_id,
 				$limit,
@@ -878,11 +899,44 @@ class ConnectionService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		$result = array_map( 'intval', (array) $rows );
+		$result = array();
+		foreach ( (array) $rows as $row ) {
+			$result[ (int) $row->recipient_id ] = (string) $row->created_at;
+		}
 
 		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
 
 		return $result;
+	}
+
+	/**
+	 * How many pending outgoing requests the user has: one COUNT(*) on requester_status.
+	 *
+	 * @param int $user_id The requesting user.
+	 * @return int
+	 */
+	public function pending_sent_count( int $user_id ): int {
+		global $wpdb;
+
+		$cache_key = "pending_sent_count_{$user_id}_v" . CacheService::last_changed( self::CACHE_GROUP, "conn:{$user_id}" );
+		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
+
+		if ( false !== $cached ) {
+			return (int) $cached;
+		}
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->prefix}bn_connections WHERE requester_id = %d AND status = 'pending'",
+				$user_id
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		wp_cache_set( $cache_key, $count, self::CACHE_GROUP, self::CACHE_TTL );
+
+		return $count;
 	}
 
 	/**
@@ -1580,7 +1634,7 @@ class ConnectionService {
 	 *
 	 *   VERSION KEY — the key set cannot be enumerated at write time:
 	 *     connections_{u}_{limit}_{offset}      (offsets unknowable)
-	 *     pending_sent_{u}_{limit}_{offset}
+	 *     pending_sent_rows_{u}_{limit}_{offset}, pending_sent_count_{u}
 	 *     pending_received_{u}_{limit}_{offset}
 	 *     pending_notes_{u}_{md5(ids)}          (id set unknowable)
 	 *     mutual_{a}_{b}_{limit}                (PAIRWISE — see below)

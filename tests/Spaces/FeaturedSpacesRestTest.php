@@ -62,4 +62,44 @@ class FeaturedSpacesRestTest extends WP_UnitTestCase {
 
 		FeaturedSpaces::set_ids( array() );
 	}
+
+	/**
+	 * With 1, 2 or 6 featured spaces, the pages together show every space once, featured first.
+	 *
+	 * @return void
+	 */
+	public function test_directory_pages_show_every_space_once(): void {
+		$owner  = self::factory()->user->create();
+		$spaces = new SpaceService();
+		$ids    = array();
+		for ( $i = 0; $i < 13; $i++ ) {
+			$ids[] = (int) $spaces->create( $owner, array( 'name' => "Dir $i", 'slug' => "dir-$i-" . wp_rand( 1000, 9999 ), 'type' => 'open' ) );
+		}
+		wp_set_current_user( self::factory()->user->create() );
+
+		foreach ( array( 1, 2, 6 ) as $count ) {
+			$featured = array_slice( $ids, 4, $count );
+			FeaturedSpaces::set_ids( $featured );
+			// 4 per page also covers more featured spaces than one page holds.
+			foreach ( array( 4, 10 ) as $per_page ) {
+				$seen = array();
+				$page = 1;
+				do {
+					$request = new WP_REST_Request( 'GET', '/buddynext/v1/spaces' );
+					$request->set_query_params( array( 'paginate' => '1', 'per_page' => $per_page, 'page' => $page, 'orderby' => 'newest' ) );
+					$response = rest_do_request( $request );
+					$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+					$data = $response->get_data();
+					$this->assertLessThanOrEqual( $per_page, count( $data['items'] ) );
+					$seen = array_merge( $seen, array_map( 'intval', wp_list_pluck( $data['items'], 'id' ) ) );
+				} while ( $page++ < $data['total_pages'] );
+
+				$label = "$count featured, $per_page per page";
+				$this->assertSame( $featured, array_slice( $seen, 0, $count ), "$label: featured first" );
+				$this->assertSame( count( $seen ), $data['total'], "$label: total" );
+				$this->assertCount( count( $seen ), array_unique( $seen ), "$label: none twice" );
+				$this->assertSame( array(), array_diff( $ids, $seen ), "$label: none missing" );
+			}
+		}
+	}
 }

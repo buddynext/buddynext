@@ -192,6 +192,166 @@ class ApprovalGuardTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A partner names its page, so the account may sign in to it; every other page stays refused.
+	 *
+	 * @return void
+	 */
+	public function test_pending_account_signs_in_to_a_partner_page_only(): void {
+		$page = home_url( '/courses/' );
+		add_filter( 'buddynext_pending_member_page', static fn( $found, $user_id, $requested ) => $requested === $page ? $page : $found, 10, 3 );
+		$user = get_user_by( 'id', $this->pending_id );
+
+		ApprovalGuard::heading_to( $page );
+		$this->assertSame( $user, $this->guard->refuse_pending_approval( $user ) );
+		$this->assertSame( $page, \BuddyNext\Auth\AuthController::safe_destination( $page, $this->pending_id ) );
+		$this->assertSame( $page, $this->guard->login_redirect( home_url( '/activity/' ), '', $user ) );
+
+		ApprovalGuard::heading_to( home_url( '/activity/' ) );
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ) );
+
+		ApprovalGuard::heading_to( null );
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ), 'The community app gets no session.' );
+		ApprovalGuard::heading_to( '' );
+	}
+
+	/**
+	 * A sign-in box that only reloads its own page gives the waiting message, not a false success.
+	 *
+	 * @return void
+	 */
+	public function test_another_plugins_sign_in_box_refuses_a_pending_account(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => home_url( '/courses/' ) );
+		add_filter( 'buddynext_pending_member_request', static fn( $own ) => $own || str_starts_with( $GLOBALS['wp']->query_vars['rest_route'] ?? '', '/courses/' ) );
+		$user   = get_user_by( 'id', $this->pending_id );
+		$before = $GLOBALS['wp']->query_vars;
+		$answer = array();
+		foreach ( array( '/forum/v1/auth/login', '/courses/v1/auth/login', '/buddynext/v1/auth/login', '' ) as $route ) {
+			$GLOBALS['wp']->query_vars = array( 'rest_route' => $route );
+			$answer[ $route ]          = $this->guard->refuse_pending_approval( $user ) instanceof WP_Error;
+		}
+		$GLOBALS['wp']->query_vars = array();
+		add_filter( 'wp_doing_ajax', '__return_true' );
+		$answer['ajax']            = $this->guard->refuse_pending_approval( $user ) instanceof WP_Error;
+		$_REQUEST['redirect_to']   = home_url( '/courses/' );
+		$answer['ajax to a page']  = $this->guard->refuse_pending_approval( $user ) instanceof WP_Error;
+		unset( $_REQUEST['redirect_to'] );
+		$GLOBALS['wp']->query_vars = $before;
+
+		$this->assertSame(
+			array(
+				'/forum/v1/auth/login'     => true,
+				'/courses/v1/auth/login'   => false,
+				'/buddynext/v1/auth/login' => false,
+				''                         => false,
+				'ajax'                     => true,
+				'ajax to a page'           => false,
+			),
+			$answer
+		);
+	}
+
+	/**
+	 * Signing in on the way to connect an app gives the waiting message, on wp-login.php and in BuddyNext's form.
+	 *
+	 * @return void
+	 */
+	public function test_app_approval_screen_refuses_a_pending_account(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => home_url( '/courses/' ) );
+		$user   = get_user_by( 'id', $this->pending_id );
+		$screen = admin_url( 'authorize-application.php?app_name=QA&success_url=careerboard%3A%2F%2Fauth' );
+
+		$_REQUEST['redirect_to'] = $screen;
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ) );
+		$_REQUEST['redirect_to'] = admin_url();
+		$this->assertSame( $user, $this->guard->refuse_pending_approval( $user ) );
+		unset( $_REQUEST['redirect_to'] );
+
+		ApprovalGuard::heading_to( $screen );
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ) );
+		$approved = get_user_by( 'id', $this->approved_id );
+		$this->assertSame( $approved, $this->guard->refuse_pending_approval( $approved ) );
+		ApprovalGuard::heading_to( '' );
+	}
+
+	/**
+	 * A suspended account that also waits gets no partner page and no partner request.
+	 *
+	 * @return void
+	 */
+	public function test_suspended_pending_account_stays_out(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => home_url( '/courses/' ) );
+		add_filter( 'buddynext_pending_member_request', '__return_true' );
+		buddynext_service( 'moderation' )->suspend( $this->pending_id, 'test', 7, false, 1 );
+
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( get_user_by( 'id', $this->pending_id ) ) );
+		wp_set_current_user( 0 );
+		$this->guard->sign_out_outside_partner_pages( $this->pending_id );
+		$this->guard->sign_in_on_partner_request();
+		$this->assertSame( 0, get_current_user_id() );
+	}
+
+	/**
+	 * XML-RPC sets the current user itself, so the session could not be confined: refused.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function test_xmlrpc_never_admits_a_pending_account(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => home_url( '/courses/' ) );
+		$user = get_user_by( 'id', $this->pending_id );
+		$this->assertSame( $user, $this->guard->refuse_pending_approval( $user ) );
+
+		define( 'XMLRPC_REQUEST', true );
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( $user ) );
+	}
+
+	/**
+	 * A partner cannot send a held account to another site.
+	 *
+	 * @return void
+	 */
+	public function test_partner_page_on_another_site_is_refused(): void {
+		add_filter( 'buddynext_pending_member_page', static fn() => 'https://elsewhere.test/' );
+
+		$this->assertInstanceOf( WP_Error::class, $this->guard->refuse_pending_approval( get_user_by( 'id', $this->pending_id ) ) );
+	}
+
+	/**
+	 * The session of a held account counts as signed out until a partner claims the request.
+	 *
+	 * @return void
+	 */
+	public function test_pending_session_counts_only_on_a_partner_request(): void {
+		wp_set_current_user( 0 );
+		$this->assertSame( $this->approved_id, $this->guard->sign_out_outside_partner_pages( $this->approved_id ) );
+		$this->assertFalse( $this->guard->sign_out_outside_partner_pages( $this->pending_id ) );
+
+		$this->guard->sign_in_on_partner_request();
+		$this->assertSame( 0, get_current_user_id(), 'Nobody claimed the request.' );
+
+		add_filter( 'buddynext_pending_member_request', '__return_true' );
+		$this->guard->sign_in_on_partner_request();
+		$this->assertSame( $this->pending_id, get_current_user_id() );
+	}
+
+	/**
+	 * WooCommerce resolves the account before BuddyNext registers its filter.
+	 *
+	 * @return void
+	 */
+	public function test_register_signs_out_an_account_resolved_earlier(): void {
+		wp_set_current_user( $this->pending_id );
+		$this->guard->register();
+		$this->assertSame( 0, get_current_user_id() );
+
+		wp_set_current_user( $this->approved_id );
+		$this->guard->register();
+		$this->assertSame( $this->approved_id, get_current_user_id() );
+	}
+
+	/**
 	 * The binding itself, not just the callback.
 	 *
 	 * A callback that is correct but unhooked is the exact shape of the bug this

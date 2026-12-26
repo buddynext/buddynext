@@ -502,8 +502,8 @@ class FeatureRegistry {
 				'description' => __( 'Pin an announcement to the top of every member\'s feed.', 'buddynext' ),
 			),
 			'bookmarks'       => array(
-				'label'       => __( 'Bookmarks', 'buddynext' ),
-				'description' => __( 'Let members save posts to a private Bookmarks list to read later.', 'buddynext' ),
+				'label'       => __( 'Saved posts', 'buddynext' ),
+				'description' => __( 'Let members save posts to a private Saved list to read later.', 'buddynext' ),
 			),
 			'polls'           => array(
 				'label'       => __( 'Polls', 'buddynext' ),

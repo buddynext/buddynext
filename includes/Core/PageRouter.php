@@ -359,7 +359,7 @@ class PageRouter {
 	 * Version sentinel for rewrite rule set. Bump when register_rewrites()
 	 * emits a new rule so deploys auto-flush.
 	 */
-	private const ROUTER_VERSION = '2026-10-02-hub-page-n-feed';
+	private const ROUTER_VERSION = '2026-12-23-my-spaces-page-n';
 
 	// ── Request filter ────────────────────────────────────────────────────────
 
@@ -621,9 +621,8 @@ class PageRouter {
 	public function dispatch_hub_template(): void {
 		// Legacy /search/ → canonical /activity/search/ (301), preserving ?q=.
 		if ( '' !== (string) get_query_var( 'bn_legacy_search', '' ) ) {
-			$q = isset( $_GET['q'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				? sanitize_text_field( wp_unslash( $_GET['q'] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				: '';
+			// Passed on as typed: search_url() encodes it for the address and the search page cleans it. Cleaning here too turned "<" into "&lt;".
+			$q = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? wp_unslash( $_GET['q'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			wp_safe_redirect( self::search_url( $q ), 301 );
 			exit;
 		}
@@ -659,7 +658,7 @@ class PageRouter {
 			 */
 			&& apply_filters( 'buddynext_route_core_search', false )
 		) {
-			wp_safe_redirect( self::search_url( get_search_query() ) );
+			wp_safe_redirect( self::search_url( get_search_query( false ) ) );
 			exit;
 		}
 
@@ -1100,7 +1099,7 @@ class PageRouter {
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public shareable invite link (GET navigation), not a state change.
 				$bn_has_invite = '' !== ( isset( $_GET['invite'] ) ? sanitize_text_field( wp_unslash( $_GET['invite'] ) ) : '' );
 				$bn_is_secret  = is_array( $bn_gate_space )
-					&& \BuddyNext\Spaces\SpaceService::TYPE_SECRET === (string) ( $bn_gate_space['type'] ?? '' );
+					&& \BuddyNext\Spaces\SpaceTypeRegistry::instance()->is_hidden_from_non_members( (string) ( $bn_gate_space['type'] ?? '' ) );
 				if ( $bn_has_invite && ! $bn_is_secret ) {
 					$template = 'spaces/invite-invalid.php';
 				} else {
@@ -1372,7 +1371,7 @@ class PageRouter {
 			$feed_section = (string) get_query_var( 'bn_feed_section', '' );
 			$feed_action  = (string) get_query_var( 'bn_activity_action', '' );
 			if ( 'bookmarks' === $feed_section ) {
-				$hub_title = __( 'Bookmarks', 'buddynext' );
+				$hub_title = __( 'Saved', 'buddynext' );
 			} elseif ( 'account-status' === $feed_section ) {
 				$hub_title = __( 'Account status', 'buddynext' );
 			} elseif ( 'explore' === $feed_action ) {
@@ -1746,7 +1745,7 @@ class PageRouter {
 			if ( 'search' === $request['mode'] ) {
 				return (int) $spaces->search_with_total( $request['search'], $request['query_args'] )['total'] <= ( $page - 1 ) * $request['per_page'];
 			}
-			return (int) $spaces->list_spaces_with_total( $request['query_args'] )['total'] <= ( $page - 1 ) * $request['per_page'];
+			return (int) $spaces->directory_page( $request['query_args'] )['total'] <= ( $page - 1 ) * $request['per_page'];
 		}
 
 		if ( 'notifications' === $hub && $viewer > 0 ) {
@@ -2081,6 +2080,17 @@ class PageRouter {
 				'blockHidePosts'         => __( 'Hide their posts, comments, reactions and profile from you, and yours from them.', 'buddynext' ),
 				'blockStopContact'       => __( 'Stop them following, messaging, inviting or notifying you.', 'buddynext' ),
 				'blockRemoveLinks'       => __( 'Remove any connection or follow between you.', 'buddynext' ),
+				/**
+				 * Filters what a block also hides in partner plugins, for the "Block this member?" question.
+				 *
+				 * Each bridge that follows the block adds one plain-text sentence that continues
+				 * "Blocking this person will:".
+				 *
+				 * @since 1.3.5
+				 *
+				 * @param string[] $lines Sentences. Default empty.
+				 */
+				'blockAlso'              => implode( "\n", array_map( 'wp_strip_all_tags', (array) apply_filters( 'buddynext_block_also_hides', array() ) ) ),
 				'blockHelp'              => __( 'You can unblock from your settings at any time.', 'buddynext' ),
 				// Remove-connection confirmation (bnConfirmDisconnect).
 				/* translators: %s: the member's display name */
@@ -2275,6 +2285,7 @@ class PageRouter {
 			// the note itself, so the note always has a reader and the setting
 			// means what it says on every site (Basecamp 10244757451).
 			'connectRequireNote' => '1' === (string) get_option( 'buddynext_connection_require_note', '0' ),
+			'connectNoteMax'     => \BuddyNext\SocialGraph\ConnectionService::note_max(),
 			// The owner's emoji-picker switch, for editors built in the browser (post
 			// and comment edit) that have no server-rendered trigger to copy.
 			'emojiPicker'        => (bool) get_option( 'buddynext_enable_emoji_picker', true ),
@@ -3146,6 +3157,13 @@ class PageRouter {
 		add_rewrite_rule(
 			'^' . preg_quote( $s, '/' ) . '/([^/]+)/feed/page/([0-9]+)/?$',
 			'index.php?bn_hub=spaces&bn_space_slug=$matches[1]&bn_space_action=feed&paged=$matches[2]',
+			'top'
+		);
+		// Pages of one My Spaces bucket: /spaces/mine/managed|joined/page/N/. The
+		// scope word stays in slug position, so parse_query still asks for a space first.
+		add_rewrite_rule(
+			'^' . preg_quote( $s, '/' ) . '/([^/]+)/(managed|joined)/page/([0-9]+)/?$',
+			'index.php?bn_hub=spaces&bn_space_slug=$matches[1]&bn_space_action=$matches[2]&paged=$matches[3]',
 			'top'
 		);
 
@@ -4473,6 +4491,22 @@ class PageRouter {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether a URL is WordPress's own wp-login.php, whatever its action.
+	 *
+	 * Never a place to send a member after signing in: ?action=logout there asks
+	 * them to log out again. Compared by path, because wp_login_url() answers with
+	 * BuddyNext's login page.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $url URL or path.
+	 * @return bool
+	 */
+	public static function is_wp_login_screen( string $url ): bool {
+		return (string) wp_parse_url( $url, PHP_URL_PATH ) === (string) wp_parse_url( site_url( 'wp-login.php' ), PHP_URL_PATH );
 	}
 
 	/**

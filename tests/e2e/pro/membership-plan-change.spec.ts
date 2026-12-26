@@ -46,6 +46,7 @@ test.describe('pro / plan change (upgrade or downgrade)', () => {
     let adminTargetId = 0;
 
     async function login(page: Page, who: string): Promise<void> {
+        await page.context().clearCookies();
         await page.goto(`/?autologin=${who}`, { waitUntil: 'domcontentloaded' });
     }
 

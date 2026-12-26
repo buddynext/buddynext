@@ -105,13 +105,13 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_settings_nonce'] ) ) 
 		$update_data = array();
 
 		if ( isset( $_POST['space_name'] ) ) {
-			$update_data['name'] = sanitize_text_field( wp_unslash( $_POST['space_name'] ) );
+			$update_data['name'] = \BuddyNext\Profile\FieldType::sanitize_typed( wp_unslash( $_POST['space_name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_typed() sanitizes.
 		}
 		if ( isset( $_POST['space_description'] ) ) {
-			$update_data['description'] = sanitize_textarea_field( wp_unslash( $_POST['space_description'] ) );
+			$update_data['description'] = \BuddyNext\Profile\FieldType::sanitize_typed( wp_unslash( $_POST['space_description'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_typed() sanitizes.
 		}
 		if ( isset( $_POST['space_rules'] ) ) {
-			$update_data['rules'] = sanitize_textarea_field( wp_unslash( $_POST['space_rules'] ) );
+			$update_data['rules'] = \BuddyNext\Profile\FieldType::sanitize_typed( wp_unslash( $_POST['space_rules'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_typed() sanitizes.
 		}
 		if ( isset( $_POST['space_cover_image_url'] ) ) {
 			$raw_cover                      = sanitize_text_field( wp_unslash( $_POST['space_cover_image_url'] ) );
@@ -387,16 +387,10 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_permissions_nonce'] )
 			$bn_perm_values['who_can_invite'] = isset( $_POST['who_can_invite'] ) ? sanitize_key( wp_unslash( $_POST['who_can_invite'] ) ) : 'mods';
 		}
 
-		// Auto-join is OWNER-only: it decides who is pulled into this space
-		// automatically at signup, which is reach across the whole site's membership,
-		// not moderation of the people already here. A moderator must not be able to
-		// auto-enrol every new member of the site into the space they moderate.
-		//
-		// Added to the payload ONLY for an owner — so a moderator's save simply omits
-		// these keys and leaves them untouched. The old code wrote them
-		// unconditionally, so a moderator saving this panel silently ZEROED the
-		// owner's auto-join settings; can_write() rejects a forged POST regardless.
-		if ( $bn_is_space_owner ) {
+		// Auto-join is the site admin's: it pulls every new member of the site into this
+		// Space. Left out of anyone else's save, so the stored setting stays as it is;
+		// can_write() rejects a forged POST regardless.
+		if ( \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $bn_actor_id ) ) {
 			$bn_perm_values['auto_join_on_signup'] = isset( $_POST['auto_join_on_signup'] ) ? '1' : '0';
 
 			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by the field engine (member_type_multiselect), which also drops any slug that is not a live member type.
@@ -756,33 +750,21 @@ foreach ( $builtin_tabs as $bn_t ) {
 	'
 >
 
-	<!-- Space header (mirrors space-home hero shape) -->
 	<?php
-	// Reflect the cover's stored focal framing (pan + zoom) on this header preview
-	// so it matches the public hero, the same object-position + transform:scale the
-	// hero and the reposition modal use.
-	$bn_settings_cover_style = '';
-	if ( ! empty( $space->cover_image_url ) ) {
-		$bn_settings_focal       = \BuddyNext\Spaces\SpaceService::cover_focal( (int) ( $space->id ?? 0 ) );
-		$bn_settings_cover_style = sprintf(
-			'object-fit:cover;object-position:%s%% %s%%;transform:scale(%s);transform-origin:center;',
-			esc_attr( (string) $bn_settings_focal['x'] ),
-			esc_attr( (string) $bn_settings_focal['y'] ),
-			esc_attr( (string) $bn_settings_focal['zoom'] )
-		);
-	}
+	// The Space's own rail, as on every other tab; without a surface the shell falls back to the directory's.
+	\BuddyNext\Sidebar\Surface::set(
+		'space',
+		array(
+			'space_id'   => $space_id,
+			'viewer_id'  => get_current_user_id(),
+			'active_tab' => 'settings',
+		)
+	);
 	?>
+
+	<!-- Space header (mirrors space-home hero shape) -->
 	<div class="bn-sh-header">
-		<div class="bn-sh-cover">
-			<?php if ( ! empty( $space->cover_image_url ) ) : ?>
-				<img
-					src="<?php echo esc_url( $space->cover_image_url ); ?>"
-					alt="<?php echo esc_attr( $space->name ?? '' ); ?>"
-					loading="lazy"
-					style="<?php echo esc_attr( $bn_settings_cover_style ); ?>"
-				>
-			<?php endif; ?>
-		</div>
+		<?php buddynext_get_template( 'parts/space-manage-cover.php', array( 'space' => $space ) ); ?>
 
 		<div class="bn-sh-inner">
 			<div class="bn-sh-avatar" aria-hidden="true">

@@ -23,6 +23,8 @@ test.describe('spaces / featured (J-621)', () => {
 	test('J-621 featured spaces lead the directory sidebar + phone strip, in owner order', async ({
 		authenticatedPage: page,
 	}) => {
+		// About 30 seconds on a local site: a timeout would skip the clean-up below.
+		test.slow();
 		await ensureOnboarded(page);
 
 		const stamp = Date.now().toString().slice(-8);
@@ -81,6 +83,9 @@ test.describe('spaces / featured (J-621)', () => {
 				els.map((el) => Number(el.getAttribute('data-space-id')))
 			)) as number[];
 			expect(stripIds).toEqual([a.id, b.id]);
+			// The row offers what this member can do: they made both spaces, so Manage and never Join.
+			await expect(strip.getByRole('link', { name: 'Manage', exact: true })).toHaveCount(2);
+			await expect(strip.getByRole('button', { name: 'Join', exact: true })).toHaveCount(0);
 
 			// 4. Reorder → sidebar reflects the new order (b then a).
 			expect((await setFeatured([b.id, a.id])).status).toBe(200);

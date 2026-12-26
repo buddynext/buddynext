@@ -723,7 +723,8 @@ class HashtagService {
 	 */
 	public function autocomplete( string $prefix, int $limit = 10 ): array {
 		$prefix = self::normalize_slug( $prefix );
-		if ( '' === $prefix ) {
+		// Themes list hashtags on the site's own search page, where the REST and page gates do not run.
+		if ( '' === $prefix || ! \BuddyNext\Core\PrivateCommunity::can_access_user( true, get_current_user_id() ) ) {
 			return array();
 		}
 
@@ -1505,7 +1506,7 @@ class HashtagService {
 	 *
 	 * Called whenever post_count values change (hashtag sync, post delete).
 	 *
-	 * Bumping a version rather than deleting keys, because the keys cannot be
+	 * Changing a version rather than deleting keys, because the keys cannot be
 	 * enumerated: the key space is (limit x window) and both are caller-chosen.
 	 * This used to delete a hardcoded `10, 20, 50`, so a widget or block asking
 	 * for any other limit — including the Trending Hashtags block's own default —
@@ -1518,7 +1519,10 @@ class HashtagService {
 	 * TTL they always did.
 	 */
 	private function bust_trending_cache(): void {
-		update_option( self::TRENDING_VERSION_OPTION, $this->trending_cache_version() + 1, true );
+		// Always a new value, never old + 1, and not autoloaded: with a persistent cache a lost write left the
+		// cached number one behind the database, so + 1 matched the stored row, WordPress saw no change, and
+		// every later bust did nothing.
+		update_option( self::TRENDING_VERSION_OPTION, (int) ( microtime( true ) * 1000000 ), false );
 	}
 
 	/**

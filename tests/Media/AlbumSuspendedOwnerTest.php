@@ -149,4 +149,25 @@ class AlbumSuspendedOwnerTest extends \WP_UnitTestCase {
 	public function test_an_album_title_reads_as_typed(): void {
 		$this->assertSame( "Trip -- 2 Ben's \"days\"", Galleries::album_summary( $this->album, 0 )['title'] );
 	}
+
+	/**
+	 * A "<" in an album's name or description is text: saving keeps what follows it, also the second time.
+	 *
+	 * @return void
+	 */
+	public function test_a_typed_less_than_sign_is_kept(): void {
+		wp_set_current_user( $this->owner );
+		$typed = array(
+			'title'       => 'Sizes: a<b and 5>3, price < 10 & up',
+			'description' => "Sizes: a<b and 5>3\n<script>x</script> < 10",
+		);
+		for ( $i = 0; $i < 2; $i++ ) {
+			$request = new \WP_REST_Request( 'PUT', '/buddynext/v1/me/albums/' . $this->album );
+			$request->set_body_params( $typed );
+			$this->assertSame( 200, rest_do_request( $request )->get_status() );
+			$typed_back = Galleries::album_summary( $this->album, $this->owner );
+			$this->assertSame( $typed, array_intersect_key( $typed_back, $typed ) );
+		}
+		$this->assertStringNotContainsString( '<', get_post( $this->album )->post_title . get_post( $this->album )->post_content );
+	}
 }

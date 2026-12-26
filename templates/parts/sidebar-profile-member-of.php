@@ -34,7 +34,11 @@ if ( $bn_pf_spaces ) :
 		?>
 		<a class="bn-space-row" href="<?php echo esc_url( $bn_space_url ); ?>">
 			<div class="bn-space-icon">
-				<?php buddynext_icon( 'home' ); ?>
+				<?php if ( ! empty( $space->avatar_url ) ) : ?>
+					<img src="<?php echo esc_url( (string) $space->avatar_url ); ?>" alt="" loading="lazy">
+				<?php else : ?>
+					<?php buddynext_icon( 'home' ); ?>
+				<?php endif; ?>
 			</div>
 			<div>
 				<div class="bn-space-name"><?php echo esc_html( $space->name ); ?></div>

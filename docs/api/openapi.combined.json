@@ -3,7 +3,7 @@
     "info": {
         "title": "BuddyNext REST API (Free + Pro)",
         "description": "The complete REST surface of BuddyNext: the Free plugin under `buddynext/v1` and BuddyNext Pro under `buddynext-pro/v1` (membership, payments, AI, analytics, email, push, moderation). Generated from the live route registry by bin/gen-openapi.php; do not hand-edit. The narrative reference lives in the Developer Guide.",
-        "version": "1.3.2",
+        "version": "1.3.4",
         "contact": {
             "name": "Wbcom Designs",
             "url": "https://wbcomdesigns.com"
@@ -75,6 +75,10 @@
         {
             "name": "Pro: Analytics",
             "description": "Community, content, member and space analytics (Pro)."
+        },
+        {
+            "name": "Pro: Auth",
+            "description": "Sign-in, registration, verification, app passwords and two-factor settings."
         },
         {
             "name": "Pro: Email (Broadcast & Drip)",
@@ -358,6 +362,118 @@
                                 },
                                 "required": [
                                     "post_id"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/buddynext-pro/v1/ai/usage": {
+            "get": {
+                "tags": [
+                    "Pro: AI"
+                ],
+                "operationId": "get_buddynext_pro_v1_ai_usage",
+                "summary": "GET /buddynext-pro/v1/ai/usage",
+                "parameters": [
+                    {
+                        "name": "days",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 30
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/buddynext-pro/v1/ai/write": {
+            "post": {
+                "tags": [
+                    "Pro: AI"
+                ],
+                "operationId": "post_buddynext_pro_v1_ai_write",
+                "summary": "POST /buddynext-pro/v1/ai/write",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "mode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ideas",
+                                            "improve",
+                                            "shorten",
+                                            "friendlier"
+                                        ]
+                                    },
+                                    "draft": {
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "space_id": {
+                                        "type": "integer",
+                                        "default": 0
+                                    }
+                                },
+                                "required": [
+                                    "mode"
                                 ]
                             }
                         }
@@ -870,6 +986,114 @@
                         "appPassword": []
                     }
                 ]
+            }
+        },
+        "/buddynext-pro/v1/auth/login-link": {
+            "post": {
+                "tags": [
+                    "Pro: Auth"
+                ],
+                "operationId": "post_buddynext_pro_v1_auth_login_link",
+                "summary": "POST /buddynext-pro/v1/auth/login-link",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "user": {
+                                        "type": "string"
+                                    },
+                                    "redirect_to": {
+                                        "type": "string",
+                                        "description": "Where to send the member afterwards. Only a same-site address is followed."
+                                    }
+                                },
+                                "required": [
+                                    "user"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/buddynext-pro/v1/auth/login-link/redeem": {
+            "post": {
+                "tags": [
+                    "Pro: Auth"
+                ],
+                "operationId": "post_buddynext_pro_v1_auth_login_link_redeem",
+                "summary": "POST /buddynext-pro/v1/auth/login-link/redeem",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "redirect_to": {
+                                        "type": "string",
+                                        "description": "Where to send the member afterwards. Only a same-site address is followed."
+                                    }
+                                },
+                                "required": [
+                                    "token"
+                                ]
+                            }
+                        }
+                    }
+                }
             }
         },
         "/buddynext-pro/v1/broadcasts": {
@@ -3429,6 +3653,117 @@
                 ]
             }
         },
+        "/buddynext-pro/v1/me/billing-details": {
+            "get": {
+                "tags": [
+                    "Pro: Misc"
+                ],
+                "operationId": "get_buddynext_pro_v1_me_billing_details",
+                "summary": "GET /buddynext-pro/v1/me/billing-details",
+                "responses": {
+                    "200": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pro: Misc"
+                ],
+                "operationId": "post_buddynext_pro_v1_me_billing_details",
+                "summary": "POST /buddynext-pro/v1/me/billing-details",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "billing_first_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_last_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_country": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_1": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_2": {
+                                        "type": "string"
+                                    },
+                                    "billing_city": {
+                                        "type": "string"
+                                    },
+                                    "billing_state": {
+                                        "type": "string"
+                                    },
+                                    "billing_postcode": {
+                                        "type": "string"
+                                    },
+                                    "billing_email": {
+                                        "type": "string"
+                                    },
+                                    "billing_phone": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/buddynext-pro/v1/me/billing-portal": {
             "post": {
                 "tags": [
@@ -4719,6 +5054,16 @@
                                         "type": "string",
                                         "default": ""
                                     },
+                                    "state": {
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    },
                                     "plan_interval": {
                                         "type": "string",
                                         "enum": [
@@ -4795,6 +5140,101 @@
                         "appPassword": []
                     }
                 ]
+            }
+        },
+        "/buddynext-pro/v1/membership/invoices/{id}/billing": {
+            "post": {
+                "tags": [
+                    "Pro: Membership"
+                ],
+                "operationId": "post_buddynext_pro_v1_membership_invoices_id_billing",
+                "summary": "POST /buddynext-pro/v1/membership/invoices/{id}/billing",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "billing_first_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_last_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_country": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_1": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_2": {
+                                        "type": "string"
+                                    },
+                                    "billing_city": {
+                                        "type": "string"
+                                    },
+                                    "billing_state": {
+                                        "type": "string"
+                                    },
+                                    "billing_postcode": {
+                                        "type": "string"
+                                    },
+                                    "billing_email": {
+                                        "type": "string"
+                                    },
+                                    "billing_phone": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/buddynext-pro/v1/membership/overview": {
@@ -4918,6 +5358,16 @@
                                         "type": "string",
                                         "default": ""
                                     },
+                                    "state": {
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    },
                                     "plan_interval": {
                                         "type": "string",
                                         "enum": [
@@ -4992,6 +5442,16 @@
                                         "type": "string",
                                         "default": ""
                                     },
+                                    "state": {
+                                        "type": "string",
+                                        "default": ""
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    },
                                     "plan_interval": {
                                         "type": "string",
                                         "enum": [
@@ -5008,6 +5468,57 @@
                         }
                     }
                 }
+            }
+        },
+        "/buddynext-pro/v1/membership/tax-report": {
+            "get": {
+                "tags": [
+                    "Pro: Membership"
+                ],
+                "operationId": "get_buddynext_pro_v1_membership_tax_report",
+                "summary": "GET /buddynext-pro/v1/membership/tax-report",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "First day, site date Y-m-d. Default: the first of this month.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Last day, site date Y-m-d. Default: today.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
             }
         },
         "/buddynext-pro/v1/mod-rules": {
@@ -6382,6 +6893,9 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
                     }
                 },
                 "security": [
@@ -6553,6 +7067,143 @@
                         "appPassword": []
                     }
                 ]
+            }
+        },
+        "/buddynext-pro/v1/users/{id}/billing-details": {
+            "get": {
+                "tags": [
+                    "Pro: Members and Profiles"
+                ],
+                "operationId": "get_buddynext_pro_v1_users_id_billing_details",
+                "summary": "GET /buddynext-pro/v1/users/{id}/billing-details",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Pro: Members and Profiles"
+                ],
+                "operationId": "post_buddynext_pro_v1_users_id_billing_details",
+                "summary": "POST /buddynext-pro/v1/users/{id}/billing-details",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "billing_first_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_last_name": {
+                                        "type": "string"
+                                    },
+                                    "billing_company": {
+                                        "type": "string"
+                                    },
+                                    "billing_country": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_1": {
+                                        "type": "string"
+                                    },
+                                    "billing_address_2": {
+                                        "type": "string"
+                                    },
+                                    "billing_city": {
+                                        "type": "string"
+                                    },
+                                    "billing_state": {
+                                        "type": "string"
+                                    },
+                                    "billing_postcode": {
+                                        "type": "string"
+                                    },
+                                    "billing_email": {
+                                        "type": "string"
+                                    },
+                                    "billing_phone": {
+                                        "type": "string"
+                                    },
+                                    "billing_gst": {
+                                        "type": "string"
+                                    },
+                                    "tax_exempt": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/buddynext-pro/v1/users/{id}/subscriptions": {
@@ -11108,6 +11759,41 @@
                 ]
             }
         },
+        "/buddynext/v1/me/account/erasure-request": {
+            "post": {
+                "tags": [
+                    "Members and Profiles"
+                ],
+                "operationId": "post_buddynext_v1_me_account_erasure_request",
+                "summary": "POST /buddynext/v1/me/account/erasure-request",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
         "/buddynext/v1/me/albums": {
             "post": {
                 "tags": [
@@ -14361,7 +15047,7 @@
                         "description": "",
                         "schema": {
                             "type": "string",
-                            "default": "newest"
+                            "default": ""
                         }
                     },
                     {
@@ -17685,7 +18371,7 @@
                         "name": "sort",
                         "in": "query",
                         "required": false,
-                        "description": "Sort order: newest, alphabetical, most_active, or online.",
+                        "description": "Sort order: newest, alphabetical, or online (recently active). most_active is an alias of online.",
                         "schema": {
                             "type": "string",
                             "enum": [
@@ -19123,6 +19809,93 @@
                 ],
                 "operationId": "delete_buddynext_v1_spaces_id_archive",
                 "summary": "DELETE /buddynext/v1/spaces/{id}/archive",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/buddynext/v1/spaces/{id}/auto-join/apply": {
+            "get": {
+                "tags": [
+                    "Spaces"
+                ],
+                "operationId": "get_buddynext_v1_spaces_id_auto_join_apply",
+                "summary": "GET /buddynext/v1/spaces/{id}/auto-join/apply",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success."
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Spaces"
+                ],
+                "operationId": "post_buddynext_v1_spaces_id_auto_join_apply",
+                "summary": "POST /buddynext/v1/spaces/{id}/auto-join/apply",
                 "parameters": [
                     {
                         "name": "id",
@@ -25061,20 +25834,6 @@
                             "array",
                             "object"
                         ]
-                    },
-                    "deprecated": {
-                        "type": "object",
-                        "properties": {
-                            "param": {
-                                "type": "string"
-                            },
-                            "use": {
-                                "type": "string"
-                            },
-                            "message": {
-                                "type": "string"
-                            }
-                        }
                     }
                 }
             },
@@ -25396,6 +26155,12 @@
                         "items": {
                             "type": "object"
                         }
+                    },
+                    "preview_comment": {
+                        "type": [
+                            "object",
+                            "null"
+                        ]
                     },
                     "content_html": {
                         "type": "string"
@@ -26033,6 +26798,12 @@
                                                 "type": "object"
                                             }
                                         },
+                                        "preview_comment": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ]
+                                        },
                                         "content_html": {
                                             "type": "string"
                                         },
@@ -26588,6 +27359,9 @@
                     "can_follow": {
                         "type": "boolean"
                     },
+                    "can_connect": {
+                        "type": "boolean"
+                    },
                     "bio": {
                         "type": "string"
                     },
@@ -27068,6 +27842,12 @@
                     "can_connect": {
                         "type": "boolean"
                     },
+                    "can_report": {
+                        "type": "boolean"
+                    },
+                    "can_unfollow": {
+                        "type": "boolean"
+                    },
                     "is_following": {
                         "type": "boolean"
                     },
@@ -27457,6 +28237,9 @@
                     },
                     "can_change_roles": {
                         "type": "boolean"
+                    },
+                    "can_post": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -27785,6 +28568,9 @@
                         "type": "boolean"
                     },
                     "can_change_roles": {
+                        "type": "boolean"
+                    },
+                    "can_post": {
                         "type": "boolean"
                     }
                 }
@@ -28222,7 +29008,11 @@
                         "type": "integer"
                     },
                     "engagement": {
-                        "type": "integer"
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Reactions and comments received; counts only the enabled ones. null when both are off."
                     },
                     "wow_delta_label": {
                         "type": "string"
@@ -28645,6 +29435,32 @@
                                     }
                                 }
                             },
+                            "bn.space_parent_deleted": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
                             "bn.space_join_declined": {
                                 "type": "object",
                                 "properties": {
@@ -28802,6 +29618,58 @@
                                 }
                             },
                             "bn.new_message": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.dm_added": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.scheduled_post_returned": {
                                 "type": "object",
                                 "properties": {
                                     "on_site": {
@@ -31642,6 +32510,37 @@
                         "type": "boolean",
                         "description": "Queued to start when the current plan ends (expires_at is that start); nothing is charged until then."
                     },
+                    "billed_charge": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "What each cycle charges, tax included: billed_amount taxed with the rate stored at sign-up. amount and tax are decimal strings in currency. Null when billed_amount is null.",
+                        "properties": {
+                            "amount": {
+                                "type": "string"
+                            },
+                            "tax": {
+                                "type": "string"
+                            },
+                            "tax_label": {
+                                "type": "string"
+                            },
+                            "tax_inclusive": {
+                                "type": "boolean"
+                            },
+                            "currency": {
+                                "type": "string"
+                            },
+                            "tax_components": {
+                                "type": "array",
+                                "description": "One entry per tax (name, rate, amount as a decimal string); empty for a sale with no tax.",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
                     "capabilities": {
                         "type": "object",
                         "properties": {
@@ -31733,6 +32632,38 @@
                     },
                     "refunded": {
                         "type": "number"
+                    },
+                    "tax_label": {
+                        "type": "string"
+                    },
+                    "tax_inclusive": {
+                        "type": "boolean"
+                    },
+                    "tax_refunded": {
+                        "type": "number"
+                    },
+                    "tax_components": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "rate": {
+                                    "type": "number"
+                                },
+                                "compound": {
+                                    "type": "boolean"
+                                },
+                                "amount": {
+                                    "type": "number"
+                                },
+                                "refunded": {
+                                    "type": "number"
+                                }
+                            }
+                        }
                     }
                 }
             },

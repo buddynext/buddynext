@@ -239,6 +239,35 @@ class MediaCommentNotificationTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * MediaVerse's own notice about a photo (a reaction) opens the post too, not its
+	 * /media/ page (card 10630379077). A notice about something else keeps its link.
+	 *
+	 * @return void
+	 */
+	public function test_a_mediaverse_notice_about_a_photo_opens_the_post(): void {
+		$this->bridge->publish_media_activity( self::MEDIA, $this->owner, 'photo' );
+		$link = home_url( '/media/slug/' );
+		$open = static fn( string $type, string $context ): string => (string) apply_filters(
+			'buddynext_notification_url',
+			$link,
+			$type,
+			0,
+			self::MEDIA,
+			array(
+				'url'     => $link,
+				'context' => array(
+					'type' => $context,
+					'id'   => self::MEDIA,
+				),
+			),
+			0
+		);
+		$this->assertStringContainsString( '/p/', $open( 'mediaverse.media_reaction', 'media' ) );
+		$this->assertSame( $link, $open( 'mediaverse.battle_result', 'battle' ) );
+		$this->assertSame( $link, $open( 'listora.review_reply', 'media' ) );
+	}
+
+	/**
 	 * A media item with no post opens on its owner's Media tab with the item open,
 	 * from the notification and from its /media/ link alike. With the Media tab
 	 * switched off (a 404) both go to the Explore feed instead.

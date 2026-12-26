@@ -91,4 +91,52 @@ class ComposerDraftContextTest extends \WP_UnitTestCase {
 		$r = $this->run_js( $this->legacy( 0 ), '' );
 		$this->assertNull( $r['none'] );
 	}
+
+	/**
+	 * Evaluate a JS expression against the real draft helpers; returns its JSON value.
+	 *
+	 * @param string $expr Expression.
+	 * @return mixed
+	 */
+	private function js( string $expr ) {
+		$node = trim( (string) shell_exec( 'command -v node' ) );
+		if ( '' === $node ) {
+			$this->markTestSkipped( 'node is not available.' );
+		}
+		$js    = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/js/feed/composer.js' );
+		$start = (int) strpos( $js, 'function draftContext' );
+		$code  = substr( $js, $start, (int) strpos( $js, 'function setDraftStatus' ) - $start );
+		$file  = tempnam( sys_get_temp_dir(), 'bnd' );
+		file_put_contents( $file, 'global.window={localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}};' . $code . 'console.log(JSON.stringify(' . $expr . '));' );
+		$out = trim( (string) shell_exec( escapeshellarg( $node ) . ' ' . escapeshellarg( $file ) . ' 2>&1' ) );
+		unlink( $file );
+		return json_decode( $out, true );
+	}
+
+	public function test_each_composer_reads_and_clears_its_own_place(): void {
+		$this->assertSame(
+			array( '/me/drafts?space_id=7', '/me/drafts?space_id=0', '/me/drafts?space_id=0' ),
+			$this->js( '["space-7","home","profile"].map(draftPath)' )
+		);
+	}
+
+	public function test_site_slot_wins_over_a_synced_local_copy(): void {
+		$r = $this->js( 'pickDraft({content:"old",synced:true,savedAt:5},{content:"app",spaceId:0,savedAt:1})' );
+		$this->assertSame( 'app', $r['draft']['content'] );
+		$this->assertTrue( $r['store'] );
+	}
+
+	public function test_empty_slot_drops_a_copy_the_site_had(): void {
+		$r = $this->js( 'pickDraft({content:"posted elsewhere",synced:true,savedAt:5},{})' );
+		$this->assertNull( $r['draft'] );
+		$this->assertTrue( $r['drop'] );
+	}
+
+	public function test_offline_copy_survives_and_is_pushed(): void {
+		$r = $this->js( '[pickDraft({content:"offline",savedAt:9},{}),pickDraft({content:"offline",savedAt:9},{content:"older",spaceId:0,savedAt:3}),pickDraft({content:"offline",savedAt:2},{content:"newer",spaceId:0,savedAt:3})]' );
+		$this->assertSame( 'offline', $r[0]['draft']['content'] );
+		$this->assertTrue( $r[0]['push'] );
+		$this->assertSame( 'offline', $r[1]['draft']['content'] );
+		$this->assertSame( 'newer', $r[2]['draft']['content'], 'An older offline copy loses to the site.' );
+	}
 }

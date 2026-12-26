@@ -15,7 +15,7 @@ BuddyNext already carries a published post into the community feed as an article
 BuddyNext's side of this integration is deliberately small, and deliberately generic.
 
 - **An Articles tab** on each member profile, listing that member's published posts - title, date, excerpt and featured image - each linking out to the post itself. The list is paged, ten posts to a page, and the tab shows a count.
-- **The tab shows only where it helps.** The Articles tab appears for members Member Blog lets write, and on any profile that has published articles. A member who cannot write sees no empty tab and no **Write** button; **Manage articles** stays.
+- **The tab shows only where it helps.** The Articles tab appears for members Member Blog lets write, and on any profile that has published articles. A member who can no longer write keeps their published articles on the tab, without the **Write**, **Edit** and **Manage articles** links.
 - **An owner route back to writing.** When you are looking at your own Articles tab, you also get **Write a new article** and **Manage articles**, plus an Edit link on each row. **Write a new article** and **Edit** open Member Blog's writing page (Edit opens that post); **Manage articles** opens Member Blog's dashboard.
 - **Published posts only.** The tab lists published posts, for the owner as well as for visitors. Drafts, pending and scheduled posts are not listed there; the member finds them in Member Blog.
 - **An Article tab in the What's New composer.** Members Member Blog lets write get Post / Article tabs in the main composer; the Article tab opens Member Blog's editor with the typed title filled in. See [Post Composer](../community/02-post-composer.md#writing-an-article).

@@ -1212,6 +1212,28 @@ class FeedService {
 	}
 
 	/**
+	 * GET /feed/home?since=<post id>: the posts that arrived after the newest one the client holds.
+	 *
+	 * The same rows as the new-posts pill (home_feed_new_items(), primary-key range, bounded), the viewer's
+	 * own new posts included, built into a page like home_feed() so the REST enrichment is identical.
+	 * `has_more` is true when a full batch came back: more may be waiting, and the client reloads from the top.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int    $user_id  Viewing user ID.
+	 * @param int    $since_id Newest post id the client holds.
+	 * @param string $filter   Filter slug: for-you | following | spaces | network.
+	 * @return array{items: array[], next_cursor: string|null, has_more: bool} next_cursor is always null here.
+	 */
+	public function home_feed_since( int $user_id, int $since_id, string $filter = 'for-you' ): array {
+		$rows             = $this->home_feed_new_items( $user_id, $since_id, $filter, self::NEW_ITEMS_LIMIT, true );
+		$page             = $this->paginate( $rows, self::NEW_ITEMS_LIMIT, $user_id );
+		$page['has_more'] = count( $rows ) >= self::NEW_ITEMS_LIMIT;
+
+		return $page;
+	}
+
+	/**
 	 * The newest published post id in one Space (any author), the starting point of its "new posts" pill.
 	 *
 	 * @param int $space_id Space ID.
@@ -2912,6 +2934,9 @@ class FeedService {
 		 */
 		do_action( 'buddynext_feed_items_primed', $items, $viewer );
 
+		// The card's reaction chips, guests included.
+		buddynext_service( 'reactions' )->counts_map( 'post', array_column( $items, 'id' ) );
+
 		if ( $viewer <= 0 || empty( $items ) ) {
 			return;
 		}
@@ -2952,13 +2977,7 @@ class FeedService {
 			}
 		}
 
-		// A card in a space asks whether the viewer is banned there (it hides the
-		// write controls): answer the page's spaces in two queries, not two per card.
-		$space_ids = array_values( array_unique( array_filter( array_map( static fn( $item ): int => absint( is_array( $item ) ? ( $item['space_id'] ?? 0 ) : 0 ), $items ) ) ) );
-		if ( $space_ids ) {
-			buddynext_service( 'space_members' )->membership_map( $viewer, $space_ids );
-			buddynext_service( 'permissions' )->prime_space_bans( $viewer, $space_ids );
-		}
+		$this->prime_space_standing( $items, $viewer );
 
 		buddynext_service( 'reactions' )->get_user_emoji_map( $viewer, 'post', $post_ids );
 		// Prime bookmark state for THIS PAGE only. The old call primed the viewer's
@@ -2981,6 +3000,26 @@ class FeedService {
 		 * @param int   $viewer Current user ID.
 		 */
 		do_action( 'buddynext_feed_viewer_state_primed', $items, $viewer );
+	}
+
+	/**
+	 * Answer "is the viewer banned from this post's space?" for a page of posts.
+	 *
+	 * A card in a space asks it to hide the write controls: two queries for the
+	 * page, not two per card.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array $items  Hydrated feed rows.
+	 * @param int   $viewer Current user ID (0 when logged out: nothing to prime).
+	 * @return void
+	 */
+	public function prime_space_standing( array $items, int $viewer ): void {
+		$space_ids = array_values( array_unique( array_filter( array_map( static fn( $item ): int => absint( is_array( $item ) ? ( $item['space_id'] ?? 0 ) : 0 ), $items ) ) ) );
+		if ( $viewer > 0 && $space_ids ) {
+			buddynext_service( 'space_members' )->membership_map( $viewer, $space_ids );
+			buddynext_service( 'permissions' )->prime_space_bans( $viewer, $space_ids );
+		}
 	}
 
 	/**
@@ -3023,6 +3062,20 @@ class FeedService {
 	}
 
 	/**
+	 * Leave out the members-only posts this viewer sees only as a teaser.
+	 *
+	 * For lists of a post's files. A feed keeps such a post, as its first words. The
+	 * paywall answer is per viewer, as search asks it (SearchService::search()).
+	 *
+	 * @param int $viewer_id Viewer, 0 for a visitor.
+	 * @return string SQL starting with AND, or '' when nothing is locked.
+	 */
+	private function paywall_where( int $viewer_id ): string {
+		$locked = buddynext_service( 'post_service' )->members_only_gate( array( 'members_only' => 1 ), $viewer_id )['locked'];
+		return $locked ? sprintf( 'AND ( members_only = 0 OR user_id = %d )', $viewer_id ) : '';
+	}
+
+	/**
 	 * Count published, live posts in a space that carry at least one media
 	 * attachment — the figure the space "Media" tab badge shows.
 	 *
@@ -3042,6 +3095,7 @@ class FeedService {
 		[ $audience_sql, $audience_params ] = $this->post_audience_clause( $viewer_id );
 		// Same two exclusions as space_media_rows(), so the Media-tab badge equals the
 		// tiles the viewer actually sees (card 10264292078).
+		$paywall_where                    = $this->paywall_where( $viewer_id );
 		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -3053,6 +3107,7 @@ class FeedService {
 				   AND media_ids IS NOT NULL AND media_ids != '[]' AND media_ids != ''
 				   AND {$audience_sql}
 				   {$excluded_where}
+				   {$paywall_where}
 				   {$hidden_where}",
 				array_merge( array( $space_id ), $audience_params, $hidden_params )
 			)
@@ -3113,6 +3168,7 @@ class FeedService {
 		// (excluded_users_where) and posts by authors THIS viewer blocked or muted
 		// (viewer_hidden_where). Same two fragments space_feed_uncached() ANDs in, so
 		// the tiles, the media count and the feed can never disagree.
+		$paywall_where                    = $this->paywall_where( $viewer_id );
 		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
@@ -3124,6 +3180,7 @@ class FeedService {
 				   AND media_ids IS NOT NULL AND media_ids != '[]' AND media_ids != ''
 				   AND {$audience_sql}
 				   {$excluded_where}
+				   {$paywall_where}
 				   {$hidden_where}
 				 ORDER BY created_at DESC, id DESC
 				 LIMIT %d OFFSET %d",
@@ -3194,6 +3251,7 @@ class FeedService {
 		[ $audience_sql, $audience_params ] = $this->post_audience_clause( $viewer_id );
 		// Same two exclusions as space_media_rows() so the flat gallery never surfaces
 		// a suspended or viewer-blocked author's media (card 10264292078).
+		$paywall_where                    = $this->paywall_where( $viewer_id );
 		$excluded_where                   = $this->excluded_users_where( $viewer_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $viewer_id );
 		$cursor_where                     = $this->cursor_where( $cursor );
@@ -3206,6 +3264,7 @@ class FeedService {
 				   AND media_ids IS NOT NULL AND media_ids != '[]' AND media_ids != ''
 				   AND {$audience_sql}
 				   {$excluded_where}
+				   {$paywall_where}
 				   {$hidden_where}
 				   {$cursor_where}
 				 ORDER BY created_at DESC, id DESC

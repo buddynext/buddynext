@@ -180,8 +180,8 @@ class EmailEditor {
 					'tokens'  => array( '{{user_name}}', '{{actor_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
 				),
 				'bn.media_favorited'      => array(
-					'name'    => __( 'Media favorited', 'buddynext' ),
-					'trigger' => __( 'When someone favorites your media', 'buddynext' ),
+					'name'    => __( 'Media saved', 'buddynext' ),
+					'trigger' => __( 'When someone saves your photo or video', 'buddynext' ),
 					'tokens'  => array( '{{user_name}}', '{{actor_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
 				),
 			),
@@ -424,6 +424,18 @@ class EmailEditor {
 	}
 
 	// ── DB helpers ────────────────────────────────────────────────────────────
+
+	/**
+	 * Every stored template row, keyed by type.
+	 *
+	 * @return array<string, object>
+	 */
+	public function all_saved(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one short table, read by the settings list only.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', $wpdb->prefix . 'bn_email_templates' ) );
+		return array_column( $rows, null, 'type' );
+	}
 
 	/**
 	 * Load a saved template row from bn_email_templates.

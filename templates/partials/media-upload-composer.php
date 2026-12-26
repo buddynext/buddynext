@@ -26,18 +26,25 @@ $bn_mu_space_id = isset( $bn_mu_space_id ) ? (int) $bn_mu_space_id : 0;
 $bn_mu_is_space = $bn_mu_space_id > 0;
 // The site owner can lock privacy; MediaVerse then applies its default to every upload.
 $bn_mu_may_choose = \BuddyNext\Bridges\WPMediaVerseBridge::members_may_choose_privacy();
+$bn_mu_audience   = \BuddyNext\Bridges\WPMediaVerseBridge::default_media_audience();
+$bn_mu_audiences  = \BuddyNext\Bridges\WPMediaVerseBridge::media_audience_labels();
+if ( 'members' !== $bn_mu_audience ) {
+	unset( $bn_mu_audiences['members'] ); // Offered only where it is the site's default.
+}
+// One upload is one post, so the box takes what one post may carry.
+$bn_mu_max = \BuddyNext\Feed\PostService::max_media_per_post();
 
 $bn_mu_ctx = array(
 	'restNonce' => wp_create_nonce( 'wp_rest' ),
 	'ownerId'   => $bn_mu_owner_id,
 	'spaceId'   => $bn_mu_space_id,
-	'maxFiles'  => 10,
+	'maxFiles'  => $bn_mu_max,
 	// The site's real ceiling (MVS's configured max, clamped to the server's
 	// actual upload_max_filesize/post_max_size) — never a hardcoded number. See
 	// WPMediaVerseBridge::media_max_bytes().
 	'maxSizeMB' => \BuddyNext\Bridges\WPMediaVerseBridge::media_max_mb( $bn_mu_owner_id ),
-	// A space upload is shared with the space; a profile upload defaults to public.
-	'privacy'   => $bn_mu_is_space ? 'space' : 'public',
+	// A space upload is shared with the space; a profile upload starts at the site's default.
+	'privacy'   => $bn_mu_is_space ? 'space' : $bn_mu_audience,
 	'staged'    => array(),
 	'hasStaged' => false,
 	'dragOver'  => false,
@@ -50,6 +57,7 @@ $bn_mu_ctx = array(
 		/* translators: %d: maximum number of files allowed per upload batch. */
 		'tooMany'               => __( 'You can upload up to %d files at once.', 'buddynext' ),
 		'failed'                => __( 'Upload failed.', 'buddynext' ),
+		'notShared'             => __( 'Your files are uploaded, but the post was not shared. Press Upload to try again.', 'buddynext' ),
 		'waiting'               => __( 'Waiting', 'buddynext' ),
 		/* translators: %d: number of files uploaded. */
 		'uploaded'              => __( '%d uploaded.', 'buddynext' ),
@@ -89,7 +97,12 @@ $bn_mu_ctx = array(
 		data-wp-on--drop="actions.onDrop">
 		<span class="bn-mu__dropzone-icon" aria-hidden="true"><?php buddynext_icon( 'upload' ); ?></span>
 		<span class="bn-mu__dropzone-title"><?php esc_html_e( 'Drag files here or click to upload', 'buddynext' ); ?></span>
-		<span class="bn-mu__dropzone-hint"><?php esc_html_e( 'Photos, video or audio · up to 10 at once', 'buddynext' ); ?></span>
+		<span class="bn-mu__dropzone-hint">
+		<?php
+			/* translators: %s: most files one upload may hold. */
+			echo esc_html( sprintf( __( 'Photos, video or audio · up to %s at once', 'buddynext' ), number_format_i18n( $bn_mu_max ) ) );
+		?>
+		</span>
 		<span class="bn-mu__dropzone-error" role="alert" hidden
 			data-wp-text="context.errorMsg"
 			data-wp-bind--hidden="!context.errorMsg"></span>
@@ -140,16 +153,20 @@ $bn_mu_ctx = array(
 			<?php elseif ( ! $bn_mu_may_choose ) : ?>
 				<span class="bn-mu__privacy bn-mu__privacy--fixed">
 					<span class="bn-mu__privacy-icon" aria-hidden="true"><?php buddynext_icon( 'lock' ); ?></span>
-					<span class="bn-mu__privacy-label"><?php esc_html_e( 'The site owner sets who can see uploads', 'buddynext' ); ?></span>
+					<span class="bn-mu__privacy-label">
+					<?php
+						/* translators: %s: audience, e.g. "Only me". */
+						echo esc_html( sprintf( __( 'Who can see this: %s. The site owner sets this.', 'buddynext' ), $bn_mu_audiences[ $bn_mu_audience ] ) );
+					?>
+					</span>
 				</span>
 			<?php else : ?>
 				<label class="bn-mu__privacy">
 					<span class="bn-mu__privacy-label"><?php esc_html_e( 'Who can see this', 'buddynext' ); ?></span>
 					<select class="bn-input bn-mu__privacy-select" data-wp-on--change="actions.setPrivacy">
-						<option value="public"><?php esc_html_e( 'Public', 'buddynext' ); ?></option>
-						<option value="followers"><?php esc_html_e( 'Followers', 'buddynext' ); ?></option>
-						<option value="connections"><?php esc_html_e( 'Connections', 'buddynext' ); ?></option>
-						<option value="private"><?php esc_html_e( 'Only me', 'buddynext' ); ?></option>
+						<?php foreach ( $bn_mu_audiences as $bn_mu_value => $bn_mu_label ) : ?>
+							<option value="<?php echo esc_attr( $bn_mu_value ); ?>"<?php selected( $bn_mu_audience, $bn_mu_value ); ?>><?php echo esc_html( $bn_mu_label ); ?></option>
+						<?php endforeach; ?>
 					</select>
 				</label>
 			<?php endif; ?>

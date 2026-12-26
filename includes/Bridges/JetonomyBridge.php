@@ -229,6 +229,10 @@ class JetonomyBridge {
 		// Jetonomy fires no event when a topic moves to another forum, so the move is read off
 		// its own REST route once it has succeeded.
 		add_filter( 'rest_request_after_callbacks', array( $this, 'on_move_response' ), 10, 3 );
+		// BuddyNext sets the community up, so activating Jetonomy does not open a second setup wizard.
+		// Jetonomy's sign-in box may say why a waiting member is refused, once the password is right (Jetonomy 2.2.2).
+		add_filter( 'jetonomy_login_held_account_codes', static fn( $codes ): array => array_merge( (array) $codes, array( 'bn_pending_approval' ) ) );
+		add_filter( 'jetonomy_host_owns', static fn( $owns, $surface = '' ): bool => 'setup' === $surface || (bool) $owns, 10, 2 );
 		// Banned words and the Pro rules apply to forum topics, titles and replies like any other post.
 		add_filter( 'jetonomy_before_create_post', array( $this, 'check_new_topic' ), 10, 1 );
 		add_filter( 'jetonomy_before_create_reply', array( $this, 'check_new_reply' ), 10, 1 );
@@ -261,6 +265,11 @@ class JetonomyBridge {
 		add_filter( 'buddynext_discussion_card_url', array( $this, 'verify_discussion_card' ), 10, 2 );
 		// A discussion card shows its replies, votes, state and tags as the forum has them now, loaded once per page.
 		add_filter( 'buddynext_card_live', array( $this, 'live_discussion_cards' ), 10, 3 );
+		// Community Access switched in Jetonomy: the cards follow it.
+		add_action( 'update_option_jetonomy_settings', array( self::class, 'sync_card_audience' ), 10, 0 );
+		// BuddyNext's private community closes the forums too, so its switch opens and closes the cards as well.
+		add_action( 'add_option_' . \BuddyNext\Core\PrivateCommunity::OPTION, array( self::class, 'sync_card_audience' ), 10, 0 );
+		add_action( 'update_option_' . \BuddyNext\Core\PrivateCommunity::OPTION, array( self::class, 'sync_card_audience' ), 10, 0 );
 
 		// Forum email choices live in BuddyNext's notification settings: one switch per
 		// forum type plus Jetonomy's own fields (Pro's digest), saved to Jetonomy.
@@ -274,6 +283,8 @@ class JetonomyBridge {
 
 		// A forum linked to a Space leads back to it from Jetonomy's breadcrumb.
 		add_filter( 'jetonomy_breadcrumb_html', array( $this, 'add_space_breadcrumb' ), 10, 1 );
+		add_filter( 'jetonomy_rest_prepare_post', array( $this, 'add_space_to_rest' ), 10, 2 );
+		add_filter( 'jetonomy_rest_prepare_space', array( $this, 'add_space_to_rest' ), 10, 2 );
 
 		// Bridge: hashtag ↔ tag — when BuddyNext renders a hashtag feed, pull
 		// related Jetonomy discussions that share the same tag slug.
@@ -282,10 +293,9 @@ class JetonomyBridge {
 		// Level 2 context nav: Discussion sub-pages (Home / Search / Leaderboard).
 		add_filter( 'buddynext_context_nav', array( $this, 'inject_discussion_context_nav' ), 10, 2 );
 
-		// Jetonomy pages (e.g. /community/) render as the plugin's own default, with one
-		// exception the owner decided (2026-11-22): on a phone they carry BuddyNext's
-		// bottom bar, so a member has the same bar everywhere under BuddyNext.
-		add_action( 'wp', array( $this, 'maybe_add_mobile_bar' ) );
+		// Forum pages follow the member's saved text size. The phone bottom bar on them
+		// comes from Nav\PartnerMobileBar, as on every partner page.
+		add_action( 'wp', array( $this, 'maybe_load_text_size' ) );
 
 		// Register Discussions on BOTH the member-profile and space nav surfaces via
 		// the unified Nav API (one registry, one renderer) — profile tab carries a
@@ -329,6 +339,7 @@ class JetonomyBridge {
 			add_action( 'buddynext_space_user_banned', array( $this, 'restrict_forum_for_ban' ), 10, 2 );
 			add_action( 'buddynext_space_user_unbanned', array( $this, 'lift_forum_ban' ), 10, 2 );
 			add_filter( 'jetonomy_before_join_space', array( $this, 'veto_forum_join' ), 10, 3 );
+			add_filter( 'jetonomy_invite_not_joined_message', array( $this, 'forum_invite_message' ), 10, 3 );
 
 			// The other direction: the forum's own joins, leaves and role edits. The
 			// space stays the authority, so none of these can bypass its approval or
@@ -419,6 +430,9 @@ class JetonomyBridge {
 
 		// App coverage: REST to provision/fetch a space's forum URL.
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
+		// GET /spaces/{id} says whether the space has a forum and who may start one, so a
+		// client reads it on view and POSTs /spaces/{id}/forum only as the explicit create.
+		add_filter( 'buddynext_rest_space_item', array( $this, 'add_forum_to_space_item' ), 10, 2 );
 
 		// Messaging is BuddyNext's native domain. When BN messaging is available,
 		// suppress Jetonomy Pro's private-messaging extension on the front end and
@@ -451,6 +465,7 @@ class JetonomyBridge {
 		// (REST included); an older Jetonomy never calls them.
 		add_filter( 'jetonomy_user_is_silenced', array( $this, 'filter_jetonomy_user_is_silenced' ), 10, 2 );
 		add_filter( 'jetonomy_blocked_user_ids', array( $this, 'filter_jetonomy_blocked_user_ids' ), 10, 2 );
+		add_filter( 'buddynext_block_also_hides', static fn( array $lines ): array => array_merge( $lines, array( __( 'Hide their topics and replies in discussions from you.', 'buddynext' ) ) ) );
 
 		// One moderation queue: a member's flag on a topic or reply is copied into
 		// the BuddyNext queue, where Remove, Strike and Suspend work for a BuddyNext
@@ -721,6 +736,17 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * A discussion's words for its feed card. content_plain is already plain text, so it is escaped,
+	 * not stripped: stripping reads "a<b" as an open tag and drops everything after it.
+	 *
+	 * @param string $plain Jetonomy's content_plain.
+	 * @return string
+	 */
+	private static function card_excerpt( string $plain ): string {
+		return wp_trim_words( esc_html( $plain ), 30, '…' );
+	}
+
+	/**
 	 * Make a discussion's feed card and search row match its current state.
 	 *
 	 * Hooked on jetonomy_post_updated (an edit) and jetonomy_post_publish_transition
@@ -793,7 +819,7 @@ class JetonomyBridge {
 			&& buddynext_integration_enabled( 'jetonomy', 'feed' )
 			&& (bool) apply_filters( 'buddynext_jetonomy_discussion_activity', true, $post_id ) ) {
 			if ( $is_public ) {
-				$excerpt = wp_trim_words( wp_strip_all_tags( $content ), 30, '…' );
+				$excerpt = self::card_excerpt( $content );
 				// Bring back a card that a previous unpublish WITHDREW (set to draft) —
 				// the same id, original date, reactions and comments — rather than
 				// minting a new one that resurfaces a months-old thread as new and
@@ -837,6 +863,9 @@ class JetonomyBridge {
 						// or backdated topic is not announced as new today. A topic made now gets now.
 						(string) $post->created_at
 					);
+				}
+				if ( self::forum_closed_to( 0 ) ) {
+					IntegrationActivity::set_audience_by_meta( 'discussion', 'post_id', $post_id, true );
 				}
 			} else {
 				// Edited from public to private / draft / trash — WITHDRAW the card
@@ -963,7 +992,10 @@ class JetonomyBridge {
 			if ( ! isset( $rows[ $topic ] ) ) {
 				continue;
 			}
-			$answers[ $post_id ] = self::discussion_card( (array) $rows[ $topic ], $rows[ $topic ]->tags );
+			$answers[ $post_id ] = self::discussion_card( (array) $rows[ $topic ], $rows[ $topic ]->tags ) + array(
+				'object_type' => 'discussion',
+				'object_id'   => (int) $topic,
+			);
 		}
 
 		return $answers;
@@ -1470,6 +1502,32 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * Whether Jetonomy shuts this viewer out of every forum: its own Community Access, or our private community.
+	 *
+	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @return bool
+	 */
+	private static function forum_closed_to( int $viewer_id ): bool {
+		return $viewer_id <= 0 && class_exists( '\Jetonomy\Visibility' ) && 'private' === \Jetonomy\Visibility::get_mode();
+	}
+
+	/**
+	 * Give every discussion card the audience Community Access asks for: signed-in members, or everyone.
+	 *
+	 * @return void
+	 */
+	public static function sync_card_audience(): void {
+		if ( ! class_exists( '\Jetonomy\Visibility' ) ) {
+			return;
+		}
+		$members = self::forum_closed_to( 0 );
+		// shortcut: runs in the request that saves the setting, 500 cards at a time; move to a job if a site passes about 100,000 discussion cards.
+		do {
+			$changed = ( new \BuddyNext\Feed\PostService() )->set_link_meta_members_audience( 'discussion', '', 0, $members );
+		} while ( $changed >= \BuddyNext\Feed\PostService::AUDIENCE_BATCH );
+	}
+
+	/**
 	 * Whether a topic, looked up by id, is one the feed mirrors: published, signed
 	 * and in a public forum.
 	 *
@@ -1611,21 +1669,16 @@ class JetonomyBridge {
 	}
 
 	/**
-	 * On a Jetonomy page, show BuddyNext's mobile bottom bar (owner decision 2026-11-22).
-	 *
-	 * Jetonomy renders no bar under BuddyNext. The bar is the same partial the hubs use,
-	 * with the forum slot marked current; bn-base.css (already on these pages) styles it,
-	 * hides Jetonomy's floating Reply button and slides the bar away while a composer has focus.
+	 * On a Jetonomy page, load the script that applies the member's saved text size (and colour
+	 * mode), as every BuddyNext page does. A forum page is painted by the theme, so it follows
+	 * the theme's colour mode only.
 	 *
 	 * @return void
 	 */
-	public function maybe_add_mobile_bar(): void {
+	public function maybe_load_text_size(): void {
 		if ( '' === (string) get_query_var( 'jetonomy_route' ) ) {
 			return;
 		}
-		// The member's saved text size (and colour mode) is applied by this script on every other BuddyNext
-		// page, whether or not the forum shows BuddyNext's bottom bar. A forum page is painted by the theme,
-		// so it follows the theme's colour mode only.
 		add_action(
 			'wp_enqueue_scripts',
 			static function (): void {
@@ -1633,54 +1686,6 @@ class JetonomyBridge {
 				wp_add_inline_script( 'bn-shell-font-scale', 'window.bnThemeHostOnly=true;', 'before' );
 			}
 		);
-		if ( ! buddynext_integration_enabled( 'jetonomy', 'nav' ) ) {
-			return;
-		}
-		add_filter( 'buddynext_mobile_nav_items', array( $this, 'forum_bar_items' ) );
-		add_action(
-			'wp_enqueue_scripts',
-			static function (): void {
-				wp_enqueue_style( 'bn-base' );
-				wp_enqueue_script( 'bn-mobile-more' );
-			}
-		);
-		add_action(
-			'wp_footer',
-			static function (): void {
-				buddynext_get_template( 'partials/mobile-nav.php' );
-			}
-		);
-	}
-
-	/**
-	 * Bottom-bar slots on a Jetonomy page: Activity, the forum (current), Spaces, then
-	 * Messages and Profile for a member or Log in for a guest (approved mockup).
-	 *
-	 * Built from the rail's resolved items so owner relabels, hidden items and feature
-	 * switches carry over. Profile folds into More, as on every other page.
-	 *
-	 * @param array<int,array<string,mixed>> $items Default bar items.
-	 * @return array<int,array<string,mixed>>
-	 */
-	public function forum_bar_items( array $items ): array {
-		$uid  = get_current_user_id();
-		$rail = array_column( buddynext_service( 'shell_nav' )->resolve( $uid )['items'], null, 'key' );
-		$own  = array_column( $items, null, 'key' );
-		$keys = $uid > 0 ? array( 'feed', 'discussions', 'spaces', 'messages', 'profile' ) : array( 'feed', 'discussions', 'spaces', 'login' );
-		$bar  = array();
-		foreach ( $keys as $key ) {
-			$item = $rail[ $key ] ?? $own[ $key ] ?? null;
-			if ( null === $item ) {
-				continue;
-			}
-			$item['show']   = $item['show'] ?? true;
-			$item['active'] = 'discussions' === $key;
-			if ( ! empty( $item['badge'] ) && ! isset( $item['badge_count'] ) ) {
-				$item['badge_count'] = (int) $item['badge'];
-			}
-			$bar[] = $item;
-		}
-		return $bar;
 	}
 
 	/**
@@ -2099,6 +2104,28 @@ class JetonomyBridge {
 			$members->request_join( $space_id, $user_id );
 		}
 		$this->invalidate_member_caches( $user_id );
+	}
+
+	/**
+	 * What a forum invite link answers when the space did not take the person in.
+	 *
+	 * @param string $message  Jetonomy's own sentence.
+	 * @param int    $user_id  Person who used the link.
+	 * @param int    $forum_id Jetonomy forum id.
+	 * @return string
+	 */
+	public function forum_invite_message( $message, $user_id, $forum_id ): string {
+		$space_id = $this->space_id_for_forum( (int) $forum_id );
+		if ( $space_id <= 0 ) {
+			return (string) $message;
+		}
+		if ( 'pending' === ( new \BuddyNext\Spaces\SpaceMemberService() )->get_status( $space_id, (int) $user_id ) ) {
+			return __( 'This space approves its members first. Your request to join was sent.', 'buddynext' );
+		}
+		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
+		return \BuddyNext\Spaces\SpaceService::TYPE_SECRET === ( $space['type'] ?? '' )
+			? __( 'This space is by invitation only. Ask its owner to invite you to the space itself.', 'buddynext' )
+			: (string) $message;
 	}
 
 	/**
@@ -3132,7 +3159,8 @@ class JetonomyBridge {
 	 * own push follows that row under the member's Push switch. Both plugins pushed the same event, so a
 	 * member with both set up got two. BuddyNext's push is the one kept, but only for a member it will really
 	 * reach (Push is on for them and they hold a token this site can send to, which BuddyNext Pro answers through
-	 * buddynext_push_reaches_user): a member who only subscribed in Jetonomy keeps Jetonomy Pro's push.
+	 * buddynext_push_reaches_user): a member who only subscribed in Jetonomy keeps Jetonomy Pro's push. A member
+	 * with the Jetonomy app keeps Jetonomy's push too, and BuddyNext's stands down (owner decision 8, 1.3.5).
 	 *
 	 * @since 1.3.0
 	 *
@@ -3152,6 +3180,8 @@ class JetonomyBridge {
 			 * @param int  $user_id Member.
 			 */
 			&& (bool) apply_filters( 'buddynext_push_reaches_user', false, (int) $user_id )
+			/** This filter is documented in buddynext-pro includes/Push/PushDispatcher.php (product_app_pushes). */
+			&& ! (bool) apply_filters( 'jetonomy_app_reaches_user', false, (int) $user_id )
 		);
 	}
 
@@ -3414,7 +3444,7 @@ class JetonomyBridge {
 				__( 'started a discussion', 'buddynext' ),
 				$url,
 				(string) $row->title,
-				wp_trim_words( wp_strip_all_tags( (string) $row->content_plain ), 30, '…' ),
+				self::card_excerpt( (string) $row->content_plain ),
 				array(
 					'post_id'      => $post_id,
 					'notify_space' => false,
@@ -3448,41 +3478,8 @@ class JetonomyBridge {
 			return;
 		}
 
-		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
-		if ( null === $space ) {
-			return;
-		}
-
-		$type = self::forum_type_for( $space );
-		$want = self::discussion_visibility_for( $type );
-		$join = self::discussion_join_policy_for( $type );
-		$jt   = \Jetonomy\Models\Space::find( $forum_id );
-		if ( ! $jt ) {
-			return;
-		}
-
-		// The space decides the forum's state: open, read-only while archived, closed while
-		// it is being deleted or its Discussions are off. Without this a type change reopened a forum the delete had hidden.
-		if ( \BuddyNext\Spaces\SpaceService::is_deleting( $space_id ) || $this->discussions_off( $space_id ) ) {
-			$want   = 'hidden';
-			$status = 'locked';
-		} else {
-			$status = ! empty( $space['is_archived'] ) ? 'archived' : 'active';
-		}
-
-		// Visibility and join policy move together: the forum is only as open as
-		// the space. Writing visibility alone left a reopened space's forum on
-		// "approval" and a newly linked public forum open to anyone.
-		$change = array();
-		if ( (string) ( $jt->visibility ?? '' ) !== $want ) {
-			$change['visibility'] = $want;
-		}
-		if ( (string) ( $jt->status ?? '' ) !== $status ) {
-			$change['status'] = $status;
-		}
-		if ( (string) ( $jt->join_policy ?? '' ) !== $join ) {
-			$change['join_policy'] = $join;
-		}
+		$jt     = \Jetonomy\Models\Space::find( $forum_id );
+		$change = $jt ? $this->forum_drift( $space_id, $jt ) : array();
 		if ( empty( $change ) ) {
 			return;
 		}
@@ -3494,6 +3491,38 @@ class JetonomyBridge {
 		// by the search service, but a reopened space needs each topic decided
 		// again, so re-index them in the background.
 		$this->queue_forum_reindex( $forum_id );
+	}
+
+	/**
+	 * The fields of a linked forum that no longer follow its Space, with the value each should have.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int    $space_id BuddyNext space ID.
+	 * @param object $jt       Its Jetonomy forum row.
+	 * @return array<string,string> visibility, status and join_policy, only the ones that differ.
+	 */
+	public function forum_drift( int $space_id, object $jt ): array {
+		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
+		if ( null === $space ) {
+			return array();
+		}
+
+		$type = self::forum_type_for( $space );
+		// Visibility and join policy move together: the forum is only as open as the space.
+		$want = array(
+			'visibility'  => self::discussion_visibility_for( $type ),
+			'status'      => ! empty( $space['is_archived'] ) ? 'archived' : 'active',
+			'join_policy' => self::discussion_join_policy_for( $type ),
+		);
+		// The space decides the forum's state: open, read-only while archived, closed while
+		// it is being deleted or its Discussions are off. Without this a type change reopened a forum the delete had hidden.
+		if ( \BuddyNext\Spaces\SpaceService::is_deleting( $space_id ) || $this->discussions_off( $space_id ) ) {
+			$want['visibility'] = 'hidden';
+			$want['status']     = 'locked';
+		}
+
+		return array_filter( $want, static fn( string $value, string $field ): bool => (string) ( $jt->$field ?? '' ) !== $value, ARRAY_FILTER_USE_BOTH );
 	}
 
 	/**
@@ -3919,7 +3948,7 @@ class JetonomyBridge {
 		}
 
 		$route = RestRoute::normalize( $request );
-		if ( ! preg_match( '#^/jetonomy(?:-pro)?/v1(?:/|$)#', $route ) ) {
+		if ( ! preg_match( '#^/jetonomy(?:-pro)?/v1(?:/|$)#', $route ) || RestHoldGate::removes_own_device( $request ) ) {
 			return $result;
 		}
 
@@ -4043,6 +4072,41 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * The BuddyNext Space a forum belongs to, when the current viewer may see it.
+	 *
+	 * @param int $forum_id Jetonomy forum id.
+	 * @return array<string,mixed>|null
+	 */
+	private function viewable_space_for_forum( int $forum_id ): ?array {
+		$space_id = $this->space_id_for_forum( $forum_id );
+		$space    = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
+		return null !== $space && \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ? $space : null;
+	}
+
+	/**
+	 * Say in Jetonomy's topic and forum answers which BuddyNext Space they belong to, so an
+	 * app can name the Space and lead back to it, as the breadcrumb does on the site.
+	 *
+	 * Null when the forum has no Space or the viewer may not see it.
+	 *
+	 * Hooked on: jetonomy_rest_prepare_post, jetonomy_rest_prepare_space.
+	 *
+	 * @param array<string,mixed> $data Prepared answer.
+	 * @param object              $row  Topic row (has space_id) or forum row.
+	 * @return array<string,mixed>
+	 */
+	public function add_space_to_rest( $data, $row ): array {
+		$data                    = (array) $data;
+		$space                   = $this->viewable_space_for_forum( (int) ( $row->space_id ?? $row->id ?? 0 ) );
+		$data['buddynext_space'] = null === $space ? null : array(
+			'id'   => (int) $space['id'],
+			'name' => (string) $space['name'],
+			'slug' => (string) $space['slug'],
+		);
+		return $data;
+	}
+
+	/**
 	 * Add a "Back to <Space>" link to Jetonomy's breadcrumb on the pages of a forum
 	 * linked to a BuddyNext Space.
 	 *
@@ -4073,10 +4137,9 @@ class JetonomyBridge {
 			return $html;
 		}
 
-		$forum    = \Jetonomy\Models\Space::find_by_slug( $slug );
-		$space_id = is_object( $forum ) ? $this->space_id_for_forum( (int) ( $forum->id ?? 0 ) ) : 0;
-		$space    = $space_id > 0 ? ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id ) : null;
-		if ( null === $space || ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, get_current_user_id() ) ) {
+		$forum = \Jetonomy\Models\Space::find_by_slug( $slug );
+		$space = is_object( $forum ) ? $this->viewable_space_for_forum( (int) ( $forum->id ?? 0 ) ) : null;
+		if ( null === $space ) {
 			return $html;
 		}
 
@@ -5166,6 +5229,30 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * Add the space's forum facts to the single-space REST item.
+	 *
+	 * Read-only: a view never creates a forum. `forum_id` is 0 when the space has none, and
+	 * null while the owner has the Jetonomy integration switched off, so a client reading only
+	 * the space item never offers a Discussions tab the owner turned off. `can_provision` is the
+	 * same value POST /spaces/{id}/forum answers with (owner's Discussions switch, the space's own
+	 * switch, space moderator). Without Jetonomy, or below its floor, this filter is not hooked and
+	 * both keys are absent: read absent as 0 / false.
+	 *
+	 * @param array<string,mixed> $space     Single-space REST item.
+	 * @param int                 $viewer_id Current viewer (0 = guest).
+	 * @return array<string,mixed>
+	 */
+	public function add_forum_to_space_item( $space, $viewer_id ): array {
+		$space    = (array) $space;
+		$space_id = (int) ( $space['id'] ?? 0 );
+
+		$space['forum_id']      = self::discussion_switched_on() ? $this->forum_id_for_space( $space_id ) : null;
+		$space['can_provision'] = $this->can_provision_forum( $space_id, (int) $viewer_id );
+
+		return $space;
+	}
+
+	/**
 	 * REST: provision (or fetch) a space's forum and return its URL — for the app.
 	 *
 	 * @param \WP_REST_Request $request Request.
@@ -5180,7 +5267,8 @@ class JetonomyBridge {
 		// the moderate-space capability to create — a plain member gets the
 		// zero-state instead of a 403, mirroring the web tab where "Start the
 		// first discussion" is an owner/moderator-only trigger.
-		$forum_id = $existing;
+		// The owner's Jetonomy switch off: the zero-state, never the forum a space still has linked.
+		$forum_id = self::discussion_switched_on() ? $existing : 0;
 		if ( 0 >= $forum_id && $this->can_provision_forum( $space_id, get_current_user_id() ) ) {
 			$forum_id = $this->provision_space_forum( $space_id );
 		}
@@ -5223,7 +5311,7 @@ class JetonomyBridge {
 				'layer'       => 'primary',
 				'label'       => __( 'Discussions', 'buddynext' ),
 				'priority'    => 60,
-				'condition'   => $jetonomy_active,
+				'condition'   => static fn( \BuddyNext\Nav\NavContext $c ): bool => $jetonomy_active() && ! self::forum_closed_to( $c->viewer_id ),
 				'url'         => static fn( \BuddyNext\Nav\NavContext $c ): string => trailingslashit( \BuddyNext\Core\PageRouter::profile_url( $c->subject_id ) ) . 'discussions/',
 				'count'       => fn( \BuddyNext\Nav\NavContext $c ): int => $this->discussion_count( $c->subject_id ),
 				'render'      => function ( \BuddyNext\Nav\NavContext $c ): void {
@@ -5251,6 +5339,7 @@ class JetonomyBridge {
 				// Per-space: only when THIS space's owner has enabled its dedicated
 				// discussion. A space with none (or with it toggled off) shows no tab.
 				'condition'   => fn( \BuddyNext\Nav\NavContext $c ): bool => $jetonomy_active()
+					&& ! self::forum_closed_to( $c->viewer_id )
 					&& $this->space_discussion_enabled( $c->subject_id ),
 				'url'         => function ( \BuddyNext\Nav\NavContext $c ): string {
 					return trailingslashit( \BuddyNext\Core\PageRouter::space_url( $c->subject_id ) ) . 'discussions/';
@@ -5282,7 +5371,7 @@ class JetonomyBridge {
 				// WP_Error, handled where the result is read).
 				'min_version'      => self::MIN_VERSION,
 				'floor_disables'   => true,
-				'tested_version'   => '2.2.0', // Verified 2026-12-20 on BuddyNext 1.3.4: the functional suite's bridge checks pass against this release.
+				'tested_version'   => '2.2.2', // Verified 2026-12-25 on BuddyNext 1.3.5: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
 				// Forum notifications reach the BuddyNext bell through a contract
 				// Jetonomy offers from 2.0.1 (jetonomy_community_notification_types).
 				// On 2.0.0 the forum still notifies in its own list and the bell
@@ -5379,13 +5468,16 @@ class JetonomyBridge {
 		if ( 'discussion' !== $type || array() === $ids || ! class_exists( 'Jetonomy\Models\Post' ) ) {
 			return $viewable;
 		}
+		if ( self::forum_closed_to( (int) $viewer ) ) {
+			return array();
+		}
 
 		global $wpdb;
 		$quiet = $wpdb->suppress_errors();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- a fixed column name or '', and a %d list.
 		$topics = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.id, p.space_id, p.is_private, p.status, s.visibility{$this->anonymous_column( 'p' )}
+				"SELECT p.id, p.space_id, p.author_id, p.is_private, p.status, s.visibility{$this->anonymous_column( 'p' )}
 				   FROM {$wpdb->prefix}jt_posts p LEFT JOIN {$wpdb->prefix}jt_spaces s ON s.id = p.space_id
 				  WHERE p.id IN (" . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')',
 				...$ids
@@ -5400,10 +5492,18 @@ class JetonomyBridge {
 
 		$member_of = (int) $viewer > 0 ? array_flip( SearchService::viewer_space_ids( (int) $viewer ) ) : array();
 		$allowed   = array();
+		$has_rule  = class_exists( '\Jetonomy\Permissions\Permission_Engine' );
 		foreach ( $topics as $topic ) {
 			$anonymous = ! empty( $topic->is_anonymous );
 			$bn_space  = $this->space_id_for_forum( (int) $topic->space_id );
 			if ( $anonymous || 'publish' !== (string) $topic->status || $this->discussions_off( $bn_space ) ) {
+				continue;
+			}
+			// Jetonomy owns who reads a topic: community access, forum visibility, private topics and bans.
+			if ( $has_rule ) {
+				if ( \Jetonomy\Permissions\Permission_Engine::can_read_post( (int) $viewer, $topic ) ) {
+					$allowed[] = (int) $topic->id;
+				}
 				continue;
 			}
 			if ( self::topic_is_public( (int) $topic->is_private, (string) $topic->status, $anonymous, (string) $topic->visibility )
@@ -5500,9 +5600,9 @@ class JetonomyBridge {
 			return;
 		}
 
-		// Same gate as the feed composer: an active member whose role meets the space's
-		// "who can post", or a site admin, on a non-archived space.
-		$can_post = \BuddyNext\Spaces\SpacePostGuard::can_contribute( $space_id, $viewer_id );
+		// Same gate as the feed composer and REST can_post: a suspended member is read-only
+		// in the forum too, so they get no "Start a discussion".
+		$can_post = \BuddyNext\Spaces\SpacePostGuard::can_create_post( $space_id, $viewer_id );
 
 		$forum_ctx = $this->space_forum_context( $space_id );
 
@@ -5640,7 +5740,7 @@ class JetonomyBridge {
 	 */
 	public function discussion_count( int $user_id ): int {
 		$user_id = absint( $user_id );
-		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return 0;
 		}
 
@@ -5734,7 +5834,7 @@ class JetonomyBridge {
 	public function user_discussions( int $user_id, int $limit = 20, string $after = '', string &$next = '' ): array {
 		$next    = '';
 		$user_id = absint( $user_id );
-		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) ) {
+		if ( $user_id <= 0 || ! class_exists( 'Jetonomy\Models\Post' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return array();
 		}
 		$limit  = max( 1, min( 50, $limit ) );
@@ -6005,6 +6105,9 @@ class JetonomyBridge {
 	 * @return object[] Each row: id, title, slug, reply_count, vote_score, created_at, author_id, author_name, author_login (the handle, never the login).
 	 */
 	public function space_discussions( int $space_id, int $limit = 20 ): array {
+		if ( self::forum_closed_to( get_current_user_id() ) ) {
+			return array();
+		}
 		$rows = $this->public_space_discussions( $space_id, $limit );
 
 		// The author still sees their own private topics here, as in the forum.
@@ -6220,7 +6323,7 @@ class JetonomyBridge {
 	 * @return int
 	 */
 	public function space_discussion_count( int $space_id ): int {
-		if ( ! class_exists( 'Jetonomy\Models\Post' ) ) {
+		if ( ! class_exists( 'Jetonomy\Models\Post' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return 0;
 		}
 		$forum_id = $this->forum_id_for_space( $space_id );
@@ -6344,7 +6447,7 @@ class JetonomyBridge {
 	 * @return array Array of discussion objects with id, title, post_slug, author_name, reply_count, vote_score, created_at.
 	 */
 	public function get_related_discussions( array $discussions, string $hashtag_slug ): array {
-		if ( ! class_exists( 'Jetonomy\Models\Tag' ) ) {
+		if ( ! class_exists( 'Jetonomy\Models\Tag' ) || self::forum_closed_to( get_current_user_id() ) ) {
 			return $discussions;
 		}
 

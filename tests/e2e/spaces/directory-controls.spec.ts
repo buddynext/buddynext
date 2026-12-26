@@ -106,18 +106,18 @@ test.describe('spaces / directory controls (J-670..J-672)', () => {
 
             const manage = mine.locator(`${cardFoot} a.bn-btn`, { hasText: 'Manage' });
             await expect(manage, 'owner card did not expose a Manage link').toBeVisible();
-            await expect(manage).toHaveAttribute('href', new RegExp(`/spaces/${space.slug}/settings/?`));
+            await expect(manage).toHaveAttribute('href', new RegExp(`/spaces/${space.slug}/admin/?`));
             // EFFECT: the card offers Manage because the route says this viewer manages it.
             const row = (await getSpace(page, space.id)).data as SpaceRow;
             expect(row.can_manage, 'card shows Manage but GET /spaces/{id} says the viewer cannot manage').toBe(true);
             expect(row.membership_role).toBe('owner');
 
-            // EFFECT: clicking Manage lands on the space settings screen.
+            // EFFECT: clicking Manage lands on the space's Manage page.
             await Promise.all([
-                page.waitForURL(new RegExp(`/spaces/${space.slug}/settings/?`), { timeout: 15_000 }),
+                page.waitForURL(new RegExp(`/spaces/${space.slug}/admin/?`), { timeout: 15_000 }),
                 manage.click(),
             ]);
-            await expect(page.locator('#space_name')).toBeVisible({ timeout: 10_000 });
+            await expect(page.locator('.bn-space-admin__nav')).toBeVisible({ timeout: 10_000 });
         } finally {
             await deleteSpaceApi(page, space.id);
         }

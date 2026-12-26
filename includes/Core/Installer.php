@@ -533,8 +533,14 @@ class Installer {
 	 *      run() records the newest ids in the option buddynext_member_text_legacy and those rows are
 	 *      converted on read by buddynext_member_text(). No row is rewritten; deleting the option
 	 *      restores reading them as stored. No table change.
+	 * 83 - discussion cards of a Jetonomy community that is closed to guests move to 'members'
+	 *      (JetonomyBridge::sync_card_audience). No table change.
+	 * 84 - the one-time media privacy repair runs once more: files of a members-only post were stored
+	 *      as open as an ordinary post's. No table change.
+	 * 85 - bn_spaces.type is text, not an ENUM of the three built-in types: a type added with
+	 *      buddynext_space_types was stored as ''. dbDelta changes the column in place; values stay.
 	 */
-	private const SCHEMA_VERSION = 82;
+	private const SCHEMA_VERSION = 85;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -1621,6 +1627,16 @@ class Installer {
 
 		// v81: members-only partner cards stored with an invalid privacy move to 'members'.
 		self::maybe_migrate_members_cards( $bn_stored_schema );
+
+		// v83: a guest read the feed cards of a Jetonomy community that is closed to guests.
+		if ( $bn_stored_schema < 83 ) {
+			\BuddyNext\Bridges\JetonomyBridge::sync_card_audience();
+		}
+
+		// v84: files of members-only posts were stored open. The repair is queued again on the next request.
+		if ( $bn_stored_schema < 84 ) {
+			delete_option( 'buddynext_media_privacy_repair_queued' );
+		}
 
 		// run() is authoritative on the schema version: it stamps it when the schema
 		// is healthy and deliberately WITHHOLDS it when install_schema() recorded a
@@ -3450,7 +3466,7 @@ class Installer {
 				// composite each sort filesorts every load — fatal at 20-30k
 				// member-created spaces per site. Index the directory sorts on the shape
 				// the query REALLY has (captured off the wire, card 10312614032):
-				// WHERE is_archived = 0 AND type NOT IN ('secret') [AND parent_id IS NULL]
+				// WHERE is_archived = 0 AND type IN (listed types) [AND parent_id IS NULL]
 				// ORDER BY <col>, id.
 				// The "Include sub-spaces" toggle drops the parent_id predicate, so a
 				// parent_id-led index could not serve that view at all - it filesorted
@@ -4168,9 +4184,9 @@ class Installer {
 			),
 			array(
 				'type'         => 'bn.media_favorited',
-				'subject'      => __( '{{actor_name}} favorited your media on {{site_name}}', 'buddynext' ),
-				'preview_text' => __( 'Your media received a new favorite', 'buddynext' ),
-				'body_html'    => __( '<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>', 'buddynext' ),
+				'subject'      => __( '{{actor_name}} saved your media on {{site_name}}', 'buddynext' ),
+				'preview_text' => __( 'A member saved your photo or video', 'buddynext' ),
+				'body_html'    => __( '<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> saved your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>', 'buddynext' ),
 			),
 		);
 
@@ -4313,7 +4329,13 @@ class Installer {
 					'body_html' => '<p>Hi {{user_name}},</p><p>Someone commented on your media on {{site_name}}. <a href="{{action_url}}">View the comment.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
 				),
 			),
+			// 1.3.5: "saved", the one word for this action.
 			'bn.media_favorited'        => array(
+				array(
+					'subject'      => '{{actor_name}} favorited your media on {{site_name}}',
+					'preview_text' => 'Your media received a new favorite',
+					'body_html'    => '<p>Hi {{user_name}},</p><p><strong>{{actor_name}}</strong> favorited your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
+				),
 				array(
 					'subject'   => 'Someone favorited your media on {{site_name}}',
 					'body_html' => '<p>Hi {{user_name}},</p><p>Someone favorited your media on {{site_name}}. <a href="{{action_url}}">View it.</a></p><p><a href="{{unsubscribe_url}}">Unsubscribe</a></p>',
@@ -5270,7 +5292,7 @@ class Installer {
 				description TEXT DEFAULT NULL,
 				category_id BIGINT(20) UNSIGNED DEFAULT NULL,
 				parent_id BIGINT(20) UNSIGNED DEFAULT NULL,
-				type ENUM('open','private','secret') NOT NULL DEFAULT 'open',
+				type VARCHAR(50) NOT NULL DEFAULT 'open',
 				owner_id BIGINT(20) UNSIGNED NOT NULL,
 				member_count INT UNSIGNED NOT NULL DEFAULT 0,
 				last_active_at DATETIME NULL DEFAULT NULL,
@@ -6198,22 +6220,18 @@ MUPLUGIN;
 	}
 
 	/**
-	 * Create the BuddyNext hub backing pages if they do not already exist.
+	 * The hubs whose page is due but not there: allowed on this site and not published.
 	 *
-	 * Iterates the HubRegistry and creates one published WP page per hub that
-	 * has backing_page === true. Hubs with backing_page === false (e.g. onboarding)
-	 * are skipped. Safe to call on every activation — existing published pages are
-	 * left untouched.
-	 *
-	 * @return void
+	 * @return HubDescriptor[]
 	 */
-	public static function create_hub_pages(): void {
-		// create_hub_pages() can run at activation before the normal boot path; make
+	public static function missing_hub_pages(): array {
+		// This can run at activation before the normal boot path; make
 		// sure the hub registry is populated.
 		if ( ! HubRegistry::instance()->has( 'feed' ) ) {
 			CoreHubs::register( HubRegistry::instance() );
 		}
 
+		$missing = array();
 		foreach ( HubRegistry::instance()->all() as $hub ) {
 			if ( ! $hub->backing_page ) {
 				continue;
@@ -6245,6 +6263,23 @@ MUPLUGIN;
 			if ( $existing_id > 0 && 'publish' === get_post_status( $existing_id ) ) {
 				continue;
 			}
+			$missing[] = $hub;
+		}
+		return $missing;
+	}
+
+	/**
+	 * Create the BuddyNext hub backing pages if they do not already exist.
+	 *
+	 * Iterates the HubRegistry and creates one published WP page per hub that
+	 * has backing_page === true. Hubs with backing_page === false (e.g. onboarding)
+	 * are skipped. Safe to call on every activation — existing published pages are
+	 * left untouched.
+	 *
+	 * @return void
+	 */
+	public static function create_hub_pages(): void {
+		foreach ( self::missing_hub_pages() as $hub ) {
 			$slug = (string) get_option( $hub->slug_option, $hub->default_slug );
 			if ( '' === $slug ) {
 				$slug = $hub->default_slug;

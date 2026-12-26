@@ -581,7 +581,7 @@ class OnboardingService {
 		}
 
 		if ( '' !== $bio ) {
-			$bio = sanitize_textarea_field( $bio );
+			$bio = \BuddyNext\Profile\FieldType::sanitize( array( 'type' => 'textarea' ), $bio );
 
 			$persisted = false;
 			if ( function_exists( 'buddynext_service' ) ) {
@@ -595,9 +595,9 @@ class OnboardingService {
 			// Mirror to the usermeta keys the directory + profile header
 			// fall back to, so the bio is visible regardless of whether the
 			// profiles service was loaded on this request.
-			update_user_meta( $user_id, 'bn_bio', $bio );
+			update_user_meta( $user_id, 'bn_bio', wp_slash( $bio ) );
 			if ( ! $persisted ) {
-				update_user_meta( $user_id, 'description', $bio );
+				update_user_meta( $user_id, 'description', wp_slash( $bio ) );
 			}
 		}
 	}

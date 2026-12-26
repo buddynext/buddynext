@@ -3560,6 +3560,19 @@ class ModerationService {
 	}
 
 	/**
+	 * SQL: the suspension an appeal (alias `a`) is about is over, lifted or run out.
+	 *
+	 * Nothing is left to decide then: it leaves the queue and can no longer be
+	 * approved or denied. An old row with no suspension to look up is not over.
+	 *
+	 * @return string Condition for a WHERE clause; no user input in it.
+	 */
+	private static function appeal_over_sql(): string {
+		global $wpdb;
+		return "EXISTS ( SELECT 1 FROM {$wpdb->prefix}bn_user_suspensions s WHERE s.id = a.suspension_id AND ( s.lifted_at IS NOT NULL OR s.expires_at <= UTC_TIMESTAMP() ) )";
+	}
+
+	/**
 	 * List pending appeals awaiting an admin decision. Powers the admin
 	 * moderation queue's Appeals panel. Oldest first (FIFO review order).
 	 *
@@ -3571,28 +3584,34 @@ class ModerationService {
 		global $wpdb;
 		$limit  = max( 1, min( 500, $limit ) );
 		$offset = max( 0, $offset );
+		$over   = self::appeal_over_sql();
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $over: appeal_over_sql(), fixed text.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, suspension_id, user_id, message, status, created_at
-				 FROM {$wpdb->prefix}bn_appeals
-				 WHERE status = 'pending'
-				 ORDER BY id ASC
+				"SELECT a.id, a.suspension_id, a.user_id, a.message, a.status, a.created_at
+				 FROM {$wpdb->prefix}bn_appeals a
+				 WHERE a.status = 'pending' AND NOT {$over}
+				 ORDER BY a.id ASC
 				 LIMIT %d OFFSET %d",
 				$limit,
 				$offset
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$suspensions = $this->get_suspensions_by_ids( array_column( (array) $rows, 'suspension_id' ) );
 
 		return array_map(
-			static function ( array $row ): array {
+			static function ( array $row ) use ( $suspensions ): array {
+				$suspension = $suspensions[ (int) $row['suspension_id'] ] ?? null;
 				return array(
 					'id'            => (int) $row['id'],
 					'suspension_id' => (int) $row['suspension_id'],
 					'user_id'       => (int) $row['user_id'],
+					// What the appeal is about, e.g. "Suspended until January 1, 2027. Spam".
+					'suspension'    => $suspension ? self::suspension_summary( $suspension ) : '',
 					'message'       => (string) ( $row['message'] ?? '' ),
 					'status'        => (string) $row['status'],
 					'created_at'    => $row['created_at'],
@@ -3652,22 +3671,37 @@ class ModerationService {
 	}
 
 	/**
+	 * One line on the suspension an appeal is about: until when, and why.
+	 *
+	 * @param array<string,mixed> $suspension Row from get_suspensions_by_ids().
+	 * @return string Plain text.
+	 */
+	private static function suspension_summary( array $suspension ): string {
+		$until = empty( $suspension['expires_at'] )
+			? __( 'Suspended (no end date).', 'buddynext' )
+			/* translators: %s: suspension expiry date. */
+			: sprintf( __( 'Suspended until %s.', 'buddynext' ), buddynext_date_local( (string) $suspension['expires_at'] ) );
+
+		return trim( $until . ' ' . trim( (string) ( $suspension['reason'] ?? '' ) ) );
+	}
+
+	/**
 	 * Count pending appeals awaiting an admin decision.
 	 *
 	 * @return int
 	 */
 	public function count_pending_appeals(): int {
 		global $wpdb;
+		$over = self::appeal_over_sql();
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_appeals WHERE status = %s", 'pending' )
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $over: appeal_over_sql(), fixed text.
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_appeals a WHERE a.status = 'pending' AND NOT {$over}" );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	/**
-	 * List a user's own appeals (any status), newest first.
+	 * List a user's own appeals (any status), newest first. One left undecided when
+	 * its suspension ended is not listed: it would read "pending" for ever.
 	 *
 	 * @param int $user_id User id.
 	 * @param int $limit   Max rows (capped at 50).
@@ -3681,21 +3715,22 @@ class ModerationService {
 		}
 
 		$limit = max( 1, min( 50, $limit ) );
+		$over  = self::appeal_over_sql();
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $over: appeal_over_sql(), fixed text.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, suspension_id, user_id, message, status, reviewer_note, created_at
-				 FROM {$wpdb->prefix}bn_appeals
-				 WHERE user_id = %d
-				 ORDER BY created_at DESC
+				"SELECT a.id, a.suspension_id, a.user_id, a.message, a.status, a.reviewer_note, a.created_at
+				 FROM {$wpdb->prefix}bn_appeals a
+				 WHERE a.user_id = %d AND NOT ( a.status = 'pending' AND {$over} )
+				 ORDER BY a.created_at DESC
 				 LIMIT %d",
 				$user_id,
 				$limit
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		return is_array( $rows ) ? $rows : array();
 	}
@@ -3784,7 +3819,8 @@ class ModerationService {
 		$suspension = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT id FROM {$wpdb->prefix}bn_user_suspensions
-				 WHERE id = %d AND user_id = %d",
+				 WHERE id = %d AND user_id = %d AND lifted_at IS NULL
+				   AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())",
 				$suspension_id,
 				$user_id
 			)
@@ -3897,15 +3933,16 @@ class ModerationService {
 
 		// Fetch user_id, status and the appealed suspension for the hook, the
 		// re-resolve guard, and the lift.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$over = self::appeal_over_sql();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $over: appeal_over_sql(), fixed text.
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT user_id, status, suspension_id FROM {$wpdb->prefix}bn_appeals WHERE id = %d",
+				"SELECT a.user_id, a.status, a.suspension_id, {$over} AS is_over FROM {$wpdb->prefix}bn_appeals a WHERE a.id = %d",
 				$appeal_id
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$user_id       = (int) ( $row['user_id'] ?? 0 );
 		$suspension_id = (int) ( $row['suspension_id'] ?? 0 );
 
@@ -3925,6 +3962,12 @@ class ModerationService {
 				__( 'That appeal has already been resolved.', 'buddynext' ),
 				array( 'status' => 409 )
 			);
+		}
+
+		// Decided from a page opened before the suspension ended: the member is
+		// already back, and an "approved" or "denied" message now would confuse them.
+		if ( ! empty( $row['is_over'] ) ) {
+			return new WP_Error( 'bn_not_suspended', __( 'That member is not currently suspended.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -3953,9 +3996,7 @@ class ModerationService {
 		// An approved appeal must lift the EXACT suspension that was appealed —
 		// set lifted_at on appeal.suspension_id, not "the most recent active one",
 		// or approving an appeal for suspension A while a later suspension B exists
-		// would lift B and leave A. A "not suspended" outcome is fine: the
-		// suspension may have expired between filing and review, but the decision
-		// still stands. Legacy appeals with no linked suspension fall back to
+		// would lift B and leave A. Legacy appeals with no linked suspension fall back to
 		// lifting the member's current active suspension.
 		if ( 'approved' === $decision ) {
 			if ( $suspension_id > 0 ) {

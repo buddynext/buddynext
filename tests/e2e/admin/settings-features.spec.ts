@@ -3,6 +3,7 @@ import { softSkip } from "../_fixtures/precondition";
 import { sel } from '../_fixtures/selectors';
 import { wp } from '../_fixtures/wp';
 import { dbSeedingAvailable } from '../_fixtures/db.fixture';
+import { settingsSaved } from '../_fixtures/settings-saved';
 
 /**
  * J-58 admin features toggle.
@@ -79,8 +80,7 @@ test.describe('admin / settings  -  features', () => {
 
         const save = async (on: boolean) => {
             await toggle.setChecked(on, { force: true });
-            await page.locator('form.bn-settings-form button[type="submit"][data-variant="primary"]').first().click();
-            await page.waitForURL(/settings-updated=true/, { timeout: 15_000 });
+            await Promise.all([settingsSaved(page), page.locator('form.bn-settings-form button[type="submit"][data-variant="primary"]').first().click()]);
         };
         try {
             await save(!originalOn);

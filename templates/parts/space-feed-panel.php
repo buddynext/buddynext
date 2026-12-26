@@ -157,7 +157,8 @@ printf(
 
 <?php
 // A member a moderator removed from this space is told so, rather than left with a feed and no way in.
-if ( $bn_viewer_id > 0 && ! $bn_is_archived && buddynext_service( 'space_members' )->is_banned_from_space( $bn_space_id, $bn_viewer_id ) ) :
+// Same reader as the REST membership_status, so the page and the app agree on who is banned.
+if ( $bn_viewer_id > 0 && ! $bn_is_archived && 'banned' === buddynext_service( 'space_members' )->get_status( $bn_space_id, $bn_viewer_id ) ) :
 	?>
 	<div class="bn-notice bn-notice--error" role="status">
 		<span><?php esc_html_e( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' ); ?></span>
@@ -274,22 +275,14 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && buddynext_service( 'space_members
 		)
 	);
 	?>
-<?php elseif ( $bn_is_member && ! $bn_can_post && ! $bn_is_archived ) : // The archive notice above already explains posting is off. ?>
+<?php elseif ( $bn_is_member && ! $bn_can_post && ! $bn_is_archived && ! buddynext_service( 'moderation' )->is_suspended( $bn_viewer_id ) ) : // The archive notice and the suspended banner already explain posting is off. ?>
 	<div class="bn-card bn-sh-guest-cta">
 		<div class="bn-sh-guest-cta__icon" aria-hidden="true"><?php buddynext_icon( 'lock' ); ?></div>
 		<div class="bn-sh-guest-cta__copy">
 			<p class="bn-sh-guest-cta__title"><?php esc_html_e( 'Posting is restricted', 'buddynext' ); ?></p>
 			<?php
-			// Name who may post from the space's own Who can post setting; any other
-			// reason (an add-on's buddynext_space_can_post rule) gets no false names.
-			$bn_who_can_post = (string) buddynext_get_space_field( $bn_space_id, 'who_can_post' );
-			if ( 'owner' === $bn_who_can_post ) {
-				$bn_post_rule = __( 'Only the space owner can post here. You can still react and reply.', 'buddynext' );
-			} elseif ( 'mods' === $bn_who_can_post ) {
-				$bn_post_rule = __( 'Only the space owner and moderators can post here. You can still react and reply.', 'buddynext' );
-			} else {
-				$bn_post_rule = __( 'You cannot post here right now. You can still react and reply.', 'buddynext' );
-			}
+			// Same wording the REST `can_post_reason` carries.
+			$bn_post_rule = \BuddyNext\Spaces\SpacePostGuard::refusal_reason( $bn_space_id, $bn_viewer_id ) ?? __( 'You cannot post here right now. You can still react and reply.', 'buddynext' );
 			?>
 			<p class="bn-sh-guest-cta__lede"><?php echo esc_html( $bn_post_rule ); ?></p>
 		</div>

@@ -27,6 +27,9 @@ $bn_mt_is_owner = isset( $bn_mt_is_owner ) ? (bool) $bn_mt_is_owner : false;
 $bn_mt_space_id  = isset( $bn_mt_space_id ) ? (int) $bn_mt_space_id : 0;
 $bn_mt_media_ids = isset( $bn_mt_media_ids ) ? (array) $bn_mt_media_ids : array();
 $bn_mt_pager     = isset( $bn_mt_pager ) && is_array( $bn_mt_pager ) ? $bn_mt_pager : array();
+// In a space, who may add to an album and who may edit it differ per album, and neither is "may create one here":
+// the open album says which buttons show (GET /albums/{id}: can_add, is_owner, can_delete).
+$bn_mt_album_tools = $bn_mt_is_owner || ( $bn_mt_space_id > 0 && is_user_logged_in() );
 // Upload controls only for someone the site lets upload (MediaVerse "Who can
 // upload media"); a member who may not upload still manages what they have.
 $bn_mt_can_upload = \BuddyNext\Media\MediaClient::can_upload( get_current_user_id() );
@@ -57,6 +60,8 @@ $bn_mt_ctx = array(
 	'activeAlbumCount'     => '',
 	'activeAlbumDesc'      => '',
 	'activeAlbumPrivacy'   => 'public',
+	'activeAlbumIsOwner'   => false,
+	'activeAlbumCanAdd'    => false,
 	'activeAlbumCanDelete' => false,
 	'createOpen'           => false,
 	'editingAlbumId'       => 0,
@@ -226,12 +231,12 @@ $bn_mt_ctx = array(
 				</button>
 				<span class="bn-album-detail__title" data-wp-text="context.activeAlbumTitle"></span>
 				<span class="bn-album-detail__count" data-wp-text="context.activeAlbumCount"></span>
-				<?php if ( $bn_mt_is_owner ) : ?>
+				<?php if ( $bn_mt_album_tools ) : ?>
 				<div class="bn-album-detail__actions">
-					<button type="button" class="bn-btn" data-variant="secondary" data-wp-on--click="actions.openAddMedia">
+					<button type="button" class="bn-btn" data-variant="secondary" data-wp-on--click="actions.openAddMedia" data-wp-bind--hidden="!context.activeAlbumCanAdd">
 						<?php esc_html_e( 'Add media', 'buddynext' ); ?>
 					</button>
-					<button type="button" class="bn-btn" data-variant="ghost" data-wp-on--click="actions.openEditAlbum">
+					<button type="button" class="bn-btn" data-variant="ghost" data-wp-on--click="actions.openEditAlbum" data-wp-bind--hidden="!context.activeAlbumIsOwner">
 						<?php esc_html_e( 'Edit', 'buddynext' ); ?>
 					</button>
 					<button type="button" class="bn-btn" data-variant="ghost" data-wp-on--click="actions.deleteAlbum" data-wp-bind--hidden="!context.activeAlbumCanDelete">
@@ -247,7 +252,7 @@ $bn_mt_ctx = array(
 		</div>
 	</div>
 
-	<?php if ( $bn_mt_is_owner ) : ?>
+	<?php if ( $bn_mt_album_tools ) : ?>
 		<?php // ── CREATE ALBUM MODAL ─────────────────────────────────────────────── ?>
 	<div class="bn-modal-backdrop bn-album-modal is-hidden" data-wp-class--is-hidden="!context.createOpen">
 		<div class="bn-modal__panel" data-size="sm" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New album', 'buddynext' ); ?>">
@@ -347,6 +352,7 @@ $bn_mt_ctx = array(
 				</div>
 				<p class="bn-album-picker__hint"><?php esc_html_e( 'Tap media to select, or upload something new.', 'buddynext' ); ?></p>
 				<?php endif; ?>
+				<p class="bn-album-picker__hint"><?php esc_html_e( 'A photo can be in one album. Adding it here moves it, and this album decides who can see it.', 'buddynext' ); ?></p>
 				<div class="bn-album-picker__grid" data-bn-picker-grid></div>
 			</div>
 			<div class="bn-modal__foot">

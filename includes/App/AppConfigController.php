@@ -41,8 +41,8 @@ use WP_REST_Response;
  * broken". Free flag off is a 403; Pro flag off is a 404 — so never infer a
  * capability from a probe. This endpoint is the reason the app never has to.
  *
- * Pro extends by filter (Pro CLAUDE.md rule 3): it flips app_enabled on a valid
- * licence, adds its legal block, and may override branding. That mirrors Jetonomy
+ * Pro extends by filter (Pro CLAUDE.md rule 3): it answers buddynext_app_enabled
+ * from its licence (see app_enabled()), adds its legal block, and may override branding. That mirrors Jetonomy
  * 1.6.0, which is the shipped reference for this handshake.
  *
  * @since 1.0.9
@@ -69,6 +69,14 @@ class AppConfigController {
 	public const MAX_STRINGS = 2000;
 
 	/**
+	 * The lowest app version a site serves by default: the first store release of
+	 * the shared app train. A site raises it with buddynext_min_app_version.
+	 *
+	 * @var string
+	 */
+	public const MIN_APP_VERSION = '1.0.0';
+
+	/**
 	 * POST /app/strings requests one address may make per minute. The app asks once
 	 * per launch; each request reads a whole .mo catalogue.
 	 *
@@ -76,6 +84,58 @@ class AppConfigController {
 	 */
 	// One call per app launch or language change; generous so a school or office sharing one address is not refused (the app keeps its English strings if it is).
 	private const STRINGS_PER_MINUTE = 120;
+
+	/**
+	 * May the mobile app connect to this site? The ONE answer (Rule book 14a).
+	 *
+	 * `/app/config` reports it as `app_enabled`, and every door that mints an app credential
+	 * (POST /auth/login with issue_app_password, POST /auth/app-password, POST /auth/app-connect)
+	 * refuses with app_disabled_error() when it is false. Fails closed: Free alone answers false;
+	 * Pro answers true while its licence is valid, with no grace period. Web sign-in never reads it.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return bool
+	 */
+	public static function app_enabled(): bool {
+		/**
+		 * May the mobile app connect to this site?
+		 *
+		 * Fails closed: the app is admitted only on `=== true`. Pro answers from its cached licence state.
+		 *
+		 * @since 1.3.5
+		 *
+		 * @param bool $enabled Whether the app may connect. Default false.
+		 */
+		return true === apply_filters( 'buddynext_app_enabled', false );
+	}
+
+	/**
+	 * Why the app is refused, as `{code, message}` the app shows as-is.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return array{code:string,message:string}
+	 */
+	public static function disabled_reason(): array {
+		return array(
+			'code'    => 'app_disabled_no_license',
+			'message' => __( 'This community has not turned on the app.', 'buddynext' ),
+		);
+	}
+
+	/**
+	 * The refusal every credential door returns while the app is off: 403 with the config's own `disabled.code`.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return WP_Error
+	 */
+	public static function app_disabled_error(): WP_Error {
+		$reason = self::disabled_reason();
+
+		return new WP_Error( $reason['code'], $reason['message'], array( 'status' => 403 ) );
+	}
 
 	/**
 	 * Register the public route.
@@ -283,11 +343,10 @@ class AppConfigController {
 		$data = array(
 			'contract_version' => self::CONTRACT_VERSION,
 
-			// Fail closed. The app unlocks on === true and nothing else, so a site
-			// running a version of this plugin that predates the field, or a Pro
-			// that never answered, reads as "no" rather than as "yes by accident".
-			// Pro flips this via buddynext_app_config whenever Pro is active (the licence gates updates only).
+			// Placeholders: set from app_enabled() after the filter below, so the config and
+			// every credential door give the same answer (Rule book 14a).
 			'app_enabled'      => false,
+			'disabled'         => self::disabled_reason(),
 
 			'pro_active'       => defined( 'BUDDYNEXTPRO_VERSION' ),
 
@@ -306,6 +365,18 @@ class AppConfigController {
 			'locale'           => $this->locale(),
 
 			'legal'            => $this->legal(),
+
+			// Website pages the app may open, by name (the shared /app/config shape).
+			'links'            => $this->links(),
+
+			// What the member can do with their account from the app. Deletion is a
+			// WordPress erasure request the owner completes (owner, 2026-12-20).
+			'account'          => array(
+				'deletion_allowed'      => \BuddyNext\Profile\ProfileController::deletion_allowed(),
+				'deletion_mode'         => 'request',
+				'deletion_request_path' => '/buddynext/v1/me/account/erasure-request',
+				'data_export_allowed'   => \BuddyNext\Profile\ProfileController::export_allowed(),
+			),
 
 			// How the app signs a member in on THIS site. Additive block —
 			// contract_version stays 1 by its own documented rule. An older
@@ -337,8 +408,9 @@ class AppConfigController {
 		/**
 		 * Filter the mobile app's bootstrap config.
 		 *
-		 * Pro uses this to flip app_enabled while Pro is active, fill the legal
-		 * block, and add its own feature flags. Site owners can override branding.
+		 * Pro uses this to fill the legal block and add its own feature flags. Site
+		 * owners can override branding. `app_enabled` and `disabled` are not set here:
+		 * they follow buddynext_app_enabled, the filter every credential door reads.
 		 *
 		 * @since 1.0.9
 		 *
@@ -347,7 +419,11 @@ class AppConfigController {
 		 */
 		$data = apply_filters( 'buddynext_app_config', $data, $request );
 
-		return new WP_REST_Response( $data, 200 );
+		$data['app_enabled'] = self::app_enabled();
+		$data['disabled']    = $data['app_enabled'] ? null : self::disabled_reason();
+
+		// ETag over the body minus the clock (server_utc), shared with the other app read routes.
+		return \BuddyNext\REST\ConditionalGet::respond( $request, new WP_REST_Response( $data, 200 ) );
 	}
 
 	/**
@@ -366,12 +442,18 @@ class AppConfigController {
 			);
 		}
 
+		$viewer     = get_current_user_id();
+		$can_create = buddynext_can( $viewer, 'buddynext-spaces/create' );
+
 		return array(
-			'can_create'       => buddynext_can( get_current_user_id(), 'buddynext-spaces/create' ),
-			'types'            => $types,
-			'default_type'     => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
-			'default_category' => buddynext_service( 'spaces' )->default_category_for( get_current_user_id() ),
-			'sub_spaces'       => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
+			'can_create'            => $can_create,
+			// Why not, in the words the create route itself refuses with (Pro rewords a
+			// plan refusal). Plain text only: no upgrade link in a store app (App Store 3.1.1).
+			'create_blocked_reason' => $can_create ? null : \BuddyNext\Core\PermissionService::denied_error( $viewer, 'buddynext-spaces/create' )->get_error_message(),
+			'types'                 => $types,
+			'default_type'          => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->default_type(),
+			'default_category'      => buddynext_service( 'spaces' )->default_category_for( $viewer ),
+			'sub_spaces'            => \BuddyNext\Spaces\SpaceService::sub_spaces_enabled(),
 		);
 	}
 
@@ -399,6 +481,11 @@ class AppConfigController {
 			'link_preview'        => (bool) get_option( 'buddynext_enable_link_preview', true ),
 			'emoji_picker'        => (bool) get_option( 'buddynext_enable_emoji_picker', true ),
 			'media_max_mb'        => \BuddyNext\Bridges\WPMediaVerseBridge::media_max_mb( get_current_user_id() ),
+			'media_max_count'     => \BuddyNext\Feed\PostService::max_media_per_post(),
+			// Controls the web composer shows only to who may use them. In a space the viewer's role
+			// there decides members-only as well (owner or moderator).
+			'can_schedule'        => buddynext_feature_enabled( 'scheduled-posts' ) && buddynext_can( get_current_user_id(), 'buddynext-feed/schedule-post' ),
+			'can_members_only'    => buddynext_service( 'post_service' )->can_gate_post( get_current_user_id(), 0 ),
 			'report_reasons'      => $reasons,
 			// Where this member writes an article (null: nowhere). One answer with the web.
 			'article_provider'    => $this->article_provider(),
@@ -525,6 +612,9 @@ class AppConfigController {
 				// folded in, or turning off a module's activity cards would also
 				// vanish its tab.
 				'enabled'        => buddynext_integration_enabled( $key, 'nav' ),
+				// False while the partner is installed but not open to members yet
+				// (Gamification before launch answers members with 403 wb_gam_not_live).
+				'live'           => (bool) ( $entry['live'] ?? true ),
 				// isset() is doing the null check too: the registry normalizes an
 				// undeclared version to null, and isset() is false for null.
 				'version'        => isset( $entry['version'] ) ? (string) $entry['version'] : null,
@@ -553,11 +643,17 @@ class AppConfigController {
 	 * trip, and so a member is told the ceiling instead of discovering it as an
 	 * opaque error.
 	 *
-	 * @return array<string,int>
+	 * @return array<string,int|bool>
 	 */
 	private function limits(): array {
+		list( $username_min, $username_max ) = \BuddyNext\Profile\Handle::bounds();
+
 		return array(
-			'connect_note_max_length' => (int) apply_filters( 'buddynext_connect_note_max_length', 500 ),
+			'connect_note_max_length' => \BuddyNext\SocialGraph\ConnectionService::note_max(),
+			// The owner's "Ask for a note when connecting" switch. The note itself stays optional.
+			'connect_note_ask'        => '1' === (string) get_option( 'buddynext_connection_require_note', '0' ),
+			'username_min_length'     => $username_min,
+			'username_max_length'     => $username_max,
 			'max_connections'         => (int) apply_filters( 'buddynext_max_connections', \BuddyNext\SocialGraph\ConnectionService::MAX_CONNECTIONS, get_current_user_id() ),
 			// Default MUST match FollowService's enforced write cap (same filter,
 			// default 5000) — advertising 7500 here let the app promise a ceiling the
@@ -578,9 +674,10 @@ class AppConfigController {
 	 * Legal links. Required for App Store review.
 	 *
 	 * Sourced from what the site already has: WordPress's own privacy page, and
-	 * the terms page the registration form already links. The rest have no
-	 * producer yet and are emitted empty rather than invented — an empty string is
-	 * an honest "this site has not set one", which the app answers with Apple's
+	 * the terms page the registration form already links (also the EULA), and the
+	 * email reply-to address as the abuse contact. No new setting: a guidelines
+	 * page comes through the buddynext_app_legal filter. An empty string is an
+	 * honest "this site has not set one", which the app answers with Apple's
 	 * standard EULA. A placeholder URL would be worse than nothing: it would pass
 	 * review and then 404 for a member.
 	 *
@@ -588,13 +685,53 @@ class AppConfigController {
 	 */
 	private function legal(): array {
 		// Only pages a logged-out visitor can open; a draft would 404 in the app.
-		return array(
+		$terms = \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'buddynext_terms_page_id', 0 ) );
+
+		$legal = array(
 			'privacy_url'    => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'wp_page_for_privacy_policy', 0 ) ),
-			'terms_url'      => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'buddynext_terms_page_id', 0 ) ),
-			'eula_url'       => '',
+			'terms_url'      => $terms,
+			// The terms members accept at signup are the app's end-user licence.
+			'eula_url'       => $terms,
 			'guidelines_url' => '',
-			'abuse_contact'  => '',
+			// The reply-to address the owner already publishes in every email; '' when unset.
+			'abuse_contact'  => sanitize_email( (string) get_option( 'buddynext_email_reply_to', '' ) ),
 		);
+
+		/**
+		 * Filter the legal block of the mobile app config.
+		 *
+		 * Supply a community guidelines page or a different abuse contact without a
+		 * new setting. Return '' for a key to withhold it.
+		 *
+		 * @since 1.3.5
+		 *
+		 * @param array<string,string> $legal privacy_url, terms_url, eula_url, guidelines_url, abuse_contact.
+		 */
+		$legal = (array) apply_filters( 'buddynext_app_legal', $legal );
+
+		return array_map( 'strval', $legal );
+	}
+
+	/**
+	 * Website pages the app may send a member to, by name (the shared shape every
+	 * Wbcom product's /app/config sends). Sign-in pages come from PageRouter, not
+	 * core's wp_login_url(): PageRouter answers core's filters on the front end
+	 * only, so in REST core would return wp-login.php or another plugin's page.
+	 * Empty values are dropped, so a key is present only when the site has that page.
+	 *
+	 * @return array<string,string>
+	 */
+	private function links(): array {
+		$links = array(
+			'home'           => home_url( '/' ),
+			'login'          => \BuddyNext\Core\PageRouter::login_url( '' ),
+			'lost_password'  => \BuddyNext\Core\PageRouter::reset_url(),
+			'register'       => 'closed' !== \BuddyNext\Auth\RegistrationPolicy::signup_mode() ? \BuddyNext\Core\PageRouter::signup_url( '' ) : '',
+			'privacy_policy' => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'wp_page_for_privacy_policy', 0 ) ),
+			'terms'          => \BuddyNext\Auth\RegistrationPolicy::legal_page_url( (int) get_option( 'buddynext_terms_page_id', 0 ) ),
+		);
+
+		return array_filter( array_map( 'strval', $links ), static fn( string $url ): bool => '' !== $url );
 	}
 
 	/**
@@ -676,13 +813,22 @@ class AppConfigController {
 	/**
 	 * The lowest app version this site will serve.
 	 *
-	 * Empty by default: most sites never set a floor, and the app treats an empty
-	 * or unparseable value as "no floor". See the fail-open note in get_config().
+	 * MIN_APP_VERSION by default (the first store release, so it walls off no one),
+	 * raised by the buddynext_min_app_version filter. No owner setting: the floor is
+	 * also a store matter. The app treats an empty or unparseable value as "no
+	 * floor". See the fail-open note in get_config().
 	 *
 	 * @return string
 	 */
 	private function min_app_version(): string {
-		return (string) apply_filters( 'buddynext_min_app_version', '' );
+		/**
+		 * Filter the lowest app version this site serves. The app asks for an update below it.
+		 *
+		 * @since 1.0.9
+		 *
+		 * @param string $version Semver floor, MIN_APP_VERSION by default.
+		 */
+		return (string) apply_filters( 'buddynext_min_app_version', self::MIN_APP_VERSION );
 	}
 
 	/**

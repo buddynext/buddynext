@@ -199,7 +199,7 @@ class ActivityAdmin implements ListenerInterface {
 				<select id="bn-activity-type" name="type" class="bn-select">
 					<option value=""><?php esc_html_e( 'All types', 'buddynext' ); ?></option>
 					<?php foreach ( self::FILTER_TYPES as $t ) : ?>
-						<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type, $t ); ?>><?php echo esc_html( $this->type_label( $t ) ); ?></option>
+						<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type, $t ); ?>><?php echo esc_html( self::type_label( $t ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
 
@@ -319,7 +319,7 @@ class ActivityAdmin implements ListenerInterface {
 									</div>
 								</td>
 								<td class="bn-activity-content" data-colname="<?php esc_attr_e( 'Content', 'buddynext' ); ?>">
-									<span class="bn-badge" data-tone="<?php echo esc_attr( $this->type_tone( (string) $row['type'], (int) $row['is_announcement'] ) ); ?>"><?php echo esc_html( $this->type_label( (string) $row['type'] ) ); ?></span>
+									<span class="bn-badge" data-tone="<?php echo esc_attr( $this->type_tone( (string) $row['type'], (int) $row['is_announcement'] ) ); ?>"><?php echo esc_html( self::type_label( (string) $row['type'] ) ); ?></span>
 									<span class="bn-activity-preview"><?php echo buddynext_text_to_html( $this->preview( buddynext_member_text( 'post', (int) $row['id'], (string) $row['content'] ) ) ); ?></span>
 								</td>
 								<td data-colname="<?php esc_attr_e( 'Space', 'buddynext' ); ?>">
@@ -748,7 +748,7 @@ class ActivityAdmin implements ListenerInterface {
 	 * @param string $type Type slug.
 	 * @return string
 	 */
-	private function type_label( string $type ): string {
+	public static function type_label( string $type ): string {
 		$labels = array(
 			'text'         => __( 'Post', 'buddynext' ),
 			'photo'        => __( 'Photo', 'buddynext' ),

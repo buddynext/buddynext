@@ -46,9 +46,29 @@ use WP_User;
  * owner watched an approval queue that no longer had any bearing on access. An
  * approval hold that only holds the front door is not an approval hold.
  *
+ * One exception (owner, 2026-12-23): someone who waits for approval may still buy and
+ * take a course. A partner plugin names its own page for them on the filter
+ * `buddynext_pending_member_page`; they are then signed in on that plugin's pages and
+ * REST routes only. Everywhere else the same session counts as signed out, for every
+ * plugin, so the community stays closed until the approval.
+ *
  * @see LoginGuard for the same two-door problem, one layer out.
  */
 final class ApprovalGuard implements ListenerInterface {
+
+	/**
+	 * Where the current sign-in is heading; null refuses a held account whatever the page.
+	 *
+	 * @var string|null
+	 */
+	private static ?string $destination = '';
+
+	/**
+	 * The held account behind this request, treated as signed out until a partner claims the request.
+	 *
+	 * @var int
+	 */
+	private static int $signed_out_as = 0;
 
 	/**
 	 * Bind the hold to every chain that can mint a session.
@@ -58,6 +78,133 @@ final class ApprovalGuard implements ListenerInterface {
 	public function register(): void {
 		add_filter( 'wp_authenticate_user', array( $this, 'refuse_pending_approval' ), 10, 1 );
 		add_action( 'wp_authenticate_application_password_errors', array( $this, 'refuse_pending_approval_app_password' ), 10, 2 );
+		// Last, after cookies, application passwords and partner tokens have named the account.
+		add_filter( 'determine_current_user', array( $this, 'sign_out_outside_partner_pages' ), PHP_INT_MAX );
+		// WooCommerce asks who is signed in while plugins still load, before this filter exists.
+		$current = $GLOBALS['current_user'] ?? null;
+		if ( $current instanceof WP_User && $current->ID > 0 && false === $this->sign_out_outside_partner_pages( $current->ID ) ) {
+			wp_set_current_user( 0 );
+		}
+		// First, before core serves a REST request on the same action.
+		add_action( 'parse_request', array( $this, 'sign_in_on_partner_request' ), 0 );
+		add_filter( 'login_redirect', array( $this, 'login_redirect' ), 999, 3 );
+	}
+
+	/**
+	 * Name where this sign-in is heading, before the password is checked.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string|null $url Requested page, or null when only the community can use the session (its app).
+	 * @return void
+	 */
+	public static function heading_to( ?string $url ): void {
+		self::$destination = $url;
+	}
+
+	/**
+	 * The page of a partner plugin a held account may sign in to, or '' (refuse the sign-in).
+	 *
+	 * Never on a network: one session is shared by every site there, so it cannot be
+	 * limited to one plugin's pages.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id Account waiting for approval.
+	 * @return string
+	 */
+	public static function partner_page( int $user_id ): string {
+		// XML-RPC sets the current user itself, past sign_out_outside_partner_pages(), and has no partner page.
+		if ( null === self::$destination || is_multisite() || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) {
+			return '';
+		}
+		if ( buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return '';
+		}
+		$requested = self::$destination;
+		if ( '' === $requested && isset( $_REQUEST['redirect_to'] ) && is_string( $_REQUEST['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- where a sign-in goes, as core reads it.
+			$requested = esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		// On the way to connect an app: that screen never works for a held account, so say why here.
+		if ( str_ends_with( (string) wp_parse_url( $requested, PHP_URL_PATH ), '/wp-admin/authorize-application.php' ) ) {
+			return '';
+		}
+
+		/**
+		 * Filter the page a member who waits for approval may sign in to.
+		 *
+		 * Answer with a page of your own plugin only (the requested one, or its home for
+		 * someone who already bought there) and also answer `buddynext_pending_member_request`.
+		 *
+		 * @since 1.3.5
+		 *
+		 * @param string $page      URL, or '' to refuse the sign-in (default).
+		 * @param int    $user_id   Account waiting for approval.
+		 * @param string $requested Page the sign-in asked for; '' when none.
+		 */
+		return wp_validate_redirect( (string) apply_filters( 'buddynext_pending_member_page', '', $user_id, $requested ), '' );
+	}
+
+	/**
+	 * Treat a held account's session as signed out.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int|false $user_id Account the request authenticated as.
+	 * @return int|false
+	 */
+	public function sign_out_outside_partner_pages( $user_id ) {
+		// wp-login.php shows no content, and signing out there needs the session.
+		if ( ! $user_id || is_multisite() || 'wp-login.php' === ( $GLOBALS['pagenow'] ?? '' ) || ! $this->is_pending( (int) $user_id ) ) {
+			return $user_id;
+		}
+		self::$signed_out_as = (int) $user_id;
+		return false;
+	}
+
+	/**
+	 * Sign the held account back in when this request belongs to a partner plugin.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @return void
+	 */
+	public function sign_in_on_partner_request(): void {
+		$user_id = self::$signed_out_as;
+		if ( $user_id <= 0 || is_user_logged_in() || buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
+			return;
+		}
+
+		/**
+		 * Filter whether this request is a partner plugin's own page or REST route.
+		 *
+		 * Answer true only for what your plugin itself renders: the member who waits for
+		 * approval is signed in for the whole request.
+		 *
+		 * @since 1.3.5
+		 *
+		 * @param bool $own     Default false.
+		 * @param int  $user_id Account waiting for approval.
+		 */
+		if ( apply_filters( 'buddynext_pending_member_request', false, $user_id ) ) {
+			wp_set_current_user( $user_id );
+		}
+	}
+
+	/**
+	 * Land a held account on the partner's page after wp-login.php.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param string $redirect_to Destination.
+	 * @param string $requested   Requested destination (unused).
+	 * @param mixed  $user        Signed-in user, or an error.
+	 * @return string
+	 */
+	public function login_redirect( $redirect_to, $requested = '', $user = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- the filter's signature.
+		$page = $user instanceof WP_User && $this->is_pending( $user->ID ) ? self::partner_page( $user->ID ) : '';
+		return '' !== $page ? $page : $redirect_to;
 	}
 
 	/**
@@ -147,6 +294,27 @@ final class ApprovalGuard implements ListenerInterface {
 	}
 
 	/**
+	 * Whether this is another plugin's own sign-in box (REST or AJAX) that names no destination.
+	 *
+	 * It reports success and reloads where it stands, so the held member would still look
+	 * signed out there. BuddyNext's routes send them on, a partner's route is their page.
+	 *
+	 * @param int $user_id Account waiting for approval.
+	 * @return bool
+	 */
+	private static function lands_nowhere( int $user_id ): bool {
+		$route = (string) ( $GLOBALS['wp']->query_vars['rest_route'] ?? '' );
+		if ( '' === $route ? ! wp_doing_ajax() : str_starts_with( $route, '/buddynext' ) ) {
+			return false;
+		}
+		if ( ! empty( $_REQUEST['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence only.
+			return false;
+		}
+		/** This filter is documented in sign_in_on_partner_request(). */
+		return ! apply_filters( 'buddynext_pending_member_request', false, $user_id );
+	}
+
+	/**
 	 * Refuse a password sign-in for an account awaiting approval.
 	 *
 	 * Anything that is not a signed-in user (null, an existing error) needs no
@@ -156,7 +324,8 @@ final class ApprovalGuard implements ListenerInterface {
 	 * @return null|WP_User|WP_Error The user untouched, or a pending-approval error.
 	 */
 	public function refuse_pending_approval( $user ) {
-		if ( ! $user instanceof WP_User || ! $this->is_pending( $user->ID ) ) {
+		if ( ! $user instanceof WP_User || ! $this->is_pending( $user->ID )
+			|| ( ! self::lands_nowhere( $user->ID ) && '' !== self::partner_page( $user->ID ) ) ) {
 			return $user;
 		}
 
@@ -177,7 +346,7 @@ final class ApprovalGuard implements ListenerInterface {
 	 * @return void
 	 */
 	public function refuse_pending_approval_app_password( WP_Error $error, WP_User $user ): void {
-		if ( $this->is_pending( $user->ID ) ) {
+		if ( $this->is_pending( $user->ID ) && '' === self::partner_page( $user->ID ) ) {
 			$error->add(
 				'bn_pending_approval',
 				__( 'Your account is awaiting administrator approval.', 'buddynext' ),

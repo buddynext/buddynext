@@ -38,7 +38,7 @@ class DiscussionVisibilityRepairCommand {
 	private const CHUNK = 200;
 
 	/**
-	 * Realign linked discussions with their space's privacy.
+	 * Realign linked discussions with their space: who can see them, who can join and whether they are open.
 	 *
 	 * Also lists, without changing anything, any discussion linked to more than
 	 * one space.
@@ -68,6 +68,7 @@ class DiscussionVisibilityRepairCommand {
 		$offset   = 0;
 		$scanned  = 0;
 		$repaired = 0;
+		$bridge   = new JetonomyBridge();
 
 		do {
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -96,33 +97,32 @@ class DiscussionVisibilityRepairCommand {
 					continue;
 				}
 
-				$have = (string) ( $discussion->visibility ?? '' );
-				// The same shaping every other path uses: a plan-gated open space is private for its forum, so a repair
-				// never publishes a forum the space would ask people to pay for.
-				$hydrated = buddynext_service( 'spaces' )->get( $space_id );
-				$want     = JetonomyBridge::discussion_visibility_for(
-					JetonomyBridge::forum_type_for( is_array( $hydrated ) ? $hydrated : array( 'type' => (string) $space->type ) )
-				);
-				if ( $have === $want ) {
+				// The rule the normal sync uses, so a repair never opens a forum that a plan, a pending delete or
+				// Discussions being off keeps closed.
+				$change = $bridge->forum_drift( $space_id, $discussion );
+				if ( array() === $change ) {
 					continue;
 				}
 
 				++$repaired;
+				$fixes = array();
+				foreach ( $change as $field => $want ) {
+					$fixes[] = sprintf( '%s %s -> %s', $field, (string) ( $discussion->$field ?? '' ), $want );
+				}
 				WP_CLI::log(
 					sprintf(
-						'%s space #%d "%s" (%s): discussion #%d %s -> %s',
+						'%s space #%d "%s" (%s): discussion #%d %s',
 						$dry_run ? 'WOULD FIX' : 'FIXED',
 						$space_id,
 						(string) $space->name,
 						(string) $space->type,
 						$forum_id,
-						$have,
-						$want
+						implode( ', ', $fixes )
 					)
 				);
 
 				if ( ! $dry_run ) {
-					\BuddyNext\Bridges\JetonomyBridge::write_forum( $forum_id, array( 'visibility' => $want ) );
+					$bridge->sync_discussion_visibility( $space_id );
 				}
 			}
 

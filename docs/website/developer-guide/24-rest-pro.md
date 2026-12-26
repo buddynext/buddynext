@@ -34,8 +34,8 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/tiers` | Public (GET) / Admin (POST) | List plans in your plan order; create a plan. GET query: `status` (`current` for every plan not archived, `active`, `unlisted`, `inactive`, `archived` or `all`, the default) `search` (name contains), `page` and `per_page` (1-100, default 100); the response is the array of plans, with `X-WP-Total` and `X-WP-TotalPages` headers (a page past the last returns `400 rest_post_invalid_page_number`, as core routes do); the public sees only active plans whatever the filter. POST body: `slug` and `name` (required), `description`, `sort_order`, `annual_price`, `annual_enabled`. |
-| GET, DELETE | `/tiers/{id}` | Public (GET) / Admin (DELETE) | Get a plan; delete a plan. |
+| GET, POST | `/tiers` | Public (GET) / Admin (POST) | List plans in your plan order; create a plan. GET query: `status` (`current` for every plan not archived, `active`, `unlisted`, `inactive`, `archived` or `all`, the default) `search` (name contains), `page` and `per_page` (1-100, default 100); the response is the array of plans, with `X-WP-Total` and `X-WP-TotalPages` headers (a page past the last returns `400 rest_post_invalid_page_number`, as core routes do); the public sees only active plans whatever the filter. POST body: `slug` and `name` (required), `description`, `sort_order`, `price`, `billing_type` (`recurring`, `one_time`), `billing_interval` (`month`, `year`, `once`), `annual_price`, `annual_enabled`, `trial_days`, `is_free`, `points_price`, `status`, `entitlements` (by key, see `/admin/plan-features`; a wrong key or value returns `400`) and `space_ids` (every Space the plan opens). |
+| GET, PUT, DELETE | `/tiers/{id}` | Public (GET) / Admin (PUT, DELETE) | Get a plan (an administrator also gets `space_ids`); change a plan, with the same body as POST except `slug`, where what you leave out stays as it is; delete a plan. |
 | GET | `/membership/plans` | Public | List purchasable plans. Since 1.2.4 each plan also carries the viewer's state: `owned` (they have access now, including a cancelled plan until it ends), `access_until` (UTC ISO 8601, `null` for lifetime or not owned) and `can_purchase` (`buyable` and not owned). Logged out, `owned` is always `false`. |
 | GET | `/membership/gateways` | Public | List enabled payment gateways. |
 | POST | `/membership/checkout` | Logged in | Start a checkout for a plan (`plan_id`, optional `gateway`, `mode`, `coupon`, `country`, `state`). `country` must be one the order summary offers (`422 invalid_country`); in a country with state tax rates `state` is required: a ruled state code or `-` for elsewhere in that country (`422 state_required` / `invalid_state`). Buying a plan the member still has (active, trialing, past due, or cancelled before its end date) returns `409 already_has_access` with `data.access_until`; the one exception is switching between a plan's monthly and annual prices while still billing. |
@@ -50,7 +50,7 @@ Plans are the membership plans. Plan CRUD lives under `/tiers`; the buyer-facing
 | GET | `/users/{id}/subscriptions` | Admin | A user's subscription history. |
 | GET | `/membership/overview` | Admin | The numbers on Membership > Subscriptions, read-only (since 1.3.1): `plans` (each `{ id, name, active_members }`), `paying_members`, `mrr` and `received_last_30_days` (both an object of amounts keyed by currency). The `buddynext-membership/get-overview` ability runs this route. |
 | POST | `/users/{id}/subscriptions` | Admin | Grant a member a plan (a comp). Body: `tier_id` (required), `expires_at`. Goes through the same subscription-creation path as a paid checkout with source `manual`. |
-| POST | `/users/{id}/subscriptions/{sub_id}/cancel` | Admin | Cancel one of a member's subscriptions. |
+| POST | `/users/{id}/subscriptions/{sub_id}/cancel` | Admin | End one of a member's subscriptions now: the payment provider is told to stop charging, access closes, nothing is refunded. |
 | GET | `/me/invoices` | Logged in | The caller's billing history, newest first. Query: `cursor`, `per_page` (default 20, max 50). Returns `{ items, next_cursor, total }`. |
 | GET | `/me/invoices/{id}` | Logged in | One of the caller's invoices with the amount, tax and discount lines; `404 bnpro_invoice_not_found` for anyone else's. |
 
@@ -86,6 +86,25 @@ Two rules that make the difference between a correct client and a plausible one:
   the refusal cannot describe different rules.
 - **Never infer one key from another.** `can_update_payment` is the clearest case: Offline is
   `billed_by: gateway` and still has no portal, so `billed_by === 'gateway'` is not a substitute.
+
+### Membership screens for administrators
+
+The buttons of the Membership screens as routes, since 1.3.5, while Monetization is on. Lists send `X-WP-Total`. Times are UTC.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/admin/plan-features` | Admin (`manage_options`) | Every key `entitlements` takes: `key`, `label`, `about`, `group`, `type` (`boolean`, `number`, `list`), `max` and `choices`. |
+| GET | `/admin/subscriptions` | Admin (`manage_options`) | Every member's subscriptions, newest first. Query: `plan_id`, `status`, `search`, `page`, `per_page` (1-100). |
+| POST | `/admin/subscriptions/{id}/end-date` | Admin (`manage_options`) | Move the day a subscription ends or renews. Body: `days` (1-3650) or `date` (`Y-m-d`, site time zone), one of the two. The next charge at the payment provider moves too. |
+| GET, POST | `/admin/orders` | Admin (`manage_options`) | List orders (query: `status`, `search`, `page`, `per_page`); record a payment received outside the site (`user_id`, `plan_id`, `amount`, `reference`, optional `billing_region`), which puts the member on the plan and emails the receipt. The same member, plan, amount and reference again within 10 minutes is refused with 409. |
+| GET | `/admin/billing-export` | Admin (`manage_options`) | CSV text of `what` (`subscriptions` or `orders`), 500 rows a page. Send `next_offset` back as `offset` while `has_more` is true. |
+| GET, DELETE | `/admin/billing-alerts` | Admin (`manage_options`) | Members a provider still charges, and refunds that fit no order; clear one list (`kind`: `still_charged` or `refunds`; `through` is required for refunds). |
+| GET, POST | `/admin/coupons` | Admin (`manage_options`) | List coupons; create one (`code`, `type`, `value`, optional `plan_ids`, `max_redemptions`, `expires_on`, `active`). |
+| PUT, DELETE | `/admin/coupons/{id}` | Admin (`manage_options`) | Change a coupon, where what you leave out stays; delete it. |
+| PUT | `/admin/spaces/{id}/plans` | Admin (`manage_options`) | Set which plans open a Space (`plans`: plan slugs, empty for none). |
+| GET, PUT, DELETE | `/admin/tax-rates` | Admin (`manage_options`) | List rates; set the taxes of a `region` (`DE` or `US:CA`; `taxes`: `name`, `rate`, `compound`), replacing what it had; delete a region's rate. |
+| POST | `/admin/pricing-page/restore` | Admin (`manage_options`) | Put the plans block back on the pricing page when its text has none. |
+| GET, PUT | `/admin/plans/{id}/courses` | Admin (`manage_options`) | With Learnomy: the courses and Learnomy Space a plan gives (`course_ids`, `learnomy_space_id`). Current members get them only with `give_to_current_members`. |
 
 ### Member plans vs labels
 
@@ -133,7 +152,7 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET, POST | `/broadcasts` | Admin | List broadcast campaigns; create one. Body: `name`, `subject`, `body_html`, `segment_filter` (object), `scheduled_at`. |
+| GET, POST | `/broadcasts` | Admin | List broadcast campaigns (`X-WP-Total` has the count); create one. Body: `name`, `subject`, `body_html`, `segment_filter` (object), `scheduled_at`. |
 | GET, PUT, DELETE | `/broadcasts/{id}` | Admin | Get, update, or delete a broadcast. |
 | POST | `/broadcasts/{id}/dispatch` | Admin | Send a broadcast now. |
 | POST | `/broadcasts/{id}/cancel` | Admin | Cancel a broadcast that is queued or mid-send. |
@@ -170,6 +189,22 @@ The `labels` array on a member's profile payload carries `slug`, `name`, `color`
 | POST, DELETE | `/posts/{id}/schedule` | Post owner | Schedule a post; DELETE unschedules it. |
 | GET | `/me/scheduled-posts` | Logged in | Current user's scheduled posts. |
 | GET | `/posts/scheduled` | Admin | All scheduled posts across the site. |
+
+### Admin: scheduled posts, reactions and AI
+
+Since 1.3.5, each while its feature is on.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/admin/scheduled-posts` | Admin (`manage_options`) | Every member's scheduled posts, the next one first. |
+| POST | `/admin/scheduled-posts/{id}/cancel` | Admin (`manage_options`) | Stop a post; it becomes its author's draft and the author is told. |
+| POST | `/admin/scheduled-posts/{id}/publish` | Admin (`manage_options`) | Publish a post now. |
+| POST | `/admin/scheduled-posts/publish-due` | Admin (`manage_options`) | Publish every post whose time has passed. |
+| GET, POST | `/admin/reactions` | Admin (`manage_options`) | List the reactions the site added; add one (`slug` of a Fluent emoji, `label`). |
+| PUT | `/admin/reactions/order` | Admin (`manage_options`) | Put them in order (`slugs`). |
+| DELETE | `/admin/reactions/{slug}` | Admin (`manage_options`) | Remove one, with every use of it. |
+| POST | `/admin/ai/test` | Admin (`manage_options`) | Ask the AI service for one tiny answer: `text` and `embeddings`, each `ok` and `message`. |
+| POST | `/admin/ai/review-reports` | Admin (`manage_options`) | Start the AI review of waiting reports; `409` when it is off. |
 
 ### Push notifications
 

@@ -674,4 +674,31 @@ class MemberBlogWriteHubTest extends \WP_UnitTestCase {
 		$this->assertSame( MemberBlogBridge::write_hub_heading(), $this->bridge->write_document_title( 'My Blog Dashboard', MemberBlogBridge::WRITE_HUB ) );
 		$this->assertSame( 'My reading', $this->bridge->write_document_title( 'My Blog Dashboard', MemberBlogBridge::WRITE_HUB ) );
 	}
+
+	public function test_articles_tab_offers_edit_and_manage_only_to_a_member_who_may_write(): void {
+		$uid = $this->writer();
+		self::factory()->post->create( array( 'post_author' => $uid ) );
+		$panel = function ( int $user ): string {
+			ob_start();
+			$this->bridge->render_profile_articles_panel( $user, $user );
+			return (string) ob_get_clean();
+		};
+		add_filter( 'buddynext_article_provider', array( $this->bridge, 'register_article_provider' ), 10, 2 );
+
+		$data = $this->bridge->articles_data( $uid, $uid );
+		$this->assertNotSame( '', $data['items'][0]['edit_url'] );
+		$this->assertNotSame( '', $data['dashboard_url'] );
+		$this->assertStringContainsString( 'Manage articles', $panel( $uid ) );
+
+		// A second member with a published article who may no longer write.
+		$former = self::factory()->user->create();
+		self::factory()->post->create( array( 'post_author' => $former ) );
+		$data = $this->bridge->articles_data( $former, $former );
+		$this->assertCount( 1, $data['items'] );
+		$this->assertSame( '', $data['items'][0]['edit_url'] );
+		$this->assertSame( '', $data['dashboard_url'] );
+		$html = $panel( $former );
+		$this->assertStringNotContainsString( 'Manage articles', $html );
+		$this->assertStringNotContainsString( 'post_id=', $html );
+	}
 }

@@ -261,13 +261,14 @@ class ExploreService {
 	/**
 	 * Invalidate every cached Explore deck, for every viewer, in O(1).
 	 *
-	 * Explore is a discovery surface, so a short TTL would mostly do — but not for the two
+	 * Explore is a discovery surface, so a short TTL would mostly do — but not for the
 	 * things that must never lag:
 	 *
 	 *   - a BLOCK. Blocking someone and still being shown their posts for the next five
 	 *     minutes is the block failing at the only job it has.
 	 *   - a member's OWN new post. Posting and not seeing it on the landing surface reads
 	 *     as the post having been lost.
+	 *   - content taken away: made private, deleted, hidden, or its author suspended.
 	 *
 	 * So the deck is busted on those events rather than left to expire. It is a global
 	 * bump (every viewer's decks) rather than a per-viewer one: blocks are rare, and a
@@ -283,25 +284,22 @@ class ExploreService {
 	 * Community "pulse" counts for the Explore hero (members, spaces, posts).
 	 *
 	 * Cached for five minutes so the hero never adds query load on a busy
-	 * discovery surface. Each figure is CommunityCounts', the same number
-	 * Community Admin and Insights show.
+	 * discovery surface. Members and posts are CommunityCounts', the same number
+	 * Community Admin and Insights show. Spaces is what this viewer's directory lists
+	 * (cached by SpaceService); the owner's reports count every Space, secret and sub-spaces too.
 	 *
 	 * @return array{members:int, spaces:int, posts:int}
 	 */
 	public function pulse(): array {
 		$cached = get_transient( 'buddynext_explore_pulse' );
-		if ( is_array( $cached ) ) {
-			return $cached;
+		if ( ! is_array( $cached ) ) {
+			$cached = array(
+				'members' => \BuddyNext\Core\CommunityCounts::members(),
+				'posts'   => \BuddyNext\Core\CommunityCounts::posts(),
+			);
+			set_transient( 'buddynext_explore_pulse', $cached, 5 * MINUTE_IN_SECONDS );
 		}
-
-		$pulse = array(
-			'members' => \BuddyNext\Core\CommunityCounts::members(),
-			'spaces'  => \BuddyNext\Core\CommunityCounts::spaces(),
-			'posts'   => \BuddyNext\Core\CommunityCounts::posts(),
-		);
-
-		set_transient( 'buddynext_explore_pulse', $pulse, 5 * MINUTE_IN_SECONDS );
-		return $pulse;
+		return array( 'spaces' => buddynext_service( 'spaces' )->directory_total( get_current_user_id() ) ) + $cached;
 	}
 
 	/**
@@ -323,7 +321,7 @@ class ExploreService {
 		// sample runs OUTSIDE the cache, so the pool query runs at most once per TTL
 		// yet the display still rotates on every load (matches the who-to-follow and
 		// suggested-spaces asides). Without this the viewer saw a static list.
-		$cache_key = 'discover-pool-v1:' . $pool_size;
+		$cache_key = 'discover-pool-v2:' . $pool_size . ':' . CacheService::last_changed( self::CACHE_GROUP, 'explore_decks' );
 		$pool      = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( ! is_array( $pool ) ) {
 			// Built in the guest form, because the pool is shared by every viewer; the

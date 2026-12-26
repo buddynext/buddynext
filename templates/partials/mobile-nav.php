@@ -2,8 +2,8 @@
 /**
  * BuddyNext - mobile bottom bar (.bn-mobile-nav) and its More sheet.
  *
- * Included by partials/nav.php on every hub, and on its own by the Jetonomy bridge on
- * Jetonomy pages, so a phone member has the same bar everywhere under BuddyNext.
+ * Included by partials/nav.php on every hub, and on its own by Nav\PartnerMobileBar on
+ * our other plugins' pages, so a phone member has the same bar everywhere under BuddyNext.
  *
  * Context variables (all optional, resolved here when missing):
  *   $bn_nav_urls         array   Section URLs keyed feed/explore/members/spaces/notifications/messages.
@@ -19,6 +19,8 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 use BuddyNext\Core\PageRouter;
+
+\BuddyNext\Nav\PartnerMobileBar::$printed = true;
 
 if ( ! isset( $bn_nav_urls ) || ! is_array( $bn_nav_urls ) ) {
 	$bn_nav_urls = array(
@@ -51,7 +53,7 @@ if ( ! isset( $bn_unread_notifs ) ) {
 
 // The bar is fixed over the bottom of the viewport. Reserve its height once at the
 // very end of the document, after the theme's footer, whatever markup that footer
-// uses. Hub pages render this partial before get_footer(); the Jetonomy bridge
+// uses. Hub pages render this partial before get_footer(); PartnerMobileBar
 // renders it inside wp_footer, where a later priority still runs.
 add_action(
 	'wp_footer',

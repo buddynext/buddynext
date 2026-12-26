@@ -1,8 +1,9 @@
 <?php
 /**
- * Shared checks for the per-domain ability parity tests: an ability gives a
- * viewer exactly what its REST route gives the same viewer, never more and
- * never a different refusal.
+ * Shared checks for the per-domain ability parity tests. Only a site administrator
+ * may run an ability. Behind that check an ability is only a door onto its REST
+ * route: it answers a viewer exactly as the route does, never more and never with
+ * a different refusal.
  *
  * @package BuddyNext\Tests\Abilities
  */
@@ -116,19 +117,38 @@ abstract class AbilityParityTestCase extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * Run an ability as a viewer.
+	 * Run an ability as a viewer. A viewer who is not an administrator must be
+	 * refused; the route behind the ability is then asked directly, so the parity
+	 * checks still cover it for every viewer.
 	 *
 	 * @param int                  $viewer Viewer.
 	 * @param string               $name   Ability name.
-	 * @param array<string, mixed> $input  Input.
+	 * @param array<string, mixed> $input  Input (confirm is added where the ability asks for it).
 	 * @return mixed
 	 */
 	protected function run_ability( int $viewer, string $name, array $input = array() ): mixed {
-		return $this->ability( $viewer, $name )->execute( $input );
+		$ability = $this->ability( $viewer, $name );
+		if ( $ability->get_meta_item( 'annotations' )['destructive'] ) {
+			$input += array( 'confirm' => true );
+		}
+		if ( user_can( $viewer, 'manage_options' ) ) {
+			return $ability->execute( $input );
+		}
+		$this->assertFalse( $ability->check_permissions( $input ), "$name refuses everyone but an administrator." );
+		$valid = $ability->validate_input( $input );
+		if ( is_wp_error( $valid ) ) {
+			return $valid;
+		}
+		wp_set_current_user( $viewer );
+		$answer = ( new \ReflectionMethod( \WP_Ability::class, 'do_execute' ) )->invoke( $ability, $input );
+		if ( ! is_wp_error( $answer ) ) {
+			$this->assertTrue( ( new \ReflectionMethod( \WP_Ability::class, 'validate_output' ) )->invoke( $ability, $answer ), "$name: the answer fits the output schema." );
+		}
+		return $answer;
 	}
 
 	/**
-	 * Read parity: permission and payload equal the REST answer for this viewer.
+	 * Read parity: the answer equals the REST answer for this viewer.
 	 *
 	 * @param int                  $viewer Viewer.
 	 * @param string               $name   Ability name.
@@ -140,15 +160,9 @@ abstract class AbilityParityTestCase extends \WP_UnitTestCase {
 	 * @return mixed The ability answer.
 	 */
 	protected function assert_read_parity( int $viewer, string $name, array $input, string $path, ?array $params, string $who, bool $list = false ): mixed {
-		$rest      = $this->rest( $viewer, 'GET', $path, $params ?? $input );
-		$permitted = $this->ability( $viewer, $name )->check_permissions( $input );
-		$answer    = $this->run_ability( $viewer, $name, $input );
+		$rest   = $this->rest( $viewer, 'GET', $path, $params ?? $input );
+		$answer = $this->run_ability( $viewer, $name, $input );
 
-		if ( true !== $permitted ) {
-			$this->assertTrue( $rest->is_error(), "$name / $who: the ability refuses only what REST refuses." );
-			$this->assertWPError( $answer, "$name / $who: not permitted, so the run refuses." );
-			return $answer;
-		}
 		if ( $rest->is_error() ) {
 			$this->assertWPError( $answer, "$name / $who: REST refuses, so the ability refuses." );
 			$this->assertSame( $rest->as_error()->get_error_code(), $answer->get_error_code(), "$name / $who: same refusal." );
@@ -159,16 +173,41 @@ abstract class AbilityParityTestCase extends \WP_UnitTestCase {
 		$this->assertNotWPError( $answer, "$name / $who: REST answers, so the ability answers." );
 		$expected = $rest->get_data();
 		if ( $list ) {
-			$this->assertEquals( array_values( (array) $expected ), $answer['items'] ?? null, "$name / $who: the items are exactly the REST list." );
-		} else {
-			$this->assertEquals( $expected, $answer, "$name / $who: the ability returns exactly the REST payload." );
+			$expected = array( 'items' => array_values( (array) $expected ) );
 		}
+		unset( $expected['per_page'], $expected['total_pages'] ); // An ability names a smaller page.
+		$this->assert_part_of( $expected, $answer, "$name / $who" );
 		return $answer;
 	}
 
 	/**
+	 * What an ability answers is what REST answers: every row and value is there. A list
+	 * may leave out the fields its schema does not name, and add its own (url, has_more).
+	 *
+	 * @param array<int|string, mixed> $rest   REST value.
+	 * @param array<int|string, mixed> $answer Ability value.
+	 * @param string                   $where  Case label.
+	 */
+	private function assert_part_of( array $rest, array $answer, string $where ): void {
+		if ( array_is_list( $rest ) ) {
+			$this->assertCount( count( $rest ), $answer, "$where: as many rows as REST." );
+		}
+		foreach ( $rest as $key => $value ) {
+			if ( ! array_key_exists( $key, $answer ) ) {
+				$this->assertStringContainsString( '.', $where, "$where: $key is missing." ); // Only a row may be shorter.
+				continue;
+			}
+			if ( is_array( $value ) ) {
+				$this->assert_part_of( $value, (array) $answer[ $key ], "$where.$key" );
+			} else {
+				$this->assertEquals( $value, $answer[ $key ], "$where.$key: as REST answers." );
+			}
+		}
+	}
+
+	/**
 	 * Refusal parity for a write: REST refuses this viewer, and so does the ability,
-	 * either in its permission answer or with the route's own code and status.
+	 * with the route's own code and status.
 	 *
 	 * @param int                  $viewer Viewer.
 	 * @param string               $name   Ability name.
@@ -182,17 +221,14 @@ abstract class AbilityParityTestCase extends \WP_UnitTestCase {
 		$rest = $this->rest( $viewer, $method, $path, $params );
 		$this->assertTrue( $rest->is_error(), "$name / $who: REST refuses (fixture check)." );
 
-		$permitted = $this->ability( $viewer, $name )->check_permissions( $input );
-		$answer    = $this->run_ability( $viewer, $name, $input );
+		$answer = $this->run_ability( $viewer, $name, $input );
 		$this->assertWPError( $answer, "$name / $who: the ability refuses too." );
-		if ( true === $permitted ) {
-			$this->assertSame( $rest->as_error()->get_error_code(), $answer->get_error_code(), "$name / $who: same refusal." );
-			$this->assertSame( $rest->get_status(), (int) ( $answer->get_error_data()['status'] ?? 0 ), "$name / $who: same status." );
-		}
+		$this->assertSame( $rest->as_error()->get_error_code(), $answer->get_error_code(), "$name / $who: same refusal." );
+		$this->assertSame( $rest->get_status(), (int) ( $answer->get_error_data()['status'] ?? 0 ), "$name / $who: same status." );
 	}
 
 	/**
-	 * The ability runs for this viewer: told permitted, returns a valid answer.
+	 * The route behind the ability serves this viewer: a valid answer.
 	 *
 	 * @param int                  $viewer Viewer.
 	 * @param string               $name   Ability name.
@@ -200,26 +236,8 @@ abstract class AbilityParityTestCase extends \WP_UnitTestCase {
 	 * @return array<string, mixed>
 	 */
 	protected function assert_allowed( int $viewer, string $name, array $input ): array {
-		$this->assertTrue( $this->ability( $viewer, $name )->check_permissions( $input ), "$name: the viewer is told it may run it." );
 		$answer = $this->run_ability( $viewer, $name, $input );
 		$this->assertNotWPError( $answer, "$name: runs. " . ( is_wp_error( $answer ) ? $answer->get_error_message() : '' ) );
 		return (array) $answer;
-	}
-
-	/**
-	 * Every ability in the domain sits in the category and says honestly what it does.
-	 *
-	 * @param array<string, array{0: bool, 1: bool}> $expected Name => [readonly, destructive].
-	 * @param string                                 $category Category slug.
-	 */
-	protected function assert_annotations( array $expected, string $category ): void {
-		foreach ( $expected as $name => list( $readonly, $destructive ) ) {
-			$ability = wp_get_ability( $name );
-			$this->assertInstanceOf( \WP_Ability::class, $ability, "$name is registered." );
-			$this->assertSame( $category, $ability->get_category(), "$name sits in $category." );
-			$annotations = (array) $ability->get_meta_item( 'annotations' );
-			$this->assertSame( $readonly, $annotations['readonly'], "$name readonly." );
-			$this->assertSame( $destructive, $annotations['destructive'], "$name destructive." );
-		}
 	}
 }

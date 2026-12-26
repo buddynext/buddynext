@@ -393,6 +393,17 @@ class SpaceService {
 	}
 
 	/**
+	 * A space name cut to the column's 100 characters, never through the middle of a "&lt;".
+	 *
+	 * @param string $name Submitted name.
+	 * @return string
+	 */
+	private static function fit_name( string $name ): string {
+		$name = sanitize_text_field( $name );
+		return mb_strlen( $name ) > 100 ? (string) preg_replace( '/&(l|lt)?$/', '', mb_substr( $name, 0, 100 ) ) : $name;
+	}
+
+	/**
 	 * Run the banned-words / blocklist scan over a space's name and description.
 	 *
 	 * Name and description are scanned as separate calls so the rejection copy
@@ -440,11 +451,11 @@ class SpaceService {
 		$slug = sanitize_title( $data['slug'] ?? '' );
 
 		if ( '' === $slug ) {
-			return new WP_Error( 'missing_slug', __( 'A space slug is required.', 'buddynext' ) );
+			return new WP_Error( 'missing_slug', __( 'A web address is required.', 'buddynext' ) );
 		}
 
 		if ( self::is_reserved_slug( $slug ) ) {
-			return new WP_Error( 'slug_reserved', __( 'That slug is reserved. Please choose another.', 'buddynext' ) );
+			return new WP_Error( 'slug_reserved', __( 'That web address is reserved. Please choose another.', 'buddynext' ) );
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -456,7 +467,7 @@ class SpaceService {
 		);
 
 		if ( null !== $existing ) {
-			return new WP_Error( 'slug_taken', __( 'This slug is already taken.', 'buddynext' ) );
+			return new WP_Error( 'slug_taken', __( 'This web address is already in use.', 'buddynext' ) );
 		}
 
 		// Per-member cap (Settings → Spaces → "Max spaces per member"): counts the spaces a member
@@ -581,7 +592,7 @@ class SpaceService {
 			array(
 				// The column holds 100 characters (the form's own cap); cut here so a
 				// longer name from an importer or a bridge is stored, not refused.
-				'name'         => mb_substr( sanitize_text_field( $data['name'] ?? '' ), 0, 100 ),
+				'name'         => self::fit_name( (string) ( $data['name'] ?? '' ) ),
 				'slug'         => $slug,
 				'description'  => isset( $data['description'] ) ? sanitize_textarea_field( $data['description'] ) : null,
 				'category_id'  => $category_id,
@@ -807,7 +818,7 @@ class SpaceService {
 		$format = array();
 
 		if ( isset( $data['name'] ) ) {
-			$fields['name'] = mb_substr( sanitize_text_field( $data['name'] ), 0, 100 );
+			$fields['name'] = self::fit_name( (string) $data['name'] );
 			$format[]       = '%s';
 		}
 		if ( isset( $data['description'] ) ) {
@@ -835,7 +846,7 @@ class SpaceService {
 			$new_slug = sanitize_title( $data['slug'] );
 			if ( '' !== $new_slug && $new_slug !== $space['slug'] ) {
 				if ( self::is_reserved_slug( $new_slug ) ) {
-					return new WP_Error( 'slug_reserved', __( 'That slug is reserved. Please choose another.', 'buddynext' ) );
+					return new WP_Error( 'slug_reserved', __( 'That web address is reserved. Please choose another.', 'buddynext' ) );
 				}
 				// Ensure new slug is unique.
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -1162,7 +1173,8 @@ class SpaceService {
 	 *                       space was already converged. WP_Error on a
 	 *                       missing space (`space_not_found`), unknown user
 	 *                       (`invalid_owner`), unauthorised actor (`forbidden`),
-	 *                       banned heir (`heir_banned`), or a failed write
+	 *                       banned heir (`heir_banned`), suspended heir
+	 *                       (`heir_suspended`), or a failed write
 	 *                       (`assign_owner_failed`).
 	 */
 	public function assign_owner( int $space_id, int $new_owner_id, ?int $actor_id = null ): bool|WP_Error {
@@ -1210,6 +1222,11 @@ class SpaceService {
 		// status = 'banned' membership row), so it is the single check here.
 		if ( buddynext_service( 'permissions' )->is_space_banned( $new_owner_id, $space_id ) ) {
 			return new WP_Error( 'heir_banned', __( 'A banned member cannot be made the owner of this space.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
+		// A suspended owner is refused every space control, and the old owner has already lost theirs.
+		if ( buddynext_service( 'moderation' )->is_suspended( $new_owner_id ) ) {
+			return new WP_Error( 'heir_suspended', __( 'A suspended member cannot be made the owner of this space.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 
 		$previous_owner_id = (int) ( $space['owner_id'] ?? 0 );
@@ -2383,7 +2400,7 @@ class SpaceService {
 			return array();
 		}
 
-		$is_admin = $viewer_id > 0 && user_can( $viewer_id, 'manage_options' );
+		$is_admin = self::sees_every_space( $viewer_id );
 		$rows     = $this->list_spaces(
 			array(
 				'include_space_ids' => $ids,
@@ -2446,6 +2463,7 @@ class SpaceService {
 	 * Supported args:
 	 *   per_page    int     Spaces per page. Default 12. Max 100.
 	 *   page        int     1-based page number. Default 1.
+	 *   offset      int     Rows to skip, in place of page.
 	 *   type        string  Filter by type ('open', 'private', 'secret'). Default: exclude secret.
 	 *   category_id int     Filter by category. Default: no filter.
 	 *   member      int     Filter to spaces the given user_id is an active member of. When set,
@@ -2621,6 +2639,37 @@ class SpaceService {
 	}
 
 	/**
+	 * Whether the directory lists every Space for this viewer, secret ones included.
+	 *
+	 * @param int $viewer_id Viewer user ID (0 = logged out).
+	 * @return bool
+	 */
+	private static function sees_every_space( int $viewer_id ): bool {
+		return $viewer_id > 0 && user_can( $viewer_id, 'manage_options' );
+	}
+
+	/**
+	 * How many Spaces this viewer's directory lists: the one number member pages show. Sub-spaces sit inside their parent.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int                 $viewer_id Viewer, 0 for a guest.
+	 * @param array<string,mixed> $args      Extra list filters, such as type.
+	 * @return int
+	 */
+	public function directory_total( int $viewer_id, array $args = array() ): int {
+		$list = $this->list_spaces_with_total(
+			array(
+				'viewer'     => $viewer_id,
+				'is_admin'   => self::sees_every_space( $viewer_id ),
+				'roots_only' => self::sub_spaces_enabled(),
+				'per_page'   => 1,
+			) + $args
+		);
+		return (int) $list['total'];
+	}
+
+	/**
 	 * Return a paginated list of spaces together with the total row count.
 	 *
 	 * Same args and visibility/WHERE semantics as {@see list_spaces()} (it reuses
@@ -2696,6 +2745,41 @@ class SpaceService {
 	}
 
 	/**
+	 * One page of the Spaces directory: featured spaces first, then every other space once.
+	 *
+	 * Featured spaces lead only the plain list (no category, type or member filter). They are left out of the
+	 * rest on every page, and the rest starts that many rows earlier, so no space is skipped or shown twice.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string, mixed> $args Query arguments (see list_spaces()).
+	 * @return array{items: array[], total: int}
+	 */
+	public function directory_page( array $args ): array {
+		$pinned = isset( $args['category_id'] ) || isset( $args['type'] ) || isset( $args['member'] )
+			? array()
+			: $this->featured_spaces( absint( $args['viewer'] ?? 0 ), 6, 'directory_grid' );
+		if ( ! $pinned ) {
+			return $this->list_spaces_with_total( $args );
+		}
+
+		$per_page = max( 1, min( 100, absint( $args['per_page'] ?? 12 ) ) );
+		$start    = ( max( 1, absint( $args['page'] ?? 1 ) ) - 1 ) * $per_page;
+		$on_page  = array_slice( $pinned, $start, $per_page );
+		$room     = $per_page - count( $on_page );
+
+		$args['exclude_space_ids'] = array_map( static fn( $s ) => (int) $s['id'], $pinned );
+		$args['offset']            = max( 0, $start - count( $pinned ) );
+		$args['per_page']          = max( 1, $room );
+
+		$rest = $this->list_spaces_with_total( $args );
+		return array(
+			'items' => array_merge( $on_page, array_slice( $rest['items'], 0, $room ) ),
+			'total' => $rest['total'] + count( $pinned ),
+		);
+	}
+
+	/**
 	 * Build the shared WHERE / visibility scope for list_spaces() and
 	 * list_spaces_with_total() so the directory and its count never drift.
 	 *
@@ -2710,7 +2794,7 @@ class SpaceService {
 
 		$per_page    = max( 1, min( 100, absint( $args['per_page'] ?? 12 ) ) );
 		$page        = max( 1, absint( $args['page'] ?? 1 ) );
-		$offset      = ( $page - 1 ) * $per_page;
+		$offset      = isset( $args['offset'] ) ? absint( $args['offset'] ) : ( $page - 1 ) * $per_page;
 		$type        = isset( $args['type'] ) ? sanitize_key( (string) $args['type'] ) : '';
 		$category_id = isset( $args['category_id'] ) ? absint( $args['category_id'] ) : 0;
 		$member_id   = isset( $args['member'] ) ? absint( $args['member'] ) : 0;
@@ -2797,16 +2881,14 @@ class SpaceService {
 			// Exclude unlisted (secret-equivalent) types from the public
 			// directory, EXCEPT the viewer's own (owned or active membership).
 			// Site admins skip the exclusion entirely.
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			if ( $unlisted && ! $is_admin ) {
-				// Slugs are sanitize_key()'d in the registry, so safe to interpolate.
-				$placeholders = implode( ', ', array_map( static fn( $t ) => "'" . $t . "'", $unlisted ) );
+			if ( ! $is_admin ) {
+				$listed = SpaceTypeRegistry::instance()->listed_sql();
 				if ( $viewer_id > 0 ) {
-					$where[]  = "( type NOT IN ( {$placeholders} ) OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
+					$where[]  = "( {$listed} OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
 					$params[] = $viewer_id;
 					$params[] = $viewer_id;
 				} else {
-					$where[] = "type NOT IN ( {$placeholders} )";
+					$where[] = $listed;
 				}
 			}
 		}
@@ -3282,18 +3364,14 @@ class SpaceService {
 		$params = array();
 
 		if ( ! $is_admin ) {
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			if ( $unlisted ) {
-				// Slugs are sanitize_key()'d in the registry, so safe to interpolate.
-				$placeholders = implode( ', ', array_map( static fn( $t ) => "'" . $t . "'", $unlisted ) );
-				if ( $viewer_id > 0 ) {
-					$members_table = $wpdb->prefix . 'bn_space_members';
-					$where[]       = "( type NOT IN ( {$placeholders} ) OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
-					$params[]      = $viewer_id;
-					$params[]      = $viewer_id;
-				} else {
-					$where[] = "type NOT IN ( {$placeholders} )";
-				}
+			$listed = SpaceTypeRegistry::instance()->listed_sql();
+			if ( $viewer_id > 0 ) {
+				$members_table = $wpdb->prefix . 'bn_space_members';
+				$where[]       = "( {$listed} OR " . $this->owned_or_member_subquery( $members_table ) . ' )';
+				$params[]      = $viewer_id;
+				$params[]      = $viewer_id;
+			} else {
+				$where[] = $listed;
 			}
 		}
 

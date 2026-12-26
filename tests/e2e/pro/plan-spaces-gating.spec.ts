@@ -204,6 +204,7 @@ test.describe('pro / one plan many spaces (J-821)', () => {
 			await gate(PREMIUM, [spaceA.id, spaceB.id]);
 
 			// Premium member enters BOTH spaces (no plan gate).
+			await page.context().clearCookies();
 			await page.goto(`/?autologin=${M_PREMIUM}`, { waitUntil: 'domcontentloaded' });
 			await expect(await gateOnSpace(page, spaceA.slug), 'Premium should enter A').toBe(false);
 			await expect(await gateOnSpace(page, spaceB.slug), 'Premium should enter B').toBe(false);
@@ -212,6 +213,7 @@ test.describe('pro / one plan many spaces (J-821)', () => {
 
 			// Basic member enters A (Basic opens it) but is gated on B (Premium only),
 			// and the paywall names the plan that would let them in.
+			await page.context().clearCookies();
 			await page.goto(`/?autologin=${M_BASIC}`, { waitUntil: 'domcontentloaded' });
 			await expect(await gateOnSpace(page, spaceA.slug), 'Basic should enter A').toBe(false);
 			expect(await paywallText(page, spaceB.slug), 'Basic should see the Premium paywall on B').toContain(
@@ -234,6 +236,7 @@ const TEST_USER = process.env.BN_TEST_USER ?? 'varundubey';
 const TEST_PASS = process.env.BN_TEST_PASS ?? 'password';
 
 async function login(page: Page): Promise<void> {
+	await page.context().clearCookies();
 	await page.goto('/?autologin=1', { waitUntil: 'domcontentloaded' });
 	const cookies = await page.context().cookies();
 	if (!cookies.some((c) => c.name.startsWith('wordpress_logged_in'))) {
@@ -248,11 +251,11 @@ async function login(page: Page): Promise<void> {
 async function addSpaceViaPicker(page: Page, query: string, spaceId: number): Promise<void> {
 	const search = page.locator('[data-bnpro-plan-spaces-search]');
 	await search.fill(query);
-	const option = page.locator(`[data-bnpro-plan-spaces-results] [role="option"][data-space-id="${spaceId}"]`);
+	const option = page.locator(`[data-bnpro-plan-spaces-results] [role="option"][data-item-id="${spaceId}"]`);
 	await expect(option, `search "${query}" should surface space ${spaceId}`).toBeVisible({ timeout: 5_000 });
 	await option.click();
 	await expect(
-		page.locator(`[data-bnpro-plan-spaces-list] [data-space-id="${spaceId}"]`),
+		page.locator(`[data-bnpro-plan-spaces-list] [data-item-id="${spaceId}"]`),
 		`space ${spaceId} should become a chip`
 	).toBeVisible();
 }

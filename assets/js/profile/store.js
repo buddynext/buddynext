@@ -135,9 +135,13 @@ function flipIfItWouldLandUnderTheNav( wrapSel, menuSel, ctxKey ) {
 }
 
 function setAvatarPreview( url ) {
-	var box = document.querySelector( '.bn-ep-avatar-preview' );
-	if ( ! box ) { return; }
-	if ( url ) {
+	var hero = document.querySelector( '.bn-ep-avatar-preview' );
+	// The header photo and the Profile Preview card show the same photo.
+	document.querySelectorAll( '.bn-ep-avatar-preview, .bn-ep-preview-avatar' ).forEach( function ( box ) {
+		if ( ! url ) {
+			box.textContent = ( hero && hero.getAttribute( 'data-bn-initials' ) ) || '';
+			return;
+		}
 		var img = box.querySelector( 'img' );
 		if ( ! img ) {
 			box.textContent = '';
@@ -146,9 +150,7 @@ function setAvatarPreview( url ) {
 		}
 		img.src = url;
 		img.alt = '';
-	} else {
-		box.textContent = box.getAttribute( 'data-bn-initials' ) || '';
-	}
+	} );
 }
 
 /** Show/hide the "Remove photo" control based on whether a custom avatar exists. */
@@ -1087,6 +1089,26 @@ const profileStore = store( 'buddynext/profile', {
 				bnToast( t( 'dataExportDownloaded', 'Your data export has downloaded.' ), 'success' );
 			} catch ( e ) {
 				toastRestError( e, t( 'dataExportFailed', 'Could not export your data. Try again.' ) );
+			} finally {
+				if ( btn ) { btn.disabled = false; }
+			}
+		},
+
+		/* Bring back every who-to-follow suggestion the member said "Not now" to.
+		 * DELETE buddynext/v1/follow-suggestions/dismissed. */
+		resetSkippedSuggestions: async function ( event ) {
+			var btn = event && event.target && event.target.closest( 'button' );
+			if ( btn ) { btn.disabled = true; }
+			try {
+				var res = await restFetch( '/follow-suggestions/dismissed', {
+					method:       'DELETE',
+					nonce:        nonce(),
+					toastOnError: false,
+				} );
+				if ( ! res.ok ) { throw res; }
+				bnToast( t( 'skippedSuggestionsReset', 'Skipped suggestions are back.' ), 'success' );
+			} catch ( e ) {
+				toastRestError( e, t( 'skippedSuggestionsResetFailed', 'Could not reset skipped suggestions. Try again.' ) );
 			} finally {
 				if ( btn ) { btn.disabled = false; }
 			}

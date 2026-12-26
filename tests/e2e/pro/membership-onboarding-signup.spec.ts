@@ -93,6 +93,7 @@ test.describe('pro / sell a plan during onboarding', () => {
 
     test('admin: the plan is live and purchasable on the Tiers screen', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
+        await page.context().clearCookies();
         await page.goto('/?autologin=1', { waitUntil: 'domcontentloaded' });
         await page.goto('/wp-admin/admin.php?page=buddynext-monetization&tab=tiers', {
             waitUntil: 'domcontentloaded',

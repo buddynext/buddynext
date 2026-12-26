@@ -265,7 +265,12 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 					<?php endif; ?>
 					<?php
 					if ( $bn_pf_degree ) :
-						$bn_pf_degree_title = '';
+						$bn_pf_degree_title  = '';
+						$bn_pf_degree_labels = array(
+							'1st'  => __( '1st', 'buddynext' ),
+							'2nd'  => __( '2nd', 'buddynext' ),
+							'3rd+' => __( '3rd+', 'buddynext' ),
+						);
 						if ( '1st' === $bn_pf_degree ) {
 							$bn_pf_degree_title = __( 'Directly connected to you.', 'buddynext' );
 						} elseif ( '2nd' === $bn_pf_degree && $bn_pf_mutual > 0 ) {
@@ -281,7 +286,7 @@ do_action( 'buddynext_part_profile_hero_before', $args );
 						}
 						?>
 						<span class="bn-badge bn-pf-degree" data-tone="accent" title="<?php echo esc_attr( $bn_pf_degree_title ); ?>">
-							<?php echo esc_html( $bn_pf_degree ); ?>
+							<?php echo esc_html( $bn_pf_degree_labels[ $bn_pf_degree ] ?? $bn_pf_degree ); ?>
 						</span>
 					<?php endif; ?>
 					<?php if ( $bn_pf_member_type ) : ?>

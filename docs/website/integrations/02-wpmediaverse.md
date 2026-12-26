@@ -36,7 +36,7 @@ Feed posts follow their photos. Trash a photo in MediaVerse and a post with noth
 
 ### Reporting media, and blocking an uploader
 
-The media viewer (the full-screen lightbox a member gets when they click a photo or video) has Favorite, Share, and Download buttons, plus a **More** (three dots) menu. Two safety controls sit in that menu:
+The media viewer (the full-screen lightbox a member gets when they click a photo or video) has Save, Share, and Download buttons, plus a **More** (three dots) menu. Two safety controls sit in that menu:
 
 - **Report** - sends the media to moderators for review. It only appears while media reporting is on (see below).
 - **Block** - blocks the member who uploaded it. This blocks the *person*, not the file, and it is BuddyNext's own block, exactly the same as blocking someone from their profile.
@@ -50,7 +50,7 @@ This matters more than it looks. The bridge sends the standalone media page back
 
 ### Media link in the sidebar
 
-A **Media** link appears in the BuddyNext left navigation rail for logged-in members, in the personal group with Profile and Bookmarks. It opens the member's own profile Media tab, where they browse their photos, videos and albums (see Profile Media and Albums). Guests do not see it. The owner can hide it with **Navigation** on the Media row in Integration Settings.
+A **Media** link appears in the BuddyNext left navigation rail for logged-in members, in the personal group with Profile and Saved. It opens the member's own profile Media tab, where they browse their photos, videos and albums (see Profile Media and Albums). Guests do not see it. The owner can hide it with **Navigation** on the Media row in Integration Settings.
 
 ### Stories on the home feed
 
@@ -100,7 +100,7 @@ One BuddyNext setting does apply to media, on **Settings > General**:
 | Open the activity it was posted in (default) | A media item's own `/media/` page redirects to the post it was shared in. Media is never exposed as a separate public URL, and viewers stay in the feed where the comments and reactions are. An item that was never posted opens on its owner's Media tab; with the Media tab switched off it goes to the Explore page instead. |
 | Open a dedicated media page | Each item keeps its own standalone page, which suits gallery-style sites where the image is the destination rather than the conversation around it. |
 
-Notifications follow the same choice: a notification about a comment or favourite on a photo, video or audio file opens the post it was shared in (or the item on its owner's Media tab when it was never posted), or the media page when you pick the dedicated page.
+Notifications follow the same choice: a notification about a comment on, or a save of, a photo, video or audio file opens the post it was shared in (or the item on its owner's Media tab when it was never posted), or the media page when you pick the dedicated page.
 
 The setting is only available while MediaVerse is active - without the companion there is no media page for it to control, so it appears switched off.
 

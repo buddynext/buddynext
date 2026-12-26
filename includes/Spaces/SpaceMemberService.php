@@ -461,6 +461,15 @@ class SpaceMemberService {
 
 		$current_status = $this->get_status( $space_id, $invited_user_id );
 
+		// A ban wins over an invitation, or the invite would be one join() refuses.
+		if ( 'banned' === $current_status || $this->is_hard_banned( $space_id, $invited_user_id ) ) {
+			return new WP_Error(
+				'space_banned',
+				__( 'This member is banned from this space. Lift the ban first.', 'buddynext' ),
+				array( 'status' => 409 )
+			);
+		}
+
 		if ( 'active' === $current_status ) {
 			return new WP_Error(
 				'already_member',
@@ -1005,35 +1014,25 @@ class SpaceMemberService {
 	}
 
 	/**
-	 * Return the raw membership status for a user/space pair, or null if no row exists.
+	 * Return the viewer's standing in a space, or null when they have none.
+	 *
+	 * Read through membership_map(), the one reader, so this answer and the
+	 * membership_status every REST response carries can never differ.
 	 *
 	 * @param int $space_id Space ID.
 	 * @param int $user_id  User ID.
-	 * @return string|null 'active', 'pending', 'invited', 'banned', or null.
+	 * @return string|null 'active', 'pending', 'invited', 'banned', or null. A
+	 *                     bn_space_bans row reads 'banned' whether or not a
+	 *                     membership row exists: the ban wins.
 	 */
 	public function get_status( int $space_id, int $user_id ): ?string {
-		$cache_key = "status_{$space_id}_{$user_id}";
-		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
+		$cached = wp_cache_get( "status_{$space_id}_{$user_id}", self::CACHE_GROUP );
 
 		if ( false !== $cached ) {
 			return ( 'none' === $cached ) ? null : (string) $cached;
 		}
 
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$status = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT status FROM {$wpdb->prefix}bn_space_members WHERE space_id = %d AND user_id = %d",
-				$space_id,
-				$user_id
-			)
-		);
-
-		// Cache 'none' sentinel so we can distinguish null (no row) from cache miss (false).
-		wp_cache_set( $cache_key, $status ?? 'none', self::CACHE_GROUP, self::CACHE_TTL );
-
-		return $status;
+		return $this->membership_map( $user_id, array( $space_id ) )[ $space_id ]['status'] ?? null;
 	}
 
 	/**
@@ -1349,7 +1348,8 @@ class SpaceMemberService {
 		}
 		if ( '' !== $search ) {
 			// Never user_login: a sign-in credential, often an email address.
-			$like     = '%' . $wpdb->esc_like( $search ) . '%';
+			// WordPress stores a name's & as &amp;.
+			$like     = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 			$where   .= ' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )';
 			$params[] = $like;
 			$params[] = $like;
@@ -1515,7 +1515,7 @@ class SpaceMemberService {
 		$search_where = '';
 		$search       = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 		if ( '' !== $search ) {
-			$like = '%' . $wpdb->esc_like( $search ) . '%';
+			$like = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$search_where = $wpdb->prepare(
 				' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
@@ -1666,7 +1666,7 @@ class SpaceMemberService {
 		if ( $with_search ) {
 			$search = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 			if ( '' !== $search ) {
-				$like = '%' . $wpdb->esc_like( $search ) . '%';
+				$like = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 				$sql .= $wpdb->prepare(
 					' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
 					$like,
@@ -1910,7 +1910,9 @@ class SpaceMemberService {
 	 *
 	 * Powers the directory grid, which previously ran an inline IN(...) query to
 	 * decorate each card with the viewer's role/status. Returns only the spaces
-	 * the user has a row in; absent space IDs mean "not a member".
+	 * the user has a row or a ban in; absent space IDs mean "not a member". A ban
+	 * (bn_space_bans) reads 'banned' with or without a membership row, since a
+	 * ban deletes the row: the viewer must still be told they are banned.
 	 *
 	 * @param int   $user_id   Member to look up.
 	 * @param int[] $space_ids Space IDs to check.
@@ -1936,9 +1938,13 @@ class SpaceMemberService {
 			$wpdb->prepare(
 				"SELECT space_id, role, status
 				 FROM {$wpdb->prefix}bn_space_members
+				 WHERE user_id = %d AND space_id IN ( {$placeholders} )
+				 UNION ALL
+				 SELECT space_id, '' AS role, 'banned' AS status
+				 FROM {$wpdb->prefix}bn_space_bans
 				 WHERE user_id = %d AND space_id IN ( {$placeholders} )",
 				$user_id,
-				...$space_ids
+				...array_merge( $space_ids, array( $user_id ), $space_ids )
 			),
 			ARRAY_A
 		);
@@ -1946,9 +1952,15 @@ class SpaceMemberService {
 
 		$map = array();
 		foreach ( (array) $rows as $row ) {
-			$map[ (int) $row['space_id'] ] = array(
-				'role'   => (string) $row['role'],
-				'status' => (string) $row['status'],
+			$id   = (int) $row['space_id'];
+			$prev = $map[ $id ] ?? array(
+				'role'   => '',
+				'status' => '',
+			);
+			// A space can come back twice (a row and a ban): the ban wins, the row keeps its role.
+			$map[ $id ] = array(
+				'role'   => '' !== (string) $row['role'] ? (string) $row['role'] : $prev['role'],
+				'status' => 'banned' === $prev['status'] ? 'banned' : (string) $row['status'],
 			);
 		}
 
@@ -1996,13 +2008,17 @@ class SpaceMemberService {
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
+		// A suspended member could not run the space, so they are not offered.
+		$suspended = buddynext_service( 'moderation' )->filter_active_suspended( array_column( (array) $rows, 'user_id' ) );
+		$rows      = array_filter( (array) $rows, static fn( $r ) => ! in_array( (int) $r['user_id'], $suspended, true ) );
+
 		return array_map(
 			static fn( $r ) => array(
 				'user_id'      => (int) $r['user_id'],
 				'role'         => (string) $r['role'],
 				'display_name' => (string) $r['display_name'],
 			),
-			(array) $rows
+			array_values( $rows )
 		);
 	}
 
@@ -2075,7 +2091,7 @@ class SpaceMemberService {
 		// that only changes when the member joins or leaves something. Cache the
 		// unfiltered ceiling once per member (not per requested limit); the addon
 		// filter + the slice run per call so an exclusion change is never served stale.
-		$cache_key = 'membership_rows3_v' . CacheService::last_changed( self::CACHE_GROUP, "membership:{$user_id}" ) . "_{$user_id}"; // v3: rows carry parent_id.
+		$cache_key = 'membership_rows4_v' . CacheService::last_changed( self::CACHE_GROUP, "membership:{$user_id}" ) . "_{$user_id}"; // v4: rows carry parent_id and avatar_url.
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 
 		if ( is_array( $cached ) ) {
@@ -2089,7 +2105,7 @@ class SpaceMemberService {
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT s.id, s.name, s.slug, s.type, s.category_id, s.parent_id, sm.role
+					"SELECT s.id, s.name, s.slug, s.type, s.category_id, s.parent_id, s.avatar_url, sm.role
 					 FROM {$wpdb->prefix}bn_spaces s
 					 INNER JOIN {$wpdb->prefix}bn_space_members sm ON sm.space_id = s.id
 					 WHERE sm.user_id = %d AND sm.status = 'active'
@@ -2133,12 +2149,12 @@ class SpaceMemberService {
 		// Space privacy wins: another viewer never learns a secret space exists
 		// unless they are in it too (a logged-out visitor saw them all).
 		if ( null !== $viewer_id && $viewer_id !== $user_id && ! user_can( $viewer_id, 'manage_options' ) ) {
-			$unlisted = SpaceTypeRegistry::instance()->unlisted_keys();
-			$shared   = $viewer_id > 0 ? array_flip( $this->spaces_for_user( $viewer_id ) ) : array();
-			$rows     = array_values(
+			$types  = SpaceTypeRegistry::instance();
+			$shared = $viewer_id > 0 ? array_flip( $this->spaces_for_user( $viewer_id ) ) : array();
+			$rows   = array_values(
 				array_filter(
 					$rows,
-					static fn( $row ): bool => ! in_array( (string) ( $row->type ?? '' ), $unlisted, true ) || isset( $shared[ (int) $row->id ] )
+					static fn( $row ): bool => $types->is_listed( (string) ( $row->type ?? '' ) ) || isset( $shared[ (int) $row->id ] )
 				)
 			);
 
@@ -2264,7 +2280,7 @@ class SpaceMemberService {
 		$search       = isset( $args['search'] ) ? trim( (string) $args['search'] ) : '';
 		if ( '' !== $search ) {
 			$search_join = " INNER JOIN {$wpdb->users} u ON u.ID = sm.user_id";
-			$like        = '%' . $wpdb->esc_like( $search ) . '%';
+			$like        = '%' . $wpdb->esc_like( wp_kses_normalize_entities( $search ) ) . '%';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$search_where = $wpdb->prepare(
 				' AND ( u.display_name LIKE %s OR u.user_nicename LIKE %s )',
@@ -2570,6 +2586,9 @@ class SpaceMemberService {
 
 		$reason = mb_substr( sanitize_textarea_field( $reason ), 0, self::BAN_REASON_MAX );
 
+		// The standing before the ban: once the ban row exists get_status() reads 'banned'.
+		$status = $this->get_status( $space_id, $user_id );
+
 		// INSERT IGNORE on the (space_id, user_id) key: a repeat or a racing second
 		// request inserts nothing, and only the request that wrote the row goes on.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -2591,8 +2610,6 @@ class SpaceMemberService {
 			$this->take_over_space_ban( $space_id, $user_id, $banned_by, $reason );
 			return true; // Already banned.
 		}
-
-		$status = $this->get_status( $space_id, $user_id );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->delete(

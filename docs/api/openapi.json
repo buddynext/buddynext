@@ -11,7 +11,7 @@
             "name": "GPL-2.0-or-later",
             "identifier": "GPL-2.0-or-later"
         },
-        "version": "1.3.2"
+        "version": "1.3.5"
     },
     "servers": [
         {
@@ -309,6 +309,1171 @@
                 ]
             }
         },
+        "/admin/demo": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_demo",
+                "summary": "GET /buddynext/v1/admin/demo",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDemo"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_demo",
+                "summary": "POST /buddynext/v1/admin/demo",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kinds": {
+                                        "type": "object",
+                                        "description": "How many of each kind, such as {\"members\": 6, \"posts\": 10}. Leave it out for all. describe lists the kinds."
+                                    },
+                                    "profile": {
+                                        "type": "object",
+                                        "description": "business, audience, tone and language, for a content pack that words the demo. Without one it is in English."
+                                    },
+                                    "people": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "description": "User ids of sample members who post, join and comment instead of demo members. Their accounts are never removed."
+                                    },
+                                    "start_date": {
+                                        "type": "string",
+                                        "description": "The day of the oldest post, such as 2026-10-01. 90 days ago when left out."
+                                    },
+                                    "dry_run": {
+                                        "type": "boolean",
+                                        "description": "Say what it would add, without adding it."
+                                    },
+                                    "step": {
+                                        "type": "string",
+                                        "description": "The next_step of the last answer. Repeat until it is null."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "delete_admin_demo",
+                "summary": "DELETE /buddynext/v1/admin/demo",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/describe": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_describe",
+                "summary": "GET /buddynext/v1/admin/describe",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDescribe"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/emails/test": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_emails_test",
+                "summary": "POST /buddynext/v1/admin/emails/test",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "template": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "default": ""
+                                    }
+                                },
+                                "required": [
+                                    "template"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/invites": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_invites",
+                "summary": "GET /buddynext/v1/admin/invites",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "expired",
+                                "registered",
+                                "bounced",
+                                "all"
+                            ],
+                            "default": "pending"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminInvites"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_invites",
+                "summary": "POST /buddynext/v1/admin/invites",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "people": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "people"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/invites/{id}": {
+            "delete": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "delete_admin_invites_id_",
+                "summary": "DELETE /buddynext/v1/admin/invites/{id}",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/invites/{id}/resend": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_invites_id_resend",
+                "summary": "POST /buddynext/v1/admin/invites/{id}/resend",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/members/export": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_members_export",
+                "summary": "GET /buddynext/v1/admin/members/export",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "default": ""
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "default": ""
+                        }
+                    },
+                    {
+                        "name": "member_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "default": ""
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "",
+                                "active",
+                                "suspended"
+                            ],
+                            "default": ""
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminMembersExport"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/members/{id}/account": {
+            "put": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "put_admin_members_id_account",
+                "summary": "PUT /buddynext/v1/admin/members/{id}/account",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string"
+                                    },
+                                    "handle": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/members/{id}/password-reset": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_members_id_password_reset",
+                "summary": "POST /buddynext/v1/admin/members/{id}/password-reset",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/members/{id}/verify": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_members_id_verify",
+                "summary": "POST /buddynext/v1/admin/members/{id}/verify",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/navigation": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_navigation",
+                "summary": "GET /buddynext/v1/admin/navigation",
+                "parameters": [
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "required": true,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "main",
+                                "profile",
+                                "space",
+                                "mobile",
+                                "account"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminNavigation"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "put_admin_navigation",
+                "summary": "PUT /buddynext/v1/admin/navigation",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "scope": {
+                                        "type": "string",
+                                        "enum": [
+                                            "main",
+                                            "profile",
+                                            "space",
+                                            "mobile",
+                                            "account"
+                                        ]
+                                    },
+                                    "tabs": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "add": {
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "scope",
+                                    "add"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/pending-members": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_pending_members",
+                "summary": "GET /buddynext/v1/admin/pending-members",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPendingMembers"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/admin/settings": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_settings",
+                "summary": "GET /buddynext/v1/admin/settings",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "default": ""
+                        }
+                    },
+                    {
+                        "name": "section",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "string",
+                            "default": ""
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "",
+                        "schema": {
+                            "type": "integer",
+                            "default": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminSettings"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_settings",
+                "summary": "POST /buddynext/v1/admin/settings",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "settings": {
+                                        "type": "object"
+                                    },
+                                    "dry_run": {
+                                        "type": "boolean",
+                                        "default": false
+                                    },
+                                    "confirm": {
+                                        "type": "boolean",
+                                        "default": false
+                                    }
+                                },
+                                "required": [
+                                    "settings"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/setup": {
+            "get": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "get_admin_setup",
+                "summary": "GET /buddynext/v1/admin/setup",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminSetup"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_setup",
+                "summary": "POST /buddynext/v1/admin/setup",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "site_name": {
+                                        "type": "string",
+                                        "description": "Community name."
+                                    },
+                                    "brand_color": {
+                                        "type": "string",
+                                        "description": "Accent colour, for example #0f766e."
+                                    },
+                                    "reg_mode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "open",
+                                            "invite",
+                                            "approval",
+                                            "closed"
+                                        ],
+                                        "description": "Who can join."
+                                    },
+                                    "email_verify": {
+                                        "type": "boolean",
+                                        "description": "New members confirm their email address."
+                                    },
+                                    "private_community": {
+                                        "type": "boolean",
+                                        "description": "Only signed-in members see the community."
+                                    },
+                                    "space_categories": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "Names of space categories to add; one that exists stays as it is."
+                                    },
+                                    "front_page": {
+                                        "type": "boolean",
+                                        "description": "Make the Community Feed the home page, if the site still shows its latest posts there."
+                                    },
+                                    "pretty_permalinks": {
+                                        "type": "boolean",
+                                        "description": "Switch Plain links to Post name; community pages need it."
+                                    },
+                                    "dry_run": {
+                                        "type": "boolean",
+                                        "description": "Say what would happen without doing it."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/admin/slug-check": {
             "get": {
                 "tags": [
@@ -366,6 +1531,75 @@
                         "appPassword": []
                     }
                 ]
+            }
+        },
+        "/admin/tools/{tool}": {
+            "post": {
+                "tags": [
+                    "Admin"
+                ],
+                "operationId": "post_admin_tools_tool_",
+                "summary": "POST /buddynext/v1/admin/tools/{tool}",
+                "parameters": [
+                    {
+                        "name": "tool",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "what": {
+                                        "type": "string",
+                                        "enum": [
+                                            "space_members",
+                                            "follow_counts",
+                                            "connection_counts",
+                                            "post_engagement",
+                                            "poll_votes"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/albums/{id}": {
@@ -2143,6 +3377,10 @@
                                         "enum": [
                                             "html"
                                         ]
+                                    },
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "description": "Client-generated id (or the Idempotency-Key header); a repeat with the same id within 24 hours returns the first result instead of creating again."
                                     }
                                 },
                                 "required": [
@@ -3365,6 +4603,15 @@
                             ],
                             "default": "for-you"
                         }
+                    },
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return only the posts newer than this post id (the newest id the client holds), newest first, at most 20; the viewer's own new posts included. has_more true means more arrived than one batch: reload from the top. cursor is ignored.",
+                        "schema": {
+                            "type": "integer"
+                        }
                     }
                 ],
                 "responses": {
@@ -3614,6 +4861,89 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/FollowSuggestions"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/follow-suggestions/dismissed": {
+            "delete": {
+                "tags": [
+                    "Social Graph"
+                ],
+                "operationId": "delete_follow_suggestions_dismissed",
+                "summary": "DELETE /buddynext/v1/follow-suggestions/dismissed",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/follow-suggestions/{user_id}/dismiss": {
+            "post": {
+                "tags": [
+                    "Social Graph"
+                ],
+                "operationId": "post_follow_suggestions_user_id_dismiss",
+                "summary": "POST /buddynext/v1/follow-suggestions/{user_id}/dismiss",
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
                                 }
                             }
                         }
@@ -4297,6 +5627,41 @@
                 ]
             }
         },
+        "/me/account/erasure-request": {
+            "post": {
+                "tags": [
+                    "Members and Profiles"
+                ],
+                "operationId": "post_me_account_erasure_request",
+                "summary": "POST /buddynext/v1/me/account/erasure-request",
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
         "/me/albums": {
             "post": {
                 "tags": [
@@ -4908,6 +6273,20 @@
                             "type": "integer",
                             "default": 1
                         }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "required": false,
+                        "description": "received (default): requests waiting for you. sent: requests you sent that are still pending, with total and sent_at.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "received",
+                                "sent"
+                            ],
+                            "default": "received"
+                        }
                     }
                 ],
                 "responses": {
@@ -5199,6 +6578,17 @@
                 ],
                 "operationId": "get_me_drafts",
                 "summary": "GET /buddynext/v1/me/drafts",
+                "parameters": [
+                    {
+                        "name": "space_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the draft belongs: a space id, or 0 for the member's own feed. Omit for the draft saved last.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success.",
@@ -5215,6 +6605,9 @@
                     },
                     "403": {
                         "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
                     }
                 },
                 "security": [
@@ -5232,6 +6625,17 @@
                 ],
                 "operationId": "delete_me_drafts",
                 "summary": "DELETE /buddynext/v1/me/drafts",
+                "parameters": [
+                    {
+                        "name": "space_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "Where the draft belongs: a space id, or 0 for the member's own feed. Omit for the draft saved last.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success.",
@@ -5248,6 +6652,9 @@
                     },
                     "403": {
                         "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
                     }
                 },
                 "security": [
@@ -7550,7 +8957,7 @@
                         "description": "",
                         "schema": {
                             "type": "string",
-                            "default": "newest"
+                            "default": ""
                         }
                     },
                     {
@@ -7617,10 +9024,30 @@
                         "name": "messageable",
                         "in": "query",
                         "required": false,
-                        "description": "When true, exclude members the current viewer cannot direct-message (mvs_can_send_message) - used by the DM recipient picker so it never offers someone the send route would refuse.",
+                        "description": "When true, exclude members the current viewer cannot direct-message - used by the DM recipient picker so it never offers someone the send route would refuse.",
                         "schema": {
                             "type": "boolean",
                             "default": false
+                        }
+                    },
+                    {
+                        "name": "for_group",
+                        "in": "query",
+                        "required": false,
+                        "description": "With messageable: also leave out people the viewer could only send a message request, because they cannot be added to a group chat.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "exclude_space",
+                        "in": "query",
+                        "required": false,
+                        "description": "Space ID. Leave out the active members of this space, and its banned members when the viewer can read its ban list - used by the space invite picker so it never offers someone the invite route would refuse. Ignored when the viewer cannot see that space roster.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
                         }
                     }
                 ],
@@ -8052,7 +9479,7 @@
                                     },
                                     "privacy": {
                                         "type": "string",
-                                        "description": "Audience: public, followers, connections, space_members or private (members = public, empty = site default). Any other value is refused with 400."
+                                        "description": "Audience: public, followers, connections, space_members or private (members = public, or signed-in members on a photo or video post; empty = site default). Any other value is refused with 400. Where the site owner sets who can see uploads, a photo or video post is stored no wider than that."
                                     },
                                     "members_only": {
                                         "type": "boolean",
@@ -8107,6 +9534,10 @@
                                     "announcement_expires_at": {
                                         "type": "string",
                                         "description": "Announcement auto-expire datetime, UTC Y-m-d H:i:s (type=announcement)."
+                                    },
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "description": "Client-generated id (or the Idempotency-Key header); a repeat with the same id within 24 hours returns the first result instead of creating again."
                                     }
                                 }
                             }
@@ -10874,7 +12305,7 @@
                         "name": "sort",
                         "in": "query",
                         "required": false,
-                        "description": "Sort order: newest, alphabetical, most_active, or online.",
+                        "description": "Sort order: newest, alphabetical, or online (recently active). most_active is an alias of online.",
                         "schema": {
                             "type": "string",
                             "enum": [
@@ -12312,6 +13743,100 @@
                 ],
                 "operationId": "delete_spaces_id_archive",
                 "summary": "DELETE /buddynext/v1/spaces/{id}/archive",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ActionResult"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            }
+        },
+        "/spaces/{id}/auto-join/apply": {
+            "get": {
+                "tags": [
+                    "Spaces"
+                ],
+                "operationId": "get_spaces_id_auto_join_apply",
+                "summary": "GET /buddynext/v1/spaces/{id}/auto-join/apply",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SpaceAutoJoin"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not authenticated."
+                    },
+                    "403": {
+                        "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
+                    }
+                },
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "appPassword": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Spaces"
+                ],
+                "operationId": "post_spaces_id_auto_join_apply",
+                "summary": "POST /buddynext/v1/spaces/{id}/auto-join/apply",
                 "parameters": [
                     {
                         "name": "id",
@@ -17727,7 +19252,18 @@
                                     "type": "string"
                                 },
                                 "items": {
-                                    "type": "array"
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "object_type": {
+                                                "type": "string"
+                                            },
+                                            "object_id": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -17980,6 +19516,9 @@
                             "array",
                             "object"
                         ]
+                    },
+                    "exhausted": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -18133,6 +19672,12 @@
                             "can_create": {
                                 "type": "boolean"
                             },
+                            "create_blocked_reason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
                             "types": {
                                 "type": "array"
                             },
@@ -18161,6 +19706,15 @@
                             },
                             "media_max_mb": {
                                 "type": "integer"
+                            },
+                            "media_max_count": {
+                                "type": "integer"
+                            },
+                            "can_schedule": {
+                                "type": "boolean"
+                            },
+                            "can_members_only": {
+                                "type": "boolean"
                             },
                             "report_reasons": {
                                 "type": "array",
@@ -18250,20 +19804,6 @@
                             "array",
                             "object"
                         ]
-                    },
-                    "deprecated": {
-                        "type": "object",
-                        "properties": {
-                            "param": {
-                                "type": "string"
-                            },
-                            "use": {
-                                "type": "string"
-                            },
-                            "message": {
-                                "type": "string"
-                            }
-                        }
                     }
                 }
             },
@@ -18366,6 +19906,15 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "space_name": {
+                        "type": "string"
+                    },
+                    "space_slug": {
+                        "type": "string"
+                    },
+                    "action_line": {
+                        "type": "string"
                     },
                     "shared_post_id": {
                         "type": [
@@ -18580,10 +20129,101 @@
                             }
                         }
                     },
+                    "reaction_counts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "slug": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
                     "top_reactors": {
                         "type": "array",
                         "items": {
                             "type": "object"
+                        }
+                    },
+                    "preview_comment": {
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
+                    "card": {
+                        "type": "object",
+                        "properties": {
+                            "facts": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "icon": {
+                                            "type": "string"
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "actions": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string"
+                            },
+                            "image": {
+                                "type": "string"
+                            },
+                            "object_type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "object_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "congratulate": {
+                                "type": "object",
+                                "properties": {
+                                    "allowed": {
+                                        "type": "boolean"
+                                    },
+                                    "done": {
+                                        "type": "boolean"
+                                    },
+                                    "prefill": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
                         }
                     },
                     "content_html": {
@@ -18614,6 +20254,18 @@
                                 ]
                             },
                             "can_edit": {
+                                "type": "boolean"
+                            },
+                            "can_delete": {
+                                "type": "boolean"
+                            },
+                            "can_pin": {
+                                "type": "boolean"
+                            },
+                            "can_interact": {
+                                "type": "boolean"
+                            },
+                            "can_comment": {
                                 "type": "boolean"
                             },
                             "has_reported": {
@@ -18792,6 +20444,15 @@
                             "null"
                         ]
                     },
+                    "space_name": {
+                        "type": "string"
+                    },
+                    "space_slug": {
+                        "type": "string"
+                    },
+                    "action_line": {
+                        "type": "string"
+                    },
                     "shared_post_id": {},
                     "type": {
                         "type": "string"
@@ -18901,6 +20562,20 @@
                             }
                         }
                     },
+                    "reaction_counts": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "slug": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
                     "top_reactors": {
                         "type": [
                             "array",
@@ -18926,6 +20601,12 @@
                             "can_edit": {
                                 "type": "boolean"
                             },
+                            "can_delete": {
+                                "type": "boolean"
+                            },
+                            "can_pin": {
+                                "type": "boolean"
+                            },
                             "has_reported": {
                                 "type": "boolean"
                             }
@@ -18944,6 +20625,83 @@
                     "updated_at_gmt": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "card": {
+                        "type": "object",
+                        "properties": {
+                            "facts": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "icon": {
+                                            "type": "string"
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "actions": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "text": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string"
+                            },
+                            "image": {
+                                "type": "string"
+                            },
+                            "object_type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "object_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "congratulate": {
+                                "type": "object",
+                                "properties": {
+                                    "allowed": {
+                                        "type": "boolean"
+                                    },
+                                    "done": {
+                                        "type": "boolean"
+                                    },
+                                    "prefill": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "preview_comment": {
+                        "type": [
+                            "object",
+                            "null"
+                        ]
                     },
                     "scheduled_at_gmt": {
                         "type": "string",
@@ -19002,6 +20760,15 @@
                                                 "string",
                                                 "null"
                                             ]
+                                        },
+                                        "space_name": {
+                                            "type": "string"
+                                        },
+                                        "space_slug": {
+                                            "type": "string"
+                                        },
+                                        "action_line": {
+                                            "type": "string"
                                         },
                                         "shared_post_id": {
                                             "type": [
@@ -19216,10 +20983,101 @@
                                                 }
                                             }
                                         },
+                                        "reaction_counts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "slug": {
+                                                        "type": "string"
+                                                    },
+                                                    "count": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        },
                                         "top_reactors": {
                                             "type": "array",
                                             "items": {
                                                 "type": "object"
+                                            }
+                                        },
+                                        "preview_comment": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ]
+                                        },
+                                        "card": {
+                                            "type": "object",
+                                            "properties": {
+                                                "facts": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "icon": {
+                                                                "type": "string"
+                                                            },
+                                                            "text": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "actions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "url": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "text": {
+                                                    "type": "string"
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "image": {
+                                                    "type": "string"
+                                                },
+                                                "object_type": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "object_id": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "congratulate": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "allowed": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "done": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "prefill": {
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                }
                                             }
                                         },
                                         "content_html": {
@@ -19250,6 +21108,18 @@
                                                     ]
                                                 },
                                                 "can_edit": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_delete": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_pin": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_interact": {
+                                                    "type": "boolean"
+                                                },
+                                                "can_comment": {
                                                     "type": "boolean"
                                                 },
                                                 "has_reported": {
@@ -19430,13 +21300,19 @@
                                 }
                             }
                         }
+                    },
+                    "vote_final": {
+                        "type": "boolean"
                     }
                 }
             },
             "PostsMyVote": {
                 "type": "object",
                 "properties": {
-                    "option_id": {}
+                    "option_id": {},
+                    "vote_final": {
+                        "type": "boolean"
+                    }
                 }
             },
             "MeBookmarks": {
@@ -19668,8 +21544,14 @@
                                 "is_required": {
                                     "type": "boolean"
                                 },
+                                "max_length": {
+                                    "type": "integer"
+                                },
                                 "sort_order": {
                                     "type": "integer"
+                                },
+                                "show_in_header": {
+                                    "type": "boolean"
                                 },
                                 "value": {
                                     "type": "string"
@@ -19777,6 +21659,9 @@
                     "can_follow": {
                         "type": "boolean"
                     },
+                    "can_connect": {
+                        "type": "boolean"
+                    },
                     "bio": {
                         "type": "string"
                     },
@@ -19799,6 +21684,9 @@
                                 "type": "string"
                             }
                         }
+                    },
+                    "profile_url": {
+                        "type": "string"
                     },
                     "account_status": {
                         "type": "object",
@@ -19918,8 +21806,14 @@
                                 "is_required": {
                                     "type": "boolean"
                                 },
+                                "max_length": {
+                                    "type": "integer"
+                                },
                                 "sort_order": {
                                     "type": "integer"
+                                },
+                                "show_in_header": {
+                                    "type": "boolean"
                                 },
                                 "value": {
                                     "type": "string"
@@ -19976,6 +21870,9 @@
                         }
                     },
                     "pending_email": {
+                        "type": "string"
+                    },
+                    "profile_url": {
                         "type": "string"
                     },
                     "privacy": {
@@ -20255,6 +22152,12 @@
                         "type": "boolean"
                     },
                     "can_connect": {
+                        "type": "boolean"
+                    },
+                    "can_report": {
+                        "type": "boolean"
+                    },
+                    "can_unfollow": {
                         "type": "boolean"
                     },
                     "is_following": {
@@ -20646,6 +22549,18 @@
                     },
                     "can_change_roles": {
                         "type": "boolean"
+                    },
+                    "can_post": {
+                        "type": "boolean"
+                    },
+                    "can_post_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
                     }
                 }
             },
@@ -20818,6 +22733,9 @@
                     "landing_tab": {
                         "type": "string"
                     },
+                    "gate_plan": {
+                        "type": "string"
+                    },
                     "can_add_subspace": {
                         "type": "boolean"
                     },
@@ -20975,6 +22893,18 @@
                     },
                     "can_change_roles": {
                         "type": "boolean"
+                    },
+                    "can_post": {
+                        "type": "boolean"
+                    },
+                    "can_post_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": "string"
                     }
                 }
             },
@@ -21002,6 +22932,18 @@
                     "joined_at_gmt": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "is_following": {
+                        "type": "boolean"
+                    },
+                    "is_pending": {
+                        "type": "boolean"
+                    },
+                    "can_follow": {
+                        "type": "boolean"
+                    },
+                    "can_unfollow": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -21173,6 +23115,20 @@
                         ]
                     },
                     "total": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "SpaceAutoJoin": {
+                "type": "object",
+                "properties": {
+                    "enabled": {
+                        "type": "boolean"
+                    },
+                    "running": {
+                        "type": "boolean"
+                    },
+                    "pending": {
                         "type": "integer"
                     }
                 }
@@ -21411,7 +23367,11 @@
                         "type": "integer"
                     },
                     "engagement": {
-                        "type": "integer"
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Reactions and comments received; counts only the enabled ones. null when both are off."
                     },
                     "wow_delta_label": {
                         "type": "string"
@@ -21459,6 +23419,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21483,6 +23446,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21511,6 +23477,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21535,6 +23504,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21563,6 +23535,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21587,6 +23562,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21615,6 +23593,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21639,6 +23620,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21667,6 +23651,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21691,6 +23678,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21719,6 +23709,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21743,6 +23736,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21771,6 +23767,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21795,6 +23794,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21823,6 +23825,38 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.space_parent_deleted": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21847,6 +23881,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21875,6 +23912,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21899,6 +23939,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21927,6 +23970,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -21951,6 +23997,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -21979,6 +24028,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22003,6 +24055,67 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.dm_added": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
+                                    "can_email": {
+                                        "type": "boolean"
+                                    },
+                                    "email_only": {
+                                        "type": "boolean"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "bn.scheduled_post_returned": {
+                                "type": "object",
+                                "properties": {
+                                    "on_site": {
+                                        "type": "boolean"
+                                    },
+                                    "email_freq": {
+                                        "type": "string"
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22031,6 +24144,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22055,6 +24171,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22083,6 +24202,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22107,6 +24229,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22135,6 +24260,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22159,6 +24287,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22187,6 +24318,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22211,6 +24345,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22239,6 +24376,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22263,6 +24403,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22291,6 +24434,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22315,6 +24461,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22343,6 +24492,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22367,6 +24519,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22395,6 +24550,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22419,6 +24577,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22447,6 +24608,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22471,6 +24635,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22499,6 +24666,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22523,6 +24693,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22551,6 +24724,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22575,6 +24751,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22603,6 +24782,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22627,6 +24809,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22655,6 +24840,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22679,6 +24867,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -22707,6 +24898,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22733,6 +24927,9 @@
                                     "group": {
                                         "type": "string"
                                     },
+                                    "group_label": {
+                                        "type": "string"
+                                    },
                                     "can_email": {
                                         "type": "boolean"
                                     },
@@ -22757,6 +24954,9 @@
                                         "type": "string"
                                     },
                                     "group": {
+                                        "type": "string"
+                                    },
+                                    "group_label": {
                                         "type": "string"
                                     },
                                     "can_email": {
@@ -23228,6 +25428,20 @@
                                 "author": {
                                     "type": "object"
                                 },
+                                "reaction_counts": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "slug": {
+                                                "type": "string"
+                                            },
+                                            "count": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
+                                },
                                 "top_reactors": {
                                     "type": "array"
                                 },
@@ -23615,6 +25829,10 @@
                     "user_id": {
                         "type": "integer"
                     },
+                    "suspension": {
+                        "type": "string",
+                        "description": "What the appeal is about: until when the member is suspended, and why. Empty when the suspension no longer exists."
+                    },
                     "message": {
                         "type": "string"
                     },
@@ -23993,6 +26211,360 @@
                     }
                 }
             },
+            "AdminSettings": {
+                "type": "object",
+                "properties": {
+                    "settings": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": "string"
+                                },
+                                "section": {
+                                    "type": "string"
+                                },
+                                "where": {
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "type": "string"
+                                },
+                                "value": {},
+                                "default": {},
+                                "editable": {
+                                    "type": "boolean"
+                                },
+                                "choices": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "value": {
+                                                "type": "string"
+                                            },
+                                            "label": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "pages": {
+                        "type": "integer"
+                    },
+                    "has_more": {
+                        "type": "boolean"
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "AdminPendingMembers": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "login": {
+                                    "type": "string"
+                                },
+                                "email": {
+                                    "type": "string"
+                                },
+                                "registered": {
+                                    "type": "string"
+                                },
+                                "answers": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "label": {
+                                                "type": "string"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "AdminMembersExport": {
+                "type": "object",
+                "properties": {
+                    "csv": {
+                        "type": "string"
+                    },
+                    "has_more": {
+                        "type": "boolean"
+                    },
+                    "next_cursor": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "AdminInvites": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "email": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string"
+                                },
+                                "space_id": {
+                                    "type": "integer"
+                                },
+                                "created_at": {
+                                    "type": "string"
+                                },
+                                "created_at_gmt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "description": "ISO 8601 UTC form of created_at; present when created_at is set."
+                                },
+                                "expires_at": {
+                                    "type": "string"
+                                },
+                                "expires_at_gmt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "description": "ISO 8601 UTC form of expires_at; present when expires_at is set."
+                                }
+                            }
+                        }
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "AdminNavigation": {
+                "type": "object",
+                "properties": {
+                    "tabs": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "slug": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "order": {
+                                    "type": "integer"
+                                },
+                                "hidden": {
+                                    "type": "boolean"
+                                },
+                                "visibility": {
+                                    "type": "string"
+                                },
+                                "login_required": {
+                                    "type": "boolean"
+                                },
+                                "parent": {
+                                    "type": "string"
+                                },
+                                "url": {
+                                    "type": "string"
+                                },
+                                "custom": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "AdminSetup": {
+                "type": "object",
+                "properties": {
+                    "complete": {
+                        "type": "boolean"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "required": {
+                                    "type": "boolean"
+                                },
+                                "done": {
+                                    "type": "boolean"
+                                },
+                                "missing": {
+                                    "type": "string"
+                                },
+                                "where": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "AdminDescribe": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "summary": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "pro_active": {
+                        "type": "boolean"
+                    },
+                    "pro_version": {
+                        "type": "string"
+                    },
+                    "license": {
+                        "type": "string"
+                    },
+                    "does": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "demo_kinds": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "default": {
+                                    "type": "integer"
+                                },
+                                "max": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "settings_sections": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    },
+                    "needs": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "AdminDemo": {
+                "type": "object",
+                "properties": {
+                    "present": {
+                        "type": "boolean"
+                    },
+                    "complete": {
+                        "type": "boolean"
+                    },
+                    "next_step": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "counts": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "integer"
+                        }
+                    },
+                    "build": {
+                        "type": "string"
+                    }
+                }
+            },
             "UsersMedia": {
                 "type": "object",
                 "properties": {
@@ -24117,6 +26689,12 @@
                     },
                     "owner": {
                         "type": "integer"
+                    },
+                    "owner_name": {
+                        "type": "string"
+                    },
+                    "space_name": {
+                        "type": "string"
                     },
                     "media_count": {
                         "type": "integer"
@@ -24422,6 +27000,9 @@
                             "type": "object",
                             "properties": {
                                 "id": {
+                                    "type": "integer"
+                                },
+                                "post_id": {
                                     "type": "integer"
                                 },
                                 "co_written": {

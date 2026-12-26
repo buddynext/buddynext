@@ -519,7 +519,32 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
-	 * WPMediaVerse skips the notifications BuddyNext sends itself, and keeps its
+	 * MediaVerse 2.8.2+ is told which types BuddyNext shows in its bell; it still pushes them to its own app.
+	 *
+	 * @return void
+	 */
+	public function test_mediaverse_2_8_2_keeps_the_push_for_types_buddynext_shows(): void {
+		$types = $this->bridge->host_owned_mvs_types( array( 'other_host_type' ) );
+		foreach ( array( 'new_follower', 'media_comment', 'media_favorite', 'new_message', 'other_host_type' ) as $type ) {
+			$this->assertContains( $type, $types, $type );
+		}
+		$this->assertNotContains( 'media_reaction', $types );
+	}
+
+	/**
+	 * The follow, media comment, favorite and DM types belong to MediaVerse for the push; other types do not.
+	 *
+	 * @return void
+	 */
+	public function test_mediaverse_events_are_named_for_the_push_check(): void {
+		foreach ( array( 'bn.new_message', 'bn.new_follower', 'bn.media_commented', 'bn.media_favorited' ) as $type ) {
+			$this->assertSame( 'mediaverse', $this->bridge->product_of_type( '', $type ), $type );
+		}
+		$this->assertSame( '', $this->bridge->product_of_type( '', 'bn.post_commented' ) );
+	}
+
+	/**
+	 * An older WPMediaVerse skips the notifications BuddyNext sends itself, and keeps its
 	 * own reactions and mentions.
 	 *
 	 * @return void

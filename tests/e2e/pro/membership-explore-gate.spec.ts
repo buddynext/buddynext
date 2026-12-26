@@ -102,6 +102,7 @@ test.describe('pro / gate the Explore feed behind a plan', () => {
 
     test('admin withholds Explore on a plan from the tier editor', async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 });
+        await page.context().clearCookies();
         await page.goto('/?autologin=1', { waitUntil: 'domcontentloaded' });
         await page.goto(`/wp-admin/admin.php?page=buddynext-monetization&tab=tiers&edit=${restrictedTierId}`, {
             waitUntil: 'domcontentloaded',
@@ -147,6 +148,7 @@ test.describe('pro / gate the Explore feed behind a plan', () => {
                     ` \\BuddyNextPro\\Membership\\MembershipCapabilities::flush();`,
             ]);
 
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER_RESTRICTED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(EXPLORE_URL, { waitUntil: 'domcontentloaded' });
             // Both fixture tiers are paid (site has something to sell), so
@@ -164,6 +166,7 @@ test.describe('pro / gate the Explore feed behind a plan', () => {
             expect(locked.status, 'GET /feed/explore for a restricted member').toBe(403);
             expect((locked.data as { code?: string } | null)?.code).toBe('plan_explore_locked');
 
+            await page.context().clearCookies();
             await page.goto(`/?autologin=${MEMBER_INCLUDED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(EXPLORE_URL, { waitUntil: 'domcontentloaded' });
             expect(page.url(), 'an included member should stay on Explore, not be redirected').not.toContain(

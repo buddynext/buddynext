@@ -89,6 +89,31 @@ final class GroupedItems {
 	}
 
 	/**
+	 * Take one person out of a row's stored data.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param array<string,mixed> $stored The row's decoded data.
+	 * @param int                 $person Who leaves.
+	 * @return array<string,mixed> The data without them; `items` is empty when nobody is left.
+	 */
+	public static function remove( array $stored, int $person ): array {
+		$items = is_array( $stored['items'] ?? null ) ? $stored['items'] : array();
+		$kept  = array_values( array_filter( $items, static fn( $item ): bool => (int) ( $item['a'] ?? 0 ) !== $person ) );
+
+		$stored['items'] = $kept;
+		if ( ! $kept || '' === (string) ( $stored['message'] ?? '' ) ) {
+			return $stored;
+		}
+		// The ready sentence names one person of the row, and nothing says which: say it about the
+		// newest one still there, or drop it when the plugin sent no sentence to say it with.
+		$single            = (string) ( $stored['message_single'] ?? '' );
+		$user              = '' !== $single ? get_userdata( (int) $kept[0]['a'] ) : false;
+		$stored['message'] = strtr( $single, array( '{actor}' => $user ? $user->display_name : __( 'Someone', 'buddynext' ) ) );
+		return $stored;
+	}
+
+	/**
 	 * How many people a row stands for.
 	 *
 	 * @param array<string,mixed> $stored The row's decoded data.

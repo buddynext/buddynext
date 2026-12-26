@@ -195,13 +195,14 @@ final class CoreSpaceFields {
 		$registry->register(
 			'auto_join_on_signup',
 			array(
-				'label'      => __( 'Auto-join new members', 'buddynext' ),
-				'type'       => 'boolean',
-				'default'    => '0',
-				'section'    => 'permissions',
-				'sort_order' => 40,
-				'visibility' => 'members',
-				'core'       => true,
+				'label'       => __( 'Auto-join new members', 'buddynext' ),
+				'type'        => 'boolean',
+				'default'     => '0',
+				'section'     => 'permissions',
+				'sort_order'  => 40,
+				'visibility'  => 'members',
+				'writable_by' => 'site_admin',
+				'core'        => true,
 			)
 		);
 		// The auto-join member-type filter. This used to be deliberately UNregistered,
@@ -230,6 +231,8 @@ final class CoreSpaceFields {
 				'section'     => 'permissions',
 				'sort_order'  => 50,
 				'visibility'  => 'members',
+				// Emptying the filter means every new member, so it goes with the switch.
+				'writable_by' => 'site_admin',
 				'core'        => true,
 			)
 		);

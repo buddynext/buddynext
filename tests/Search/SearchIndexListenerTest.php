@@ -11,6 +11,7 @@ namespace BuddyNext\Tests\Search;
 
 use BuddyNext\Core\Installer;
 use BuddyNext\Feed\PostService;
+use BuddyNext\Search\SearchIndexListener;
 use BuddyNext\Spaces\SpaceService;
 
 /**
@@ -64,5 +65,33 @@ class SearchIndexListenerTest extends \WP_UnitTestCase {
 
 		do_action( 'buddynext_space_deleted', $space_id );
 		$this->assertSame( 0, $this->indexed( 'space', $space_id ), 'gone from search on delete' );
+	}
+
+	/**
+	 * A full rebuild, and switching a partner or Pro on, queue the partner's own content.
+	 */
+	public function test_partner_content_is_queued_on_rebuild_and_on_activation(): void {
+		$partners = static fn( $items ) => array( 'jetonomy' => array( 'has_search' => true ), 'blog' => array( 'has_search' => false ) ) + (array) $items;
+		add_filter( 'buddynext_integrations', $partners, 99 );
+		\BuddyNext\Integrations\IntegrationRegistry::instance()->reset();
+		$queued = static fn( string $key ): bool => false !== as_next_scheduled_action( SearchIndexListener::INTEGRATION_REINDEX_HOOK, array( $key, 0 ), 'buddynext' );
+		$clear  = static fn() => as_unschedule_all_actions( SearchIndexListener::INTEGRATION_REINDEX_HOOK );
+
+		$clear();
+		do_action( 'buddynext_reindex_all' );
+		$this->assertTrue( $queued( 'jetonomy' ), 'The rebuild includes it.' );
+		$this->assertFalse( $queued( 'blog' ), 'A partner without search is left alone.' );
+
+		$clear();
+		do_action( 'activated_plugin', 'akismet/akismet.php' );
+		$this->assertFalse( $queued( 'jetonomy' ), 'Another plugin queues nothing.' );
+		do_action( 'activated_plugin', 'jetonomy/jetonomy.php' );
+		$this->assertTrue( $queued( 'jetonomy' ), 'Switched on later.' );
+		do_action( 'activated_plugin', 'buddynext-pro/buddynext-pro.php' );
+		$this->assertTrue( $queued( 'eventonomy' ) && $queued( 'listora' ) && $queued( 'careerboard' ), 'Pro brings their bridges.' );
+
+		$clear();
+		remove_filter( 'buddynext_integrations', $partners, 99 );
+		\BuddyNext\Integrations\IntegrationRegistry::instance()->reset();
 	}
 }

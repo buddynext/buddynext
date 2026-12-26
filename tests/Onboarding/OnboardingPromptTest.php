@@ -172,4 +172,37 @@ class OnboardingPromptTest extends \WP_UnitTestCase {
 		$this->assertSame( 5, $xp->query( '//*[@data-wp-on--click="actions.skipStep"]' )->length, 'Profile, interests, spaces, people and notifications each have Skip for now.' );
 		$this->assertSame( 1, $xp->query( '//section[.//*[@aria-label="Notification channels"]]//*[@data-wp-on--click="actions.skipStep"]' )->length, 'The notifications step has no Skip for now.' );
 	}
+
+	/**
+	 * Another plugin's page never sends the member to the wizard; BuddyNext's own page does.
+	 *
+	 * @return void
+	 */
+	public function test_only_a_buddynext_page_redirects(): void {
+		$asked = array();
+		$spy   = static function ( $redirect ) use ( &$asked ) {
+			$asked[] = $redirect;
+			return false;
+		};
+		add_filter( 'buddynext_onboarding_should_redirect', $spy, 1 );
+		$this->go_to( get_permalink( self::factory()->post->create( array( 'post_type' => 'page' ) ) ) );
+		$other = $this->footer();
+		set_query_var( 'bn_hub', 'activity' );
+		$this->footer();
+		remove_filter( 'buddynext_onboarding_should_redirect', $spy, 1 );
+
+		$this->assertSame( array( false, true ), $asked );
+		$this->assertStringContainsString( 'Finish setting up your profile', $other, 'The other page still invites them.' );
+	}
+
+	/**
+	 * No card floats over a page that is a form or a payment.
+	 *
+	 * @return void
+	 */
+	public function test_a_form_page_holds_the_prompt(): void {
+		$page = self::factory()->post->create( array( 'post_type' => 'page', 'post_content' => '<!-- wp:listora/listing-submission /-->' ) );
+		$this->go_to( get_permalink( $page ) );
+		$this->assertStringNotContainsString( 'Finish setting up your profile', $this->footer() );
+	}
 }

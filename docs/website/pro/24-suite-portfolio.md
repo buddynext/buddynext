@@ -15,7 +15,7 @@ The Portfolio tab solves that once. Every integration contributes a panel to the
 A member's profile shows a Portfolio tab whenever there is something to put in it. Inside, each connected app contributes its own sub-tab (a panel):
 
 - **WP Career Board** - **Jobs** and **Resume** (the member's public resume), each linking out to the WP Career Board page. The owner sees "Manage Jobs" and "Manage Resume" links.
-- **WB Listora** - **Listings**, the member's directory listings, linking out to each listing, plus an owner-only "Manage Business" link.
+- **WB Listora** - **Listings**, the member's directory listings, linking out to each listing, plus an owner-only "Manage listings" link.
 - **Learnomy** - **Certifications** (completed courses and certificates, public; it needs Learnomy's Certificates module, and Integration Settings shows it disabled with a **Turn on Certificates** action when the module is off), **Teaching** (courses they teach, public), and a private **Learning** shelf of in-progress courses.
 
 Two things keep the tab honest:
@@ -29,7 +29,7 @@ Every panel links out to the source app rather than trying to reproduce it. The 
 
 The Portfolio is assembled from one shared data source and served through the REST API rather than being built into the page, so any client reading the API gets the same panels the web shows.
 
-> **There is no BuddyNext mobile app yet.** The native iOS and Android app is planned and not yet released, so today this matters only if you are building your own client against the API. It is a design property of the Portfolio, not a feature you can use in a store app.
+> **The BuddyNext mobile app is not in the stores yet.** A native iOS and Android app for BuddyNext is in testing. It is not in the App Store or Google Play yet, so today this matters only if you are building your own client against the API. It is a design property of the Portfolio, not a feature you can use in a store app.
 
 ## Setting it up (for owners)
 
@@ -48,7 +48,7 @@ Each integration's own behaviour - what a job or listing or course does - is con
 Pro also adds two tabs to spaces, and both are on in every space by default while their app is active:
 
 - **Events** - from Eventonomy. A space owner can switch it off for their space, and a choice already saved is kept. The tab lists **Upcoming** events first. A **Past** link (newest first) appears once the space has a past event the viewer may see. With Eventonomy 2.0.0 or later, an event open only to the space's members is listed only for those members.
-- **Businesses** - from WB Listora. The tab shows when the space has a business listed, or when the viewer can add one (a space member) or review the queue (a space moderator). Developers can change this with the `buddynext_space_businesses_tab_visible` filter. Members of the space add their own listings. With WB Listora 2.1.1 or later, **Your businesses in this space** names every listing the member has there, newest first, up to 50 (with "Your newest 50 of N." beyond that), and the space team's own listing is listed at once without review. The submit message says whether the listing was added or sent for review. An older WB Listora keeps the shorter list and sends every listing for review.
+- **Listings** - from WB Listora. The tab shows when the space has a listing, or when the viewer can add one (a space member) or review the queue (a space moderator). Developers can change this with the `buddynext_space_businesses_tab_visible` filter. Members of the space add their own listings. With WB Listora 2.1.1 or later, **Your listings in this space** names every listing the member has there, newest first, up to 50 (with "Your newest 50 of N." beyond that), and the space team's own listing is listed at once without review. The submit message says whether the listing was added or sent for review. An older WB Listora keeps the shorter list and sends every listing for review.
 
 In Settings > Navigation these two tabs are labelled with their app and show when Integration Settings has the app off.
 
@@ -62,7 +62,7 @@ When a member posts a job, a resume, a listing, a course result or an event in a
 |---|---|---|
 | **Job** (WP Career Board) | Company, place ("Remote" or the location), pay when the employer gave it, job type, and the closing date ("closes" before it, "closed" after it). The job's image follows the job: change or remove it in Career Board and the card follows. | None. The title opens the job. |
 | **Open to Work** (WP Career Board Pro) | The resume headline as the title, then the summary, up to three skills, the location, years of experience, and the resume photo. | None. The headline opens the resume. |
-| **Listing** (WB Listora) | Category, location, and the average rating with the review count once it has reviews. A review card leads with that review's own stars ("Rated 4 of 5"). | None. |
+| **Listing** (WB Listora) | Photo, category, place, the average rating with the review count once it has reviews, and the price (WB Listora 2.2.0 or later). A price or address you hide in WB Listora is not shown. A review card leads with that review's own stars ("Rated 4 of 5"). | None. |
 | **Course** (Learnomy) | Difficulty, number of lessons, length, and the price ("Free" or the amount). | **View certificate**, only on a card for an earned certificate. |
 | **Event** (Eventonomy) | Date, time, city, price and how many are going, with **Cancelled**, **Ended**, **Online**, **Members only** or **Space members** labels when they apply. A repeating event gets one card for the whole series. | **Going** and **Maybe** for a free RSVP event that has not ended. Paid, sold-out and full events open the event page. |
 

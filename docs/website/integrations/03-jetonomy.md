@@ -20,7 +20,7 @@ Once Jetonomy is active, these become available to members inside BuddyNext:
 
 ### The Discussions area
 
-A **Discussions** link in the BuddyNext left navigation rail opens the forum home, for members and guests alike. Logged-in members also get **My discussions** in the personal group with Profile and Bookmarks, which opens their own profile **Discussions** tab. Every member profile has that tab, listing the discussions the member has started, with a count badge and an **Open the forum** button. The forum itself (browse, search, leaderboard, new topic) is Jetonomy's own set of pages, which the space tab and feed cards link out to.
+A **Discussions** link in the BuddyNext left navigation rail opens the forum home, for members and guests alike. Logged-in members also get **My discussions** in the personal group with Profile and Saved, which opens their own profile **Discussions** tab. Every member profile has that tab, listing the discussions the member has started, with a count badge and an **Open the forum** button. The forum itself (browse, search, leaderboard, new topic) is Jetonomy's own set of pages, which the space tab and feed cards link out to.
 
 On the pages of a forum that belongs to a space, Jetonomy's breadcrumb starts with a **Back to** link to that space, shown only to people who can see the space.
 
@@ -57,6 +57,8 @@ Jetonomy installs from inside BuddyNext - no manual upload or plugin search.
 If Jetonomy is already installed but switched off, the card shows an **Activate** button. The status badge shows Connected, Installed, activate, or Not installed.
 
 > **Note:** The 1-click install needs a site administrator with permission to install and activate plugins.
+
+Activating Jetonomy does not open its own setup wizard, because BuddyNext already sets the community up. The wizard stays available at `wp-admin/admin.php?page=jetonomy-setup` if you want it.
 
 
 ### Display settings
@@ -111,6 +113,7 @@ If an older Jetonomy is installed, the Discussions tab, forum provisioning and f
 - **The feed card and the forum topic never drift apart.** Every comment or reply, and every edit or delete of one, is mirrored to the other side automatically - there is nothing to re-post by hand.
 - **Related discussions on hashtag pages.** A hashtag page lists up to five Jetonomy discussions that carry the same tag.
 - **One leaderboard.** If WB Gamification hands its leaderboard to Jetonomy, BuddyNext hides its own Leaderboard link so members never see two competing rankings.
+- **Forum privacy follows Jetonomy.** When Jetonomy's Community Access is closed to guests, forum topics also leave BuddyNext's search, feed, profiles and space Discussions for signed-out visitors. Members keep seeing them.
 - **Inert when not installed.** With Jetonomy inactive, BuddyNext has no Discussions link, no space forum tab, and no feed sync - there are no errors or broken links. Installing the companion is what turns them on.
 
 ## Free vs Pro

@@ -1418,9 +1418,13 @@ document.addEventListener( 'mouseout', ( e ) => {
 		closeCommentPickerSoon( wrap );
 	}
 } );
+// Focus the page moves itself (after a reply is sent) must not open the picker, so only Tab counts.
+let bnTabbing = false;
+document.addEventListener( 'keydown', ( e ) => { bnTabbing = 'Tab' === e.key; }, true );
+document.addEventListener( 'pointerdown', () => { bnTabbing = false; }, true );
 document.addEventListener( 'focusin', ( e ) => {
 	const wrap = bnPickerWrapFrom( e );
-	if ( wrap ) {
+	if ( wrap && bnTabbing ) {
 		openCommentPicker( wrap );
 	}
 } );
@@ -3027,8 +3031,9 @@ store( 'buddynext/post-card', {
 					if ( next && res.data && res.data.edited_at && ! card.querySelector( '.bn-post-card__edited' ) ) {
 						const mark = document.createElement( 'span' );
 						mark.className = 'bn-post-card__edited';
-						mark.textContent = t( 'editedSpaced', ' (edited)' );
-						contentEl.appendChild( mark );
+						mark.textContent = t( 'edited', '(edited)' );
+						// Where the server puts it: after the time, never inside the member's words.
+						card.querySelector( '.bn-post-card__time' )?.parentElement.after( mark );
 					}
 					teardown();
 					bnToast( t( 'postUpdated', 'Post updated' ), { tone: 'success' } );
@@ -3257,11 +3262,15 @@ store( 'buddynext/post-card', {
 				} );
 				if ( res.ok ) {
 					const data = res.data;
-					if ( window.bnToast ) { window.bnToast( t( 'voteRecorded', 'Vote recorded' ) ); }
+					// The same option again takes the vote back: follow what the server says.
+					const taken = data.voted !== false;
+					if ( window.bnToast ) {
+						window.bnToast( taken ? t( 'voteRecorded', 'Vote recorded' ) : t( 'voteRemoved', 'Vote removed' ) );
+					}
 					if ( data.results ) {
 						const total = data.results.reduce( ( s, r ) => s + r.vote_count, 0 );
 						ctx.pollTotalVotes    = total;
-						ctx.pollVotedOptionId = optionId;
+						ctx.pollVotedOptionId = taken ? ( data.option_id || optionId ) : 0;
 						ctx.pollOptions       = data.results.map( ( r ) => ( {
 							id:    r.id,
 							text:  r.option_text,

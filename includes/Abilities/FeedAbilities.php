@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Abilities;
 
+use BuddyNext\Core\PageRouter;
 use BuddyNext\Feed\PostService;
 
 /**
@@ -26,16 +27,6 @@ final class FeedAbilities {
 	 * @param Registry $registry The shared registry.
 	 */
 	public function register( Registry $registry ): void {
-		$registry->add_category(
-			'buddynext-feed',
-			__( 'Community feed', 'buddynext' ),
-			__( 'Read the home feed, post, comment, react and bookmark.', 'buddynext' )
-		);
-		$registry->add_category(
-			'buddynext-notifications',
-			__( 'Community notifications', 'buddynext' ),
-			__( 'Read notifications and mark them read.', 'buddynext' )
-		);
 
 		$id      = static fn( string $what ): array => array(
 			'type'        => 'integer',
@@ -52,23 +43,38 @@ final class FeedAbilities {
 				'id'            => array( 'type' => 'integer' ),
 				'user_id'       => array( 'type' => 'integer' ),
 				'type'          => array( 'type' => 'string' ),
-				'content'       => array( 'type' => 'string' ),
+				'content'       => array( 'type' => array( 'string', 'null' ) ),
 				'privacy'       => array( 'type' => 'string' ),
 				'status'        => array( 'type' => 'string' ),
 				'comment_count' => array( 'type' => 'integer' ),
-				'created_at'    => array( 'type' => 'string' ),
+				'created_at'    => array( 'type' => array( 'string', 'null' ) ),
 			),
 			array( 'id' )
 		);
+		// A post in a list: who wrote it, where, and its page.
+		$listed                = $post;
+		$listed['properties'] += array(
+			'space_id'       => array( 'type' => array( 'integer', 'null' ) ),
+			'space_name'     => array( 'type' => array( 'string', 'null' ) ),
+			'author'         => Registry::output( array( 'display_name' => array( 'type' => 'string' ) ) ),
+			'reaction_count' => array( 'type' => 'integer' ),
+			'url'            => array( 'type' => 'string' ),
+		);
+		$post_url              = static fn( array $row ): array => array( 'url' => PageRouter::post_url( (int) $row['id'] ) );
 
 		$registry->add(
 			'buddynext-feed/get-home-feed',
 			array(
 				'label'         => __( 'Read my home feed', 'buddynext' ),
 				'description'   => __( 'Returns one page of the current member\'s home feed, newest first, with only the posts the member may see. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/feed/home' ),
+				'row'           => $post_url,
+				'more'          => static fn(): string => PageRouter::activity_url(),
 				'input_schema'  => Registry::input(
 					array(
 						'filter'   => array(
@@ -80,7 +86,6 @@ final class FeedAbilities {
 							'type'    => 'integer',
 							'minimum' => 1,
 							'maximum' => 50,
-							'default' => 20,
 						),
 						'cursor'   => array(
 							'type'        => 'string',
@@ -92,7 +97,7 @@ final class FeedAbilities {
 					array(
 						'items'       => array(
 							'type'  => 'array',
-							'items' => $post,
+							'items' => $listed,
 						),
 						'next_cursor' => array( 'type' => array( 'string', 'null' ) ),
 					),
@@ -106,8 +111,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Create a post', 'buddynext' ),
 				'description'   => __( 'Publishes a text post as the current member, on their profile or in a Space they may post in. The community\'s posting rules (approval, rate limits, banned words) apply.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
+				'destructive'   => false,
+				'idempotent'    => false,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/posts' ),
 				'input_schema'  => Registry::input(
 					array(
@@ -133,9 +140,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Edit my post', 'buddynext' ),
 				'description'   => __( 'Changes the text or audience of a post the current member may edit.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
+				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'PUT', '/buddynext/v1/posts/{id}' ),
 				'input_schema'  => Registry::input(
 					array(
@@ -161,10 +169,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Delete my post', 'buddynext' ),
 				'description'   => __( 'Deletes a post the current member may delete, with its comments and reactions.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
 				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'DELETE', '/buddynext/v1/posts/{id}' ),
 				'input_schema'  => Registry::input( array( 'id' => $post_id ), array( 'id' ) ),
 				'output_schema' => Registry::output( array( 'deleted' => array( 'type' => 'boolean' ) ), array( 'deleted' ) ),
@@ -190,15 +198,25 @@ final class FeedAbilities {
 			),
 			array( 'id' )
 		);
+		$thread  = $comment;
+
+		$thread['properties']['replies'] = array(
+			'type'  => 'array',
+			'items' => $comment,
+		);
 
 		$registry->add(
 			'buddynext-feed/list-comments',
 			array(
 				'label'         => __( 'Read the comments on a post', 'buddynext' ),
 				'description'   => __( 'Returns one page of a post\'s comments with their replies, as the current user may see them.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/comments' ),
+				'more'          => static fn( array $input ): string => 'post' === $input['object_type'] ? PageRouter::post_url( (int) $input['object_id'] ) : '',
 				'input_schema'  => Registry::input(
 					$object + array(
 						'per_page' => $page + array( 'maximum' => 50 ),
@@ -210,7 +228,7 @@ final class FeedAbilities {
 					array(
 						'items' => array(
 							'type'  => 'array',
-							'items' => $comment,
+							'items' => $thread,
 						),
 						'total' => array( 'type' => 'integer' ),
 					),
@@ -224,8 +242,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Comment on a post', 'buddynext' ),
 				'description'   => __( 'Adds a comment to a post as the current member. Pass parent_id to reply to a comment.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
+				'destructive'   => false,
+				'idempotent'    => false,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/comments' ),
 				'input_schema'  => Registry::input(
 					$object + array(
@@ -246,10 +266,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Delete my comment', 'buddynext' ),
 				'description'   => __( 'Deletes a comment the current member may delete.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
 				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'DELETE', '/buddynext/v1/comments/{id}' ),
 				'input_schema'  => Registry::input( array( 'id' => $id( __( 'The comment ID.', 'buddynext' ) ) ), array( 'id' ) ),
 				'output_schema' => Registry::output( array( 'deleted' => array( 'type' => 'boolean' ) ), array( 'deleted' ) ),
@@ -261,8 +281,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'React to a post or comment', 'buddynext' ),
 				'description'   => __( 'Toggles the current member\'s reaction: adds it, switches it to the given reaction, or removes it when the member already reacted with that one. has_reacted tells which.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
+				'destructive'   => false,
+				'idempotent'    => false,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/reactions/toggle' ),
 				'input_schema'  => Registry::input(
 					$object + array(
@@ -292,9 +314,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Bookmark a post', 'buddynext' ),
 				'description'   => __( 'Saves a post the current member can see to their bookmarks.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
+				'destructive'   => false,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/posts/{id}/bookmark' ),
 				'input_schema'  => Registry::input( array( 'id' => $post_id ), array( 'id' ) ),
 				'output_schema' => $bookmarked,
@@ -306,9 +329,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Remove a bookmark', 'buddynext' ),
 				'description'   => __( 'Removes a post from the current member\'s bookmarks.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => false,
+				'destructive'   => true,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'DELETE', '/buddynext/v1/posts/{id}/bookmark' ),
 				'input_schema'  => Registry::input( array( 'id' => $post_id ), array( 'id' ) ),
 				'output_schema' => $bookmarked,
@@ -320,9 +344,14 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'List my bookmarks', 'buddynext' ),
 				'description'   => __( 'Returns one page of the current member\'s bookmarked post IDs, newest first; with expand set to posts, the posts themselves.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/me/bookmarks' ),
+				'row'           => $post_url,
+				'more'          => static fn(): string => PageRouter::bookmarks_url(),
 				'input_schema'  => Registry::input(
 					array(
 						'expand'   => array(
@@ -335,13 +364,14 @@ final class FeedAbilities {
 				),
 				'output_schema' => Registry::output(
 					array(
+						'total' => array( 'type' => 'integer' ),
 						'ids'   => array(
 							'type'  => 'array',
 							'items' => array( 'type' => 'integer' ),
 						),
 						'items' => array(
 							'type'  => 'array',
-							'items' => $post,
+							'items' => $listed,
 						),
 					)
 				),
@@ -362,8 +392,10 @@ final class FeedAbilities {
 				array(
 					'label'         => __( 'Schedule a post', 'buddynext' ),
 					'description'   => __( 'Saves a text post as the current member to publish at a future time, on their profile or in a Space they may post in. Needs the schedule-post permission; the community\'s posting rules apply.', 'buddynext' ),
-					'category'      => 'buddynext-feed',
 					'readonly'      => false,
+					'destructive'   => false,
+					'idempotent'    => false,
+					'open_world'    => false,
 					'rest'          => array( 'POST', '/buddynext/v1/posts' ),
 					'input_schema'  => Registry::input(
 						array(
@@ -389,8 +421,10 @@ final class FeedAbilities {
 				array(
 					'label'         => __( 'List my scheduled posts', 'buddynext' ),
 					'description'   => __( 'Returns one page of the current member\'s scheduled posts, soonest first. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
-					'category'      => 'buddynext-feed',
 					'readonly'      => true,
+					'destructive'   => false,
+					'idempotent'    => true,
+					'open_world'    => false,
 					'rest'          => array( 'GET', '/buddynext/v1/me/scheduled-posts' ),
 					'input_schema'  => Registry::input(
 						array(
@@ -417,19 +451,28 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Read my saved draft', 'buddynext' ),
 				'description'   => __( 'Returns the post the current member left unfinished in the composer, or an empty payload when there is none.', 'buddynext' ),
-				'category'      => 'buddynext-feed',
 				'readonly'      => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/me/drafts' ),
 				'input_schema'  => Registry::input( array() ),
 				'output_schema' => Registry::output(
 					array(
 						'payload' => Registry::output(
 							array(
-								'content'      => array( 'type' => 'string' ),
-								'composerType' => array( 'type' => 'string' ),
-								'privacy'      => array( 'type' => 'string' ),
-								'spaceId'      => array( 'type' => 'integer' ),
-								'savedAt'      => array( 'type' => 'integer' ),
+								'content'            => array( 'type' => 'string' ),
+								'composerType'       => array( 'type' => 'string' ),
+								'privacy'            => array( 'type' => 'string' ),
+								'spaceId'            => array( 'type' => 'integer' ),
+								'savedAt'            => array( 'type' => 'integer' ),
+								'linkUrl'            => array( 'type' => 'string' ),
+								'pollOptions'        => array(
+									'type'  => 'array',
+									'items' => array( 'type' => 'string' ),
+								),
+								'contentWarning'     => array( 'type' => 'boolean' ),
+								'contentWarningType' => array( 'type' => 'string' ),
 							)
 						),
 					),
@@ -445,8 +488,10 @@ final class FeedAbilities {
 				array(
 					'label'         => __( 'Post a site-wide announcement', 'buddynext' ),
 					'description'   => __( 'Publishes an announcement pinned to the top of every member\'s home feed until it expires or is ended. Needs the announce permission.', 'buddynext' ),
-					'category'      => 'buddynext-feed',
 					'readonly'      => false,
+					'destructive'   => false,
+					'idempotent'    => false,
+					'open_world'    => false,
 					'rest'          => array( 'POST', '/buddynext/v1/posts' ),
 					'fixed'         => array( 'type' => 'announcement' ),
 					'input_schema'  => Registry::input(
@@ -468,9 +513,10 @@ final class FeedAbilities {
 				array(
 					'label'         => __( 'End an announcement', 'buddynext' ),
 					'description'   => __( 'Ends a site-wide announcement now, so it leaves every home feed. Needs the announce permission.', 'buddynext' ),
-					'category'      => 'buddynext-feed',
 					'readonly'      => false,
+					'destructive'   => true,
 					'idempotent'    => true,
+					'open_world'    => false,
 					'rest'          => array( 'POST', '/buddynext/v1/feed/announcements/{id}/end' ),
 					'input_schema'  => Registry::input( array( 'id' => $id( __( 'The announcement post ID.', 'buddynext' ) ) ), array( 'id' ) ),
 					'output_schema' => Registry::output( array( 'ended' => array( 'type' => 'boolean' ) ), array( 'ended' ) ),
@@ -483,9 +529,13 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'List my notifications', 'buddynext' ),
 				'description'   => __( 'Returns one page of the current member\'s notifications, newest first. Pass next_cursor back as cursor for the next page.', 'buddynext' ),
-				'category'      => 'buddynext-notifications',
 				'readonly'      => true,
+				'member_text'   => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/me/notifications' ),
+				'more'          => static fn(): string => PageRouter::notifications_url(),
 				'input_schema'  => Registry::input(
 					array(
 						'filter'   => array(
@@ -502,9 +552,13 @@ final class FeedAbilities {
 							'type'  => 'array',
 							'items' => Registry::output(
 								array(
-									'id'      => array( 'type' => 'integer' ),
-									'type'    => array( 'type' => 'string' ),
-									'is_read' => array( 'type' => 'boolean' ),
+									'id'         => array( 'type' => 'integer' ),
+									'type'       => array( 'type' => 'string' ),
+									'message'    => array( 'type' => 'string' ),
+									'actor_name' => array( 'type' => 'string' ),
+									'url'        => array( 'type' => 'string' ),
+									'is_read'    => array( 'type' => 'boolean' ),
+									'created_at' => array( 'type' => 'string' ),
 								)
 							),
 						),
@@ -520,14 +574,19 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Count my unread notifications', 'buddynext' ),
 				'description'   => __( 'Returns how many of the current member\'s notifications are unread, in total and per tab.', 'buddynext' ),
-				'category'      => 'buddynext-notifications',
 				'readonly'      => true,
+				'destructive'   => false,
+				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'GET', '/buddynext/v1/me/notifications/unread-count' ),
 				'input_schema'  => Registry::input( array() ),
 				'output_schema' => Registry::output(
 					array(
 						'count'  => array( 'type' => 'integer' ),
-						'by_tab' => array( 'type' => 'object' ),
+						'by_tab' => array(
+							'type'                 => 'object',
+							'additionalProperties' => array( 'type' => 'integer' ),
+						),
 					),
 					array( 'count' )
 				),
@@ -541,9 +600,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Mark a notification read', 'buddynext' ),
 				'description'   => __( 'Marks one of the current member\'s notifications as read.', 'buddynext' ),
-				'category'      => 'buddynext-notifications',
 				'readonly'      => false,
+				'destructive'   => false,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/me/notifications/{id}/read' ),
 				'input_schema'  => Registry::input( array( 'id' => $id( __( 'The notification ID.', 'buddynext' ) ) ), array( 'id' ) ),
 				'output_schema' => $read,
@@ -555,9 +615,10 @@ final class FeedAbilities {
 			array(
 				'label'         => __( 'Mark all my notifications read', 'buddynext' ),
 				'description'   => __( 'Marks every notification of the current member as read.', 'buddynext' ),
-				'category'      => 'buddynext-notifications',
 				'readonly'      => false,
+				'destructive'   => false,
 				'idempotent'    => true,
+				'open_world'    => false,
 				'rest'          => array( 'POST', '/buddynext/v1/me/notifications/read-all' ),
 				'input_schema'  => Registry::input( array() ),
 				'output_schema' => $read,

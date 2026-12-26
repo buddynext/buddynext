@@ -24,7 +24,7 @@
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { bnToast, bnResolveConnectNote, bnConfirmDisconnect } from '@buddynext/shell-dialog';
+import { bnToast, bnConfirm, bnResolveConnectNote, bnConfirmDisconnect } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 
 /* -- i18n -------------------------------------------------------------- */
@@ -170,10 +170,12 @@ const followButtonStore = store( 'buddynext/follow-button', {
 							const waiting = !! ( back.data && back.data.pending );
 							ctx.isPending   = waiting;
 							ctx.isFollowing = ! waiting;
+							showFollowers( userId, ! waiting );
 						}
 					},
 				} : null;
 				bnToast( msg, { tone: wasFollowing || wasPending ? 'info' : 'success', action: undo, timeout: undo ? 6000 : undefined } );
+				showFollowers( userId, ctx.isFollowing );
 				if ( ctx.isFollowing ) { reloadIfLockedProfile( button ); }
 			} catch ( e ) {
 				// Roll back.
@@ -202,28 +204,49 @@ function settleRequest( ctx ) {
 	ctx.pending = Math.max( 0, ( ctx.pending || 1 ) - 1 );
 }
 
-/* Bump a server-rendered profile metric (parts/nav-metrics.php) after an
- * accept/approve. The label for count + 1 is pre-translated by PHP.
- * shortcut: later bumps keep that label, fine for languages whose plural form
- * is stable above 1; emit a label table if a locale needs more. */
-function bumpMetric( id ) {
+/* Set a server-rendered profile metric (parts/nav-metrics.php). PHP translates the
+ * labels for its own count, one more and one less.
+ * shortcut: a count further away keeps the nearest label, fine for languages whose
+ * plural form is stable above 1; emit a label table if a locale needs more. */
+function setMetric( id, change ) {
 	const el      = document.querySelector( '.bn-nav-metric[data-bn-metric="' + id + '"]' );
 	const valueEl = el && el.querySelector( '.bn-nav-metric__value' );
 	if ( ! valueEl ) { return; }
-	const next    = ( parseInt( valueEl.textContent, 10 ) || 0 ) + 1;
 	const labelEl = el.querySelector( '.bn-nav-metric__label' );
+	const was     = parseInt( valueEl.textContent, 10 ) || 0;
+	const next    = Math.max( 0, change( was ) );
+	if ( next === was ) { return; }
+	if ( undefined === el.dataset.bnBase ) {
+		el.dataset.bnBase      = String( was );
+		el.dataset.bnBaseLabel = labelEl ? labelEl.textContent : '';
+	}
+	const diff  = next - Number( el.dataset.bnBase );
+	const label = 0 === diff ? el.dataset.bnBaseLabel : ( diff > 0 ? el.dataset.bnNextLabel : el.dataset.bnPrevLabel );
 	valueEl.textContent = String( next );
-	if ( labelEl && el.dataset.bnNextLabel ) { labelEl.textContent = el.dataset.bnNextLabel; }
+	if ( labelEl && label ) { labelEl.textContent = label; }
 	if ( labelEl && el.hasAttribute( 'aria-label' ) ) { el.setAttribute( 'aria-label', next + ' ' + labelEl.textContent ); }
 
-	// The Network sub-tab the request was accepted on (Connections or Followers)
-	// carries the same count.
-	const tab   = document.querySelector( '.bn-subnav__item[aria-current="page"]' );
+	// The Network sub-tab of the same list carries the same count.
+	const tab   = Array.from( document.querySelectorAll( '.bn-subnav__item' ) ).find( ( item ) => item.href && item.href === el.href );
 	const count = tab && tab.querySelector( '.bn-subnav__count' );
 	if ( count ) {
-		const was = parseInt( count.textContent, 10 ) || 0;
-		count.textContent = String( was + 1 );
-		tab.setAttribute( 'aria-label', ( tab.getAttribute( 'aria-label' ) || '' ).replace( '(' + was + ')', '(' + ( was + 1 ) + ')' ) );
+		count.textContent = String( next );
+		tab.setAttribute( 'aria-label', ( tab.getAttribute( 'aria-label' ) || '' ).replace( '(' + was + ')', '(' + next + ')' ) );
+	}
+}
+
+/* One more, after an accept/approve on the owner's own profile. */
+function bumpMetric( id ) {
+	setMetric( id, ( was ) => was + 1 );
+}
+
+/* Followers on the profile being viewed, when it is this member's. Counted from the
+ * page's own number, so a second button for the same member never counts twice. */
+function showFollowers( userId, following ) {
+	const stack = document.querySelector( '.bn-pf-stack' );
+	const page  = stack ? JSON.parse( stack.dataset.wpContext || '{}' ) : {};
+	if ( page.profileUserId === userId ) {
+		setMetric( 'followers', () => page.followerCount + Number( following ) - Number( !! page.isFollowing ) );
 	}
 }
 
@@ -245,6 +268,60 @@ async function refreshPeopleList() {
 		// catches up on the next load.
 	}
 }
+
+/* -- Who-to-follow "Not now" store ------------------------------------- */
+/* One row of the People to Follow card (templates/parts/sidebar-member-row.php,
+ * row_dismiss). POST /follow-suggestions/{id}/dismiss remembers the skip on the
+ * member's account, so it holds on every device; nobody is notified. When the
+ * last row goes, the "seen everyone" note replaces the list. */
+
+store( 'buddynext/follow-suggestions', {
+	state: {
+		get rowHidden() { return !! getContext().hidden; },
+	},
+	actions: {
+		async dismiss() {
+			const ctx = getContext();
+			if ( ctx.busy || ctx.hidden ) { return; }
+			const row = getElement().ref.closest( '.bn-member-row' );
+			ctx.busy = true;
+			try {
+				const res = await restFetch( '/follow-suggestions/' + ctx.userId + '/dismiss', {
+					method:       'POST',
+					base:         shared().restUrl || undefined,
+					nonce:        ctxNonce( ctx ),
+					toastOnError: false,
+				} );
+				if ( ! res.ok ) { throw res; }
+				ctx.hidden = true;
+				bnToast( fmt( t( 'toastSuggestionSkipped', 'We will not suggest @%s for now.' ), ( ctx.targetName || ctx.userId ) ), { tone: 'info' } );
+				const card = row && row.closest( '.bn-sidebar-card' );
+				if ( card && ! card.querySelector( '.bn-member-row:not([hidden])' ) ) {
+					// Nothing left in view: ask whether the pool is dry before saying so.
+					const left = await restFetch( '/follow-suggestions', { base: shared().restUrl || undefined, nonce: ctxNonce( ctx ), toastOnError: false } );
+					const note = card.querySelector( '[data-bn-seen-everyone]' );
+					if ( note && left.ok && left.data && left.data.exhausted ) {
+						note.hidden = false;
+					} else if ( left.ok ) {
+						// More people are waiting: refill the card from the server rather than leave it empty.
+						const scrollY = window.scrollY;
+						try {
+							const router = await import( '@wordpress/interactivity-router' );
+							await router.actions.navigate( window.location.href, { force: true, replace: true } );
+							window.scrollTo( 0, scrollY );
+						} catch ( _e ) {
+							// The next page load refills it.
+						}
+					}
+				}
+			} catch ( e ) {
+				toastRestError( e, t( 'toastSkipFailed', 'Could not skip this suggestion. Try again.' ) );
+			} finally {
+				ctx.busy = false;
+			}
+		},
+	},
+} );
 
 /* -- Follow-request inbox store ---------------------------------------- */
 /* Drives the per-row Approve / Reject buttons on the followers page
@@ -358,6 +435,38 @@ store( 'buddynext/connection-requests', {
 			} catch ( e ) {
 				if ( 404 === e.status ) { settleRequest( ctx ); }
 				toastRestError( e, t( 'toastDeclineFailed', 'Could not decline request. Try again.' ) );
+			} finally {
+				ctx.busy = false;
+			}
+		},
+		/* Sent-requests section: cancel one the viewer sent, after a confirm. */
+		async cancel() {
+			const ctx = getContext();
+			if ( ctx.busy || ctx.hidden ) { return; }
+			const name = ctx.targetName || ctx.recipientId;
+			const ok   = await bnConfirm( {
+				title:        fmt( t( 'cancelRequestTitle', 'Cancel your request to @%s?' ), name ),
+				body:         t( 'cancelRequestBody', 'They will not be told. You can send a new request later.' ),
+				confirmLabel: t( 'cancelRequestConfirm', 'Cancel request' ),
+				cancelLabel:  t( 'keepRequest', 'Keep request' ),
+				tone:         'default',
+			} );
+			if ( ! ok ) { return; }
+			ctx.busy = true;
+			try {
+				const res = await restFetch( '/users/' + ctx.recipientId + '/connect', {
+					method:       'DELETE',
+					base:         shared().restUrl || undefined,
+					nonce:        ctxNonce( ctx ),
+					toastOnError: false,
+				} );
+				if ( ! res.ok ) { throw res; }
+				settleRequest( ctx );
+				bnToast( fmt( t( 'toastRequestWithdrawn', 'Request to @%s withdrawn' ), name ), { tone: 'info' } );
+			} catch ( e ) {
+				// 404: they answered or it was cancelled elsewhere; the row is stale either way.
+				if ( 404 === e.status ) { settleRequest( ctx ); }
+				toastRestError( e, t( 'toastCouldNotWithdraw', 'Could not withdraw request. Try again.' ) );
 			} finally {
 				ctx.busy = false;
 			}

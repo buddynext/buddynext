@@ -45,6 +45,32 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The sync and the repair command read one rule: join policy is part of it, and a forum closed on purpose stays closed.
+	 */
+	public function test_forum_drift_covers_join_policy_and_never_opens_a_forum_whose_discussions_are_off(): void {
+		$space_id = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $this->user_id, array( 'name' => 'Drift', 'slug' => 'drift-space', 'type' => 'open' ) );
+		$forum    = (object) array( 'visibility' => 'public', 'status' => 'active', 'join_policy' => 'approval' );
+
+		$this->assertSame( array( 'join_policy' => 'open' ), $this->bridge->forum_drift( $space_id, $forum ) );
+
+		$forum->join_policy = 'open';
+		$this->assertSame( array(), $this->bridge->forum_drift( $space_id, $forum ), 'A forum that follows its Space needs nothing.' );
+
+		update_space_meta( $space_id, 'discussion_enabled', '0' );
+		$closed = (object) array( 'visibility' => 'hidden', 'status' => 'locked', 'join_policy' => 'open' );
+		$this->assertSame( array(), $this->bridge->forum_drift( $space_id, $closed ), 'Discussions off: the forum stays closed.' );
+	}
+
+	/**
+	 * BuddyNext sets the community up, so Jetonomy's own wizard stands down; its other surfaces are not claimed.
+	 */
+	public function test_jetonomy_setup_belongs_to_buddynext_and_nothing_else_does(): void {
+		$this->assertTrue( apply_filters( 'jetonomy_host_owns', false, 'setup' ) );
+		$this->assertFalse( apply_filters( 'jetonomy_host_owns', false, 'auth' ) );
+		$this->assertTrue( apply_filters( 'jetonomy_host_owns', true, 'auth' ), 'Another host\'s claim is kept.' );
+	}
+
+	/**
 	 * Without the real Jetonomy, the bridge reads discussion title/content/author from
 	 * jt_posts, a table this plugin doesn't ship: minimal shadow tables stand in.
 	 */
@@ -244,6 +270,17 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 
 		$this->assertNotNull( $row );
 		$this->assertSame( $this->author_id, (int) $row->author_id );
+	}
+
+	public function test_a_card_keeps_the_words_after_a_less_than_sign(): void {
+		global $wpdb;
+
+		$this->seed_jt_space( 7, 'pace' );
+		$this->seed_jt_post( 98, $this->author_id, 'Pace', "if a<b then c\nUse <div> here", 'pace-topic' );
+		$this->publish_jt_post( 98, 7 );
+
+		$meta = json_decode( (string) $wpdb->get_var( "SELECT link_meta FROM {$wpdb->prefix}bn_posts WHERE type = 'discussion' ORDER BY id DESC LIMIT 1" ), true );
+		$this->assertSame( 'if a<b then c Use <div> here', html_entity_decode( (string) ( $meta['description'] ?? '' ) ) );
 	}
 
 	public function test_post_created_indexes_in_search(): void {
@@ -2216,6 +2253,28 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A topic or forum answer names its Space only to someone who may see it.
+	 *
+	 * @return void
+	 */
+	public function test_forum_answers_name_the_space_only_to_its_viewers(): void {
+		$secret = $this->space_with_forum( 'secret' );
+		$topic  = (object) array(
+			'id'       => 5,
+			'space_id' => $secret['forum'],
+		);
+
+		wp_set_current_user( $secret['owner'] );
+		$this->assertSame( $secret['space'], apply_filters( 'jetonomy_rest_prepare_post', array(), $topic, null )['buddynext_space']['id'] );
+		$this->assertSame( $secret['space'], apply_filters( 'jetonomy_rest_prepare_space', array(), (object) array( 'id' => $secret['forum'] ), null )['buddynext_space']['id'] );
+
+		wp_set_current_user( $this->user_id );
+		$this->assertNull( apply_filters( 'jetonomy_rest_prepare_post', array(), $topic, null )['buddynext_space'] );
+		$topic->space_id = 999999;
+		$this->assertNull( apply_filters( 'jetonomy_rest_prepare_post', array(), $topic, null )['buddynext_space'] );
+	}
+
+	/**
 	 * Build the PATCH a forum admin's edit sends to Jetonomy.
 	 *
 	 * @param int                 $forum_id Forum id.
@@ -2393,35 +2452,18 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 	 */
 	public function test_a_forum_page_loads_the_saved_text_size_script_and_other_pages_do_not(): void {
 		global $wp_query;
-		$wp_query = new \WP_Query();
-		// A fresh script registry: a handle an earlier test left enqueued (bn-shell-extras depends on
-		// bn-mobile-more) would otherwise count bn-mobile-more as enqueued here.
+		$wp_query              = new \WP_Query();
 		$GLOBALS['wp_scripts'] = new \WP_Scripts();
-		$reset    = static function (): void {
-			wp_dequeue_script( 'bn-shell-font-scale' );
-			wp_dequeue_script( 'bn-mobile-more' );
-		};
-		$reset();
-		$this->bridge->maybe_add_mobile_bar();
+		wp_dequeue_script( 'bn-shell-font-scale' );
+		$this->bridge->maybe_load_text_size();
 		do_action( 'wp_enqueue_scripts' );
 		$this->assertFalse( wp_script_is( 'bn-shell-font-scale', 'enqueued' ), 'Not a forum route: nothing added.' );
 
-		// A forum route with the owner's bottom bar switched off: the text size still applies, the bar's script does not load.
 		set_query_var( 'jetonomy_route', 'space' );
-		update_option( 'buddynext_integration_jetonomy_nav', '0' );
-		$this->bridge->maybe_add_mobile_bar();
-		do_action( 'wp_enqueue_scripts' );
-		$this->assertTrue( wp_script_is( 'bn-shell-font-scale', 'enqueued' ), 'Bar off: the saved text size is still applied.' );
-		$this->assertStringContainsString( 'bnThemeHostOnly', wp_scripts()->get_inline_script_data( 'bn-shell-font-scale', 'before' ) );
-		$this->assertFalse( wp_script_is( 'bn-mobile-more', 'enqueued' ), 'Bar off: no bottom-bar script.' );
-
-		// With the bar on, both.
-		$reset();
-		update_option( 'buddynext_integration_jetonomy_nav', '1' );
-		$this->bridge->maybe_add_mobile_bar();
+		$this->bridge->maybe_load_text_size();
 		do_action( 'wp_enqueue_scripts' );
 		$this->assertTrue( wp_script_is( 'bn-shell-font-scale', 'enqueued' ) );
-		$this->assertTrue( wp_script_is( 'bn-mobile-more', 'enqueued' ), 'Bar on: the bottom-bar script loads too.' );
+		$this->assertStringContainsString( 'bnThemeHostOnly', wp_scripts()->get_inline_script_data( 'bn-shell-font-scale', 'before' ) );
 	}
 }
 

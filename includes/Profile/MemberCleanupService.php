@@ -520,6 +520,8 @@ class MemberCleanupService {
 		// slice of a 50k-post member would be ~25 no-op DELETEs per slice for nothing, so it is
 		// marked done. If the verifier later finds residue it clears this flag and we try again.
 		if ( empty( $state['relations_done'] ) ) {
+			// Before anything goes: a card whose article now belongs to someone else is theirs, not this member's.
+			( new \BuddyNext\Feed\PostService() )->follow_source_authors( $user_id );
 			$removed                 = $this->purge_relations( $user_id );
 			$state['relations_done'] = true;
 			$this->save_state( $user_id, $state );
@@ -810,6 +812,9 @@ class MemberCleanupService {
 				$removed = true;
 			}
 		}
+
+		// A bell row that names several people stays for the others; the sweep deletes by sender alone.
+		$removed = ( new \BuddyNext\Notifications\NotificationService() )->remove_person( $user_id ) || $removed;
 
 		// Sweep every table on the ERASE registry that can be cleared with a plain DELETE.
 		//

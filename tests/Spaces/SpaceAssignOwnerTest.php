@@ -304,6 +304,27 @@ class SpaceAssignOwnerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A suspended member is not offered and is refused; once the suspension is lifted they can be chosen.
+	 */
+	public function test_suspended_member_cannot_be_made_owner(): void {
+		$heir = self::factory()->user->create();
+		$this->members->join( $this->space_id, $heir );
+		$moderation = buddynext_service( 'moderation' );
+		$offered    = fn(): array => array_column( $this->members->transfer_candidates( $this->space_id, $this->owner_id ), 'user_id' );
+		$moderation->suspend_user( $heir, 0, 'spam' );
+
+		$this->assertNotContains( $heir, $offered() );
+		$result = $this->spaces->assign_owner( $this->space_id, $heir, $this->owner_id );
+		$this->assertWPError( $result );
+		$this->assertSame( 'heir_suspended', $result->get_error_code() );
+		$this->assertSame( $this->owner_id, (int) $this->spaces->get( $this->space_id )['owner_id'] );
+
+		$moderation->unsuspend_user( $heir, self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertContains( $heir, $offered() );
+		$this->assertTrue( $this->spaces->assign_owner( $this->space_id, $heir, $this->owner_id ) );
+	}
+
+	/**
 	 * The ownership-transferred event fires exactly once per move.
 	 *
 	 * @return void

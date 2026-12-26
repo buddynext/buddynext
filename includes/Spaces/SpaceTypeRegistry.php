@@ -132,7 +132,7 @@ class SpaceTypeRegistry {
 		 *
 		 * Each entry is keyed by a slug and provides: label (string), tone (a UI
 		 * badge tone slug), visibility ('public'|'private'|'secret'), and join
-		 * ('direct'|'request'|'invite'). The behavioural rules are derived from
+		 * ('direct'|'request'|'invite'). Without them, or with another value, a type is private, on request. The behavioural rules are derived from
 		 * `visibility`. The built-in open/private/secret types cannot be removed.
 		 *
 		 * @param array<string, array<string, string>> $types Default type map.
@@ -142,12 +142,14 @@ class SpaceTypeRegistry {
 		$out = array();
 		foreach ( $raw as $key => $cfg ) {
 			$key = sanitize_key( (string) $key );
-			if ( '' === $key || ! is_array( $cfg ) ) {
+			// 50 is the length of bn_spaces.type; a longer slug would be cut and match no type.
+			if ( '' === $key || strlen( $key ) > 50 || ! is_array( $cfg ) ) {
 				continue;
 			}
 
-			$visibility = in_array( $cfg['visibility'] ?? 'public', self::VISIBILITIES, true ) ? (string) $cfg['visibility'] : 'public';
-			$join       = in_array( $cfg['join'] ?? 'direct', self::JOINS, true ) ? (string) $cfg['join'] : 'direct';
+			// Left out or misspelled: private, on request. A type that does not say it is open is not opened.
+			$visibility = in_array( $cfg['visibility'] ?? '', self::VISIBILITIES, true ) ? $cfg['visibility'] : 'private';
+			$join       = in_array( $cfg['join'] ?? '', self::JOINS, true ) ? $cfg['join'] : 'request';
 
 			$out[ $key ] = array(
 				'label'      => (string) ( $cfg['label'] ?? ucfirst( $key ) ),
@@ -164,15 +166,14 @@ class SpaceTypeRegistry {
 	}
 
 	/**
-	 * Resolve one type's config, falling back to 'open' for unknown slugs.
+	 * Resolve one type's config. An unknown slug (its add-on is switched off, or an older
+	 * version could not store it) gets the rules of a secret space: never open to everyone.
 	 *
 	 * @param string $type Type slug.
 	 * @return array<string, string>
 	 */
 	public function get( string $type ): array {
-		$all = $this->all();
-
-		return $all[ $type ] ?? $all['open'];
+		return $this->all()[ $type ] ?? $this->defaults()['secret'];
 	}
 
 	/**
@@ -285,11 +286,16 @@ class SpaceTypeRegistry {
 	}
 
 	/**
-	 * Slugs that must be excluded from public listings (secret-equivalent types).
+	 * SQL condition for the spaces that may appear in public listings. It names the listed
+	 * types, so a space whose type is not registered stays out.
 	 *
-	 * @return string[]
+	 * @since 1.3.5
+	 *
+	 * @param string $column Column holding the type, with its table alias when there is one.
+	 * @return string Safe to interpolate: slugs are sanitize_key()'d in all().
 	 */
-	public function unlisted_keys(): array {
-		return array_values( array_filter( $this->keys(), fn( $k ) => ! $this->is_listed( $k ) ) );
+	public function listed_sql( string $column = 'type' ): string {
+		$listed = array_filter( $this->keys(), fn( $k ) => $this->is_listed( $k ) );
+		return $listed ? $column . " IN ( '" . implode( "', '", $listed ) . "' )" : '1 = 0';
 	}
 }

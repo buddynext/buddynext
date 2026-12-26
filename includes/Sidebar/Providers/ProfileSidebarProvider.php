@@ -141,7 +141,7 @@ class ProfileSidebarProvider {
 		// centric suggested follows — applies on any profile, so another member's
 		// profile is never an empty column. Self-hides when there are no suggestions.
 		if ( null !== $service && $viewer_id > 0 && method_exists( $service, 'suggested_follows' ) ) {
-			$suggested = (array) $service->suggested_follows( $viewer_id, 3 );
+			$suggested = (array) $service->suggested_follows( $viewer_id, 3, (int) ( $ctx['user_id'] ?? 0 ) );
 			if ( ! empty( $suggested ) ) {
 				$members_url   = class_exists( '\BuddyNext\Core\PageRouter' ) ? \BuddyNext\Core\PageRouter::people_url() : '';
 				$descriptors[] = array(

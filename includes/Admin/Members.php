@@ -211,7 +211,7 @@ class Members extends AdminPageBase {
 		);
 
 		if ( '' !== $search ) {
-			$query_args['search']         = '*' . $search . '*';
+			$query_args['search']         = '*' . wp_kses_normalize_entities( $search ) . '*';
 			$query_args['search_columns'] = array( 'user_login', 'user_email', 'display_name' );
 		}
 
@@ -589,17 +589,28 @@ class Members extends AdminPageBase {
 			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
 		}
 
-		/** This filter is documented in includes/Auth/AuthController.php */
-		$max  = (int) apply_filters( 'buddynext_auth_rate_limit', self::RESET_LINKS_PER_WINDOW, 'admin_reset' );
-		$args = array( 'bn_notice' => 'reset_sent' );
-		if ( $max > 0 && \BuddyNext\Core\RateLimiter::hit( 'bn_admin_reset_' . $user_id, 15 * MINUTE_IN_SECONDS ) > $max ) {
-			$args = array( 'bn_error' => 'reset_limited' );
-		} elseif ( true !== retrieve_password( $wp_user->user_login ) ) {
-			$args = array( 'bn_error' => 'reset_failed' );
-		}
+		$sent = self::send_password_reset( $wp_user );
+		$args = '' === $sent ? array( 'bn_notice' => 'reset_sent' ) : array( 'bn_error' => $sent );
 
 		wp_safe_redirect( add_query_arg( $args, self::edit_member_url( $user_id ) ) );
 		exit;
+	}
+
+	/**
+	 * Email a member a password reset link, at most a few times in 15 minutes.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param \WP_User $wp_user The member.
+	 * @return string '' when it was sent, else reset_limited or reset_failed.
+	 */
+	public static function send_password_reset( \WP_User $wp_user ): string {
+		/** This filter is documented in includes/Auth/AuthController.php */
+		$max = (int) apply_filters( 'buddynext_auth_rate_limit', self::RESET_LINKS_PER_WINDOW, 'admin_reset' );
+		if ( $max > 0 && \BuddyNext\Core\RateLimiter::hit( 'bn_admin_reset_' . $wp_user->ID, 15 * MINUTE_IN_SECONDS ) > $max ) {
+			return 'reset_limited';
+		}
+		return true === retrieve_password( $wp_user->user_login ) ? '' : 'reset_failed';
 	}
 
 	/**

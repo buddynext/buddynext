@@ -391,5 +391,21 @@ namespace BuddyNext\Tests\Bridges {
 			$this->assertSame( 'pending', $this->members->get_status( $space, $this->member ) );
 			$this->assertFalse( IntegrationActivity::is_mirror() );
 		}
+
+		public function test_an_invite_link_says_what_the_space_did_with_the_person(): void {
+			$space = $this->space();
+			$say   = fn(): string => $this->bridge->forum_invite_message( 'Own words', $this->member, $this->forum );
+			$this->assertSame( 'Own words', $say(), 'nothing to add before a request exists' );
+
+			$this->members->request_join( $space, $this->member );
+			$this->assertStringContainsString( 'request to join was sent', $say() );
+			$this->assertSame( 'Own words', $this->bridge->forum_invite_message( 'Own words', $this->member, 999999 ), 'a forum without a space keeps its own words' );
+		}
+
+		public function test_an_invite_link_to_a_secret_space_asks_for_an_invite_to_the_space(): void {
+			$this->space( SpaceService::TYPE_SECRET );
+
+			$this->assertStringContainsString( 'invite you to the space itself', $this->bridge->forum_invite_message( 'Own words', $this->member, $this->forum ) );
+		}
 	}
 }

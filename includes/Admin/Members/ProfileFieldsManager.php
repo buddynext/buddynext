@@ -1690,7 +1690,7 @@ class ProfileFieldsManager {
 							 * description paragraph.
 							 */
 							?>
-							<select class="bn-pf-head-select bn-pf-vis-grp" name="visibility" data-bn-autosubmit title="<?php esc_attr_e( 'Maximum visibility for this section - a field inside it can be more private than this, never more public. Setting a section to Public does not publish the fields inside it.', 'buddynext' ); ?>">
+							<select class="bn-pf-head-select bn-pf-vis-grp" name="visibility" data-bn-autosubmit aria-label="<?php esc_attr_e( 'Section visibility', 'buddynext' ); ?>" title="<?php esc_attr_e( 'Maximum visibility for this section - a field inside it can be more private than this, never more public. Setting a section to Public does not publish the fields inside it.', 'buddynext' ); ?>">
 								<?php foreach ( $vis_labels as $vis_val => $vis_lbl ) : ?>
 									<option value="<?php echo esc_attr( $vis_val ); ?>" <?php selected( $group['visibility'], $vis_val ); ?>>
 										<?php echo esc_html( $vis_lbl ); ?>
@@ -1706,7 +1706,7 @@ class ProfileFieldsManager {
 								<input type="hidden" name="action" value="bn_update_profile_group">
 								<input type="hidden" name="group_id" value="<?php echo absint( $gid ); ?>">
 								<?php wp_nonce_field( 'bn_update_profile_group_' . $gid ); ?>
-								<select class="bn-pf-head-select bn-pf-type-restrict" name="type_restriction" data-bn-autosubmit
+								<select class="bn-pf-head-select bn-pf-type-restrict" name="type_restriction" data-bn-autosubmit aria-label="<?php esc_attr_e( 'Member type', 'buddynext' ); ?>"
 									title="<?php esc_attr_e( 'Limit to member type - this section only appears on profiles of members with the selected type.', 'buddynext' ); ?>">
 									<option value="" <?php selected( $grp_restriction, '' ); ?>><?php esc_html_e( 'All member types', 'buddynext' ); ?></option>
 									<?php foreach ( $member_types as $mt ) : ?>
@@ -1925,7 +1925,7 @@ class ProfileFieldsManager {
 												value="1"
 												<?php checked( $field['is_required'] ); ?>
 												data-bn-autosubmit>
-											<span><?php esc_html_e( 'Required', 'buddynext' ); ?></span>
+											<span class="screen-reader-text"><?php esc_html_e( 'Required', 'buddynext' ); ?></span>
 										</label>
 									</form>
 								</td>
@@ -2407,7 +2407,7 @@ class ProfileFieldsManager {
 						<?php if ( 'repeater' !== $group['type'] ) : ?>
 							<div class="bn-pf-af-req-row">
 								<input type="checkbox" id="bn-af-reg-<?php echo absint( $gid ); ?>" name="show_on_register" value="1">
-								<label for="bn-af-reg-<?php echo absint( $gid ); ?>"><?php esc_html_e( 'Show on the registration form', 'buddynext' ); ?></label>
+								<label for="bn-af-reg-<?php echo absint( $gid ); ?>"><?php esc_html_e( 'Ask for this on the registration form', 'buddynext' ); ?></label>
 							</div>
 							<div class="bn-pf-af-req-row">
 								<input type="checkbox" id="bn-af-hdr-<?php echo absint( $gid ); ?>" name="show_in_header" value="1">

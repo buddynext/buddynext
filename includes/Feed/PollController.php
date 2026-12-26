@@ -3,7 +3,7 @@
  * REST controller for poll voting.
  *
  * Routes (all under buddynext/v1):
- *   POST /posts/{id}/vote    — cast a vote (auth required)
+ *   POST /posts/{id}/vote    — cast, switch, or (same option again) take back a vote (auth required)
  *   GET  /posts/{id}/poll    — get poll options and counts (public)
  *   GET  /posts/{id}/my-vote — get the current user's vote on a poll (auth required)
  *
@@ -97,12 +97,17 @@ class PollController extends BaseRestController {
 			return $this->preserve_status( $result, 400 );
 		}
 
-		$results = ( new PollService() )->results( $post_id );
+		$service = new PollService();
+		$current = $service->user_vote( $user_id, $post_id );
 
+		// The same option again takes the vote back, so `voted` reports the state
+		// after this call, not that a call was made.
 		return new WP_REST_Response(
 			array(
-				'voted'   => true,
-				'results' => $results,
+				'voted'      => null !== $current,
+				'option_id'  => $current,
+				'vote_final' => PollService::is_closed( $post_id ),
+				'results'    => $service->results( $post_id ),
 			),
 			200
 		);
@@ -125,9 +130,13 @@ class PollController extends BaseRestController {
 			return new WP_REST_Response( array( 'results' => array() ), 200 );
 		}
 
-		$results = ( new PollService() )->results( $post_id );
-
-		return new WP_REST_Response( array( 'results' => $results ), 200 );
+		return new WP_REST_Response(
+			array(
+				'results'    => ( new PollService() )->results( $post_id ),
+				'vote_final' => PollService::is_closed( $post_id ),
+			),
+			200
+		);
 	}
 
 
@@ -145,7 +154,14 @@ class PollController extends BaseRestController {
 		$user_id   = get_current_user_id();
 		$option_id = ( new PollService() )->user_vote( $user_id, $post_id );
 
-		return new WP_REST_Response( array( 'option_id' => $option_id ), 200 );
+		return new WP_REST_Response(
+			array(
+				'option_id'  => $option_id,
+				// True once the deadline has passed: the vote can no longer change or be taken back.
+				'vote_final' => PollService::is_closed( $post_id ),
+			),
+			200
+		);
 	}
 
 	/**

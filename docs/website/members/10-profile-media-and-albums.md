@@ -31,15 +31,15 @@ When you upload, you choose the audience for that media:
 - **Connections** - only the people you have connected with.
 - **Only me** - private, visible to you alone.
 
-To change it later, open the photo or video, choose **More actions**, then **Edit**. The **Privacy** list there offers the same audiences (it reads Everyone, Logged-in Members, Followers Only, Connections Only and Only Me, and with MediaVerse Pro adds Specific People). A change that is refused shows a message instead of closing the panel.
+To change it later, open the photo or video, choose **More actions**, then **Edit**. The **Privacy** list there offers the same audiences (it reads Everyone, Logged-in Members, Followers Only, Connections Only and Only Me, and with MediaVerse Pro adds Specific People). Choose **Specific People** and a search box appears: type a name, press each member you want to add, then **Save changes**. Only those members can open the photo or video, and only you and the site's moderators see who is on the list. A change that is refused shows a message instead of closing the panel.
 
-If the site owner has turned off **Allow Users to Set Privacy** in MediaVerse's settings, members are not offered a choice: the upload tray, the Edit panel and the album form each say so, and everything takes the site's default privacy.
+If the site owner has turned off **Allow Users to Set Privacy** in MediaVerse's settings, members are not offered a choice: the upload tray, the Edit panel and the album form each say so, and everything takes the site's default privacy. A post with photos or videos follows the same rule: it is never shown to more people than that default, whatever audience was picked for the post. A member can still choose a smaller audience.
 
 The choice is enforced everywhere the media is shown. Anything you mark as private stays out of other people's view of your profile entirely - it does not appear greyed out or hidden behind a lock, it simply is not there for anyone but you. When someone visits your profile, the media count and the grid they see reflect only what they are allowed to see.
 
 ### Reporting media, and blocking the member who posted it (1.0.8)
 
-Opening a photo or video shows it full-screen in the lightbox. Alongside Favorite, Share, and Download, the lightbox now carries two safety controls for media that is not yours:
+Opening a photo or video shows it full-screen in the lightbox. Its title and description, when set, show in the panel beside it, and an edit appears there as soon as you save. Alongside Save, Share, and Download, the lightbox now carries two safety controls for media that is not yours:
 
 - **Report** - flags the media to your moderators. You pick a reason (spam, harassment or hate speech, nudity or sexual content, violence or graphic content, copyright infringement, or other) and can add a short note. The report lands in the media moderation queue your moderators already work.
 - **Block** - blocks the *member* who uploaded it, not the file. This is the same block described in Blocking and Muting: it cuts interaction both ways.

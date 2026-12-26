@@ -106,6 +106,7 @@ class MediaAssets {
 				'mvsRest'          => esc_url_raw( rest_url( 'mvs/v1' ) ),
 				'nonce'            => wp_create_nonce( 'wp_rest' ),
 				'userId'           => get_current_user_id(),
+				'canSavePost'      => buddynext_feature_enabled( 'bookmarks' ),
 				// Media reporting is WPMediaVerse's own owner setting (on by default). Ask it, so an
 				// owner who turns it off gets no Report button rather than one that answers 403.
 				'canReport'        => class_exists( '\\WPMediaVerse\\Social\\ReportService' ) && \WPMediaVerse\Social\ReportService::reports_enabled(),
@@ -124,8 +125,6 @@ class MediaAssets {
 				'i18n'             => array(
 					'view'                 => __( 'view', 'buddynext' ),
 					'views'                => __( 'views', 'buddynext' ),
-					'favorite'             => __( 'Favorite', 'buddynext' ),
-					'favorited'            => __( 'Favorited', 'buddynext' ),
 					// Neutral: the same panel shows photos, videos and audio.
 					'noComments'           => __( 'No comments yet.', 'buddynext' ),
 					'allComments'          => __( 'View all comments on the post', 'buddynext' ),
@@ -168,6 +167,14 @@ class MediaAssets {
 					'changesFailed'        => __( 'Could not save your changes. Try again.', 'buddynext' ),
 					'privacyLocked'        => __( 'The site owner sets who can see media.', 'buddynext' ),
 					'keepCurrent'          => __( 'Keep the current setting', 'buddynext' ),
+					// Who may see a "Specific People" item (MediaVerse Pro).
+					'people'               => __( 'People who can see this', 'buddynext' ),
+					'peopleSearch'         => __( 'Search members by name', 'buddynext' ),
+					'peopleNone'           => __( 'No members found.', 'buddynext' ),
+					'peopleFailed'         => __( 'Could not search members. Try again.', 'buddynext' ),
+					'peopleEmpty'          => __( 'Add at least one person, or choose another privacy setting.', 'buddynext' ),
+					/* translators: %s: member name */
+					'peopleRemove'         => __( 'Remove %s', 'buddynext' ),
 					// Moderator "Remove from space" (unlink) confirm + result toasts.
 					'unlinkConfirm'        => __( 'Remove this from the space?', 'buddynext' ),
 					'unlinkBody'           => __( 'The member keeps their own copy.', 'buddynext' ),

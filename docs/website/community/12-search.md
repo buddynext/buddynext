@@ -33,6 +33,8 @@ Above the results, type tabs let you narrow to a single kind of result:
 - Hashtags
 - Media
 
+The Media tab finds photos and videos by title, description or tag. Each result shows a preview with its title, description and the member who added it, and the tab has pages. Finding media by tag needs WPMediaVerse 2.8.2.
+
 A site that runs Jetonomy, Eventonomy, Career Board or Listora adds a tab for each one (Discussions, Events, Jobs, Listings). Every tab shows its count, so you can see where the matches are before you open one.
 
 ![Search results for a member, with a count on every type tab](../images/search-tabs-member.webp)

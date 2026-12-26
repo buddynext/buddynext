@@ -540,9 +540,11 @@ class MessagesData {
 			if ( 1 === (int) self::val( $m, 'deleted_for_all', 0 ) ) {
 				continue;
 			}
+			// Deleted by its sender: a note stays in its place, with nothing left to read.
+			$deleted = 1 === (int) self::val( $m, 'is_deleted', 0 );
 
 			$reactions = array();
-			foreach ( (array) self::val( $m, 'reactions', array() ) as $r ) {
+			foreach ( $deleted ? array() : (array) self::val( $m, 'reactions', array() ) as $r ) {
 				$slug = (string) self::val( $r, 'emoji', '' );
 				if ( '' === $slug ) {
 					continue;
@@ -562,8 +564,8 @@ class MessagesData {
 			// Private media shared into the DM (mvs media_share), mapped to a
 			// compact shape the bubble renders. WP-attachment fallback kept for
 			// any legacy messages that used attachment_id.
-			$share  = self::val( $m, 'media_share', null );
-			$attach = self::val( $m, 'attachment', null );
+			$share  = $deleted ? null : self::val( $m, 'media_share', null );
+			$attach = $deleted ? null : self::val( $m, 'attachment', null );
 			$media  = null;
 			if ( $share ) {
 				// MediaVerse signs `url`/`download_url` through its access-controlled
@@ -606,17 +608,21 @@ class MessagesData {
 				'id'                => (int) self::val( $m, 'id', 0 ),
 				'sender_name'       => (string) ( $senders[ $sender_id ]['name'] ?? '' ),
 				'sender_avatar'     => (string) ( $senders[ $sender_id ]['avatar'] ?? '' ),
-				'body'              => (string) self::val( $m, 'content', '' ),
+				'body'              => $deleted ? __( 'This message was deleted', 'buddynext' ) : (string) self::val( $m, 'content', '' ),
+				'deleted'           => $deleted,
 				// 'system' = the engine's own line ("X added Y"), drawn as a note, not a bubble.
 				'message_type'      => (string) self::val( $m, 'message_type', 'text' ),
 				'created_at'        => (string) self::val( $m, 'created_at', '' ),
 				'sender_id'         => $sender_id,
 				'reactions'         => $reactions,
-				'reply_to'          => $parent ? array( 'body' => (string) self::val( $parent, 'content', '' ) ) : null,
+				'reply_to'          => $parent && ! $deleted ? array(
+					'id'   => (int) self::val( $parent, 'id', 0 ),
+					'body' => (string) self::val( $parent, 'content', '' ),
+				) : null,
 				'media'             => $media,
 				// The message carried media that no longer resolves (deleted): the
 				// bubble says so instead of rendering an empty row.
-				'media_missing'     => null === $media && (int) self::val( $m, 'media_id', 0 ) > 0,
+				'media_missing'     => ! $deleted && null === $media && (int) self::val( $m, 'media_id', 0 ) > 0,
 				'read_by_recipient' => ( $sender_id === $viewer && $other_read && $created && $other_read >= $created ),
 			);
 		}

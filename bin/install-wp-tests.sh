@@ -75,17 +75,20 @@ if [ ! -d "$WP_CORE_DIR/src" ]; then
 	if [ "$WP_VERSION" = "latest" ]; then
 		local_package=""
 	else
-		local_package="/tmp/wordpress-${WP_VERSION}.tar.gz"
-		if [ ! -f "$local_package" ]; then
-			download "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" "$local_package"
-		fi
+		# Always a fresh private download: a fixed /tmp name that is reused when present could be planted by another user.
+		local_package="$(mktemp)"
+		download "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" "$local_package"
 	fi
 
 	if [ -n "${local_package:-}" ] && [ -f "$local_package" ]; then
 		tar --strip-components=1 -zxmf "$local_package" -C "$WP_CORE_DIR"
+		rm -f "$local_package"
 	else
-		download https://wordpress.org/latest.tar.gz /tmp/latest-wordpress.tar.gz
-		tar --strip-components=1 -zxmf /tmp/latest-wordpress.tar.gz -C "$WP_CORE_DIR"
+		# A private temp file, not a fixed /tmp name another user could plant first.
+		latest_package="$(mktemp)"
+		download https://wordpress.org/latest.tar.gz "$latest_package"
+		tar --strip-components=1 -zxmf "$latest_package" -C "$WP_CORE_DIR"
+		rm -f "$latest_package"
 	fi
 fi
 

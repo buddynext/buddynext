@@ -968,7 +968,7 @@ class ProfileService {
 
 			// A form post sends CRLF where the textarea and its maxlength count LF.
 			$value = str_replace( "\r\n", "\n", $value );
-			if ( mb_strlen( $value ) <= $cap ) {
+			if ( mb_strlen( str_replace( '&lt;', '<', $value ) ) <= $cap ) {
 				continue;
 			}
 
@@ -1959,6 +1959,7 @@ class ProfileService {
 		// Organise rows into groups → entries → fields.
 		$raw_groups = array();
 		$hidden     = array_flip( $this->hidden_field_ids() );
+		$hero_keys  = self::hero_meta_field_keys();
 
 		foreach ( (array) $rows as $row ) {
 			$gid   = (int) $row['group_id'];
@@ -2116,7 +2117,16 @@ class ProfileService {
 				'placeholder'          => (string) ( $row['placeholder'] ?? '' ),
 				'width'                => FieldType::sanitize_width( $row['width'] ?? 'auto' ),
 				'is_required'          => (bool) ( $row['field_is_required'] ?? false ),
+				// Characters a text or paragraph field takes; 0 = no limit.
+				'max_length'           => FieldType::text_cap(
+					array(
+						'type'      => $row['field_type'],
+						'field_key' => $row['field_key'],
+					)
+				),
 				'sort_order'           => (int) $row['field_sort_order'],
+				// In the header's meta row, by the same rule as the profile page (social links have their own row there).
+				'show_in_header'       => in_array( $row['field_key'], $hero_keys, true ) && 0 !== strpos( (string) $row['field_key'], 'social_' ),
 				'value'                => self::view_value(
 					array(
 						'type'    => $row['field_type'],

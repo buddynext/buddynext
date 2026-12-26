@@ -112,7 +112,7 @@
 	align-items: center;
 	padding: 2px var(--bn-s2);
 	background: var(--bn-warn);
-	color: var(--bn-accent-fg);
+	color: oklch(15% 0 0);
 	font-size: var(--bn-text-2xs);
 	font-weight: var(--bn-fw-bold);
 	letter-spacing: var(--bn-ls-wide);
@@ -568,15 +568,6 @@ a.bn-ca-more-menu-item:focus {
 	font-size: var(--bn-text-sm);
 	color: var(--bn-ink-2);
 	margin: 0 0 var(--bn-s2);
-}
-
-.bn-ca-appeal__label {
-	font-size: var(--bn-text-2xs);
-	font-weight: var(--bn-fw-semibold);
-	text-transform: uppercase;
-	letter-spacing: var(--bn-ls-wide, 0.04em);
-	color: var(--bn-ink-3);
-	margin-inline-end: var(--bn-s1);
 }
 
 .bn-ca-appeal__msg {

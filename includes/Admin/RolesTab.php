@@ -45,7 +45,7 @@ class RolesTab extends AdminPageBase {
 			__( 'Posts & activity', 'buddynext' ) => array(
 				'buddynext-feed/create-post'     => __( 'Create posts', 'buddynext' ),
 				'buddynext-comments/create'      => __( 'Comment on posts', 'buddynext' ),
-				'buddynext-feed/interact'        => __( 'React, share, bookmark and vote', 'buddynext' ),
+				'buddynext-feed/interact'        => __( 'React, share, save and vote', 'buddynext' ),
 				'buddynext-feed/schedule-post'   => __( 'Schedule posts', 'buddynext' ),
 				'buddynext-feed/delete-any-post' => __( "Delete anyone's post or comment", 'buddynext' ),
 				'buddynext-feed/edit-any-post'   => __( "Edit anyone's post or comment", 'buddynext' ),
@@ -85,7 +85,7 @@ class RolesTab extends AdminPageBase {
 	 *
 	 * @return array<string,string>
 	 */
-	private static function role_choices(): array {
+	public static function role_choices(): array {
 		return array(
 			'member'    => __( 'All members', 'buddynext' ),
 			'moderator' => __( 'Moderators & up', 'buddynext' ),
@@ -258,30 +258,19 @@ class RolesTab extends AdminPageBase {
 	}
 
 	/**
-	 * Persist the submitted matrix to the overrides option.
+	 * Store the lowest role each permission needs: the one save behind this screen and the
+	 * settings service.
 	 *
-	 * @return void
+	 * @param array<string, mixed> $submitted The whole matrix: capability => member, moderator, admin
+	 *                                        or '' for off. A permission left out returns to its default.
+	 * @return bool Whether the matrix is stored.
 	 */
-	public function handle_save(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
-		}
-		check_admin_referer( 'bn_roles_save' );
-
-		// Reset wipes the override option entirely → defaults take over.
-		if ( ! empty( $_POST['bn_reset'] ) ) {
-			delete_option( self::OPTION );
-			$this->redirect_back( true, 'restored' );
-		}
-
+	public static function store( array $submitted ): bool {
 		$valid_caps = array();
 		foreach ( self::catalog() as $caps ) {
 			$valid_caps = array_merge( $valid_caps, array_keys( $caps ) );
 		}
 		$valid_roles = array( 'member', 'moderator', 'admin' );
-
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-		$submitted = isset( $_POST['cap'] ) && is_array( $_POST['cap'] ) ? wp_unslash( $_POST['cap'] ) : array();
 
 		// Store only the rows that differ from the defaults. The form posts the whole
 		// matrix, and keeping every row froze each capability at its value on the
@@ -308,7 +297,50 @@ class RolesTab extends AdminPageBase {
 		// (resubmitting unchanged values), so treat "already equal" as success and
 		// flag only a real write failure.
 		$current = get_option( self::OPTION, array() );
-		$ok      = ( $current === $overrides ) || update_option( self::OPTION, $overrides, false );
+		return ( $current === $overrides ) || update_option( self::OPTION, $overrides, false );
+	}
+
+	/**
+	 * The role every permission needs now, and by default, as role_choices() keys.
+	 *
+	 * @return array<string, array{label:string, now:string, default:string}>
+	 */
+	public static function current_roles(): array {
+		$map      = PermissionService::build_role_map();
+		$defaults = self::map_after_reset();
+		$out      = array();
+		foreach ( self::catalog() as $caps ) {
+			foreach ( $caps as $cap => $label ) {
+				$out[ $cap ] = array(
+					'label'   => $label,
+					'now'     => self::role_for( $map, $cap ),
+					'default' => self::role_for( $defaults, $cap ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Persist the submitted matrix to the overrides option.
+	 *
+	 * @return void
+	 */
+	public function handle_save(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
+		}
+		check_admin_referer( 'bn_roles_save' );
+
+		// Reset wipes the override option entirely → defaults take over.
+		if ( ! empty( $_POST['bn_reset'] ) ) {
+			delete_option( self::OPTION );
+			$this->redirect_back( true, 'restored' );
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		$submitted = isset( $_POST['cap'] ) && is_array( $_POST['cap'] ) ? wp_unslash( $_POST['cap'] ) : array();
+		$ok        = self::store( $submitted );
 		$this->redirect_back( $ok );
 	}
 

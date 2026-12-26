@@ -29,6 +29,20 @@ class OnboardingListener implements ListenerInterface {
 	public const PROMPT_SNOOZE_META = 'bn_onboarding_prompt_until';
 
 	/**
+	 * Partner blocks whose page is a form or a payment.
+	 */
+	private const FORM_BLOCKS = array(
+		'listora/listing-submission',
+		'listora-pro/credit-purchase',
+		'listora-pro/post-need',
+		'wp-career-board/job-form',
+		'wp-career-board/job-form-simple',
+		'wcb/resume-form',
+		'wcb/resume-form-simple',
+		'eventonomy/event-editor',
+	);
+
+	/**
 	 * How long "Not now" hides the prompt: the day, like the 24-hour nudge email.
 	 */
 	public const PROMPT_SNOOZE = DAY_IN_SECONDS;
@@ -369,11 +383,14 @@ class OnboardingListener implements ListenerInterface {
 		 * Returning false lets a specific route opt out of the welcome wizard
 		 * gate without disabling the feature globally.
 		 *
+		 * @since 1.3.5 True only on BuddyNext's own pages. Another plugin's page (a shop checkout, a listing
+		 *              or job form) stays open with the prompt, so a purchase is never cut short.
+		 *
 		 * @param bool $should_redirect Whether to redirect to the wizard.
 		 * @param int  $user_id         The logged-in member's user ID.
 		 * @param string $hub           The active bn_hub for this request.
 		 */
-		if ( ! (bool) apply_filters( 'buddynext_onboarding_should_redirect', true, $user_id, $hub ) ) {
+		if ( ! (bool) apply_filters( 'buddynext_onboarding_should_redirect', '' !== $hub, $user_id, $hub ) ) {
 			// The page stays open; the member is invited to finish, not sent away.
 			$this->offer_prompt( $user_id, $onboarding_url );
 			return;
@@ -411,6 +428,10 @@ class OnboardingListener implements ListenerInterface {
 	 * @return void
 	 */
 	private function offer_prompt( int $user_id, string $onboarding_url ): void {
+		// Waiting for approval: the wizard is not open to them yet.
+		if ( ( new \BuddyNext\Auth\ApprovalGuard() )->is_pending( $user_id ) ) {
+			return;
+		}
 		if ( (int) get_user_meta( $user_id, self::PROMPT_SNOOZE_META, true ) > time() || ! \BuddyNext\Profile\ProfileService::request_is_a_page_visit() ) {
 			return;
 		}
@@ -421,11 +442,12 @@ class OnboardingListener implements ListenerInterface {
 		 * (a lesson player, a checkout step); it shows on the member's next page.
 		 *
 		 * @since 1.3.4
+		 * @since 1.3.5 False by default on a cart, a checkout and a page that is a form.
 		 *
 		 * @param bool $show    Whether to show the prompt here.
 		 * @param int  $user_id The logged-in member's user ID.
 		 */
-		if ( ! (bool) apply_filters( 'buddynext_onboarding_show_prompt', true, $user_id ) ) {
+		if ( ! (bool) apply_filters( 'buddynext_onboarding_show_prompt', ! self::is_task_page(), $user_id ) ) {
 			return;
 		}
 
@@ -443,6 +465,29 @@ class OnboardingListener implements ListenerInterface {
 				include BUDDYNEXT_DIR . 'templates/onboarding/prompt.php';
 			}
 		);
+	}
+
+	/**
+	 * Whether the member is paying or filling in a long form here, where a floating card would be in the way.
+	 *
+	 * @return bool
+	 */
+	private static function is_task_page(): bool {
+		foreach ( array( 'is_cart', 'is_checkout', 'edd_is_checkout' ) as $shop_page ) {
+			if ( function_exists( $shop_page ) && $shop_page() ) {
+				return true;
+			}
+		}
+		// Eventonomy's create and edit form is a section of its dashboard page, so no block of its own names it.
+		if ( 'create' === sanitize_key( wp_unslash( $_GET['evnm_section'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which page this is, nothing is written.
+			return true;
+		}
+		foreach ( self::FORM_BLOCKS as $block ) {
+			if ( is_singular() && has_block( $block, get_queried_object_id() ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

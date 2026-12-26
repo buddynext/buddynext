@@ -434,6 +434,16 @@ class NotificationService {
 	}
 
 	/**
+	 * Types that arrive and stay whatever the reader blocked or muted: moderation
+	 * notices, and a partner plugin's work notices.
+	 *
+	 * @return string[]
+	 */
+	private function ungated_types(): array {
+		return array_merge( self::MODERATION_TYPES, IntegrationNotificationListener::work_types() );
+	}
+
+	/**
 	 * Whether a notice from this sender must not reach this recipient: hidden from
 	 * them on a read, or blocked, muted or restricted by them.
 	 *
@@ -459,9 +469,6 @@ class NotificationService {
 	private function hide_hidden_senders( array $rows ): array {
 		$senders = array();
 		foreach ( $rows as $i => $row ) {
-			if ( in_array( (string) ( $row['type'] ?? '' ), self::MODERATION_TYPES, true ) ) {
-				continue;
-			}
 			$recipient = (int) ( $row['recipient_id'] ?? 0 );
 			$data      = $this->decode_data( $row['data'] ?? null );
 			$ids       = array_merge( array( (int) ( $row['sender_id'] ?? 0 ) ), array_map( 'intval', array_column( (array) ( $data['items'] ?? array() ), 'a' ) ) );
@@ -471,6 +478,7 @@ class NotificationService {
 		}
 
 		$privacy = buddynext_service( 'privacy' );
+		$ungated = $this->ungated_types();
 		$hidden  = array();
 		foreach ( $senders as $recipient => $ids ) {
 			$hidden[ $recipient ] = array_flip( $privacy->hidden_member_ids( (int) $recipient, array_values( $ids ) ) );
@@ -479,7 +487,7 @@ class NotificationService {
 		$out = array();
 		foreach ( $rows as $row ) {
 			$recipient = (int) ( $row['recipient_id'] ?? 0 );
-			if ( empty( $hidden[ $recipient ] ) || in_array( (string) ( $row['type'] ?? '' ), self::MODERATION_TYPES, true ) ) {
+			if ( empty( $hidden[ $recipient ] ) || in_array( (string) ( $row['type'] ?? '' ), $ungated, true ) ) {
 				$out[] = $row;
 				continue;
 			}
@@ -525,7 +533,7 @@ class NotificationService {
 		if ( '' === $rule ) {
 			return '';
 		}
-		$types = "'" . implode( "','", array_map( 'esc_sql', self::MODERATION_TYPES ) ) . "'";
+		$types = "'" . implode( "','", array_map( 'esc_sql', $this->ungated_types() ) ) . "'";
 		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1 OR ( 1 = 1 {$rule} ) )";
 	}
 
@@ -597,6 +605,58 @@ class NotificationService {
 	}
 
 	/**
+	 * Take a member who is being erased out of the rows they share with others.
+	 *
+	 * "Aisha and 3 others are going" stands for four people, so it stays for the other three. A row
+	 * with nobody else in it is left alone: the caller deletes it by its sender.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $user_id The member being erased.
+	 * @return bool Whether any row changed.
+	 */
+	public function remove_person( int $user_id ): bool {
+		global $wpdb;
+		$changed = false;
+		$last_id = 0;
+		do {
+			// Reads the table once, as the delete by sender_id after it does: neither has an index.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, object_id, data FROM {$wpdb->prefix}bn_notifications WHERE id > %d AND group_count > 1 AND recipient_id <> %d AND JSON_CONTAINS( data, %s, '$.items' ) ORDER BY id LIMIT 200", $last_id, $user_id, wp_json_encode( array( 'a' => $user_id ) ) ), ARRAY_A );
+			foreach ( $rows as $row ) {
+				$last_id = (int) $row['id'];
+				$old     = $this->decode_data( $row['data'] );
+				$data    = GroupedItems::remove( $old, $user_id );
+				$newest  = $data['items'][0] ?? null;
+				if ( ! is_array( $newest ) ) {
+					continue;
+				}
+				// A row that opened what the member did opens what the next person did.
+				$object_id = (int) $row['object_id'];
+				if ( (int) ( $newest['i'] ?? 0 ) > 0 && (int) ( $old['items'][0]['i'] ?? 0 ) === $object_id ) {
+					$object_id = (int) $newest['i'];
+				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->update(
+					$wpdb->prefix . 'bn_notifications',
+					array(
+						'sender_id'   => (int) $newest['a'],
+						'group_count' => GroupedItems::people( $data ),
+						'object_id'   => $object_id,
+						'data'        => (string) wp_json_encode( $data ),
+					),
+					array( 'id' => $last_id ),
+					array( '%d', '%d', '%d', '%s' ),
+					array( '%d' )
+				);
+				$changed = true;
+			}
+			$more = 200 === count( $rows );
+		} while ( $more );
+		return $changed;
+	}
+
+	/**
 	 * Create a notification.
 	 *
 	 * If $data contains a non-empty group_key and an unread notification with
@@ -618,9 +678,9 @@ class NotificationService {
 
 		// The one sender gate for every notice: nothing from a member the recipient
 		// cannot see (a block either way, or the sender is hidden), or has muted or
-		// restricted. Moderation notices always arrive.
+		// restricted. Moderation and work notices always arrive.
 		$sender_id = (int) ( $data['sender_id'] ?? 0 );
-		if ( $sender_id > 0 && $sender_id !== $recipient_id && ! in_array( $type, self::MODERATION_TYPES, true ) && $this->sender_silenced( $sender_id, $recipient_id ) ) {
+		if ( $sender_id > 0 && $sender_id !== $recipient_id && $this->sender_silenced( $sender_id, $recipient_id ) && ! in_array( $type, $this->ungated_types(), true ) ) {
 			return 0;
 		}
 
@@ -714,8 +774,13 @@ class NotificationService {
 				if ( $sender_id > 0 && GroupedItems::is_people_row( $type, $data ) ) {
 					// "X and N others" counts people: the row keeps who did what, and the
 					// count is the distinct people in it, however the events interleave.
+					$row_data = (array) json_decode( (string) $existing['data'], true );
+					if ( empty( $row_data['message_grouped'] ) && ! empty( $data['data']['message_grouped'] ) ) {
+						// Written before the partner sent the shared sentence: take it now.
+						$row_data = $data['data'] + $row_data;
+					}
 					$stored = GroupedItems::add(
-						(array) json_decode( (string) $existing['data'], true ),
+						$row_data,
 						(int) $existing['sender_id'],
 						$sender_id,
 						(string) ( $data['item']['type'] ?? '' ),
@@ -736,14 +801,18 @@ class NotificationService {
 						)
 					);
 				} else {
-					// A tally of events (reports waiting), or an event with no person.
+					// A tally of events (reports waiting), or an event with no person. A row that carries
+					// its own sentence says the newest one: the sender, the picture and the link are the
+					// newest event's too, and the first person's name would outlive their account.
+					$sentence = '' !== (string) ( $data['data']['message'] ?? '' ) ? (string) wp_json_encode( $data['data'] ) : '';
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 					$updated = $wpdb->query(
 						$wpdb->prepare(
 							"UPDATE {$wpdb->prefix}bn_notifications
-							 SET sender_id = %d, group_count = group_count + 1, object_id = IF( %d > 0, %d, object_id ), created_at = UTC_TIMESTAMP()
+							 SET sender_id = %d, group_count = group_count + 1, data = COALESCE( NULLIF( %s, '' ), data ), object_id = IF( %d > 0, %d, object_id ), created_at = UTC_TIMESTAMP()
 							 WHERE id = %d",
 							$sender_id,
+							$sentence,
 							$object_id,
 							$object_id,
 							$existing_id

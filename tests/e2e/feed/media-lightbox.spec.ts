@@ -6,7 +6,8 @@ import { dbScalar, tablePrefix } from '../_fixtures/wp';
 import type { Page } from '@playwright/test';
 
 /**
- * J-560..J-563 media lightbox (B5), J-888-lightbox-delete-goes-to-trash.
+ * J-560..J-563 media lightbox (B5), J-888-lightbox-delete-goes-to-trash,
+ * J-1000-lightbox-specific-people, J-1001-lightbox-caption.
  *
  * Written from the member's promise: "I tap a photo in the feed and it opens
  * full-size; I can page between the photos on a post; and my reaction / favorite
@@ -44,6 +45,7 @@ test.describe('feed / media lightbox', () => {
     const lbClose = '.bn-lightbox .bn-lightbox__close[data-bn-lb-close]';
     const lbReaction = '.bn-lightbox .bn-lightbox__reaction';
     const lbFavorite = '.bn-lightbox [data-bn-lb-favorite]';
+    const lbSave = '.bn-lightbox [data-bn-lb-save]';
     const lbCommentInput = '.bn-lightbox [data-bn-lb-comment-input]';
     const lbCommentForm = '.bn-lightbox [data-bn-lb-comment-form]';
     const lbComments = '.bn-lightbox [data-bn-lb-comments]';
@@ -229,18 +231,21 @@ test.describe('feed / media lightbox', () => {
 
             // The interaction controls exist for a logged-in member.
             const reaction = page.locator(lbReaction).first();
-            const favorite = page.locator(lbFavorite).first();
-            if (!(await reaction.isVisible().catch(() => false)) || !(await favorite.isVisible().catch(() => false))) {
-                softSkip(testInfo, 'Lightbox interaction controls absent — reactions/favorite may be disabled.');
+            const save = page.locator(lbSave).first();
+            if (!(await reaction.isVisible().catch(() => false))) {
+                softSkip(testInfo, 'Lightbox interaction controls absent — reactions may be disabled.');
                 return;
             }
+            // One Save on a post's photo: the post's own.
+            await expect(save).toBeVisible({ timeout: 8_000 });
+            await expect(page.locator(lbFavorite).first()).toBeHidden();
 
-            // React (first reaction), favorite, and comment.
+            // React (first reaction), save, and comment.
             await reaction.click();
             await expect(reaction).toHaveClass(/is-active/, { timeout: 8_000 });
 
-            await favorite.click();
-            await expect(favorite).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
+            await save.click();
+            await expect(save).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
 
             await page.locator(lbCommentInput).first().fill(commentText);
             await page.locator(lbCommentForm).first().evaluate((f) => (f as HTMLFormElement).requestSubmit());
@@ -253,15 +258,13 @@ test.describe('feed / media lightbox', () => {
             await openFirstTile(page, caption);
 
             await expect(page.locator(lbReaction).first()).toHaveClass(/is-active/, { timeout: 8_000 });
-            await expect(page.locator(lbFavorite).first()).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
+            await expect(page.locator(lbSave).first()).toHaveAttribute('aria-pressed', 'true', { timeout: 8_000 });
             await expect(page.locator(lbComments).locator(lbComment, { hasText: commentText }).first())
                 .toBeVisible({ timeout: 8_000 });
 
             // EFFECT: the three writes, read from the routes themselves rather than the reopened
             // panel. A photo that is a feed post reacts as the POST (lightbox.js reactNow), so
-            // the reaction is the post's; favorite and comment belong to the media item.
-            const [mediaId] = await tileMediaIds(page, caption);
-            expect(mediaId, 'media id on the tile').toBeGreaterThan(0);
+            // the reaction and the save are the post's.
             const rx = await restGet<{ has_reacted?: boolean; count?: number }>(
                 page.request,
                 nonce,
@@ -269,9 +272,8 @@ test.describe('feed / media lightbox', () => {
             );
             expect(rx.body.has_reacted, 'my reaction on the post behind the photo').toBe(true);
             expect(rx.body.count, 'reaction count on the post').toBe(1);
-            const fav = await mvsGet(page, nonce, `/media/${mediaId}/favorite`);
-            expect(fav.status, 'GET mvs/v1 favorite').toBe(200);
-            expect((fav.body as { favorited?: boolean } | null)?.favorited, 'favorite stored on the media item').toBe(true);
+            const saved = await restGet<{ viewer_state?: { is_bookmarked?: boolean } }>(page.request, nonce, `/posts/${postId}`);
+            expect(saved.body.viewer_state?.is_bookmarked, 'the post is in my saved list').toBe(true);
             // A photo that is a feed post keeps its conversation on the post (the lightbox mirrors it there), so the
             // comment is read from the post thread, the one place the card and the lightbox both show it.
             const thread = await restGet<unknown>(page.request, nonce, `/comments?object_type=post&object_id=${postId}`);
@@ -373,6 +375,114 @@ test.describe('feed / media lightbox', () => {
             await expect.poll(() => dbScalar(`SELECT status FROM ${table} WHERE media_id = ${mediaId}`), { message: 'the media row is kept, in the trash' }).toBe('trash');
             expect(deletes, 'the only delete call is BuddyNext\'s trash route').toEqual([`/wp-json/buddynext/v1/me/media/${mediaId}`]);
             await expect(page.locator(`${mediaTile}[data-bn-media-id="${mediaId}"]`), 'and it leaves the page').toHaveCount(0);
+        } finally {
+            await deletePostRest(page.request, nonce, postId).catch(() => {});
+            if (mediaId) {
+                await page.request.delete(`/wp-json/mvs/v1/media/${mediaId}?force=true`, { headers: { 'X-WP-Nonce': nonce } }).catch(() => undefined);
+            }
+        }
+    });
+
+    /**
+     * J-1000-lightbox-specific-people: the owner says who, and it is saved.
+     * Needs MediaVerse Pro 2.8.2, which sends the owner the current list.
+     */
+    test('J-1000 Specific People asks who, saves the list and shows it again', async ({ authenticatedPage: page }, testInfo) => {
+        let postId = 0;
+        let nonce = '';
+        let mediaId = 0;
+        const stamp = Date.now().toString().slice(-6);
+        const caption = `Birthday photo, only for a few people ${stamp}`;
+        const editPanel = page.locator('.bn-lightbox .bn-lightbox__owner-panel');
+        const openEdit = async () => {
+            await page.locator('.bn-lightbox [data-bn-lb-more]').click();
+            await page.locator('.bn-lightbox [data-bn-lb-edit]').click();
+            await expect(editPanel.locator('select')).toBeVisible();
+        };
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            postId = await createMediaPost(page, caption, [{ name: `j1000-${stamp}.png`, buffer: redPng }]);
+            if (postId === -1) {
+                softSkip(testInfo, 'Image tool absent: WPMediaVerse media engine is not active.');
+                return;
+            }
+            [mediaId] = await storedMediaIds(page, nonce, postId);
+            const read = async () => (await mvsGet(page, nonce, `/media/${mediaId}`)).body as { privacy: string; custom_users?: Array<{ id: number }> };
+            const before = await read();
+            if (!before.custom_users) {
+                softSkip(testInfo, 'MediaVerse Pro 2.8.2 is not active: Specific People is not offered.');
+                return;
+            }
+
+            await openFirstTile(page, caption);
+            await openEdit();
+            await expect(editPanel.getByRole('searchbox')).toBeHidden();
+            await editPanel.locator('select').selectOption('custom');
+            const save = editPanel.getByRole('button', { name: 'Save changes' });
+
+            await save.click();
+            await expect(editPanel.getByRole('searchbox'), 'nobody chosen: it asks instead of saving').toBeFocused();
+            expect((await read()).privacy).toBe(before.privacy);
+
+            await editPanel.getByRole('searchbox').fill('ma');
+            await editPanel.locator('.bn-lightbox__people-results button').first().click();
+            await expect(editPanel.locator('.bn-lightbox__person')).toHaveCount(1);
+            await save.click();
+            await expect.poll(async () => (await read()).privacy).toBe('custom');
+            expect((await read()).custom_users).toHaveLength(1);
+
+            await expect(editPanel.locator('select')).toHaveCount(0);
+            await expect(page.locator('.bn-toast'), 'the saved message takes the place of the error').toHaveCount(1);
+            await expect(page.locator('.bn-toast')).toContainText(/saved/i);
+            await page.locator('.bn-toast .bn-toast__close').click();
+            await openEdit();
+            await expect(editPanel.locator('.bn-lightbox__person'), 'the list is there when it is opened again').toHaveCount(1);
+        } finally {
+            await deletePostRest(page.request, nonce, postId).catch(() => {});
+            if (mediaId) {
+                await page.request.delete(`/wp-json/mvs/v1/media/${mediaId}?force=true`, { headers: { 'X-WP-Nonce': nonce } }).catch(() => undefined);
+            }
+        }
+    });
+
+    /**
+     * J-1001-lightbox-caption: a saved title and description show in the viewer at once, and after reopening.
+     */
+    test('J-1001 the title and description show in the viewer, right after saving and when opened again', async ({ authenticatedPage: page }, testInfo) => {
+        let postId = 0;
+        let nonce = '';
+        let mediaId = 0;
+        const stamp = Date.now().toString().slice(-6);
+        const caption = `Market day by the river ${stamp}`;
+        const shown = page.locator('.bn-lightbox [data-bn-lb-caption]');
+        const editPanel = page.locator('.bn-lightbox .bn-lightbox__owner-panel');
+        const openEdit = async () => {
+            await page.locator('.bn-lightbox [data-bn-lb-more]').click();
+            await page.locator('.bn-lightbox [data-bn-lb-edit]').click();
+        };
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            postId = await createMediaPost(page, caption, [{ name: `j1001-${stamp}.png`, buffer: redPng }]);
+            if (postId === -1) {
+                softSkip(testInfo, 'Image tool absent: WPMediaVerse media engine is not active.');
+                return;
+            }
+            [mediaId] = await storedMediaIds(page, nonce, postId);
+            await openFirstTile(page, caption);
+            await openEdit();
+            await editPanel.getByLabel('Title').fill("Tom & Ana's walk");
+            await editPanel.getByLabel('Description').fill('Bread & cheese from the stalls.');
+            await editPanel.getByRole('button', { name: 'Save changes' }).click();
+            await expect(shown.locator('h2')).toHaveText("Tom & Ana's walk");
+            await expect(shown.locator('p'), 'an & is an &, not &amp;').toHaveText('Bread & cheese from the stalls.');
+
+            await page.reload();
+            await openFirstTile(page, caption);
+            await expect(shown.locator('p'), 'still there from the site').toHaveText('Bread & cheese from the stalls.');
+            await openEdit();
+            await expect(editPanel.getByLabel('Description')).toHaveValue('Bread & cheese from the stalls.');
         } finally {
             await deletePostRest(page.request, nonce, postId).catch(() => {});
             if (mediaId) {

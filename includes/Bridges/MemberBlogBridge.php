@@ -859,13 +859,7 @@ class MemberBlogBridge {
 		if ( $post_id <= 0 || self::write_pages()['post'] !== $page->ID ) {
 			return null;
 		}
-		$post = get_post( $post_id );
-		// Member Blog's own edit rule when loaded (author, co-authors, moderators),
-		// else the author check its fallback uses.
-		$editable = $post instanceof \WP_Post && ( function_exists( 'bpmb_access' )
-			? (bool) bpmb_access()->can_edit( $post_id, $user_id )
-			: (int) $post->post_author === $user_id );
-		if ( $editable ) {
+		if ( self::can_edit_article( $post_id, $user_id ) ) {
 			return null;
 		}
 
@@ -1409,7 +1403,7 @@ class MemberBlogBridge {
 	 * @param int      $profile_uid Profile owner.
 	 * @return array<int,array{id:int,name:string}>
 	 */
-	private function co_writers( \WP_Post $post, int $profile_uid ): array {
+	public static function co_writers( \WP_Post $post, int $profile_uid ): array {
 		$ids = array_map( 'intval', (array) apply_filters( 'bpmb_post_writers', array( (int) $post->post_author ), (int) $post->ID ) );
 		$out = array();
 		foreach ( array_diff( array_unique( $ids ), array( $profile_uid, 0 ) ) as $id ) {
@@ -1447,7 +1441,7 @@ class MemberBlogBridge {
 			if ( $is_owner ) {
 				$edit_urls[ (int) $post->ID ] = self::edit_url( (int) $post->ID, $user_id );
 			}
-			$co_writers[ (int) $post->ID ] = wp_list_pluck( $this->co_writers( $post, $user_id ), 'name' );
+			$co_writers[ (int) $post->ID ] = wp_list_pluck( self::co_writers( $post, $user_id ), 'name' );
 		}
 
 		buddynext_get_template(
@@ -1506,13 +1500,19 @@ class MemberBlogBridge {
 		$query = new \WP_Query( $this->articles_query_args( $user_id, $per_page, $page ) );
 		update_post_thumbnail_cache( $query );
 
+		// The feed card of each article, where its likes and comments are: 0 when there is none this viewer may open.
+		$cards = \BuddyNext\Feed\BlogPostListener::card_ids_for_posts( wp_list_pluck( $query->posts, 'ID' ) );
+		$open  = array() === $cards ? array() : buddynext_service( 'post_service' )->filter_visible( array_values( $cards ), $viewer_id );
+
 		$items = array();
 		foreach ( $query->posts as $post ) {
+			$card_id = $cards[ (int) $post->ID ] ?? 0;
 			$cover   = ArticleImage::for_post( $post, 'cover' );
 			$items[] = array(
 				'id'           => (int) $post->ID,
+				'post_id'      => in_array( $card_id, $open, true ) ? $card_id : 0,
 				'co_written'   => (int) $post->post_author !== $user_id,
-				'co_writers'   => $this->co_writers( $post, $user_id ),
+				'co_writers'   => self::co_writers( $post, $user_id ),
 				'title'        => (string) get_the_title( $post ),
 				'url'          => (string) get_permalink( $post ),
 				'date'         => (string) get_the_date( 'c', $post ),
@@ -1535,7 +1535,8 @@ class MemberBlogBridge {
 		$out['total']         = (int) $query->found_posts;
 		$out['total_pages']   = (int) $query->max_num_pages;
 		$out['items']         = $items;
-		$out['dashboard_url'] = $is_owner ? (string) ( ArticleProvider::for_user( $user_id )['my_articles_url'] ?? '' ) : '';
+		$provider             = $is_owner ? ArticleProvider::for_user( $user_id ) : null;
+		$out['dashboard_url'] = ! empty( $provider['can_write'] ) ? (string) $provider['my_articles_url'] : '';
 		return $out;
 	}
 
@@ -1582,12 +1583,33 @@ class MemberBlogBridge {
 	}
 
 	/**
+	 * Whether a member may edit this article: Member Blog's own rule when loaded
+	 * (author, co-authors, moderators), else the author check its fallback uses.
+	 *
+	 * @since 1.3.5
+	 *
+	 * @param int $post_id The post.
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	private static function can_edit_article( int $post_id, int $user_id ): bool {
+		$post = get_post( $post_id );
+
+		return $post instanceof \WP_Post && ( function_exists( 'bpmb_access' )
+			? (bool) bpmb_access()->can_edit( $post_id, $user_id )
+			: (int) $post->post_author === $user_id );
+	}
+
+	/**
 	 * Where the owner edits one of their posts.
+	 *
+	 * Empty for a member the editor would turn away: one who may no longer write
+	 * (role, member type, suspension, waiting for approval) or may not edit this post.
 	 *
 	 * Member Blog's own answer when its class is loaded, else its configured
 	 * "post" page with the post id (the address that class builds on a standalone
 	 * site), else the WordPress editor for a member who can use it. Empty when
-	 * there is nowhere to send them; the panel then falls back to the dashboard.
+	 * there is nowhere to send them; the row then has no Edit.
 	 *
 	 * @since 1.3.0 Public.
 	 *
@@ -1596,6 +1618,10 @@ class MemberBlogBridge {
 	 * @return string
 	 */
 	public static function edit_url( int $post_id, int $user_id ): string {
+		if ( empty( ArticleProvider::for_user( $user_id )['can_write'] ) || ! self::can_edit_article( $post_id, $user_id ) ) {
+			return '';
+		}
+
 		if ( class_exists( '\Member_Blog_Compat' ) ) {
 			$url = (string) \Member_Blog_Compat::get_edit_post_url( $post_id );
 			if ( '' !== $url ) {

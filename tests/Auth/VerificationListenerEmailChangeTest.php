@@ -143,6 +143,7 @@ class VerificationListenerEmailChangeTest extends \WP_UnitTestCase {
 			)
 		);
 
+		update_user_meta( $this->user_id, 'bn_pending_email', 'after@example.test' );
 		$token = 'race-condition-' . wp_generate_password( 16, false );
 		set_transient(
 			'bn_email_change_' . $token,
@@ -163,5 +164,35 @@ class VerificationListenerEmailChangeTest extends \WP_UnitTestCase {
 		$this->assertSame( 'after@example.test', $squatter->user_email, 'Address that was claimed first must stay with that account.' );
 
 		unset( $_GET['bn_verify_email'] );
+	}
+
+	/**
+	 * Whoever asked for the change must not take the account back after its address was put right.
+	 */
+	public function test_an_open_change_ends_when_the_address_changes(): void {
+		update_user_meta( $this->user_id, 'bn_pending_email', 'after@example.test' );
+		$token = 'open-change-' . wp_generate_password( 16, false );
+		set_transient(
+			'bn_email_change_' . $token,
+			array(
+				'user_id'   => $this->user_id,
+				'candidate' => 'after@example.test',
+			),
+			DAY_IN_SECONDS
+		);
+
+		$this->listener->register();
+		wp_update_user(
+			array(
+				'ID'         => $this->user_id,
+				'user_email' => 'put-right@example.test',
+			)
+		);
+
+		$_GET['bn_verify_email'] = $token;
+		$this->invoke_handler();
+		unset( $_GET['bn_verify_email'] );
+
+		$this->assertSame( 'put-right@example.test', get_userdata( $this->user_id )->user_email );
 	}
 }

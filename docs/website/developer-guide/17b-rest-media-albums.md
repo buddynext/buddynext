@@ -172,7 +172,7 @@ curl -X POST 'https://example.com/wp-json/buddynext/v1/me/albums' \
 
 ### GET /albums/{id}
 
-Returns the album summary merged with `is_owner`, a page of its media as rendered HTML, the ordered ID list, and pagination. Accepts `page` and `per_page` (default 24, max 60).
+Returns the album summary merged with `is_owner` (the viewer may edit the album), `can_add` (the viewer may add media: in a Space, anyone who may post there), `can_delete`, a page of its media as rendered HTML, the ordered ID list, and pagination. Accepts `page` and `per_page` (default 24, max 60).
 
 Visibility: the owner always sees their own album; everyone else must pass `Galleries::can_view_album()`. A private album does not disclose its existence - a non-permitted viewer gets `bn_album_not_found` (404), the same response as a genuinely missing album. A non-`mvs_album` ID also returns `bn_album_not_found`.
 
@@ -186,6 +186,8 @@ Visibility: the owner always sees their own album; everyone else must pass `Gall
   "media_count": 8,
   "cover_url": "https://example.com/.../cover.webp",
   "is_owner": true,
+  "can_add": true,
+  "can_delete": true,
   "html": "<...tile markup...>",
   "ids": [ 901, 902 ],
   "page": 1,
@@ -196,7 +198,7 @@ Visibility: the owner always sees their own album; everyone else must pass `Gall
 
 ### POST /me/albums/{id}/items
 
-Adds media to an album. Owner-only (`require_album_owner`). Body carries `media_ids` (an array; duplicates and non-numeric values are filtered). An empty list returns `bn_album_no_media` (422).
+Adds media to an album. A member's own album takes media from its owner only; a Space album takes media from anyone who may post in the Space, even when only organisers can create albums there. Body carries `media_ids` (an array; duplicates and non-numeric values are filtered). An empty list returns `bn_album_no_media` (422).
 
 ```json
 { "added": 3, "media_count": 11 }
