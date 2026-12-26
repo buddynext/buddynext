@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { test as adminTest } from '../_fixtures/auth.fixture';
+import { settingsSaved } from '../_fixtures/settings-saved';
 import { seedVerifyToken, getUserMeta, dbSeedingAvailable, VERIFY_PASSWORD, getOption, setOption, deleteOption } from '../_fixtures/db.fixture';
 import { readRestNonce, restPost } from '../_fixtures/feed-wave1.helpers';
 import { sessionStatus } from '../_fixtures/effects';
@@ -147,7 +148,7 @@ adminTest.describe('auth / verify — admin (J-05-email-verify)', () => {
                         .locator('form.bn-settings-form button[type="submit"], form.bn-settings-form input[type="submit"], #submit')
                         .first();
                     await Promise.all([
-                        page.waitForURL(/settings-updated=true/, { waitUntil: 'commit', timeout: 15_000 }),
+                        settingsSaved(page),
                         submit.click(),
                     ]);
                 }

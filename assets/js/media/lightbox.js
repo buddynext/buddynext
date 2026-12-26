@@ -951,7 +951,8 @@
 	// tells the user it worked.
 	function notify( msg, tone ) {
 		if ( typeof window.bnToast === 'function' ) {
-			window.bnToast( msg, tone );
+			// One key: the newest message takes the place of the last, so a solved error does not hold back 'Changes saved'.
+			window.bnToast( { title: msg, tone: tone, key: 'lightbox' } );
 			return;
 		}
 		var c = document.querySelector( '.bn-toast-container' );

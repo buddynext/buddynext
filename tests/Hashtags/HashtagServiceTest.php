@@ -135,6 +135,19 @@ class HashtagServiceTest extends \WP_UnitTestCase {
 	 * Trending counts what a logged-out visitor could open and nothing else: an
 	 * "only me" post, a comment and a post that does not exist add nothing.
 	 */
+	/** A cached version number left behind the database (a lost cache write) must not freeze the list. */
+	public function test_trending_refreshes_after_a_lost_cache_write(): void {
+		global $wpdb;
+		$this->service->sync( 'post', $this->real_post(), array( 'beforetag' ) );
+		$this->service->get_trending( 10 );
+		$version = (int) get_option( 'buddynext_trending_cache_version' );
+		$wpdb->update( $wpdb->options, array( 'option_value' => $version + 1 ), array( 'option_name' => 'buddynext_trending_cache_version' ) );
+
+		$this->service->sync( 'post', $this->real_post(), array( 'aftertag' ) );
+
+		$this->assertContains( 'aftertag', array_column( $this->service->get_trending( 10 ), 'slug' ) );
+	}
+
 	public function test_get_trending_counts_public_posts_only(): void {
 		$this->service->sync( 'post', $this->real_post(), array( 'opentag' ) );
 		$this->service->sync( 'post', $this->real_post( 'private' ), array( 'opentag', 'hiddentag' ) );

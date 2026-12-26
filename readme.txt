@@ -202,6 +202,8 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - A space can no longer be handed to a suspended member, by its owner, in wp-admin or when the owner's account is deleted.
 * Fix      - On sites with Redis, a second request for a deleted post now answers not found, instead of saying it was deleted again.
 * Fix      - With the Sidebar feature switched off, the REST API answers that the feature is turned off when asked for the This week numbers, instead of a server error.
+* Fix      - On sites with Redis, Trending Topics can no longer stop updating and keep showing a tag whose posts were deleted.
+* Fix      - In the photo viewer a new message replaces the last one, so a solved error no longer stays over the buttons.
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
