@@ -2704,12 +2704,10 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		echo '<p class="bn-feature-search__empty" data-bn-feature-search-empty hidden>' . esc_html__( 'No features match your search.', 'buddynext' ) . '</p>';
 		echo '</div>';
 
-		// Scoped note: the "Power-user integrations" group below turns connected
-		// apps on/off; where they appear is a separate concern on Integration Settings.
 		echo '<p class="bn-field-hint">';
 		printf(
 			/* translators: %s: link to the Integration Settings tab. */
-			esc_html__( 'The Power-user integrations group below turns connected apps on or off; control where they appear under %s.', 'buddynext' ),
+			esc_html__( 'Choose where connected apps appear under %s.', 'buddynext' ),
 			'<a href="' . esc_url( AdminHub::tab_url( 'settings', 'integration-controls' ) ) . '">' . esc_html__( 'Integration Settings', 'buddynext' ) . '</a>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- href is esc_url'd and the link text is esc_html'd.
 		);
 		echo '</p>';
@@ -3579,7 +3577,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					$bn_waits_for_pro = 'active' === $bn_status && $bn_needs_pro;
 
 					if ( $bn_waits_for_pro ) {
-						$bn_badge_class = 'bn-companion-badge bn-companion-badge--muted';
+						$bn_badge_class = 'bn-companion-badge bn-companion-badge--success';
 						$bn_badge_label = __( 'Active', 'buddynext' );
 					} elseif ( 'active' === $bn_status ) {
 						$bn_badge_class = 'bn-companion-badge bn-companion-badge--success';
@@ -3628,8 +3626,8 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 						<button type="button" class="bn-btn bn-addon-row__action bn-companion-install" data-variant="primary" data-size="sm" data-slug="<?php echo esc_attr( $bn_slug ); ?>">
 							<?php esc_html_e( 'Install free', 'buddynext' ); ?>
 						</button>
-					<?php elseif ( $bn_waits_for_pro && null !== $bn_pro_action ) : ?>
-						<a href="<?php echo esc_url( $bn_pro_action['url'] ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost"<?php echo $bn_pro_action['external'] ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $bn_pro_action['label'] ); ?></a>
+					<?php elseif ( $bn_waits_for_pro && null !== $bn_pro_action && ! $bn_pro_action['external'] ) : // Buying Pro is not offered here: the Collection card is this page's one offer. ?>
+						<a href="<?php echo esc_url( $bn_pro_action['url'] ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost"><?php echo esc_html( $bn_pro_action['label'] ); ?></a>
 					<?php endif; ?>
 
 						<?php

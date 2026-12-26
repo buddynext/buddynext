@@ -351,29 +351,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   Page header
-   -------------------------------------------------------------------------- */
-
-.bn-admin-header {
-	margin-bottom: var(--bn-a-s6);
-}
-
-.bn-admin-title {
-	font-family: var(--bn-a-font-display);
-	font-size: var(--bn-a-text-2xl) !important;
-	font-weight: var(--bn-a-fw-bold) !important;
-	color: var(--bn-a-text-1) !important;
-	margin: 0 0 var(--bn-a-s1) !important;
-	line-height: 1.3 !important;
-}
-
-.bn-admin-sub {
-	font-size: var(--bn-a-text-sm);
-	color: var(--bn-a-text-2);
-	margin: 0;
-}
-
-/* --------------------------------------------------------------------------
    Tab bar
    -------------------------------------------------------------------------- */
 
@@ -445,13 +422,30 @@
 	.bn-pages-table thead {
 		display: none;
 	}
-	.bn-pages-table td {
-		border-bottom: 0;
-		padding: var(--bn-a-s1) 0;
+	.bn-admin-hub__content table.bn-table.bn-pages-table td {
+		box-sizing: border-box;
+		border: 0;
+		padding: var(--bn-a-s1) var(--bn-a-s4);
 	}
-	.bn-pages-table tr {
+	.bn-admin-hub__content table.bn-table.bn-pages-table tr {
+		box-sizing: border-box;
 		padding: var(--bn-a-s3) 0;
 		border-bottom: 1px solid var(--bn-a-border-soft);
+	}
+	.bn-admin-hub__content table.bn-table.bn-pages-table tr:last-child {
+		border-bottom: 0;
+	}
+	/* The column heads are hidden here, so each control carries its own. */
+	.bn-pages-table td[data-colname]::before {
+		content: attr(data-colname);
+		display: block;
+		margin-bottom: var(--bn-a-s1);
+		font-size: var(--bn-a-text-sm);
+		font-weight: var(--bn-a-fw-semibold);
+	}
+	.bn-pages-slug-input,
+	.bn-pages-cell--page select {
+		max-width: 100%;
 	}
 }
 
@@ -816,11 +810,6 @@
 	min-width: 0;
 }
 
-.bn-ss-sub {
-	font-size: var(--bn-a-text-sm);
-	color: var(--bn-a-text-2);
-}
-
 .bn-ss-body {
 	/* Sides + bottom keep the card's s5 gutter; top is tighter so the first row
 	   binds to the section header instead of floating below an empty gap. The
@@ -956,6 +945,7 @@
 	width: auto;
 	min-width: 12rem;
 	max-width: 100%;
+	padding-inline-end: 36px; /* Room for the arrow, so the text never touches it. */
 	box-sizing: border-box;
 }
 
@@ -1667,44 +1657,6 @@ html:has(.bn-save-bar) {
    Data table
    -------------------------------------------------------------------------- */
 
-.bn-data-table {
-	background: var(--bn-a-bg);
-	border: 1px solid var(--bn-a-border);
-	border-radius: var(--bn-a-r-md);
-	overflow: hidden;
-	margin-bottom: var(--bn-a-s4);
-}
-
-.bn-table-header {
-	padding: var(--bn-a-s3) var(--bn-a-s4);
-	border-bottom: 1px solid var(--bn-a-border-soft);
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--bn-a-s3);
-	flex-wrap: wrap;
-}
-
-input.bn-table-search {
-	border: 1px solid var(--bn-a-input-border) !important;
-	border-radius: var(--bn-a-r-sm) !important;
-	padding: var(--bn-a-s2) var(--bn-a-s3) !important;
-	font-size: var(--bn-a-text-sm) !important;
-	width: var(--bn-a-table-search-w) !important;
-	box-shadow: none !important;
-	background: var(--bn-a-bg) !important;
-	color: var(--bn-a-text-1) !important;
-}
-
-input.bn-table-search:focus {
-	border-color: var(--bn-a-brand) !important;
-	box-shadow: var(--bn-a-focus-ring) !important;
-	/* A transparent outline (never `none`) so Windows High-Contrast / forced-colors
-	   mode — which drops box-shadow — still paints a focus ring. */
-	outline: 2px solid transparent !important;
-	outline-offset: 2px;
-}
-
 table.bn-table {
 	width: 100%;
 	border-collapse: collapse;
@@ -2022,21 +1974,6 @@ table.bn-table tr:hover td {
 }
 
 /* --------------------------------------------------------------------------
-   B5 — Wrapping filter chips (.bn-segment--wrap)
-   --------------------------------------------------------------------------
-   A .bn-segment holding a data-driven number of filter chips (e.g. the
-   Email Log event-type filter) wraps to new lines instead of clipping at
-   the card edge. Wrapping is preferred over horizontal scroll for filters. */
-.bn-segment--wrap {
-	flex-wrap: wrap;
-	max-width: 100%;
-	/* The base .bn-segment pill radius (--bn-r-full) reads as an odd oval once
-	   the chips wrap onto several lines - a tall wrapped box gets a normal
-	   rounded-rect radius instead. */
-	border-radius: var(--bn-r-lg, 12px);
-}
-
-/* --------------------------------------------------------------------------
    Badges
    -------------------------------------------------------------------------- */
 
@@ -2097,12 +2034,6 @@ table.bn-table tr:hover td {
    install + activate. Data comes from CompanionRegistry.
    -------------------------------------------------------------------------- */
 
-.bn-addon-list {
-	display: flex;
-	flex-direction: column;
-	gap: var(--bn-a-s3);
-}
-
 .bn-addon-row {
 	display: flex;
 	align-items: flex-start;
@@ -2111,30 +2042,6 @@ table.bn-table tr:hover td {
 	border-radius: var(--bn-a-r-md);
 	border: 1px solid var(--bn-a-border);
 	background: var(--bn-a-bg-subtle);
-}
-
-.bn-addon-row__status {
-	flex-shrink: 0;
-	margin-top: 2px;
-}
-
-.bn-addon-row__meta {
-	flex: 1;
-	min-width: 0;
-}
-
-.bn-addon-row__label {
-	display: block;
-	font-size: var(--bn-a-text-sm);
-	font-weight: var(--bn-a-fw-semibold);
-	color: var(--bn-a-text-1);
-}
-
-.bn-addon-row__desc {
-	font-size: var(--bn-a-text-xs);
-	color: var(--bn-a-text-2);
-	margin: var(--bn-a-s1) 0 0;
-	line-height: 1.5;
 }
 
 .bn-addon-row__action {
@@ -2462,24 +2369,6 @@ table.bn-table tr:hover td {
 	border-bottom: none;
 }
 
-.bn-drag-handle {
-	display: flex;
-	flex-direction: column;
-	gap: var(--bn-a-drag-bar-gap);
-	padding: var(--bn-a-s1) var(--bn-a-drag-bar-h);
-	flex-shrink: 0;
-	cursor: grab;
-	opacity: 0.5;
-}
-
-.bn-drag-handle span {
-	display: block;
-	width: var(--bn-a-drag-bar-w);
-	height: var(--bn-a-drag-bar-h);
-	background: var(--bn-a-border);
-	border-radius: var(--bn-a-drag-bar-h);
-}
-
 .bn-row-info {
 	flex: 1;
 }
@@ -2790,13 +2679,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	background: var(--bn-a-bg-subtle);
 }
 
-.bn-filter-form {
-	display: flex;
-	align-items: center;
-	gap: var(--bn-a-s2);
-	flex-wrap: wrap;
-}
-
 .bn-search-input {
 	flex: 1;
 	min-width: var(--bn-a-input-min-w);
@@ -2818,58 +2700,9 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	outline-offset: 2px;
 }
 
-.bn-filter-select {
-	border: 1px solid var(--bn-a-input-border);
-	border-radius: var(--bn-a-r-sm);
-	padding: var(--bn-a-s2) var(--bn-a-s3);
-	font-size: var(--bn-a-text-sm);
-	background: var(--bn-a-bg);
-	color: var(--bn-a-text-1);
-	height: auto;
-	cursor: pointer;
-}
-
-/* --------------------------------------------------------------------------
-   Action row
-   -------------------------------------------------------------------------- */
-
-.bn-action-row {
-	display: flex;
-	align-items: center;
-	gap: var(--bn-a-s2);
-	margin-bottom: var(--bn-a-s3);
-	flex-wrap: wrap;
-}
-
-.bn-filter-tab {
-	padding: var(--bn-a-s1) var(--bn-a-s3);
-	border-radius: var(--bn-a-r-lg);
-	font-size: var(--bn-a-text-xs);
-	font-weight: var(--bn-a-fw-semibold);
-	color: var(--bn-a-text-2);
-	text-decoration: none;
-	background: transparent;
-	transition: background var(--bn-a-transition), color var(--bn-a-transition);
-}
-
-.bn-filter-tab.active {
-	background: var(--bn-a-brand);
-	color: var(--bn-accent-fg);
-}
-
-.bn-filter-tab:hover:not(.active) {
-	background: var(--bn-a-bg-hover);
-	color: var(--bn-a-text-1);
-}
-
 /* --------------------------------------------------------------------------
    Table columns
    -------------------------------------------------------------------------- */
-
-.bn-col-email {
-	color: var(--bn-a-text-1);
-	font-size: var(--bn-a-text-sm);
-}
 
 .bn-col-muted {
 	color: var(--bn-a-text-3);
@@ -2966,26 +2799,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	background: var(--bn-a-red-bg);
 }
 
-/* --------------------------------------------------------------------------
-   Developer bar
-   -------------------------------------------------------------------------- */
-
-.bn-dev-bar {
-	background: var(--bn-a-bg-code);
-	border-radius: var(--bn-a-r-md);
-	padding: var(--bn-a-s4);
-}
-
-.bn-dev-bar code {
-	font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-	font-size: var(--bn-a-text-xs);
-	color: var(--bn-a-code-text);
-	word-break: break-all;
-	background: transparent;
-	display: block;
-	line-height: 1.6;
-}
-
 /* ==========================================================================
    4. RESPONSIVE BREAKPOINTS
    ========================================================================== */
@@ -3002,15 +2815,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 		flex: 1 1 auto;
 		text-align: center;
 	}
-
-	.bn-table-header {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-
-	input.bn-table-search {
-		width: 100% !important;
-	}
 }
 
 @media (max-width: 640px) {
@@ -3026,7 +2830,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 
 	/* Column utilities: hide the cell, never inline text that borrows the muted
 	   look (Activity's "no space" dash and engagement counts went blank). */
-	.bn-col-email,
 	th.bn-col-muted,
 	td.bn-col-muted {
 		display: none;
@@ -3160,23 +2963,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-delete-space-form {
 	display: inline-block;
 	margin: 0;
-}
-
-/* The bn-table-header inherits from the v2 .bn-table-wrap; align inner
- * filters + search to that. */
-.bn-table-wrap > .bn-table-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--bn-a-s3);
-	flex-wrap: wrap;
-	padding: var(--bn-a-s3) var(--bn-a-s4);
-	border-bottom: 1px solid var(--bn-a-border-soft);
-}
-
-.bn-table-wrap > .bn-table-header .bn-input {
-	width: 260px;
-	max-width: 100%;
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -3438,16 +3224,6 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 	background: var(--bn-sunken);
 	font-size: var(--bn-text-sm);
 	color: var(--bn-ink-2);
-}
-.bn-ai-status__dot {
-	width: 10px;
-	height: 10px;
-	border-radius: var(--bn-r-full);
-	flex: none;
-	background: var(--bn-warn);
-}
-.bn-ai-status.is-connected .bn-ai-status__dot {
-	background: var(--bn-success);
 }
 .bn-ai-status.is-connected {
 	background: var(--bn-success-bg);
@@ -3852,10 +3628,8 @@ td .bn-btn[data-variant="danger"]:focus-visible {
 .bn-a-logo-preview  { max-height: 40px; max-width: 240px; }
 .bn-a-flush-top     { margin-top: 0; }
 .bn-a-gap-top       { margin-top: var(--bn-a-s3, 16px); }
-.bn-a-gap-top-sm    { margin-top: var(--bn-a-s2, 8px); }
 .bn-a-block-gap     { margin-block-end: var(--bn-s4, 16px); }
 .bn-a-flush         { padding: 0; }
-.bn-a-readonly-hint { cursor: default; opacity: 0.7; }
 .bn-a-pf-col        { flex: 0 0 180px; }
 .bn-a-pf-col-wide   { flex: 0 0 220px; }
 .bn-a-pf-col-narrow { flex: 0 0 160px; }
@@ -3991,8 +3765,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
  * Internal spacing is untouched. The five toolbars keep their own display:flex and
  * gap (12px for a row of button groups, 8px for a tight filter row) because those
  * differ on purpose — this rule is about the stack, not the contents. */
-.bn-settings-section .bn-ss-body > *,
-.bn-card__body > * {
+.bn-settings-section .bn-ss-body > * {
 	margin-top: 0;
 	margin-bottom: var(--bn-a-s4, 16px);
 }
@@ -4002,8 +3775,7 @@ td .bn-btn[data-variant="danger"]:focus-visible {
    each row; a margin between them would double the divider's visual weight and
    break the scanned-list rhythm that Settings screens rely on. Verified as
    intentional before this rule was written, not assumed. */
-.bn-settings-section .bn-ss-body > .bn-opt,
-.bn-card__body > .bn-opt {
+.bn-settings-section .bn-ss-body > .bn-opt {
 	margin-bottom: 0;
 }
 
@@ -4013,17 +3785,13 @@ td .bn-btn[data-variant="danger"]:focus-visible {
    pairing legible. */
 .bn-settings-section .bn-ss-body > h2,
 .bn-settings-section .bn-ss-body > h3,
-.bn-settings-section .bn-ss-body > h4,
-.bn-card__body > h2,
-.bn-card__body > h3,
-.bn-card__body > h4 {
+.bn-settings-section .bn-ss-body > h4 {
 	margin-bottom: var(--bn-a-s2, 8px);
 }
 
 /* ...and never below the last thing in the card, where the container's own padding
    already provides the edge and this would read as padding the card does not have. */
-.bn-settings-section .bn-ss-body > :last-child,
-.bn-card__body > :last-child {
+.bn-settings-section .bn-ss-body > :last-child {
 	margin-bottom: 0;
 }
 
