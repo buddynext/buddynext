@@ -36,6 +36,7 @@ type NotifResponse = { items?: Notif[] };
  * Roles: admin, member
  */
 test.describe('feed / @mention', () => {
+    test.use({ serviceWorkers: 'block' }); // the faked answers have to pass through page.route()
     const mentionAnchor = 'a.bn-mention';
 
     test('J-502 mentioning a member links their profile and notifies them', async ({ authenticatedPage: page, browser }) => {

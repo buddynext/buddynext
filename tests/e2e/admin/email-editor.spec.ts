@@ -82,7 +82,7 @@ test.describe('admin / email editor', () => {
         try {
             await page.locator('#bn-subject').fill(subject);
             await page.locator('button[type="submit"][form="bn-email-save-form"]').click();
-            await page.waitForURL(/[?&]updated=1/, { timeout: 15_000 });
+            await page.waitForURL(/[?&]updated=1/, { waitUntil: 'commit', timeout: 15_000 });
             // EFFECT: bn_email_templates (what EmailSender sends from) holds the new subject.
             expect(await storedSubject(SLUG), 'the saved subject is the stored row').toBe(subject);
             // And the editor re-reads it from the row on a fresh load.

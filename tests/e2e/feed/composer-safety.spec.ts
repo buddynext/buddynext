@@ -25,6 +25,7 @@ const submitted = (page: Page): string[] => {
 const stamp = (): string => Date.now().toString().slice(-6);
 
 test.describe('feed / composer safety', () => {
+    test.use({ serviceWorkers: 'block' }); // the faked answers have to pass through page.route()
     test('J-890 tabs and tools share one accent focus ring', async ({ authenticatedPage: page }) => {
         await page.goto(urls.feed, { waitUntil: 'load' });
         await freezeMotion(page);

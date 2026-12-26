@@ -18,6 +18,7 @@ const AUTHOR = 'bn_e2e_cards';
 const ART = 'https://e2e-art.invalid';
 
 test.describe('feed / integration card', () => {
+    test.use({ serviceWorkers: 'block' }); // the faked answers have to pass through page.route()
     const ids: Record<string, number> = {};
 
     test.beforeAll(async () => {

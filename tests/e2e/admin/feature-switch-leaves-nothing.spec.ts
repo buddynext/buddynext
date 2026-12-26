@@ -41,7 +41,7 @@ async function setFeatures(page: Page, want: Record<string, boolean>): Promise<v
     // Save stays disabled until something differs from what is saved, so only save a change.
     if (changed) {
         await page.locator('form.bn-settings-form button[type="submit"][data-variant="primary"]').first().click();
-        await page.waitForURL(/settings-updated=true/, { timeout: 15_000 });
+        await page.waitForURL(/settings-updated=true/, { waitUntil: 'commit', timeout: 15_000 });
     }
     for (const [slug, on] of Object.entries(want)) {
         const live = (await wp(['eval', `echo buddynext_feature_enabled( '${slug}' ) ? '1' : '0';`])).trim();

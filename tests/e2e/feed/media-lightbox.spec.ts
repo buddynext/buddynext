@@ -433,6 +433,7 @@ test.describe('feed / media lightbox', () => {
             expect((await read()).custom_users).toHaveLength(1);
 
             await expect(editPanel.locator('select')).toHaveCount(0);
+            await page.mouse.move(0, 0); // the 'saved' toast stays while the pointer rests on it
             await openEdit();
             await expect(editPanel.locator('.bn-lightbox__person'), 'the list is there when it is opened again').toHaveCount(1);
         } finally {

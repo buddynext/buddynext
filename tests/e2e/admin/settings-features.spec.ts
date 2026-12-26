@@ -80,7 +80,7 @@ test.describe('admin / settings  -  features', () => {
         const save = async (on: boolean) => {
             await toggle.setChecked(on, { force: true });
             await page.locator('form.bn-settings-form button[type="submit"][data-variant="primary"]').first().click();
-            await page.waitForURL(/settings-updated=true/, { timeout: 15_000 });
+            await page.waitForURL(/settings-updated=true/, { waitUntil: 'commit', timeout: 15_000 });
         };
         try {
             await save(!originalOn);

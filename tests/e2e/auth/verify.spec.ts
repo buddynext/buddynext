@@ -147,7 +147,7 @@ adminTest.describe('auth / verify — admin (J-05-email-verify)', () => {
                         .locator('form.bn-settings-form button[type="submit"], form.bn-settings-form input[type="submit"], #submit')
                         .first();
                     await Promise.all([
-                        page.waitForURL(/settings-updated=true/, { timeout: 15_000 }),
+                        page.waitForURL(/settings-updated=true/, { waitUntil: 'commit', timeout: 15_000 }),
                         submit.click(),
                     ]);
                 }
