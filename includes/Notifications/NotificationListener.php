@@ -1183,9 +1183,12 @@ class NotificationListener implements ListenerInterface {
 		// membership. A legacy null/'' pref normalises to "all".
 		$all_ids = array();
 		$bell    = array();
+		// Someone still waiting for approval is not a member yet: no bell, no email. Checked after the read,
+		// so the page still matches next_fanout_cursor().
+		update_meta_cache( 'user', array_column( $rows, 'user_id' ) );
 		foreach ( $rows as $row ) {
 			$uid = (int) $row['user_id'];
-			if ( $uid <= 0 ) {
+			if ( $uid <= 0 || \BuddyNext\Auth\ApprovalGuard::is_held( $uid ) ) {
 				continue;
 			}
 			$all_ids[] = $uid;
@@ -1488,11 +1491,12 @@ class NotificationListener implements ListenerInterface {
 		// suppressed here and still get their @-mentions via the separate bn.mention
 		// path. Legacy rows with null/'' normalise to 'all'.
 		$candidates = array();
+		update_meta_cache( 'user', array_column( $rows, 'user_id' ) ); // For the approval check, as in announcement_page().
 		foreach ( $rows as $row ) {
 			$pref = ( null === $row['notification_pref'] || '' === $row['notification_pref'] )
 				? 'all'
 				: (string) $row['notification_pref'];
-			if ( 'all' === $pref ) {
+			if ( 'all' === $pref && ! \BuddyNext\Auth\ApprovalGuard::is_held( (int) $row['user_id'] ) ) {
 				$candidates[] = (int) $row['user_id'];
 			}
 		}

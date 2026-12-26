@@ -70,7 +70,7 @@ Yes. Network Activate it (BuddyNext first, then Pro). One community runs on the 
 
 = Does messaging require another plugin? =
 
-Direct messaging and media are powered by the MediaVerse companion plugin. BuddyNext gates those surfaces until it is active.
+Yes. BuddyNext requires the MediaVerse plugin, which runs direct messages, photos and files. Install and activate MediaVerse first, then BuddyNext.
 
 == Credits ==
 
@@ -204,6 +204,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Fix      - With the Sidebar feature switched off, the REST API answers that the feature is turned off when asked for the This week numbers, instead of a server error.
 * Fix      - On sites with Redis, Trending Topics can no longer stop updating and keep showing a tag whose posts were deleted.
 * Fix      - In the photo viewer a new message replaces the last one, so a solved error no longer stays over the buttons.
+* Fix      - Announcements and new Space posts are no longer sent, by email or bell, to someone still waiting for approval.
 * Security - An update to BuddyNext or BuddyNext Pro installs only when it carries our release signature; a changed or unsigned package is refused and the site stays on its version.
 * Security - Update details from our store are read as plain data only.
 * Security - An email confirmation or change-of-address link stops working once the account's address changes, and only the latest request counts.
@@ -213,6 +214,7 @@ Direct messaging and media are powered by the MediaVerse companion plugin. Buddy
 * Dev      - The app config's posting block gains media_max_count, can_schedule and can_members_only.
 * Dev      - New buddynext_block_also_hides filter adds a line to the question before a member is blocked.
 * Dev      - Posts in the REST API can have the audience `members` (signed-in members only) when they hold photos or videos.
+* Compat   - BuddyNext now needs WPMediaVerse, which runs messages, photos and files. Activate it before you update, or WordPress may switch BuddyNext off until it is active.
 * Compat   - Aligned with BuddyNext Pro 1.3.5. Install both updates together.
 
 = 1.3.4 - December 2026 =
