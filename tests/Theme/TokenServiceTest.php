@@ -113,6 +113,16 @@ class TokenServiceTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The theme's colours reach every page, not only the ones <html> carries data-bn-theme on: partner plugins read
+	 * --bn-accent on their own pages.
+	 */
+	public function test_theme_palette_applies_on_every_page(): void {
+		add_filter( 'buddynext_theme_token_map', static fn(): array => array( '--bn-accent' => 'var(--host-accent)' ) );
+
+		$this->assertMatchesRegularExpression( '/:root,\s*\[data-bn-theme\] \{\s*--bn-accent: var\(--host-accent\);/', $this->service->build_css() );
+	}
+
+	/**
 	 * The built CSS is wrapped in a :root block.
 	 */
 	public function test_build_css_outputs_root_block(): void {

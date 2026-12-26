@@ -105,13 +105,7 @@ class CookieConsentService {
 		$custom_policy = trim( (string) get_option( 'buddynext_cookie_consent_policy_label', '' ) );
 		$policy_label  = '' !== $custom_policy ? $custom_policy : __( 'Privacy policy', 'buddynext' );
 		?>
-		<?php
-		// The notice renders on every page, but the host-theme palette only applies
-		// under [data-bn-theme], which <html> carries on BuddyNext pages alone. The
-		// attribute here keeps the site's colours on ordinary pages too; "inherit"
-		// matches no light/dark rule, so the page's own mode still flows in.
-		?>
-		<div class="bn-cookie-consent" data-bn-theme="inherit" role="region" aria-label="<?php esc_attr_e( 'Cookie notice', 'buddynext' ); ?>" data-bn-cookie-consent data-cookie-name="<?php echo esc_attr( self::COOKIE ); ?>" data-cookie-version="<?php echo esc_attr( $this->version() ); ?>" hidden>
+		<div class="bn-cookie-consent" role="region" aria-label="<?php esc_attr_e( 'Cookie notice', 'buddynext' ); ?>" data-bn-cookie-consent data-cookie-name="<?php echo esc_attr( self::COOKIE ); ?>" data-cookie-version="<?php echo esc_attr( $this->version() ); ?>" hidden>
 			<p class="bn-cookie-consent__text">
 				<?php echo nl2br( esc_html( $message ), false ); // Escaped first; the owner's line breaks become <br>. ?>
 				<?php if ( '' !== $privacy_url ) : ?>
