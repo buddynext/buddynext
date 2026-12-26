@@ -168,7 +168,7 @@ class DemoAdmin {
 	 * The installer builds a whole demo (theme, every Wbcom product, a designed home page)
 	 * and works from its own wizard, so this card only reads its status and links in. It
 	 * never copies its content. Not installed or switched off, the card installs or
-	 * activates it in place from its public GitHub release. Ready and idle, it shows up to
+	 * activates it in place from our store. Ready and idle, it shows up to
 	 * two demos from wbcom_demo_list(). BuddyNext's built-in seeder stays below for sites
 	 * that run another theme or no installer.
 	 *
@@ -278,7 +278,7 @@ class DemoAdmin {
 					<h2 class="bn-setup-card__title"><?php echo esc_html( $title ); ?></h2>
 					<p class="bn-setup-card__sub" data-bn-gh-sub><?php echo esc_html( $installed ? __( 'The Assistant is on this site but switched off. Switch it on to pick a demo for your site.', 'buddynext' ) : __( 'A free plugin that sets up your theme and the Wbcom products with sample people and content and a designed home page, then removes it all in one click.', 'buddynext' ) ); ?></p>
 					<?php if ( ! $installed && $one_click ) : ?>
-						<p class="bn-demo-installer__trust"><?php esc_html_e( 'Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed.', 'buddynext' ); ?></p>
+						<p class="bn-demo-installer__trust"><?php esc_html_e( 'A free download from our store. Your own content is never changed.', 'buddynext' ); ?></p>
 					<?php endif; ?>
 				</div>
 				<?php if ( $one_click || $blocked ) : ?>
@@ -293,7 +293,7 @@ class DemoAdmin {
 				<?php elseif ( $installed && current_user_can( 'activate_plugins' ) ) : ?>
 					<a class="bn-btn" data-variant="secondary" href="<?php echo esc_url( CompanionRegistry::activate_url( (string) CompanionRegistry::tools()[ self::INSTALLER ]['free']['basename'] ) ); ?>"><?php esc_html_e( 'Activate the Assistant', 'buddynext' ); ?></a>
 				<?php elseif ( ! $installed ) : ?>
-					<a class="bn-btn" data-variant="secondary" href="https://github.com/buddynext/wbcom-demo-installer/releases/latest" target="_blank" rel="noopener"><?php esc_html_e( 'Get the Assistant', 'buddynext' ); ?></a>
+					<a class="bn-btn" data-variant="secondary" href="<?php echo esc_url( (string) CompanionRegistry::tools()[ self::INSTALLER ]['store_url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Get the Assistant', 'buddynext' ); ?></a>
 				<?php endif; ?>
 			</div>
 			<?php

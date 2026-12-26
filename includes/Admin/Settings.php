@@ -3501,8 +3501,8 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	 * Each card resolves to a real, state-aware action: Active companions show
 	 * "Connected"; installed-but-inactive get a one-click Activate; not-installed
 	 * get a one-click "Install free" via the EDD store (CompanionInstaller,
-	 * install_plugins-gated). The free GitHub site tools follow, installed from
-	 * their public release with a manual fallback. A "Learn more" link sits
+	 * install_plugins-gated). The free site tools follow, installed from our
+	 * store with their public GitHub release as the fallback. A "Learn more" link sits
 	 * alongside every action.
 	 *
 	 * @return void

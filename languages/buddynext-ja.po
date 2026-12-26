@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-26T09:44:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:00:39+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9634,7 +9634,7 @@ msgid "With BuddyNext Pro: %s"
 msgstr "BuddyNext Pro と併用すると: %s"
 
 #: includes/Admin/Settings.php:3619 includes/Admin/Settings.php:3624
-#: includes/Integrations/CompanionRegistry.php:373
+#: includes/Integrations/CompanionRegistry.php:381
 msgid "Activate"
 msgstr "有効化"
 
@@ -17506,8 +17506,8 @@ msgid "A free plugin that sets up your theme and the Wbcom products with sample 
 msgstr "テーマと Wbcom 製品を、サンプルの人物とコンテンツ、デザイン済みのホームページとともにセットアップし、1クリックですべて削除できる無料プラグイン。"
 
 #: includes/Demo/DemoAdmin.php:281
-msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
-msgstr "公開されている GitHub リリース(buddynext/wbcom-demo-installer)からインストールします。お客様自身のコンテンツは一切変更されません。"
+msgid "A free download from our store. Your own content is never changed."
+msgstr "ストアから無料でダウンロードします。あなたのコンテンツが変更されることはありません。"
 
 #: includes/Demo/DemoAdmin.php:289 includes/Demo/DemoAdmin.php:294
 msgid "Activate the Assistant"
@@ -18105,8 +18105,8 @@ msgid "Activating"
 msgstr "有効化中"
 
 #: includes/Integrations/CompanionGithubUi.php:61
-msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr "GitHubから最新リリースをダウンロードしています。数秒かかります。"
+msgid "Downloading the latest version. This takes a few seconds."
+msgstr "最新バージョンをダウンロードしています。数秒かかります。"
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
@@ -18166,69 +18166,69 @@ msgstr "もう一度確認"
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr "この連携は自動でインストールできません。ストアをご覧ください。"
 
-#: includes/Integrations/CompanionInstaller.php:128
+#: includes/Integrations/CompanionInstaller.php:145
 msgid "Your host could not download the file from GitHub."
 msgstr "ホスト側でGitHubからファイルをダウンロードできませんでした。"
 
-#: includes/Integrations/CompanionInstaller.php:152
+#: includes/Integrations/CompanionInstaller.php:169
 msgid "Your host could not reach GitHub to download it."
 msgstr "ホスト側でGitHubに接続できず、ダウンロードできませんでした。"
 
 #. translators: %d: HTTP status code.
-#: includes/Integrations/CompanionInstaller.php:161
+#: includes/Integrations/CompanionInstaller.php:178
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
 msgstr "GitHubから最新リリースを取得できませんでした (HTTP %d)。"
 
-#: includes/Integrations/CompanionInstaller.php:174
+#: includes/Integrations/CompanionInstaller.php:191
 msgid "The download URL was not on GitHub, so it was not used."
 msgstr "ダウンロードURLがGitHubのものではなかったため、使用されませんでした。"
 
-#: includes/Integrations/CompanionInstaller.php:179
+#: includes/Integrations/CompanionInstaller.php:196
 msgid "The latest GitHub release has no plugin zip."
 msgstr "GitHubの最新リリースにプラグインのzipがありません。"
 
-#: includes/Integrations/CompanionInstaller.php:235
+#: includes/Integrations/CompanionInstaller.php:252
 msgid "Could not reach the store to activate the license. Try again."
 msgstr "ライセンスを有効化するためにストアへ接続できませんでした。もう一度お試しください。"
 
 #. translators: %s: the store's activation error reason.
-#: includes/Integrations/CompanionInstaller.php:252
+#: includes/Integrations/CompanionInstaller.php:269
 #, php-format
 msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr "ストアではこの無料ライセンスをお使いのサイトで有効化できませんでした(理由: %s)。これはサイトの不具合ではなく、ストア側のライセンス設定に関する問題です。"
 
-#: includes/Integrations/CompanionInstaller.php:275
+#: includes/Integrations/CompanionInstaller.php:292
 msgid "Could not reach the store. Try again."
 msgstr "ストアに接続できませんでした。もう一度お試しください。"
 
-#: includes/Integrations/CompanionInstaller.php:281
+#: includes/Integrations/CompanionInstaller.php:298
 msgid "The store did not return a download for this plugin."
 msgstr "ストアからこのプラグインのダウンロードが提供されませんでした。"
 
-#: includes/Integrations/CompanionInstaller.php:287
+#: includes/Integrations/CompanionInstaller.php:304
 msgid "The download URL was not on the trusted store host."
 msgstr "ダウンロードURLが信頼されたストアのホストではありませんでした。"
 
-#: includes/Integrations/CompanionInstaller.php:308
+#: includes/Integrations/CompanionInstaller.php:325
 msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
 msgstr "プラグインをインストールするには、WordPressによるファイルシステムへのアクセスが必要です。直接のファイルアクセスを設定するか、プラグイン画面からインストールしてください。"
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/Integrations/CompanionInstaller.php:328
+#: includes/Integrations/CompanionInstaller.php:345
 #, php-format
 msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr "ストアがダウンロードを拒否しました(HTTP %1$d: %2$s)。これはストア側のライセンスまたは利用権に関する問題です。"
 
-#: includes/Integrations/CompanionInstaller.php:330
+#: includes/Integrations/CompanionInstaller.php:347
 msgid "no reason given"
 msgstr "理由は示されていません"
 
-#: includes/Integrations/CompanionInstaller.php:343
+#: includes/Integrations/CompanionInstaller.php:360
 msgid "The plugin could not be installed."
 msgstr "プラグインをインストールできませんでした。"
 
-#: includes/Integrations/CompanionInstaller.php:357
+#: includes/Integrations/CompanionInstaller.php:374
 msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr "インストールは完了しましたが、プラグインを自動で有効化できませんでした。プラグイン画面から有効化してください。"
 
@@ -18300,23 +18300,23 @@ msgstr "メンバープロフィールに記事タブを追加し、フィード
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
 msgstr "テーマとWbcomの製品にサンプルの人物とコンテンツをセットアップし、ワンクリックですべて削除できます。"
 
-#: includes/Integrations/CompanionRegistry.php:223
+#: includes/Integrations/CompanionRegistry.php:227
 msgid "Blocks and widgets for designing your home page and community pages."
 msgstr "ホームページやコミュニティページをデザインするためのブロックとウィジェットです。"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "View add-on"
 msgstr "アドオンを見る"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "Install"
 msgstr "インストール"
 
-#: includes/Integrations/CompanionRegistry.php:429
+#: includes/Integrations/CompanionRegistry.php:437
 msgid "Activate BuddyNext Pro"
 msgstr "BuddyNext Proを有効化"
 
-#: includes/Integrations/CompanionRegistry.php:435
+#: includes/Integrations/CompanionRegistry.php:443
 msgid "Get BuddyNext Pro"
 msgstr "BuddyNext Proを入手"
 
@@ -30287,6 +30287,12 @@ msgstr "トレンド"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "トピック"
+
+#~ msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
+#~ msgstr "公開されている GitHub リリース(buddynext/wbcom-demo-installer)からインストールします。お客様自身のコンテンツは一切変更されません。"
+
+#~ msgid "Downloading the latest release from GitHub. This takes a few seconds."
+#~ msgstr "GitHubから最新リリースをダウンロードしています。数秒かかります。"
 
 #~ msgid "Upgrade to BuddyNext Pro"
 #~ msgstr "BuddyNext Proにアップグレード"

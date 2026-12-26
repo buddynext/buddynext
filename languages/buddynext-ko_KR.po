@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-26T09:44:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:00:39+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9634,7 +9634,7 @@ msgid "With BuddyNext Pro: %s"
 msgstr "BuddyNext Pro 사용 시: %s"
 
 #: includes/Admin/Settings.php:3619 includes/Admin/Settings.php:3624
-#: includes/Integrations/CompanionRegistry.php:373
+#: includes/Integrations/CompanionRegistry.php:381
 msgid "Activate"
 msgstr "활성화"
 
@@ -17506,8 +17506,8 @@ msgid "A free plugin that sets up your theme and the Wbcom products with sample 
 msgstr "샘플 사용자와 콘텐츠, 디자인된 홈 페이지로 테마와 Wbcom 제품을 설정하고, 클릭 한 번으로 모두 제거하는 무료 플러그인입니다."
 
 #: includes/Demo/DemoAdmin.php:281
-msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
-msgstr "공개 GitHub 릴리스(buddynext/wbcom-demo-installer)에서 설치됩니다. 사용자의 콘텐츠는 변경되지 않습니다."
+msgid "A free download from our store. Your own content is never changed."
+msgstr "스토어에서 무료로 다운로드합니다. 기존 콘텐츠는 변경되지 않습니다."
 
 #: includes/Demo/DemoAdmin.php:289 includes/Demo/DemoAdmin.php:294
 msgid "Activate the Assistant"
@@ -18105,8 +18105,8 @@ msgid "Activating"
 msgstr "활성화 중"
 
 #: includes/Integrations/CompanionGithubUi.php:61
-msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr "GitHub에서 최신 릴리스를 다운로드하고 있습니다. 몇 초 걸립니다."
+msgid "Downloading the latest version. This takes a few seconds."
+msgstr "최신 버전을 다운로드하는 중입니다. 몇 초 정도 걸립니다."
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
@@ -18166,69 +18166,69 @@ msgstr "다시 확인"
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr "이 연동은 자동으로 설치할 수 없어요. 스토어를 방문해 주세요."
 
-#: includes/Integrations/CompanionInstaller.php:128
+#: includes/Integrations/CompanionInstaller.php:145
 msgid "Your host could not download the file from GitHub."
 msgstr "호스트에서 GitHub의 파일을 다운로드하지 못했습니다."
 
-#: includes/Integrations/CompanionInstaller.php:152
+#: includes/Integrations/CompanionInstaller.php:169
 msgid "Your host could not reach GitHub to download it."
 msgstr "호스트에서 GitHub에 연결하지 못해 다운로드할 수 없었습니다."
 
 #. translators: %d: HTTP status code.
-#: includes/Integrations/CompanionInstaller.php:161
+#: includes/Integrations/CompanionInstaller.php:178
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
 msgstr "GitHub에서 최신 릴리스를 반환하지 않았습니다 (HTTP %d)."
 
-#: includes/Integrations/CompanionInstaller.php:174
+#: includes/Integrations/CompanionInstaller.php:191
 msgid "The download URL was not on GitHub, so it was not used."
 msgstr "다운로드 URL이 GitHub 주소가 아니어서 사용하지 않았습니다."
 
-#: includes/Integrations/CompanionInstaller.php:179
+#: includes/Integrations/CompanionInstaller.php:196
 msgid "The latest GitHub release has no plugin zip."
 msgstr "GitHub의 최신 릴리스에 플러그인 zip이 없습니다."
 
-#: includes/Integrations/CompanionInstaller.php:235
+#: includes/Integrations/CompanionInstaller.php:252
 msgid "Could not reach the store to activate the license. Try again."
 msgstr "라이선스를 활성화하기 위해 스토어에 연결하지 못했어요. 다시 시도해 주세요."
 
 #. translators: %s: the store's activation error reason.
-#: includes/Integrations/CompanionInstaller.php:252
+#: includes/Integrations/CompanionInstaller.php:269
 #, php-format
 msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr "스토어에서 이 사이트의 무료 라이선스를 활성화할 수 없어요 (사유: %s). 사이트 오류가 아니라 스토어 측 라이선스 설정 문제예요."
 
-#: includes/Integrations/CompanionInstaller.php:275
+#: includes/Integrations/CompanionInstaller.php:292
 msgid "Could not reach the store. Try again."
 msgstr "스토어에 연결할 수 없어요. 다시 시도해 주세요."
 
-#: includes/Integrations/CompanionInstaller.php:281
+#: includes/Integrations/CompanionInstaller.php:298
 msgid "The store did not return a download for this plugin."
 msgstr "스토어에서 이 플러그인의 다운로드 파일을 찾지 못했어요."
 
-#: includes/Integrations/CompanionInstaller.php:287
+#: includes/Integrations/CompanionInstaller.php:304
 msgid "The download URL was not on the trusted store host."
 msgstr "다운로드 URL이 신뢰할 수 있는 스토어 서버가 아니에요."
 
-#: includes/Integrations/CompanionInstaller.php:308
+#: includes/Integrations/CompanionInstaller.php:325
 msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
 msgstr "플러그인을 설치하려면 WordPress에 파일 시스템 접근 권한이 필요해요. 직접 파일 접근을 설정하거나 플러그인 화면에서 설치해 주세요."
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/Integrations/CompanionInstaller.php:328
+#: includes/Integrations/CompanionInstaller.php:345
 #, php-format
 msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr "스토어에서 다운로드를 거부했어요 (HTTP %1$d: %2$s). 스토어 측 라이선스 또는 이용 권한 문제예요."
 
-#: includes/Integrations/CompanionInstaller.php:330
+#: includes/Integrations/CompanionInstaller.php:347
 msgid "no reason given"
 msgstr "사유가 제공되지 않았어요"
 
-#: includes/Integrations/CompanionInstaller.php:343
+#: includes/Integrations/CompanionInstaller.php:360
 msgid "The plugin could not be installed."
 msgstr "플러그인을 설치할 수 없었어요."
 
-#: includes/Integrations/CompanionInstaller.php:357
+#: includes/Integrations/CompanionInstaller.php:374
 msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr "설치는 되었지만 플러그인을 자동으로 활성화할 수 없었어요. 플러그인 화면에서 활성화해 주세요."
 
@@ -18300,23 +18300,23 @@ msgstr "멤버 프로필에 글 탭을 추가하고, 피드에 글 카드를 표
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
 msgstr "테마와 Wbcom 제품을 샘플 사용자와 콘텐츠로 설정하고, 클릭 한 번으로 모두 제거합니다."
 
-#: includes/Integrations/CompanionRegistry.php:223
+#: includes/Integrations/CompanionRegistry.php:227
 msgid "Blocks and widgets for designing your home page and community pages."
 msgstr "홈페이지와 커뮤니티 페이지를 디자인하기 위한 블록과 위젯입니다."
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "View add-on"
 msgstr "추가 기능 보기"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "Install"
 msgstr "설치"
 
-#: includes/Integrations/CompanionRegistry.php:429
+#: includes/Integrations/CompanionRegistry.php:437
 msgid "Activate BuddyNext Pro"
 msgstr "BuddyNext Pro 활성화"
 
-#: includes/Integrations/CompanionRegistry.php:435
+#: includes/Integrations/CompanionRegistry.php:443
 msgid "Get BuddyNext Pro"
 msgstr "BuddyNext Pro 받기"
 
@@ -30287,6 +30287,12 @@ msgstr "트렌딩"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "주제"
+
+#~ msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
+#~ msgstr "공개 GitHub 릴리스(buddynext/wbcom-demo-installer)에서 설치됩니다. 사용자의 콘텐츠는 변경되지 않습니다."
+
+#~ msgid "Downloading the latest release from GitHub. This takes a few seconds."
+#~ msgstr "GitHub에서 최신 릴리스를 다운로드하고 있습니다. 몇 초 걸립니다."
 
 #~ msgid "Upgrade to BuddyNext Pro"
 #~ msgstr "BuddyNext Pro로 업그레이드"

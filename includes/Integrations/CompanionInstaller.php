@@ -56,7 +56,7 @@ final class CompanionInstaller {
 		}
 
 		if ( 'github' === ( $entry['source'] ?? '' ) ) {
-			return self::install_from_github( $slug, $entry );
+			return self::install_tool( $slug, $entry );
 		}
 
 		$config  = is_array( $entry['free'] ?? null ) ? $entry['free'] : array();
@@ -72,6 +72,22 @@ final class CompanionInstaller {
 			return self::activate( $basename );
 		}
 
+		$installed = self::install_from_store( $item_id, $key );
+		if ( is_wp_error( $installed ) ) {
+			return $installed;
+		}
+
+		return self::activate( '' !== $basename ? $basename : $installed );
+	}
+
+	/**
+	 * Download and unpack a free plugin from our store.
+	 *
+	 * @param int    $item_id Store item.
+	 * @param string $key     Free distribution key.
+	 * @return string|WP_Error The installed plugin's basename.
+	 */
+	private static function install_from_store( int $item_id, string $key ) {
 		// EDD Software Licensing only authorizes the download once the license is
 		// activated for this domain. Activate first, then surface the store's real
 		// reason if it refuses, so a failure is diagnosable.
@@ -85,16 +101,11 @@ final class CompanionInstaller {
 			return $package;
 		}
 
-		$installed = self::install_package( $package );
-		if ( is_wp_error( $installed ) ) {
-			return $installed;
-		}
-
-		return self::activate( '' !== $basename ? $basename : (string) $installed );
+		return self::install_package( $package );
 	}
 
 	/**
-	 * Install (or just activate) a free tool from its latest public GitHub release.
+	 * Install (or just activate) a free site tool: from our store, else its latest public GitHub release.
 	 *
 	 * The zip URL comes from the GitHub releases API for the repo fixed in the registry,
 	 * never from the request, and must be https on github.com or a subdomain. Every
@@ -105,7 +116,7 @@ final class CompanionInstaller {
 	 * @param array<string, mixed> $entry Registry entry.
 	 * @return true|WP_Error
 	 */
-	private static function install_from_github( string $slug, array $entry ) {
+	private static function install_tool( string $slug, array $entry ) {
 		$basename = (string) ( $entry['free']['basename'] ?? '' );
 		if ( '' !== $basename && file_exists( trailingslashit( WP_PLUGIN_DIR ) . $basename ) ) {
 			return self::activate( $basename );
@@ -115,6 +126,12 @@ final class CompanionInstaller {
 			return self::github_error( $slug, 'buddynext_install_disabled', CompanionGithubUi::blocked_reason(), 403 );
 		}
 
+		$installed = self::install_from_store( (int) ( $entry['free']['item_id'] ?? 0 ), (string) ( $entry['free']['key'] ?? '' ) );
+		if ( ! is_wp_error( $installed ) ) {
+			return self::activate( '' !== $basename ? $basename : $installed );
+		}
+
+		// The store did not deliver it: take the public release instead.
 		$repo    = (string) ( $entry['github']['repo'] ?? '' );
 		$prefix  = (string) ( $entry['github']['prefix'] ?? '' );
 		$package = self::github_asset_url( $repo, $prefix );

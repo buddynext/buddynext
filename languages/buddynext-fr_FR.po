@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-26T09:44:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:00:39+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9669,7 +9669,7 @@ msgid "With BuddyNext Pro: %s"
 msgstr "Avec BuddyNext Pro : %s"
 
 #: includes/Admin/Settings.php:3619 includes/Admin/Settings.php:3624
-#: includes/Integrations/CompanionRegistry.php:373
+#: includes/Integrations/CompanionRegistry.php:381
 msgid "Activate"
 msgstr "Activer"
 
@@ -17564,8 +17564,8 @@ msgid "A free plugin that sets up your theme and the Wbcom products with sample 
 msgstr "Une extension gratuite qui configure votre thème et les produits Wbcom avec des personnes et contenus d'exemple et une page d'accueil soignée, puis supprime tout en un clic."
 
 #: includes/Demo/DemoAdmin.php:281
-msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
-msgstr "S'installe depuis la version publique sur GitHub (buddynext/wbcom-demo-installer). Votre propre contenu n'est jamais modifié."
+msgid "A free download from our store. Your own content is never changed."
+msgstr "Téléchargement gratuit depuis notre boutique. Votre propre contenu n'est jamais modifié."
 
 #: includes/Demo/DemoAdmin.php:289 includes/Demo/DemoAdmin.php:294
 msgid "Activate the Assistant"
@@ -18169,8 +18169,8 @@ msgid "Activating"
 msgstr "Activation"
 
 #: includes/Integrations/CompanionGithubUi.php:61
-msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr "Téléchargement de la dernière version depuis GitHub. Cela prend quelques secondes."
+msgid "Downloading the latest version. This takes a few seconds."
+msgstr "Téléchargement de la dernière version. Cela prend quelques secondes."
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
@@ -18230,69 +18230,69 @@ msgstr "Vérifier à nouveau"
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr "Cette intégration ne peut pas être installée automatiquement. Visitez la boutique."
 
-#: includes/Integrations/CompanionInstaller.php:128
+#: includes/Integrations/CompanionInstaller.php:145
 msgid "Your host could not download the file from GitHub."
 msgstr "Ton hébergeur n'a pas pu télécharger le fichier depuis GitHub."
 
-#: includes/Integrations/CompanionInstaller.php:152
+#: includes/Integrations/CompanionInstaller.php:169
 msgid "Your host could not reach GitHub to download it."
 msgstr "Ton hébergeur n'a pas pu joindre GitHub pour le télécharger."
 
 #. translators: %d: HTTP status code.
-#: includes/Integrations/CompanionInstaller.php:161
+#: includes/Integrations/CompanionInstaller.php:178
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
 msgstr "GitHub n'a pas renvoyé la dernière version (HTTP %d)."
 
-#: includes/Integrations/CompanionInstaller.php:174
+#: includes/Integrations/CompanionInstaller.php:191
 msgid "The download URL was not on GitHub, so it was not used."
 msgstr "L'URL de téléchargement n'était pas sur GitHub, elle n'a donc pas été utilisée."
 
-#: includes/Integrations/CompanionInstaller.php:179
+#: includes/Integrations/CompanionInstaller.php:196
 msgid "The latest GitHub release has no plugin zip."
 msgstr "La dernière version GitHub ne contient pas de zip de l'extension."
 
-#: includes/Integrations/CompanionInstaller.php:235
+#: includes/Integrations/CompanionInstaller.php:252
 msgid "Could not reach the store to activate the license. Try again."
 msgstr "Impossible de joindre la boutique pour activer la licence. Réessaie."
 
 #. translators: %s: the store's activation error reason.
-#: includes/Integrations/CompanionInstaller.php:252
+#: includes/Integrations/CompanionInstaller.php:269
 #, php-format
 msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr "La boutique n'activerait pas cette licence gratuite pour votre site (raison : %s). C'est un problème de configuration de licence côté boutique, pas une erreur de site."
 
-#: includes/Integrations/CompanionInstaller.php:275
+#: includes/Integrations/CompanionInstaller.php:292
 msgid "Could not reach the store. Try again."
 msgstr "Impossible de joindre la boutique. Réessaie."
 
-#: includes/Integrations/CompanionInstaller.php:281
+#: includes/Integrations/CompanionInstaller.php:298
 msgid "The store did not return a download for this plugin."
 msgstr "La boutique n'a pas retourné de téléchargement pour ce plugin."
 
-#: includes/Integrations/CompanionInstaller.php:287
+#: includes/Integrations/CompanionInstaller.php:304
 msgid "The download URL was not on the trusted store host."
 msgstr "L'URL de téléchargement n'était pas sur l'hôte de boutique de confiance."
 
-#: includes/Integrations/CompanionInstaller.php:308
+#: includes/Integrations/CompanionInstaller.php:325
 msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
 msgstr "WordPress a besoin d'accès au système de fichiers pour installer des plugins. Configurez l'accès direct aux fichiers ou installez depuis l'écran des plugins."
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/Integrations/CompanionInstaller.php:328
+#: includes/Integrations/CompanionInstaller.php:345
 #, php-format
 msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr "La boutique a rejeté le téléchargement (HTTP %1$d : %2$s). C'est un problème de licence/droits côté boutique."
 
-#: includes/Integrations/CompanionInstaller.php:330
+#: includes/Integrations/CompanionInstaller.php:347
 msgid "no reason given"
 msgstr "aucune raison donnée"
 
-#: includes/Integrations/CompanionInstaller.php:343
+#: includes/Integrations/CompanionInstaller.php:360
 msgid "The plugin could not be installed."
 msgstr "Le plugin n'a pas pu être installé."
 
-#: includes/Integrations/CompanionInstaller.php:357
+#: includes/Integrations/CompanionInstaller.php:374
 msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr "Installé, mais le plugin n'a pas pu être activé automatiquement. Activez-le depuis l'écran des plugins."
 
@@ -18364,23 +18364,23 @@ msgstr "Un onglet Articles sur les profils des membres, et des cartes d’articl
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
 msgstr "Configure ton thème et les produits Wbcom avec des personnes et du contenu d'exemple, puis supprime tout en un clic."
 
-#: includes/Integrations/CompanionRegistry.php:223
+#: includes/Integrations/CompanionRegistry.php:227
 msgid "Blocks and widgets for designing your home page and community pages."
 msgstr "Blocs et widgets pour concevoir ta page d'accueil et les pages de la communauté."
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "View add-on"
 msgstr "Voir l'add-on"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "Install"
 msgstr "Installer"
 
-#: includes/Integrations/CompanionRegistry.php:429
+#: includes/Integrations/CompanionRegistry.php:437
 msgid "Activate BuddyNext Pro"
 msgstr "Activer BuddyNext Pro"
 
-#: includes/Integrations/CompanionRegistry.php:435
+#: includes/Integrations/CompanionRegistry.php:443
 msgid "Get BuddyNext Pro"
 msgstr "Obtenir BuddyNext Pro"
 
@@ -30440,6 +30440,12 @@ msgstr "tendances"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "sujets"
+
+#~ msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
+#~ msgstr "S'installe depuis la version publique sur GitHub (buddynext/wbcom-demo-installer). Votre propre contenu n'est jamais modifié."
+
+#~ msgid "Downloading the latest release from GitHub. This takes a few seconds."
+#~ msgstr "Téléchargement de la dernière version depuis GitHub. Cela prend quelques secondes."
 
 #~ msgid "Upgrade to BuddyNext Pro"
 #~ msgstr "Mettre à niveau vers BuddyNext Pro"

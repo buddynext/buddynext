@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-26T09:44:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:00:39+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9704,7 +9704,7 @@ msgid "With BuddyNext Pro: %s"
 msgstr "С BuddyNext Pro: %s"
 
 #: includes/Admin/Settings.php:3619 includes/Admin/Settings.php:3624
-#: includes/Integrations/CompanionRegistry.php:373
+#: includes/Integrations/CompanionRegistry.php:381
 msgid "Activate"
 msgstr "Активировать"
 
@@ -17622,8 +17622,8 @@ msgid "A free plugin that sets up your theme and the Wbcom products with sample 
 msgstr "Бесплатный плагин, который настраивает Вашу тему и продукты Wbcom с примерами людей и контента и оформленной главной страницей, а затем удаляет всё одним щелчком."
 
 #: includes/Demo/DemoAdmin.php:281
-msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
-msgstr "Устанавливается из публичного релиза на GitHub (buddynext/wbcom-demo-installer). Ваш собственный контент никогда не изменяется."
+msgid "A free download from our store. Your own content is never changed."
+msgstr "Бесплатная загрузка из нашего магазина. Ваши собственные материалы никогда не изменяются."
 
 #: includes/Demo/DemoAdmin.php:289 includes/Demo/DemoAdmin.php:294
 msgid "Activate the Assistant"
@@ -18233,8 +18233,8 @@ msgid "Activating"
 msgstr "Активация"
 
 #: includes/Integrations/CompanionGithubUi.php:61
-msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr "Загрузка последней версии с GitHub. Это займёт несколько секунд."
+msgid "Downloading the latest version. This takes a few seconds."
+msgstr "Загружается последняя версия. Это займёт несколько секунд."
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
@@ -18294,69 +18294,69 @@ msgstr "Проверить снова"
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr "Эта интеграция не может быть установлена автоматически. Посетите магазин."
 
-#: includes/Integrations/CompanionInstaller.php:128
+#: includes/Integrations/CompanionInstaller.php:145
 msgid "Your host could not download the file from GitHub."
 msgstr "Ваш хостинг не смог скачать файл с GitHub."
 
-#: includes/Integrations/CompanionInstaller.php:152
+#: includes/Integrations/CompanionInstaller.php:169
 msgid "Your host could not reach GitHub to download it."
 msgstr "Ваш хостинг не смог подключиться к GitHub, чтобы скачать его."
 
 #. translators: %d: HTTP status code.
-#: includes/Integrations/CompanionInstaller.php:161
+#: includes/Integrations/CompanionInstaller.php:178
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
 msgstr "GitHub не вернул последний релиз (HTTP %d)."
 
-#: includes/Integrations/CompanionInstaller.php:174
+#: includes/Integrations/CompanionInstaller.php:191
 msgid "The download URL was not on GitHub, so it was not used."
 msgstr "URL для скачивания не принадлежал GitHub, поэтому не был использован."
 
-#: includes/Integrations/CompanionInstaller.php:179
+#: includes/Integrations/CompanionInstaller.php:196
 msgid "The latest GitHub release has no plugin zip."
 msgstr "В последнем релизе на GitHub нет zip-файла плагина."
 
-#: includes/Integrations/CompanionInstaller.php:235
+#: includes/Integrations/CompanionInstaller.php:252
 msgid "Could not reach the store to activate the license. Try again."
 msgstr "Не удалось связаться с магазином для активации лицензии. Попробуйте ещё раз."
 
 #. translators: %s: the store's activation error reason.
-#: includes/Integrations/CompanionInstaller.php:252
+#: includes/Integrations/CompanionInstaller.php:269
 #, php-format
 msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr "Магазин не активирует эту бесплатную лицензию для вашего сайта (причина: %s). Это проблема конфигурации лицензии на стороне магазина, а не ошибка сайта."
 
-#: includes/Integrations/CompanionInstaller.php:275
+#: includes/Integrations/CompanionInstaller.php:292
 msgid "Could not reach the store. Try again."
 msgstr "Не удалось связаться с магазином. Попробуйте ещё раз."
 
-#: includes/Integrations/CompanionInstaller.php:281
+#: includes/Integrations/CompanionInstaller.php:298
 msgid "The store did not return a download for this plugin."
 msgstr "Магазин не вернул загрузку для этого плагина."
 
-#: includes/Integrations/CompanionInstaller.php:287
+#: includes/Integrations/CompanionInstaller.php:304
 msgid "The download URL was not on the trusted store host."
 msgstr "URL загрузки не находился на хосте доверенного магазина."
 
-#: includes/Integrations/CompanionInstaller.php:308
+#: includes/Integrations/CompanionInstaller.php:325
 msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
 msgstr "WordPress требует доступа к файловой системе для установки плагинов. Настройте прямой доступ к файлам или установите с экрана Плагины."
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/Integrations/CompanionInstaller.php:328
+#: includes/Integrations/CompanionInstaller.php:345
 #, php-format
 msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr "Магазин отклонил загрузку (HTTP %1$d: %2$s). Это проблема лицензирования/права на стороне магазина."
 
-#: includes/Integrations/CompanionInstaller.php:330
+#: includes/Integrations/CompanionInstaller.php:347
 msgid "no reason given"
 msgstr "причина не указана"
 
-#: includes/Integrations/CompanionInstaller.php:343
+#: includes/Integrations/CompanionInstaller.php:360
 msgid "The plugin could not be installed."
 msgstr "Плагин не может быть установлен."
 
-#: includes/Integrations/CompanionInstaller.php:357
+#: includes/Integrations/CompanionInstaller.php:374
 msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr "Установлено, но плагин не может быть активирован автоматически. Активируйте его с экрана Плагины."
 
@@ -18428,23 +18428,23 @@ msgstr "Вкладка «Статьи» в профилях участников
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
 msgstr "Настраивает вашу тему и продукты Wbcom, добавляя образцы пользователей и контента, а затем удаляет всё одним щелчком."
 
-#: includes/Integrations/CompanionRegistry.php:223
+#: includes/Integrations/CompanionRegistry.php:227
 msgid "Blocks and widgets for designing your home page and community pages."
 msgstr "Блоки и виджеты для оформления главной страницы и страниц сообщества."
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "View add-on"
 msgstr "Посмотреть дополнение"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "Install"
 msgstr "Установить"
 
-#: includes/Integrations/CompanionRegistry.php:429
+#: includes/Integrations/CompanionRegistry.php:437
 msgid "Activate BuddyNext Pro"
 msgstr "Активировать BuddyNext Pro"
 
-#: includes/Integrations/CompanionRegistry.php:435
+#: includes/Integrations/CompanionRegistry.php:443
 msgid "Get BuddyNext Pro"
 msgstr "Получить BuddyNext Pro"
 
@@ -30593,6 +30593,12 @@ msgstr "популярный"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "темы"
+
+#~ msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
+#~ msgstr "Устанавливается из публичного релиза на GitHub (buddynext/wbcom-demo-installer). Ваш собственный контент никогда не изменяется."
+
+#~ msgid "Downloading the latest release from GitHub. This takes a few seconds."
+#~ msgstr "Загрузка последней версии с GitHub. Это займёт несколько секунд."
 
 #~ msgid "Upgrade to BuddyNext Pro"
 #~ msgstr "Обновить до BuddyNext Pro"

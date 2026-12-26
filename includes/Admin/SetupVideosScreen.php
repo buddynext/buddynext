@@ -199,7 +199,7 @@ class SetupVideosScreen {
 		wp_enqueue_script( 'bn-admin-setup-videos', $base . 'assets/js/admin/setup-videos.js', array(), $version, true );
 
 		$installer = defined( 'WBCOM_DEMO_DIR' );
-		$demo_url  = $installer ? admin_url( 'themes.php?page=wbcom-demo' ) : 'https://github.com/buddynext/wbcom-demo-installer/releases/latest';
+		$demo_url  = $installer ? admin_url( 'themes.php?page=wbcom-demo' ) : 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/';
 		$show_demo = ! SetupChecklist::is_done();
 		?>
 		<div class="bn-videos" data-bn-videos data-theme="<?php echo esc_attr( $theme ); ?>">

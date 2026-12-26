@@ -186,15 +186,15 @@ final class CompanionRegistry {
 	}
 
 	/**
-	 * Free Wbcom site tools that install from their public GitHub release.
+	 * Free Wbcom site tools: installed from our store, with their public GitHub release as the fallback.
 	 *
 	 * Kept apart from all(): they are not integrations, so the wizard's add-on step
 	 * and Integration Settings never list them. The Add-ons tab and the Home demo card
 	 * offer them. Not filterable: the download source is fixed here, never data.
 	 *
 	 *   source  'github'.
-	 *   github  { repo, prefix }: the release asset is the .zip whose name starts with prefix.
-	 *   free    { basename } for installed/active detection.
+	 *   github  { repo, prefix }: the fallback asset is the .zip whose name starts with prefix.
+	 *   free    { item_id, key, basename }: the store download, and installed/active detection.
 	 *   logo    Bundled mark in assets/img/companions/ when it is not {slug}.svg, without .svg.
 	 *
 	 * @since 1.3.0
@@ -212,7 +212,11 @@ final class CompanionRegistry {
 					'prefix' => 'wbcom-demo-installer-',
 				),
 				'detect'    => static fn(): bool => defined( 'WBCOM_DEMO_DIR' ) || function_exists( 'wbcom_demo_status' ),
-				'free'      => array( 'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php' ),
+				'free'      => array(
+					'item_id'  => 1635604,
+					'key'      => 'wbcomassistantfree9f2c8a4e7d1b6c3f0a5e8d2b4c7f1a69',
+					'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php',
+				),
 				'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/',
 				'screen'    => 'wbcom-demo',
 				'logo'      => 'wbcom',
@@ -227,7 +231,11 @@ final class CompanionRegistry {
 					'prefix' => 'wbcom-essential-',
 				),
 				'detect'    => static fn(): bool => defined( 'WBCOM_ESSENTIAL_VERSION' ),
-				'free'      => array( 'basename' => 'wbcom-essential/loader.php' ),
+				'free'      => array(
+					'item_id'  => 1545975,
+					'key'      => '1cf3c1cf9ea987039b97194ae9c64755',
+					'basename' => 'wbcom-essential/loader.php',
+				),
 				'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-essential/',
 			),
 		);

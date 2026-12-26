@@ -1,6 +1,6 @@
 <?php
 /**
- * The free site tools install from their public GitHub release, and only from GitHub.
+ * The free site tools install from our store, with their public GitHub release as the fallback.
  *
  * @package BuddyNext\Tests\Integrations
  */
@@ -24,6 +24,8 @@ use WP_UnitTestCase;
  */
 class CompanionGithubInstallTest extends WP_UnitTestCase {
 
+	private const STORE_ZIP = 'https://wbcomdesigns.com/edd-sl/package_download/wbcom-essential.zip';
+
 	/**
 	 * Every URL the code asked for.
 	 *
@@ -37,6 +39,13 @@ class CompanionGithubInstallTest extends WP_UnitTestCase {
 	 * @var array<int, array<string, string>>|null Null = GitHub unreachable.
 	 */
 	private ?array $assets = array();
+
+	/**
+	 * Whether the mocked store answers and offers a package; the zip itself is always refused.
+	 *
+	 * @var bool
+	 */
+	private bool $store_answers = false;
 
 	/**
 	 * A dummy plugin written to disk by a test.
@@ -83,6 +92,23 @@ class CompanionGithubInstallTest extends WP_UnitTestCase {
 			return array(
 				'headers'  => array(),
 				'body'     => (string) wp_json_encode( array( 'assets' => $this->assets ) ),
+				'response' => array(
+					'code'    => 200,
+					'message' => 'OK',
+				),
+				'cookies'  => array(),
+			);
+		}
+		if ( $this->store_answers && ! str_ends_with( $url, '.zip' ) ) {
+			return array(
+				'headers'  => array(),
+				'body'     => (string) wp_json_encode(
+					array(
+						'success' => true,
+						'license' => 'valid',
+						'package' => self::STORE_ZIP,
+					)
+				),
 				'response' => array(
 					'code'    => 200,
 					'message' => 'OK',
@@ -159,10 +185,28 @@ class CompanionGithubInstallTest extends WP_UnitTestCase {
 
 		// The download is refused by the mock, so the install fails at the download with the asset it picked.
 		$this->assertWPError( $error );
-		$this->assertSame( 'https://api.github.com/repos/vapvarun/wbcom-essential/releases/latest', $this->requested[0] );
+		$this->assertContains( 'https://api.github.com/repos/vapvarun/wbcom-essential/releases/latest', $this->requested );
 		$this->assertContains( $zip, $this->requested );
 		$this->assertSame( $zip, $error->get_error_data()['manual']['zip_url'] );
 		$this->assertSame( 502, $error->get_error_data()['status'] );
+	}
+
+	public function test_the_store_is_asked_first_and_github_only_when_it_fails(): void {
+		$this->store_answers = true;
+		$this->assets        = null;
+
+		$level = ob_get_level();
+		$error = CompanionInstaller::install( 'wbcom-essential' );
+		while ( ob_get_level() > $level ) {
+			ob_end_clean();
+		}
+
+		$this->assertWPError( $error );
+		$store  = array_search( self::STORE_ZIP, $this->requested, true );
+		$github = array_search( 'https://api.github.com/repos/vapvarun/wbcom-essential/releases/latest', $this->requested, true );
+		$this->assertIsInt( $store, 'The store package was tried.' );
+		$this->assertIsInt( $github, 'GitHub was the fallback.' );
+		$this->assertLessThan( $github, $store );
 	}
 
 	/**

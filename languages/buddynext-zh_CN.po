@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-26T09:44:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:00:39+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -9634,7 +9634,7 @@ msgid "With BuddyNext Pro: %s"
 msgstr "搭配 BuddyNext Pro：%s"
 
 #: includes/Admin/Settings.php:3619 includes/Admin/Settings.php:3624
-#: includes/Integrations/CompanionRegistry.php:373
+#: includes/Integrations/CompanionRegistry.php:381
 msgid "Activate"
 msgstr "激活"
 
@@ -17506,8 +17506,8 @@ msgid "A free plugin that sets up your theme and the Wbcom products with sample 
 msgstr "一个免费插件，用示例成员和内容以及精心设计的首页设置好您的主题和 Wbcom 产品，并可一键全部移除。"
 
 #: includes/Demo/DemoAdmin.php:281
-msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
-msgstr "从 GitHub 公开发布版本（buddynext/wbcom-demo-installer）安装。不会更改您自己的内容。"
+msgid "A free download from our store. Your own content is never changed."
+msgstr "从我们的商店免费下载。您自己的内容绝不会被更改。"
 
 #: includes/Demo/DemoAdmin.php:289 includes/Demo/DemoAdmin.php:294
 msgid "Activate the Assistant"
@@ -18105,8 +18105,8 @@ msgid "Activating"
 msgstr "正在激活"
 
 #: includes/Integrations/CompanionGithubUi.php:61
-msgid "Downloading the latest release from GitHub. This takes a few seconds."
-msgstr "正在从 GitHub 下载最新版本，需要几秒钟。"
+msgid "Downloading the latest version. This takes a few seconds."
+msgstr "正在下载最新版本，需要几秒钟。"
 
 #: includes/Integrations/CompanionGithubUi.php:62
 msgid "Switching it on. This takes a moment."
@@ -18166,69 +18166,69 @@ msgstr "再次检查"
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr "此集成无法自动安装。请前往商店。"
 
-#: includes/Integrations/CompanionInstaller.php:128
+#: includes/Integrations/CompanionInstaller.php:145
 msgid "Your host could not download the file from GitHub."
 msgstr "你的主机无法从 GitHub 下载该文件。"
 
-#: includes/Integrations/CompanionInstaller.php:152
+#: includes/Integrations/CompanionInstaller.php:169
 msgid "Your host could not reach GitHub to download it."
 msgstr "你的主机无法连接 GitHub 进行下载。"
 
 #. translators: %d: HTTP status code.
-#: includes/Integrations/CompanionInstaller.php:161
+#: includes/Integrations/CompanionInstaller.php:178
 #, php-format
 msgid "GitHub did not return the latest release (HTTP %d)."
 msgstr "GitHub 没有返回最新版本（HTTP %d）。"
 
-#: includes/Integrations/CompanionInstaller.php:174
+#: includes/Integrations/CompanionInstaller.php:191
 msgid "The download URL was not on GitHub, so it was not used."
 msgstr "下载地址不在 GitHub 上，因此未使用。"
 
-#: includes/Integrations/CompanionInstaller.php:179
+#: includes/Integrations/CompanionInstaller.php:196
 msgid "The latest GitHub release has no plugin zip."
 msgstr "GitHub 上的最新版本没有插件 zip。"
 
-#: includes/Integrations/CompanionInstaller.php:235
+#: includes/Integrations/CompanionInstaller.php:252
 msgid "Could not reach the store to activate the license. Try again."
 msgstr "无法连接商店以激活许可证。请再试一次。"
 
 #. translators: %s: the store's activation error reason.
-#: includes/Integrations/CompanionInstaller.php:252
+#: includes/Integrations/CompanionInstaller.php:269
 #, php-format
 msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr "商店无法为您的站点激活此免费许可证（原因：%s）。这是商店端的许可证配置问题，而非站点错误。"
 
-#: includes/Integrations/CompanionInstaller.php:275
+#: includes/Integrations/CompanionInstaller.php:292
 msgid "Could not reach the store. Try again."
 msgstr "无法连接商店。请再试一次。"
 
-#: includes/Integrations/CompanionInstaller.php:281
+#: includes/Integrations/CompanionInstaller.php:298
 msgid "The store did not return a download for this plugin."
 msgstr "商店未返回此插件的下载地址。"
 
-#: includes/Integrations/CompanionInstaller.php:287
+#: includes/Integrations/CompanionInstaller.php:304
 msgid "The download URL was not on the trusted store host."
 msgstr "下载 URL 不在受信任的商店主机上。"
 
-#: includes/Integrations/CompanionInstaller.php:308
+#: includes/Integrations/CompanionInstaller.php:325
 msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
 msgstr "WordPress 需要文件系统访问权限才能安装插件。请配置直接文件访问，或从插件屏幕安装。"
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/Integrations/CompanionInstaller.php:328
+#: includes/Integrations/CompanionInstaller.php:345
 #, php-format
 msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr "商店拒绝了下载请求（HTTP %1$d：%2$s）。这是商店端的许可证/授权问题。"
 
-#: includes/Integrations/CompanionInstaller.php:330
+#: includes/Integrations/CompanionInstaller.php:347
 msgid "no reason given"
 msgstr "未提供原因"
 
-#: includes/Integrations/CompanionInstaller.php:343
+#: includes/Integrations/CompanionInstaller.php:360
 msgid "The plugin could not be installed."
 msgstr "无法安装此插件。"
 
-#: includes/Integrations/CompanionInstaller.php:357
+#: includes/Integrations/CompanionInstaller.php:374
 msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr "已安装，但无法自动激活此插件。请从插件屏幕激活。"
 
@@ -18300,23 +18300,23 @@ msgstr "成员个人资料中的“文章”标签页，以及动态中的文章
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
 msgstr "用示例用户和内容设置你的主题和 Wbcom 产品，然后一键全部移除。"
 
-#: includes/Integrations/CompanionRegistry.php:223
+#: includes/Integrations/CompanionRegistry.php:227
 msgid "Blocks and widgets for designing your home page and community pages."
 msgstr "用于设计首页和社区页面的区块和小工具。"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "View add-on"
 msgstr "查看扩展组件"
 
-#: includes/Integrations/CompanionRegistry.php:380
+#: includes/Integrations/CompanionRegistry.php:388
 msgid "Install"
 msgstr "安装"
 
-#: includes/Integrations/CompanionRegistry.php:429
+#: includes/Integrations/CompanionRegistry.php:437
 msgid "Activate BuddyNext Pro"
 msgstr "激活 BuddyNext Pro"
 
-#: includes/Integrations/CompanionRegistry.php:435
+#: includes/Integrations/CompanionRegistry.php:443
 msgid "Get BuddyNext Pro"
 msgstr "获取 BuddyNext Pro"
 
@@ -30287,6 +30287,12 @@ msgstr "热门"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "话题"
+
+#~ msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed."
+#~ msgstr "从 GitHub 公开发布版本（buddynext/wbcom-demo-installer）安装。不会更改您自己的内容。"
+
+#~ msgid "Downloading the latest release from GitHub. This takes a few seconds."
+#~ msgstr "正在从 GitHub 下载最新版本，需要几秒钟。"
 
 #~ msgid "Upgrade to BuddyNext Pro"
 #~ msgstr "升级到 BuddyNext Pro"
