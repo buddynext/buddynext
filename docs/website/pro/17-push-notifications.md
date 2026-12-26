@@ -4,6 +4,8 @@ Push Notifications (Pro) delivers your community's notifications to a member's b
 
 > **About the native mobile app:** Everything on this page works in the browser and needs no app. The BuddyNext mobile app registers its own push tokens with your site, and the same push switch and per-type preferences cover it. App tokens are delivered through Expo's push service, which needs no Firebase fields on this screen. The Firebase fields below are for browser push.
 
+> **The mobile app is for people aged 16 or older.** The first time it opens, it asks the phone for an age range, or asks for a month and year of birth. Anyone younger cannot use the app. The rule is the same for every site, and there is no setting for it. The app does not send the date of birth to your site. Your website has no such limit, so younger members can keep using it in a browser.
+
 ![Community notifications that can be delivered as push banners](../images/notifications.webp)
 
 ![The Push admin tab where you connect Firebase and configure web and mobile push](../images/admin-push.webp)
