@@ -286,6 +286,9 @@ class SetupWizardTest extends \WP_UnitTestCase {
 	 */
 	private function submit_step( array $fields ): string {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() ); // Only a network admin can install themes.
+		}
 		$_POST    = array_merge( array( '_wpnonce' => wp_create_nonce( 'buddynext_wizard_step' ) ), $fields );
 		$_REQUEST = $_POST;
 
