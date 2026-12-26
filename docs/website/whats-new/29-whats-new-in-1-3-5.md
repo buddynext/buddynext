@@ -2,6 +2,8 @@
 
 This release connects BuddyNext more closely with the plugins around it: listing updates in the bell, one private community across every plugin, and a way for a member who waits for approval to buy a course. Site administrators can set up and run the community through AI tools, and Pro coupons can cover one payment or all of them. It also prepares the website for the mobile app and closes several privacy gaps.
 
+> **Before you update:** Install and activate WPMediaVerse. BuddyNext now needs it for messages, photos and files, and WordPress may switch BuddyNext off without it. See [Installation](../getting-started/02-installation.md).
+
 > **Note:** BuddyNext free and BuddyNext Pro are released together. Update both at the same time and test them together. Some items need a newer version of a partner plugin; the version is named beside each one.
 
 ## Headline features

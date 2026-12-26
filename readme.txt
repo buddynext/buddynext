@@ -82,6 +82,8 @@ Yes. BuddyNext requires the MediaVerse plugin, which runs direct messages, photo
 
 = 1.3.5 - December 2026 =
 
+Before you update: install and activate WPMediaVerse. BuddyNext now needs it for messages, photos and files, and WordPress may switch BuddyNext off without it.
+
 * New      - WB Listora notifications (listing approved, new review, owner reply, claim result) appear in the bell, with a switch for each kind. Needs WB Listora 2.2.0.
 * New      - Your connections page lists the requests you sent, with a Cancel request action.
 * New      - Not now on a People to follow suggestion is remembered on your account, with Reset skipped suggestions under Settings > Privacy > Your data.
