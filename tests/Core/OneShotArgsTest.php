@@ -32,6 +32,7 @@ class OneShotArgsTest extends \WP_UnitTestCase {
 		'bn_space', 'bn_page', 'bn_trash', 'bn_subspaces', 'bn_sf_q', 'bn_section', 'bn_modlog',
 		'bn_doc', 'bn_media', 'bn_after', 'step', 'orderby', 'space_id',
 		'user_id', 'view', 'order', 'add_group', 'edit_type', 'period', 'date', 'bn_role', 'conversation', 'bn_q', 'invite_id', 'return_to',
+		'utm_source', 'utm_medium', 'utm_campaign', // Links to our own store, never a hub page.
 	);
 
 	/**

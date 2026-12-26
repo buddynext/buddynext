@@ -93,7 +93,7 @@ class HomeDemoInstallerCardTest extends \WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 		$html = $this->card();
 
-		$this->assertStringContainsString( 'Get the installer', $html );
+		$this->assertStringContainsString( 'Get the Assistant', $html );
 		$this->assertStringNotContainsString( 'data-bn-gh-install', $html );
 	}
 
@@ -107,7 +107,7 @@ class HomeDemoInstallerCardTest extends \WP_UnitTestCase {
 
 		$html = $this->card();
 
-		$this->assertStringContainsString( 'Activate the installer', $html );
+		$this->assertStringContainsString( 'Activate the Assistant', $html );
 		$this->assertStringContainsString( 'data-state="inactive"', $html );
 		$this->assertStringNotContainsString( 'Installs from the public GitHub release', $html );
 	}

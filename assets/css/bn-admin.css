@@ -5436,7 +5436,7 @@ code.bn-ep-code {
 @media (max-width: 782px) {
 	.bn-pages__intro { flex-direction: column; align-items: stretch; gap: 14px; }
 	.bn-pages .bn-pages__table th,
-	.bn-pages .bn-pages__table td { padding: 12px; }
+	.bn-pages .bn-pages__table td { padding: 12px var(--bn-a-s4); }
 	.bn-pages .bn-pages__table .bn-pages__mark { width: 48px; }
 }
 
