@@ -57,7 +57,7 @@ class SetupVideosScreen {
 				'live'   => false,
 				'length' => '3:46',
 				'title'  => __( 'Set up a complete community site in 5 minutes', 'buddynext' ),
-				'blurb'  => __( 'Starts on a fresh site with only the theme and the free Demo Installer. One click installs every plugin and builds the site.', 'buddynext' ),
+				'blurb'  => __( 'Starts on a fresh site with only the theme and the free Wbcom Assistant. One click installs every plugin and builds the site.', 'buddynext' ),
 			),
 			array(
 				'id'     => 'WijuvjG6WiE',

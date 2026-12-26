@@ -130,7 +130,7 @@ final class CompanionRegistry {
 					'needs_pro'   => true,
 				),
 				'wb-listora'             => array(
-					'label'       => 'WB Listora',
+					'label'       => 'Listora',
 					'integration' => 'listora',
 					'why'         => __( 'Directory listings - members publish and manage listings.', 'buddynext' ),
 					'detect'      => static fn(): bool => defined( 'WB_LISTORA_VERSION' ),
@@ -204,7 +204,7 @@ final class CompanionRegistry {
 	public static function tools(): array {
 		return array(
 			'wbcom-demo-installer' => array(
-				'label'     => 'Wbcom Demo Installer',
+				'label'     => 'Wbcom Assistant',
 				'why'       => __( 'Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click.', 'buddynext' ),
 				'source'    => 'github',
 				'github'    => array(
@@ -213,7 +213,8 @@ final class CompanionRegistry {
 				),
 				'detect'    => static fn(): bool => defined( 'WBCOM_DEMO_DIR' ) || function_exists( 'wbcom_demo_status' ),
 				'free'      => array( 'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php' ),
-				'store_url' => 'https://github.com/buddynext/wbcom-demo-installer',
+				'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/',
+				'screen'    => 'wbcom-demo',
 				'logo'      => 'wbcom',
 				'setup_url' => 'themes.php?page=wbcom-demo',
 			),
@@ -227,7 +228,7 @@ final class CompanionRegistry {
 				),
 				'detect'    => static fn(): bool => defined( 'WBCOM_ESSENTIAL_VERSION' ),
 				'free'      => array( 'basename' => 'wbcom-essential/loader.php' ),
-				'store_url' => 'https://github.com/vapvarun/wbcom-essential',
+				'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-essential/',
 			),
 		);
 	}

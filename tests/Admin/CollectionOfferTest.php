@@ -28,6 +28,7 @@ class CollectionOfferTest extends WP_UnitTestCase {
 		$during = get_echo( array( CollectionOffer::class, 'render_card' ), array( $last ) );
 		$this->assertStringContainsString( '25% off', $during );
 		$this->assertStringContainsString( 'XMASSALE', $during );
+		$this->assertStringNotContainsString( 'January', $during, 'The card never prints the end date.' );
 
 		$after = get_echo( array( CollectionOffer::class, 'render_card' ), array( $last + 1 ) );
 		$this->assertStringNotContainsString( '25% off', $after );
@@ -46,5 +47,20 @@ class CollectionOfferTest extends WP_UnitTestCase {
 		$line = get_echo( array( CollectionOffer::class, 'render_pro_sale_line' ), array( (int) strtotime( '2027-01-01T00:00:00Z' ) ) );
 		$this->assertStringContainsString( '25% off Pro', $line );
 		$this->assertStringNotContainsStringIgnoringCase( 'collection', $line );
+	}
+
+	/**
+	 * The card names the Pro plugins this site has and shows only the others; with all of them it is gone.
+	 *
+	 * @return void
+	 */
+	public function test_the_card_fits_what_the_site_already_owns(): void {
+		$some = get_echo( array( CollectionOffer::class, 'render_card' ), array( null, array( 'buddynext', 'jetonomy' ) ) );
+		$this->assertStringContainsString( 'BuddyNext Pro and Jetonomy Pro', $some );
+		$this->assertStringNotContainsString( 'companions/jetonomy.svg', $some );
+		$this->assertStringContainsString( 'companions/learnomy.svg', $some );
+
+		$all = array( 'buddynext', 'wpmediaverse', 'jetonomy', 'learnomy', 'eventonomy', 'wb-listora', 'wp-career-board' );
+		$this->assertSame( '', get_echo( array( CollectionOffer::class, 'render_card' ), array( null, $all ) ) );
 	}
 }

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.5\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-26T07:39:29+00:00\n"
+"POT-Creation-Date: 2026-12-26T09:06:14+00:00\n"
 "PO-Revision-Date: 2026-07-08T06:01:07+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1827,8 +1827,8 @@ msgstr "请尝试其他搜索词、类型、状态或日期范围。"
 msgid "Bulk action"
 msgstr "批量操作"
 
-#: includes/Admin/ActivityAdmin.php:250 includes/Admin/Members.php:2020
-#: includes/Admin/Spaces.php:541
+#: includes/Admin/ActivityAdmin.php:250 includes/Admin/free-vs-pro.php:72
+#: includes/Admin/Members.php:2020 includes/Admin/Spaces.php:541
 msgid "Bulk actions"
 msgstr "批量操作"
 
@@ -1853,7 +1853,7 @@ msgstr "批量操作"
 msgid "Delete"
 msgstr "删除"
 
-#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3854
+#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3761
 #: includes/Core/AssetService.php:2646 templates/auth/login.php:188
 #: templates/auth/signup.php:503 assets/js/admin/activity-bulk.js:61
 #: assets/js/admin/settings.js:444 assets/js/admin/settings.js:457
@@ -1912,7 +1912,7 @@ msgstr "互动"
 #: includes/Admin/AnnouncementsAdmin.php:173 includes/Admin/EmailLog.php:427
 #: includes/Admin/Members.php:2057 includes/Admin/Members.php:2192
 #: includes/Admin/Members/InviteManager.php:456
-#: includes/Admin/Settings.php:4064 includes/Admin/Settings.php:4106
+#: includes/Admin/Settings.php:3971 includes/Admin/Settings.php:4013
 #: includes/Privacy/PrivacyTools.php:720 includes/Privacy/PrivacyTools.php:773
 #: includes/Privacy/PrivacyTools.php:831 includes/Privacy/PrivacyTools.php:945
 #: includes/Privacy/PrivacyTools.php:1062
@@ -1937,8 +1937,8 @@ msgstr "发布时间"
 #: includes/Admin/Members/MemberTypesManager.php:254
 #: includes/Admin/ModerationQueue.php:255
 #: includes/Admin/ModerationQueue.php:408
-#: includes/Admin/ModerationQueue.php:718 includes/Admin/Settings.php:4066
-#: includes/Admin/Settings.php:4116 includes/Admin/Spaces.php:561
+#: includes/Admin/ModerationQueue.php:718 includes/Admin/Settings.php:3973
+#: includes/Admin/Settings.php:4023 includes/Admin/Spaces.php:561
 #: includes/Admin/Spaces.php:681 includes/Admin/Spaces.php:856
 #: includes/Admin/Spaces.php:895
 msgid "Actions"
@@ -1966,7 +1966,7 @@ msgstr "%1$s 个回应，%2$s 条评论，%3$s 次分享"
 #: includes/Admin/AnnouncementsAdmin.php:158 includes/Admin/Members.php:2171
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
-#: includes/Admin/Settings.php:3968 includes/Admin/Settings.php:4092
+#: includes/Admin/Settings.php:3875 includes/Admin/Settings.php:3999
 #: includes/Admin/Spaces.php:654 includes/Admin/Spaces.php:882
 msgid "Show more details"
 msgstr "显示更多详情"
@@ -2031,7 +2031,7 @@ msgstr "动态内容"
 
 #. translators: %s: the word to type, e.g. DELETE
 #: includes/Admin/ActivityAdmin.php:441 includes/Admin/AdminPageBase.php:964
-#: includes/Admin/AppearanceTab.php:177 includes/Admin/EmailEditor.php:1073
+#: includes/Admin/AppearanceTab.php:178 includes/Admin/EmailEditor.php:1073
 #: includes/Admin/EmailEditor.php:1201
 #: includes/Admin/IntegrationControlsAdmin.php:352
 #: includes/Admin/IsolationAdmin.php:255
@@ -2040,7 +2040,7 @@ msgstr "动态内容"
 #: includes/Admin/Members/ProfileFieldsManager.php:1825
 #: includes/Admin/Members/ProfileFieldsManager.php:2240
 #: includes/Admin/Members/ProfileFieldsManager.php:2418
-#: includes/Admin/RolesTab.php:200 includes/Admin/Settings.php:450
+#: includes/Admin/RolesTab.php:200 includes/Admin/Settings.php:441
 #: includes/Admin/ToolsTab.php:596 templates/parts/profile-edit-save-bar.php:36
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
@@ -2085,7 +2085,7 @@ msgstr "移除 %s"
 #: includes/Admin/Members/AvatarSettings.php:88
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
-#: includes/Admin/Settings.php:4145 includes/Core/AssetService.php:2011
+#: includes/Admin/Settings.php:4052 includes/Core/AssetService.php:2011
 #: includes/Core/AssetService.php:2115 includes/Core/AssetService.php:2243
 #: includes/Core/AssetService.php:2599 includes/Media/MediaAssets.php:181
 #: templates/community-admin.php:1121 templates/partials/composer.php:409
@@ -2115,7 +2115,7 @@ msgstr "移除链接预览（文本中的链接将保留）"
 #: includes/Admin/ActivityAdmin.php:529 includes/Admin/ActivityAdmin.php:545
 #: includes/Admin/ActivityAdmin.php:585
 #: includes/Admin/AnnouncementsAdmin.php:60
-#: includes/Admin/AppearanceTab.php:189
+#: includes/Admin/AppearanceTab.php:191
 #: includes/Admin/IntegrationControlsAdmin.php:483
 #: includes/Admin/IsolationAdmin.php:341 includes/Admin/Members.php:589
 #: includes/Admin/Members.php:671 includes/Admin/Members.php:702
@@ -2134,8 +2134,8 @@ msgstr "移除链接预览（文本中的链接将保留）"
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
 #: includes/Admin/ModerationQueue.php:1713 includes/Admin/NavManager.php:394
 #: includes/Admin/NavManager.php:2378 includes/Admin/RolesTab.php:331
-#: includes/Admin/Settings.php:468 includes/Admin/Settings.php:494
-#: includes/Admin/Settings.php:513 includes/Admin/Settings.php:531
+#: includes/Admin/Settings.php:459 includes/Admin/Settings.php:485
+#: includes/Admin/Settings.php:504 includes/Admin/Settings.php:522
 #: includes/Admin/SetupChecklist.php:123 includes/Admin/SetupChecklist.php:192
 #: includes/Admin/SetupChecklist.php:466 includes/Admin/SetupChecklist.php:491
 #: includes/Admin/Spaces.php:1428 includes/Admin/Spaces.php:1480
@@ -2439,7 +2439,7 @@ msgstr "成员"
 #: includes/Admin/EmailLog.php:521 includes/Admin/GetStartedScreen.php:210
 #: includes/Admin/Insights.php:109 includes/Admin/ModerationQueue.php:323
 #: includes/Admin/NavManager.php:1386 includes/Admin/NavManager.php:2920
-#: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2642
+#: includes/Admin/RolesTab.php:58 includes/Admin/Settings.php:2557
 #: includes/Admin/SetupVideosScreen.php:36 includes/Admin/Spaces.php:204
 #: includes/Admin/Spaces.php:427 includes/Admin/Spaces.php:853
 #: includes/Admin/Spaces.php:886 includes/Core/CoreHubs.php:79
@@ -2465,7 +2465,7 @@ msgstr "空间"
 
 #: includes/Admin/AdminHub.php:96 includes/Admin/NavManager.php:1403
 #: includes/Admin/NavManager.php:2947 includes/Admin/Settings.php:113
-#: includes/Admin/Settings.php:2643 includes/Core/CoreHubs.php:81
+#: includes/Admin/Settings.php:2558 includes/Core/CoreHubs.php:81
 #: includes/Core/FeatureRegistry.php:461 includes/Core/PageRouter.php:1345
 #: includes/Core/PageRouter.php:4101 includes/Core/Plugin.php:987
 #: includes/Nav/ShellNavService.php:100 includes/Nav/UserLinks.php:94
@@ -2481,7 +2481,7 @@ msgstr "通知"
 
 #: includes/Admin/AdminHub.php:109 includes/Admin/AdminHub.php:2150
 #: includes/Admin/EmailEditor.php:258 includes/Admin/EmailLog.php:522
-#: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2645
+#: includes/Admin/RolesTab.php:71 includes/Admin/Settings.php:2560
 #: includes/Core/FeatureRegistry.php:473 includes/Core/PageRouter.php:1416
 #: includes/Nav/Providers/SpaceNav.php:336
 #: includes/Notifications/NotificationPrefCatalogue.php:697
@@ -2506,7 +2506,7 @@ msgstr "活动推广"
 #: includes/Admin/AdminHub.php:138
 #: includes/Admin/IntegrationControlsAdmin.php:54
 #: includes/Admin/NavManager.php:1853 includes/Admin/NavManager.php:1860
-#: includes/Admin/Settings.php:2798 includes/Admin/Settings.php:3610
+#: includes/Admin/Settings.php:2713 includes/Admin/Settings.php:3525
 msgid "Integration Settings"
 msgstr "集成设置"
 
@@ -2527,10 +2527,9 @@ msgstr "平台"
 msgid "Realtime & Push"
 msgstr "实时与推送"
 
-#: includes/Admin/AdminHub.php:161 includes/Core/PageRouter.php:2107
-#: templates/profile/edit.php:437
-msgid "Upgrade"
-msgstr "升级"
+#: includes/Admin/AdminHub.php:161 includes/Admin/Settings.php:200
+msgid "Free vs Pro"
+msgstr "免费版与 Pro 版对比"
 
 #: includes/Admin/AdminHub.php:825 includes/Core/AssetService.php:2499
 #: templates/parts/profile-edit-save-bar.php:80
@@ -2545,7 +2544,7 @@ msgstr "许可证"
 
 #: includes/Admin/AdminHub.php:1855 includes/Admin/AdminHub.php:1856
 #: includes/Admin/IntegrationControlsAdmin.php:86
-#: includes/Admin/Settings.php:116 includes/Admin/Settings.php:2646
+#: includes/Admin/Settings.php:116 includes/Admin/Settings.php:2561
 msgid "Add-ons"
 msgstr "扩展组件"
 
@@ -2671,7 +2670,7 @@ msgstr "%s选择器"
 
 #: includes/Admin/AdminPageBase.php:553
 #: includes/Admin/Members/AvatarSettings.php:85
-#: includes/Admin/Settings.php:3226 assets/js/admin/media-picker.js:58
+#: includes/Admin/Settings.php:3141 assets/js/admin/media-picker.js:58
 msgid "Select image"
 msgstr "选择图片"
 
@@ -2807,7 +2806,7 @@ msgstr "空间 #%d"
 msgid "Unfeature"
 msgstr "取消精选"
 
-#: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/Settings.php:622
+#: includes/Admin/AnnouncementsAdmin.php:179 includes/Admin/ProductPages.php:78
 #: includes/Admin/Spaces.php:542 includes/Admin/Spaces.php:732
 msgid "Feature"
 msgstr "精选"
@@ -2825,9 +2824,10 @@ msgid "Not live"
 msgstr "未发布"
 
 #: includes/Admin/AnnouncementsAdmin.php:232 includes/Admin/Members.php:1906
-#: includes/Admin/Members.php:2198 includes/Admin/Settings.php:3467
-#: includes/Admin/Settings.php:3784 includes/Admin/Settings.php:4109
-#: includes/Onboarding/SetupWizard.php:1666
+#: includes/Admin/Members.php:2198 includes/Admin/Settings.php:3382
+#: includes/Admin/Settings.php:3572 includes/Admin/Settings.php:3583
+#: includes/Admin/Settings.php:3586 includes/Admin/Settings.php:3683
+#: includes/Admin/Settings.php:4016 includes/Onboarding/SetupWizard.php:1666
 #: includes/Onboarding/SetupWizard.php:1713 templates/spaces/directory.php:207
 #: assets/js/admin/setup-wizard.js:102
 msgid "Active"
@@ -2966,38 +2966,37 @@ msgstr "自定义 CSS"
 msgid "Injected on community pages after the theme styles. Use the BuddyNext token variables (for example var(--bn-accent)) where you can."
 msgstr "在社区页面中于主题样式之后注入。在可能的情况下，请使用 BuddyNext 的令牌变量（例如 var(--bn-accent)）。"
 
-#. translators: %s: last day of the sale, e.g. 12 January.
-#: includes/Admin/CollectionOffer.php:70
-#, php-format
-msgid "New Year sale: 25%% off until %s"
-msgstr "新年特惠：截至%s，享 25%% 折扣"
+#: includes/Admin/CollectionOffer.php:83
+msgid "Limited time: 25% off"
+msgstr "限时优惠：立减 25%"
 
-#: includes/Admin/CollectionOffer.php:74
+#: includes/Admin/CollectionOffer.php:85
 msgid "The whole Wbcom Collection. One lifetime license."
 msgstr "整套 Wbcom Collection，一份终身许可。"
 
-#: includes/Admin/CollectionOffer.php:75
+#. translators: %s: list of product names, e.g. BuddyNext Pro and Jetonomy Pro.
+#: includes/Admin/CollectionOffer.php:90
+#, php-format
+msgid "You already have %s. The Collection adds every other Pro plugin and our community themes. Pay once."
+msgstr "您已拥有 %s。合集包含其他所有 Pro 插件和我们的社区主题。一次付费即可。"
+
+#: includes/Admin/CollectionOffer.php:92
 msgid "BuddyNext Pro, forums, media, courses, events, listings, jobs and our community themes. Pay once."
 msgstr "BuddyNext Pro、论坛、媒体、课程、活动、列表、招聘和我们的社区主题。一次付款。"
 
-#: includes/Admin/CollectionOffer.php:83
+#: includes/Admin/CollectionOffer.php:103
 msgid "See the Wbcom Collection"
 msgstr "查看 Wbcom Collection"
 
-#: includes/Admin/CollectionOffer.php:85 assets/js/admin/settings.js:219
+#: includes/Admin/CollectionOffer.php:105 assets/js/admin/settings.js:219
 msgid "Code"
 msgstr "代码"
 
-#. translators: 1: last day of the sale, e.g. 12 January. 2: coupon code.
-#: includes/Admin/CollectionOffer.php:107
+#. translators: %s: coupon code.
+#: includes/Admin/CollectionOffer.php:127
 #, php-format
-msgid "New Year sale: 25%% off Pro until %1$s with code %2$s"
-msgstr "新年特惠：截至%1$s，使用代码 %2$s，Pro 享 25%% 折扣"
-
-#: includes/Admin/CollectionOffer.php:122
-msgctxt "day and month, PHP date format"
-msgid "j F"
-msgstr "n月j日"
+msgid "Limited time: 25%% off Pro with code %s"
+msgstr "限时优惠：使用优惠码 %s，Pro 立减 25%%"
 
 #: includes/Admin/EmailEditor.php:52
 #: includes/Admin/Settings/OwnStoreSettings.php:50
@@ -3015,12 +3014,12 @@ msgid "Edit, enable, and test the transactional emails BuddyNext sends to member
 msgstr "编辑、启用和测试 BuddyNext 发送给成员的事务性邮件。"
 
 #: includes/Admin/EmailEditor.php:125 includes/Admin/Settings.php:111
-#: includes/Admin/Settings.php:2641
+#: includes/Admin/Settings.php:2556
 msgid "Social"
 msgstr "社交"
 
 #: includes/Admin/EmailEditor.php:127 includes/Admin/EmailLog.php:185
-#: includes/Admin/Settings.php:1762
+#: includes/Admin/Settings.php:1677
 #: includes/Notifications/NotificationMessageService.php:686
 #: includes/Notifications/NotificationPrefCatalogue.php:114
 msgid "New follower"
@@ -3039,7 +3038,7 @@ msgid "When someone sends you a connection request"
 msgstr "当有人向您发送好友请求时"
 
 #: includes/Admin/EmailEditor.php:137 includes/Admin/EmailLog.php:187
-#: includes/Admin/Settings.php:4171
+#: includes/Admin/Settings.php:4078
 #: includes/Notifications/NotificationMessageService.php:701
 #: includes/Notifications/NotificationPrefCatalogue.php:138
 msgid "Connection accepted"
@@ -3196,7 +3195,7 @@ msgstr "空间申请已批准"
 msgid "When a space join request is approved"
 msgstr "当空间入会申请获得批准时"
 
-#: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4172
+#: includes/Admin/EmailEditor.php:205 includes/Admin/Settings.php:4079
 msgid "Space joined"
 msgstr "已加入空间"
 
@@ -3424,7 +3423,7 @@ msgid "When a member is warned (approaching the strike threshold)"
 msgstr "当成员被警告（接近处分上限）时"
 
 #: includes/Admin/EmailEditor.php:270 includes/Admin/EmailLog.php:195
-#: includes/Admin/Settings.php:4162
+#: includes/Admin/Settings.php:4069
 msgid "Member suspended"
 msgstr "成员已被停用"
 
@@ -3772,11 +3771,11 @@ msgstr "搜索模板"
 msgid "Filter templates…"
 msgstr "筛选模板…"
 
-#: includes/Admin/EmailEditor.php:1005 includes/Admin/Settings.php:1856
+#: includes/Admin/EmailEditor.php:1005 includes/Admin/Settings.php:1771
 msgid "Enabled"
 msgstr "已启用"
 
-#: includes/Admin/EmailEditor.php:1006 includes/Admin/Settings.php:4111
+#: includes/Admin/EmailEditor.php:1006 includes/Admin/Settings.php:4018
 msgid "Disabled"
 msgstr "已禁用"
 
@@ -3793,7 +3792,7 @@ msgid "Reset to default"
 msgstr "恢复默认"
 
 #: includes/Admin/EmailEditor.php:1064 includes/Admin/EmailEditor.php:1304
-#: includes/Admin/Settings.php:4132
+#: includes/Admin/Settings.php:4039
 msgid "Send test"
 msgstr "发送测试"
 
@@ -3910,7 +3909,7 @@ msgstr "欢迎"
 msgid "Membership"
 msgstr "会员资格"
 
-#: includes/Admin/EmailLog.php:186 includes/Admin/Settings.php:1771
+#: includes/Admin/EmailLog.php:186 includes/Admin/Settings.php:1686
 #: includes/Notifications/NotificationMessageService.php:696
 #: includes/Notifications/NotificationPrefCatalogue.php:130
 msgid "Connection request"
@@ -3929,7 +3928,7 @@ msgstr "新评论"
 msgid "Space join request"
 msgstr "空间加入申请"
 
-#: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4163
+#: includes/Admin/EmailLog.php:196 includes/Admin/Settings.php:4070
 msgid "Member unsuspended"
 msgstr "成员已解除停用"
 
@@ -4031,7 +4030,7 @@ msgstr "收件人"
 #: includes/Admin/Members/InviteManager.php:454
 #: includes/Admin/Members/MemberExport.php:101
 #: includes/Admin/Members/ProfileFieldsManager.php:84
-#: includes/Admin/Settings.php:114 includes/Admin/Settings.php:2644
+#: includes/Admin/Settings.php:114 includes/Admin/Settings.php:2559
 #: includes/Privacy/PrivacyTools.php:1058 includes/Profile/FieldType.php:117
 #: templates/auth/signup.php:399 templates/onboarding/index.php:691
 #: templates/partials/share-modal.php:60
@@ -4081,6 +4080,311 @@ msgstr "公告与摘要"
 #: includes/Moderation/ModerationService.php:2459
 msgid "Other"
 msgstr "其他"
+
+#: includes/Admin/free-vs-pro.php:14
+msgid "You have BuddyNext Free, a complete community. Pro adds paid memberships, email campaigns, live updates and analytics."
+msgstr "您正在使用 BuddyNext Free，这是一个完整的社区。Pro 增加了付费会员、邮件群发、实时更新和数据分析。"
+
+#: includes/Admin/free-vs-pro.php:17
+msgid "Earn from your community"
+msgstr "从社区中获得收益"
+
+#: includes/Admin/free-vs-pro.php:17
+msgid "Sell membership plans and keep spaces and posts for paying members. Checkout runs on your own site."
+msgstr "销售会员方案，将空间和帖子设为付费会员专享。结账在您自己的网站上完成。"
+
+#: includes/Admin/free-vs-pro.php:18
+msgid "Bring members back"
+msgstr "让成员回访"
+
+#: includes/Admin/free-vs-pro.php:18
+msgid "Send a campaign to everyone or to one group, and welcome new members with a series of emails."
+msgstr "向所有人或某一群组发送营销邮件，并用系列邮件欢迎新成员。"
+
+#: includes/Admin/free-vs-pro.php:19
+msgid "Feel live"
+msgstr "实时互动体验"
+
+#: includes/Admin/free-vs-pro.php:19
+msgid "New posts and messages appear without a refresh, and browser notifications reach members who left."
+msgstr "新帖子和消息无需刷新即可显示，浏览器通知可触达已离开的成员。"
+
+#: includes/Admin/free-vs-pro.php:20
+msgid "See what works"
+msgstr "了解效果"
+
+#: includes/Admin/free-vs-pro.php:20
+msgid "Follow active members, growth and drop-off for the whole site and for each space."
+msgstr "跟踪整个网站和各个空间的活跃成员、增长与流失。"
+
+#: includes/Admin/free-vs-pro.php:21
+msgid "Moderate a busy community"
+msgstr "管理活跃的社区"
+
+#: includes/Admin/free-vs-pro.php:21
+msgid "Keyword and link rules act on their own, AI reviews reports, and you clear the queue in bulk."
+msgstr "关键词和链接规则自动执行，AI 审查举报，您可批量处理队列。"
+
+#: includes/Admin/free-vs-pro.php:22
+msgid "Make it your brand"
+msgstr "打造您的品牌"
+
+#: includes/Admin/free-vs-pro.php:22
+msgid "Remove our name, add your own reactions and member labels, and give each space its own look."
+msgstr "移除我们的名称，添加您自己的表情回应和成员标签，并为每个空间设置专属外观。"
+
+#: includes/Admin/free-vs-pro.php:26
+msgid "Posts and feed"
+msgstr "帖子与动态"
+
+#: includes/Admin/free-vs-pro.php:28
+msgid "Posts, polls, photos, comments and shares"
+msgstr "帖子、投票、照片、评论和分享"
+
+#: includes/Admin/free-vs-pro.php:28
+msgid "Everything members expect from a social feed."
+msgstr "成员期望社交动态具备的一切功能。"
+
+#: includes/Admin/free-vs-pro.php:29 includes/Core/FeatureRegistry.php:525
+#: includes/Notifications/NotificationPrefCatalogue.php:331
+msgid "Scheduled posts"
+msgstr "定时动态"
+
+#: includes/Admin/free-vs-pro.php:29
+msgid "Write now and publish later."
+msgstr "现在撰写，稍后发布。"
+
+#: includes/Admin/free-vs-pro.php:30
+msgid "One queue for every scheduled post"
+msgstr "所有定时帖子集中在一个队列"
+
+#: includes/Admin/free-vs-pro.php:30
+msgid "See and change what goes out next, for all members."
+msgstr "查看并修改所有成员接下来要发布的内容。"
+
+#: includes/Admin/free-vs-pro.php:31
+msgid "Up to 3 pinned posts"
+msgstr "最多 3 篇置顶帖子"
+
+#: includes/Admin/free-vs-pro.php:31
+msgid "Keep more than one important post on top."
+msgstr "让多篇重要帖子保持在顶部。"
+
+#: includes/Admin/free-vs-pro.php:32
+msgid "Custom reactions"
+msgstr "自定义表情回应"
+
+#: includes/Admin/free-vs-pro.php:32
+msgid "Up to 20 reactions that fit your community."
+msgstr "最多 20 个契合您社区的表情回应。"
+
+#: includes/Admin/free-vs-pro.php:33
+msgid "AI feed ranking"
+msgstr "AI 动态排序"
+
+#: includes/Admin/free-vs-pro.php:33
+msgid "Members see the posts that matter to them first."
+msgstr "成员优先看到对自己重要的帖子。"
+
+#: includes/Admin/free-vs-pro.php:37
+msgid "Spaces and members"
+msgstr "空间与成员"
+
+#: includes/Admin/free-vs-pro.php:39
+msgid "Open, private and secret spaces"
+msgstr "公开、私密和隐藏空间"
+
+#: includes/Admin/free-vs-pro.php:39
+msgid "A home for every group, public or hidden."
+msgstr "为每个群组提供归属，无论公开或隐藏。"
+
+#: includes/Admin/free-vs-pro.php:40
+msgid "Profiles, member directory and search"
+msgstr "个人资料、成员目录和搜索"
+
+#: includes/Admin/free-vs-pro.php:40
+msgid "Members find each other and connect."
+msgstr "成员彼此发现并建立联系。"
+
+#: includes/Admin/free-vs-pro.php:41
+msgid "Space branding"
+msgstr "空间品牌设置"
+
+#: includes/Admin/free-vs-pro.php:41
+msgid "Each space gets its own look."
+msgstr "每个空间都有专属外观。"
+
+#: includes/Admin/free-vs-pro.php:42
+msgid "Advanced profile fields"
+msgstr "高级资料字段"
+
+#: includes/Admin/free-vs-pro.php:42
+msgid "Collect dates, locations, numbers and multiple choices."
+msgstr "收集日期、位置、数字和多项选择。"
+
+#: includes/Admin/free-vs-pro.php:43
+msgid "Member labels"
+msgstr "成员标签"
+
+#: includes/Admin/free-vs-pro.php:43
+msgid "Mark verified members, experts and staff."
+msgstr "标记认证成员、专家和工作人员。"
+
+#: includes/Admin/free-vs-pro.php:44
+msgid "Saved searches and advanced filters"
+msgstr "已保存的搜索和高级筛选"
+
+#: includes/Admin/free-vs-pro.php:44
+msgid "Find the right members again in one click."
+msgstr "一键再次找到合适的成员。"
+
+#: includes/Admin/free-vs-pro.php:48
+msgid "Memberships and payments"
+msgstr "会员与支付"
+
+#: includes/Admin/free-vs-pro.php:50
+msgid "Membership plans"
+msgstr "会员方案"
+
+#: includes/Admin/free-vs-pro.php:50
+msgid "Charge monthly, yearly or once."
+msgstr "按月、按年或一次性收费。"
+
+#: includes/Admin/free-vs-pro.php:51
+msgid "Members-only spaces and content"
+msgstr "会员专享空间和内容"
+
+#: includes/Admin/free-vs-pro.php:51
+msgid "Visitors see a preview and a way to join."
+msgstr "访客可看到预览和加入方式。"
+
+#: includes/Admin/free-vs-pro.php:52
+msgid "Stripe and PayPal payments"
+msgstr "Stripe 和 PayPal 支付"
+
+#: includes/Admin/free-vs-pro.php:52
+msgid "Money goes straight to your own account."
+msgstr "款项直接进入您自己的账户。"
+
+#: includes/Admin/free-vs-pro.php:56
+msgid "Messages and email"
+msgstr "消息与邮件"
+
+#: includes/Admin/free-vs-pro.php:58
+msgid "One-to-one messages"
+msgstr "一对一消息"
+
+#: includes/Admin/free-vs-pro.php:58
+msgid "Private chat, with the free MediaVerse plugin."
+msgstr "私密聊天，由免费的 MediaVerse 插件提供。"
+
+#: includes/Admin/free-vs-pro.php:59
+msgid "Notification bell and emails"
+msgstr "通知铃铛和邮件"
+
+#: includes/Admin/free-vs-pro.php:59
+msgid "Nobody misses a mention, reply or invite."
+msgstr "不错过任何提及、回复或邀请。"
+
+#: includes/Admin/free-vs-pro.php:60
+msgid "Live feed and messages"
+msgstr "实时动态和消息"
+
+#: includes/Admin/free-vs-pro.php:60
+msgid "New activity appears as it happens."
+msgstr "新活动即时显示。"
+
+#: includes/Admin/free-vs-pro.php:61
+msgid "Browser push notifications"
+msgstr "浏览器推送通知"
+
+#: includes/Admin/free-vs-pro.php:61
+msgid "Reach members when your site is closed."
+msgstr "在成员关闭网站后仍可触达。"
+
+#: includes/Admin/free-vs-pro.php:62
+msgid "Email campaigns"
+msgstr "邮件群发"
+
+#: includes/Admin/free-vs-pro.php:62
+msgid "Write once and send to all members or one group."
+msgstr "撰写一次，发送给全部成员或某一群组。"
+
+#: includes/Admin/free-vs-pro.php:63
+msgid "Welcome email series"
+msgstr "欢迎邮件系列"
+
+#: includes/Admin/free-vs-pro.php:63
+msgid "Guide new members through their first days."
+msgstr "引导新成员度过最初几天。"
+
+#: includes/Admin/free-vs-pro.php:67
+msgid "Safety"
+msgstr "安全"
+
+#: includes/Admin/free-vs-pro.php:69
+msgid "Reports, warnings, suspensions and appeals"
+msgstr "举报、警告、封禁和申诉"
+
+#: includes/Admin/free-vs-pro.php:69
+msgid "A fair process from report to decision."
+msgstr "从举报到裁定的公平流程。"
+
+#: includes/Admin/free-vs-pro.php:70
+msgid "Automatic moderation rules"
+msgstr "自动审核规则"
+
+#: includes/Admin/free-vs-pro.php:70
+msgid "Stop unwanted words and links before you see them."
+msgstr "在您看到之前拦截不当词语和链接。"
+
+#: includes/Admin/free-vs-pro.php:71
+msgid "AI moderation"
+msgstr "AI 审核"
+
+#: includes/Admin/free-vs-pro.php:71
+msgid "A second pair of eyes on the report queue."
+msgstr "为举报队列多加一双眼睛。"
+
+#: includes/Admin/free-vs-pro.php:72
+msgid "Clear many reports at once."
+msgstr "一次处理大量举报。"
+
+#: includes/Admin/free-vs-pro.php:76
+msgid "Insights and connections"
+msgstr "洞察与连接"
+
+#: includes/Admin/free-vs-pro.php:78
+msgid "Page blocks, REST API and 1 webhook"
+msgstr "页面区块、REST API 和 1 个 Webhook"
+
+#: includes/Admin/free-vs-pro.php:78
+msgid "Build pages and connect one outside service."
+msgstr "搭建页面并连接一个外部服务。"
+
+#: includes/Admin/free-vs-pro.php:79
+msgid "Site and space analytics"
+msgstr "网站和空间数据分析"
+
+#: includes/Admin/free-vs-pro.php:79
+msgid "See growth and activity, and export it to CSV."
+msgstr "查看增长和活跃情况，并导出为 CSV。"
+
+#: includes/Admin/free-vs-pro.php:80
+msgid "Unlimited webhooks"
+msgstr "不限数量的 Webhook"
+
+#: includes/Admin/free-vs-pro.php:80
+msgid "Connect as many outside services as you need."
+msgstr "按需连接任意数量的外部服务。"
+
+#: includes/Admin/free-vs-pro.php:81
+msgid "White label"
+msgstr "白标"
+
+#: includes/Admin/free-vs-pro.php:81
+msgid "Your name on every screen, not ours."
+msgstr "每个页面显示您的名称，而不是我们的。"
 
 #: includes/Admin/GetStartedScreen.php:43
 msgid "Set up your community and find your way around."
@@ -4196,7 +4500,7 @@ msgstr "动态"
 msgid "Comments"
 msgstr "评论"
 
-#: includes/Admin/Insights.php:117 includes/Admin/Settings.php:1432
+#: includes/Admin/Insights.php:117 includes/Admin/Settings.php:1347
 #: includes/Core/FeatureRegistry.php:481
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:107
 #: templates/notifications/index.php:350
@@ -4205,7 +4509,7 @@ msgid "Reactions"
 msgstr "表情回应"
 
 #: includes/Admin/Insights.php:121 includes/Admin/NavManager.php:1230
-#: includes/Admin/RolesTab.php:64 includes/Admin/Settings.php:1297
+#: includes/Admin/RolesTab.php:64 includes/Admin/Settings.php:1212
 #: includes/Bridges/WPMediaVerseBridge.php:2446
 #: includes/Core/AssetService.php:1475 includes/Core/AssetService.php:2189
 #: includes/Nav/Providers/ProfileNav.php:113
@@ -4333,7 +4637,7 @@ msgstr "对成员隐藏"
 
 #: includes/Admin/IntegrationControlsAdmin.php:175
 #: includes/Admin/IntegrationControlsAdmin.php:235
-#: includes/Admin/Settings.php:3656 includes/Core/AssetService.php:1184
+#: includes/Admin/Settings.php:3586 includes/Core/AssetService.php:1184
 #: includes/Core/AssetService.php:1544 includes/Core/AssetService.php:2131
 #: templates/blocks/connection-button.php:132
 #: templates/partials/connection-button.php:158
@@ -4626,8 +4930,8 @@ msgstr "成员未被停用。请重试。"
 #: includes/Admin/Members/ApprovalManager.php:383
 #: includes/Admin/Members/MemberDisplay.php:96
 #: includes/Admin/ModerationQueue.php:714
-#: includes/Admin/ModerationQueue.php:794 includes/Admin/Settings.php:3955
-#: includes/Admin/Settings.php:3972 includes/Core/AssetService.php:1291
+#: includes/Admin/ModerationQueue.php:794 includes/Admin/Settings.php:3862
+#: includes/Admin/Settings.php:3879 includes/Core/AssetService.php:1291
 #: includes/Core/AssetService.php:1733 includes/Core/AssetService.php:1876
 #: includes/Messages/MessagesData.php:188 includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
@@ -5030,12 +5334,12 @@ msgstr "1 天"
 msgid "7 days"
 msgstr "7 天"
 
-#: includes/Admin/Members.php:2378 includes/Admin/Settings.php:981
+#: includes/Admin/Members.php:2378 includes/Admin/Settings.php:896
 #: templates/parts/space-settings-panel-invite.php:53
 msgid "30 days"
 msgstr "30 天"
 
-#: includes/Admin/Members.php:2379 includes/Admin/Settings.php:983
+#: includes/Admin/Members.php:2379 includes/Admin/Settings.php:898
 msgid "90 days"
 msgstr "90 天"
 
@@ -5827,7 +6131,7 @@ msgstr "仅一次"
 #: includes/Admin/Members/MemberTypesManager.php:249
 #: includes/Admin/Members/ProfileFieldsManager.php:1851
 #: includes/Admin/Members/ProfileFieldsManager.php:1972
-#: includes/Admin/Settings.php:2843
+#: includes/Admin/Settings.php:2758
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:2038 includes/Privacy/PrivacyTools.php:1327
 #: templates/parts/settings-account-fields.php:283
@@ -5837,7 +6141,7 @@ msgstr "开启"
 
 #: includes/Admin/Members/MemberTypesManager.php:251
 #: includes/Admin/Members/ProfileFieldsManager.php:1896
-#: includes/Admin/Settings.php:2843
+#: includes/Admin/Settings.php:2758
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:2039 templates/messages/native.php:48
 #: templates/parts/settings-account-fields.php:283
@@ -6013,7 +6317,7 @@ msgid "Not deleted - the confirmation text did not match. Type the exact name (o
 msgstr "未删除：确认文字不匹配。若要删除已保存成员数据的项目，请输入准确的名称（或 DELETE）。"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1600
-#: includes/Admin/Settings.php:1224
+#: includes/Admin/Settings.php:1139
 #: includes/Bridges/WPMediaVerseBridge.php:2443
 #: includes/Core/AssetService.php:1472 includes/Core/AssetService.php:1653
 #: includes/Core/AssetService.php:2186 templates/partials/composer.php:800
@@ -6031,17 +6335,17 @@ msgid "Members only"
 msgstr "仅限成员"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1602
-#: includes/Admin/Settings.php:1225 templates/partials/post-card.php:395
+#: includes/Admin/Settings.php:1140 templates/partials/post-card.php:395
 msgid "Followers only"
 msgstr "仅粉丝"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1603
-#: includes/Admin/Settings.php:1226 templates/partials/post-card.php:396
+#: includes/Admin/Settings.php:1141 templates/partials/post-card.php:396
 msgid "Connections only"
 msgstr "仅好友"
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1604
-#: includes/Admin/Settings.php:1227
+#: includes/Admin/Settings.php:1142
 #: includes/Bridges/WPMediaVerseBridge.php:2447
 #: includes/Core/AssetService.php:1476 includes/Core/AssetService.php:2190
 #: templates/partials/composer.php:870 templates/partials/media-tab.php:301
@@ -6468,7 +6772,7 @@ msgid "Reporter"
 msgstr "举报人"
 
 #: includes/Admin/ModerationQueue.php:254
-#: includes/Admin/ModerationQueue.php:880 includes/Admin/Settings.php:3953
+#: includes/Admin/ModerationQueue.php:880 includes/Admin/Settings.php:3860
 msgid "When"
 msgstr "时间"
 
@@ -6573,7 +6877,7 @@ msgstr "系统（自动标记）"
 msgid "(deleted member)"
 msgstr "（已删除的成员）"
 
-#: includes/Admin/ModerationQueue.php:617 includes/Admin/Settings.php:572
+#: includes/Admin/ModerationQueue.php:617 includes/Admin/Settings.php:563
 #: includes/Core/PageRouter.php:2122
 #: includes/Notifications/EmailDispatchListener.php:204
 #: templates/community-admin.php:1113 templates/parts/notification-row.php:158
@@ -6682,7 +6986,7 @@ msgstr "尚未记录任何版主操作"
 
 #: includes/Admin/ModerationQueue.php:882
 #: includes/Admin/ModerationQueue.php:1167 includes/Admin/RolesTab.php:168
-#: includes/Admin/Settings.php:3954 includes/Admin/Settings.php:3971
+#: includes/Admin/Settings.php:3861 includes/Admin/Settings.php:3878
 msgid "Action"
 msgstr "操作"
 
@@ -6893,8 +7197,8 @@ msgstr "显示在动态下方"
 msgid "WordPress page for %s"
 msgstr "%s的 WordPress 页面"
 
-#: includes/Admin/NavManager.php:276 includes/Admin/Settings.php:1538
-#: includes/Admin/Settings.php:3246 includes/Spaces/CoreSpaceFields.php:277
+#: includes/Admin/NavManager.php:276 includes/Admin/Settings.php:1453
+#: includes/Admin/Settings.php:3161 includes/Spaces/CoreSpaceFields.php:277
 #: templates/parts/space-hero.php:257
 #: templates/parts/space-settings-panel-notifications.php:91
 #: templates/profile/edit.php:824 templates/settings/notifications.php:110
@@ -7302,7 +7606,7 @@ msgid "Always shown"
 msgstr "始终显示"
 
 #. translators: %s: required plugin name
-#: includes/Admin/NavManager.php:1895 includes/Admin/Settings.php:2951
+#: includes/Admin/NavManager.php:1895 includes/Admin/Settings.php:2866
 #, php-format
 msgid "Requires the %s plugin"
 msgstr "需要 %s 插件"
@@ -7517,8 +7821,8 @@ msgstr "我的讨论"
 msgid "Discussions the member has started."
 msgstr "成员发起的讨论。"
 
-#: includes/Admin/NavManager.php:2860 includes/Admin/Settings.php:4063
-#: includes/Admin/Settings.php:4095
+#: includes/Admin/NavManager.php:2860 includes/Admin/Settings.php:3970
+#: includes/Admin/Settings.php:4002
 #: includes/Notifications/IntegrationNotificationListener.php:658
 #: templates/search/results.php:70
 msgid "Events"
@@ -7642,6 +7946,65 @@ msgstr "未登录访客"
 #: includes/Admin/NavMenuMetabox.php:109
 msgid "Add to menu"
 msgstr "添加到菜单"
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:45
+#, php-format
+msgid "%s is installed but not active. Activate it to use everything on this page."
+msgstr "%s 已安装但未启用。启用后即可使用本页的全部功能。"
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:50
+#, php-format
+msgid "Activate %s"
+msgstr "启用 %s"
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:53
+#, php-format
+msgid "Upgrade to %s"
+msgstr "升级到 %s"
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:62
+#, php-format
+msgid "What you can do with %s"
+msgstr "使用 %s 可以做什么"
+
+#: includes/Admin/ProductPages.php:73
+msgid "Every feature, and what it does for you"
+msgstr "每项功能及其带给您的价值"
+
+#: includes/Admin/ProductPages.php:79
+msgctxt "plugin edition, not a price"
+msgid "Free"
+msgstr "Free"
+
+#: includes/Admin/ProductPages.php:80
+msgid "Pro"
+msgstr "Pro"
+
+#. translators: %s: link to the customer's account, "your account".
+#: includes/Admin/ProductPages.php:102
+#, php-format
+msgid "Already bought it? Download it from %s and upload it under Plugins > Add Plugin."
+msgstr "已经购买？请从%s下载，然后在“插件 > 安装插件”中上传。"
+
+#: includes/Admin/ProductPages.php:103
+msgid "your account"
+msgstr "您的账户"
+
+#: includes/Admin/ProductPages.php:107
+msgid "Read the docs"
+msgstr "阅读文档"
+
+#: includes/Admin/ProductPages.php:121
+msgid "Included"
+msgstr "已包含"
+
+#: includes/Admin/ProductPages.php:124
+msgid "Not included"
+msgstr "未包含"
 
 #: includes/Admin/RolesTab.php:45
 msgid "Posts & activity"
@@ -7787,7 +8150,7 @@ msgstr "已连接的服务此前曾更改过本站的成员角色。为保障安
 msgid "Review the Webhooks settings"
 msgstr "检查 Webhooks 设置"
 
-#: includes/Admin/Settings.php:108 includes/Admin/Settings.php:2638
+#: includes/Admin/Settings.php:108 includes/Admin/Settings.php:2553
 #: includes/Onboarding/SetupWizard.php:1448
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
@@ -7795,8 +8158,8 @@ msgstr "检查 Webhooks 设置"
 msgid "General"
 msgstr "通用"
 
-#: includes/Admin/Settings.php:109 includes/Admin/Settings.php:2382
-#: includes/Admin/Settings.php:2639 includes/Admin/Settings.php:3157
+#: includes/Admin/Settings.php:109 includes/Admin/Settings.php:2297
+#: includes/Admin/Settings.php:2554 includes/Admin/Settings.php:3072
 #: includes/Admin/Settings/OwnStoreSettings.php:121
 msgid "Features"
 msgstr "功能"
@@ -7813,11 +8176,11 @@ msgstr "空间设置"
 msgid "Controls"
 msgstr "控制"
 
-#: includes/Admin/Settings.php:117 includes/Admin/Settings.php:2647
+#: includes/Admin/Settings.php:117 includes/Admin/Settings.php:2562
 msgid "Privacy & Data"
 msgstr "隐私与数据"
 
-#: includes/Admin/Settings.php:118 includes/Admin/Settings.php:2648
+#: includes/Admin/Settings.php:118 includes/Admin/Settings.php:2563
 msgid "Webhooks"
 msgstr "Webhooks"
 
@@ -7825,1595 +8188,1517 @@ msgstr "Webhooks"
 msgid "Manage license keys for automatic plugin updates."
 msgstr "管理用于插件自动更新的许可证密钥。"
 
-#: includes/Admin/Settings.php:203
-msgid "Upgrade to BuddyNext Pro"
-msgstr "升级到 BuddyNext Pro"
+#: includes/Admin/Settings.php:205
+msgid "What you have today, and what Pro adds."
+msgstr "您目前拥有的功能，以及 Pro 增加的功能。"
 
-#: includes/Admin/Settings.php:208 includes/Admin/Settings.php:617
-msgid "Free vs Pro"
-msgstr "免费版与 Pro 版对比"
-
-#: includes/Admin/Settings.php:213
-msgid "You're on BuddyNext Free. Upgrade to Pro to unlock automation, analytics, monetization, and real-time."
-msgstr "您正在使用 BuddyNext 免费版。升级到 Pro 版即可解锁自动化、数据分析、变现和实时功能。"
-
-#: includes/Admin/Settings.php:236
+#: includes/Admin/Settings.php:227
 msgid "Unknown settings tab."
 msgstr "未知的设置标签页。"
 
-#: includes/Admin/Settings.php:249
+#: includes/Admin/Settings.php:240
 msgid "Settings saved."
 msgstr "设置已保存。"
 
 #. translators: %d: number of settings restored to their default.
-#: includes/Admin/Settings.php:267
+#: includes/Admin/Settings.php:258
 #, php-format
 msgid "%d setting restored to its default."
 msgid_plural "%d settings restored to their defaults."
 msgstr[0] "%d 项设置已恢复为默认值。"
 
-#: includes/Admin/Settings.php:268
+#: includes/Admin/Settings.php:259
 msgid "This tab already used the default settings."
 msgstr "此标签页已使用默认设置。"
 
-#: includes/Admin/Settings.php:335
+#: includes/Admin/Settings.php:326
 msgid "Your data (names, banned words, keys, page mappings) is never reset."
 msgstr "您的数据(名称、违禁词、密钥、页面映射)永远不会被重置。"
 
 #. translators: %s: number of days.
-#: includes/Admin/Settings.php:383
+#: includes/Admin/Settings.php:374
 #, php-format
 msgid "An account made on the BuddyNext sign-up form that never verifies is deleted after %s day, unless it has posted."
 msgid_plural "An account made on the BuddyNext sign-up form that never verifies is deleted after %s days, unless it has posted."
 msgstr[0] "通过 BuddyNext 注册表单创建但始终未验证的账号，将在 %s 天后被删除，除非其已发布过动态。"
 
-#: includes/Admin/Settings.php:406
+#: includes/Admin/Settings.php:397
 msgid "The link goes to the privacy policy page chosen in WordPress Settings > Privacy. No published page is chosen there yet, so the notice shows no link."
 msgstr "该链接指向在 WordPress 设置 > 隐私中选择的隐私政策页面。目前尚未选择已发布的页面,因此此通知不显示链接。"
 
 #. translators: %s: privacy policy page title.
-#: includes/Admin/Settings.php:411
+#: includes/Admin/Settings.php:402
 #, php-format
 msgid "The link goes to \"%s\", the privacy policy page chosen in WordPress Settings > Privacy. Change the page there. Leave this blank for the default label (\"Privacy policy\")."
 msgstr "该链接指向在 WordPress 设置 > 隐私中选择的隐私政策页面「%s」。请在该处更改页面。留空则使用默认标签(“隐私政策”)。"
 
-#: includes/Admin/Settings.php:431
+#: includes/Admin/Settings.php:422
 msgid "Your usage-tracking preference has been saved."
 msgstr "您的使用数据跟踪偏好已保存。"
 
-#: includes/Admin/Settings.php:438
+#: includes/Admin/Settings.php:429
 msgid "Usage tracking"
 msgstr "使用数据跟踪"
 
-#: includes/Admin/Settings.php:440
+#: includes/Admin/Settings.php:431
 msgid "Help improve BuddyNext by sharing anonymous usage data. This is off by default and never sent unless you turn it on here."
 msgstr "通过分享匿名使用数据,帮助改进 BuddyNext。此功能默认关闭,除非您在此处开启,否则不会发送任何数据。"
 
-#: includes/Admin/Settings.php:447
+#: includes/Admin/Settings.php:438
 msgid "Allow BuddyNext to collect anonymous usage data."
 msgstr "允许 BuddyNext 收集匿名使用数据。"
 
-#: includes/Admin/Settings.php:555
+#: includes/Admin/Settings.php:546
 msgid "Recommended settings applied. Your community is ready to go."
 msgstr "已应用推荐设置。您的社区已准备就绪。"
 
-#: includes/Admin/Settings.php:566
+#: includes/Admin/Settings.php:557
 msgid "Recommended for new communities"
 msgstr "新社区推荐"
 
-#: includes/Admin/Settings.php:568
+#: includes/Admin/Settings.php:559
 msgid "Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards."
 msgstr "一键开启完整的社区体验：公开发现、私信、投票、表情回应、分享、收藏动态、链接预览、表情符号、默认通知和基础垃圾内容防护。之后可随时细调。"
 
-#: includes/Admin/Settings.php:571
+#: includes/Admin/Settings.php:562
 msgid "Apply recommended settings"
 msgstr "应用推荐设置"
 
-#: includes/Admin/Settings.php:595
-msgid "Activity feed: posts, polls, reactions, comments, shares, saved posts"
-msgstr "动态：动态发布、投票、表情回应、评论、分享、收藏动态"
-
-#: includes/Admin/Settings.php:596
-msgid "Open, private and secret spaces, member directory, profiles, full-text search"
-msgstr "公开、私密和隐藏空间、成员目录、个人资料、全文搜索"
-
-#: includes/Admin/Settings.php:597
-msgid "Schedule a post for a later date"
-msgstr "定时在以后的日期发布动态"
-
-#: includes/Admin/Settings.php:598
-msgid "1:1 direct messages (via MediaVerse)"
-msgstr "一对一私信（通过 MediaVerse）"
-
-#: includes/Admin/Settings.php:599
-msgid "In-app bell + transactional email notifications"
-msgstr "站内铃铛提醒和交易类邮件通知"
-
-#: includes/Admin/Settings.php:600
-msgid "Report queue, strikes, suspensions, appeals"
-msgstr "举报队列、警告、停权、申诉"
-
-#: includes/Admin/Settings.php:601
-msgid "REST API, Gutenberg blocks, 1 outbound webhook"
-msgstr "REST API、Gutenberg 区块、1 个出站 Webhook"
-
-#: includes/Admin/Settings.php:602
-msgid "Membership plans, members-only spaces and content, Stripe and PayPal payments"
-msgstr "成员方案、成员专属空间和内容、Stripe 和 PayPal 付款"
-
-#: includes/Admin/Settings.php:603
-msgid "Broadcast email campaigns + drip welcome sequences"
-msgstr "群发邮件活动和渐进式欢迎邮件序列"
-
-#: includes/Admin/Settings.php:604
-msgid "Site + per-space analytics with CSV export"
-msgstr "全站及各空间数据分析，支持导出 CSV"
-
-#: includes/Admin/Settings.php:605
-msgid "Live feed and messages, browser push notifications"
-msgstr "实时动态和消息、浏览器推送通知"
-
-#: includes/Admin/Settings.php:606
-msgid "Advanced moderation: keyword/link rules, AI, bulk actions"
-msgstr "高级管理：关键词/链接规则、AI、批量操作"
-
-#: includes/Admin/Settings.php:607
-msgid "AI feed ranking + AI content moderation"
-msgstr "AI 动态排序和 AI 内容审核"
-
-#: includes/Admin/Settings.php:608
-msgid "Advanced profile fields + custom member labels"
-msgstr "高级个人资料字段和自定义成员标签"
-
-#: includes/Admin/Settings.php:609
-msgid "Saved searches + advanced filters"
-msgstr "已保存的搜索和高级筛选"
-
-#: includes/Admin/Settings.php:610
-msgid "One queue for every scheduled post, up to 3 pinned posts"
-msgstr "统一管理所有定时动态，最多置顶 3 条"
-
-#: includes/Admin/Settings.php:611
-msgid "Custom reaction emoji set (up to 20)"
-msgstr "自定义表情回应集（最多 20 个）"
-
-#: includes/Admin/Settings.php:612
-msgid "White-label branding"
-msgstr "白标品牌"
-
-#: includes/Admin/Settings.php:623 includes/Admin/Settings.php:3751
-msgid "Free"
-msgstr "免费"
-
-#: includes/Admin/Settings.php:624
-msgid "Pro"
-msgstr "Pro"
-
-#: includes/Admin/Settings.php:641
-msgid "Not included"
-msgstr "未包含"
-
-#: includes/Admin/Settings.php:665
+#: includes/Admin/Settings.php:580
 msgid "Brand identity, discovery defaults, and direct messaging baseline."
 msgstr "品牌标识、发现默认设置和私信基础配置。"
 
-#: includes/Admin/Settings.php:666
+#: includes/Admin/Settings.php:581
 msgid "Pick which features your community uses. Core features always run."
 msgstr "选择社区使用的功能。核心功能始终运行。"
 
-#: includes/Admin/Settings.php:667
+#: includes/Admin/Settings.php:582
 msgid "Control who can sign up and how new accounts are verified."
 msgstr "控制谁可以注册，以及新账号如何验证。"
 
-#: includes/Admin/Settings.php:668
+#: includes/Admin/Settings.php:583
 msgid "Follow, connect, and block: the relationships that drive the feed."
 msgstr "关注、连接和屏蔽：影响动态内容的成员关系。"
 
-#: includes/Admin/Settings.php:669
+#: includes/Admin/Settings.php:584
 msgid "Defaults for the Spaces module: who can create, how deep they nest."
 msgstr "空间模块的默认设置：谁可以创建空间，以及空间可嵌套的层级深度。"
 
-#: includes/Admin/Settings.php:670
+#: includes/Admin/Settings.php:585
 msgid "In-app + email notification rules and the events that trigger them."
 msgstr "站内和邮件通知规则，以及触发这些通知的事件。"
 
-#: includes/Admin/Settings.php:671
+#: includes/Admin/Settings.php:586
 msgid "Sender identity and delivery configuration for outgoing community email."
 msgstr "社区外发邮件的发件人身份和投递配置。"
 
-#: includes/Admin/Settings.php:672
+#: includes/Admin/Settings.php:587
 msgid "Site-wide moderation toggles: reporting, auto-hide thresholds, mod roles."
 msgstr "全站管理开关：举报、自动隐藏阈值和管理员角色。"
 
-#: includes/Admin/Settings.php:673
+#: includes/Admin/Settings.php:588
 msgid "Wbcom companion plugins that light up extra features - install and activate in one click."
 msgstr "Wbcom 配套插件可启用更多功能，一键安装并启用。"
 
-#: includes/Admin/Settings.php:674
+#: includes/Admin/Settings.php:589
 msgid "Data retention, export, and member privacy controls."
 msgstr "数据保留、导出和成员隐私控制。"
 
-#: includes/Admin/Settings.php:675
+#: includes/Admin/Settings.php:590
 msgid "Push community events to external services in real time."
 msgstr "将社区事件实时推送到外部服务。"
 
 #. translators: %s: the administrator's own IP address.
-#: includes/Admin/Settings.php:826
+#: includes/Admin/Settings.php:741
 #, php-format
 msgid "Your own address (%s) was removed from the blocked list. Blocking it would have locked you out of your own site: the blocklist refuses sign-in, and it does not make an exception for administrators."
 msgstr "你自己的地址（%s）已从屏蔽列表中移除。若屏蔽该地址，你将无法登录自己的网站：屏蔽列表会拒绝登录，且不会对管理员例外处理。"
 
-#: includes/Admin/Settings.php:879 includes/Onboarding/SetupWizard.php:1279
+#: includes/Admin/Settings.php:794 includes/Onboarding/SetupWizard.php:1279
 msgid "Private community"
 msgstr "私密社区"
 
-#: includes/Admin/Settings.php:885
+#: includes/Admin/Settings.php:800
 msgid "Require login to view the community"
 msgstr "需登录后才能查看社区"
 
-#: includes/Admin/Settings.php:886
+#: includes/Admin/Settings.php:801
 msgid "When on, every BuddyNext page (feed, members, profiles, spaces, notifications, settings, search) and its REST data require login; logged-out visitors are sent to the login page. Only the login / register / password-reset page stays public. Use this for a fully private, members-only community."
 msgstr "开启后，所有 BuddyNext 页面（动态、成员、个人资料、空间、通知、设置、搜索）及其 REST 数据都需要登录；未登录访问者将被引导至登录页面。仅登录、注册和重置密码页面保持公开。适用于完全私密、仅限成员访问的社区。"
 
-#: includes/Admin/Settings.php:894
+#: includes/Admin/Settings.php:809
 msgid "Cookie consent"
 msgstr "Cookie 同意"
 
-#: includes/Admin/Settings.php:900
+#: includes/Admin/Settings.php:815
 msgid "Show cookie consent notice"
 msgstr "显示 Cookie 同意提示"
 
-#: includes/Admin/Settings.php:901
+#: includes/Admin/Settings.php:816
 msgid "Display a consent banner on first visit. Required in some jurisdictions (EU/GDPR). BuddyNext itself sets only functional cookies."
 msgstr "首次访问时显示同意横幅。部分地区(如欧盟/GDPR)要求启用。BuddyNext 本身仅设置功能性 Cookie。"
 
-#: includes/Admin/Settings.php:910
+#: includes/Admin/Settings.php:825
 msgid "Notice text"
 msgstr "提示文字"
 
-#: includes/Admin/Settings.php:911
+#: includes/Admin/Settings.php:826
 msgid "Wording shown in the banner. Leave blank to use the default."
 msgstr "横幅中显示的文字。留空则使用默认文字。"
 
-#: includes/Admin/Settings.php:920
+#: includes/Admin/Settings.php:835
 msgid "Accept button label"
 msgstr "接受按钮文字"
 
-#: includes/Admin/Settings.php:921
+#: includes/Admin/Settings.php:836
 msgid "Text on the dismiss button. Leave blank for the default (\"Got it\")."
 msgstr "关闭按钮上的文字。留空则使用默认文字(“知道了”)。"
 
-#: includes/Admin/Settings.php:930
+#: includes/Admin/Settings.php:845
 msgid "Privacy-policy link label"
 msgstr "隐私政策链接文字"
 
-#: includes/Admin/Settings.php:939
+#: includes/Admin/Settings.php:854
 msgid "Data retention"
 msgstr "数据保留"
 
-#: includes/Admin/Settings.php:945
+#: includes/Admin/Settings.php:860
 msgid "Delete records after a set time"
 msgstr "在设定时间后删除记录"
 
-#: includes/Admin/Settings.php:946
+#: includes/Admin/Settings.php:861
 msgid "Data retention (days)"
 msgstr "数据保留时长(天)"
 
-#: includes/Admin/Settings.php:959
+#: includes/Admin/Settings.php:874
 msgid "Automatically delete records older than this: closed moderation reports and (with Pro) analytics events. Open reports and the moderation log are never deleted."
 msgstr "自动删除超过此时长的记录:已关闭的举报记录以及(Pro 版)分析事件。待处理的举报和审核日志永远不会被删除。"
 
-#: includes/Admin/Settings.php:978
+#: includes/Admin/Settings.php:893
 msgid "Notification and email log retention"
 msgstr "通知与邮件日志保留时长"
 
-#: includes/Admin/Settings.php:982
+#: includes/Admin/Settings.php:897
 msgid "60 days (recommended)"
 msgstr "60 天(推荐)"
 
 #. translators: %d: the hard maximum, in days, that unread notifications are kept.
-#: includes/Admin/Settings.php:991
+#: includes/Admin/Settings.php:906
 #, php-format
 msgid "Permanently deletes READ notifications and email-log entries older than this. Unread notifications are always kept for the full %d days, whatever you choose here, so nothing a member has not seen is removed early. Runs once a day in the background. This cannot be undone: these tables are a log, not member content."
 msgstr "永久删除超过此时长的已读通知和邮件日志条目。无论您在此选择何种时长,未读通知都会至少保留 %d 天,因此成员未看过的内容不会被提前删除。每天在后台运行一次。此操作无法撤销:这些数据表属于日志,而非成员内容。"
 
-#: includes/Admin/Settings.php:1000
+#: includes/Admin/Settings.php:915
 msgid "Member Rights"
 msgstr "成员权限"
 
-#: includes/Admin/Settings.php:1006
+#: includes/Admin/Settings.php:921
 msgid "Allow members to export their data"
 msgstr "允许成员导出其数据"
 
-#: includes/Admin/Settings.php:1008
+#: includes/Admin/Settings.php:923
 msgid "Adds an \"Export my data\" option on member privacy settings. The member gets an archive of their posts, comments, profile fields and other records they created."
 msgstr "在成员隐私设置中添加\"导出我的数据\"选项。成员将获得一份归档文件，包含其发布的动态、评论、个人资料字段及其他记录。"
 
-#: includes/Admin/Settings.php:1015
+#: includes/Admin/Settings.php:930
 msgid "Allow members to delete their account"
 msgstr "允许成员删除其账户"
 
-#: includes/Admin/Settings.php:1017
+#: includes/Admin/Settings.php:932
 msgid "Adds a \"Delete account\" option to the member Settings > Privacy page. Admins can always delete accounts regardless of this setting."
 msgstr "在成员的\"设置 > 隐私\"页面中添加\"删除账户\"选项。无论此设置如何，管理员始终可以删除账户。"
 
-#: includes/Admin/Settings.php:1032
+#: includes/Admin/Settings.php:947
 msgid "Auto (fit to width)"
 msgstr "自动(适应宽度)"
 
-#: includes/Admin/Settings.php:1033
+#: includes/Admin/Settings.php:948
 msgid "2 columns"
 msgstr "2 列"
 
-#: includes/Admin/Settings.php:1034
+#: includes/Admin/Settings.php:949
 msgid "3 columns"
 msgstr "3 列"
 
-#: includes/Admin/Settings.php:1035
+#: includes/Admin/Settings.php:950
 msgid "4 columns"
 msgstr "4 列"
 
-#: includes/Admin/Settings.php:1040
+#: includes/Admin/Settings.php:955
 msgid "Community identity"
 msgstr "社区标识"
 
-#: includes/Admin/Settings.php:1047 includes/Onboarding/SetupWizard.php:1128
+#: includes/Admin/Settings.php:962 includes/Onboarding/SetupWizard.php:1128
 msgid "Community name"
 msgstr "社区名称"
 
-#: includes/Admin/Settings.php:1048
+#: includes/Admin/Settings.php:963
 msgid "Displayed in the site header, emails, and browser title."
 msgstr "显示在网站页眉、邮件和浏览器标题中。"
 
-#: includes/Admin/Settings.php:1057
+#: includes/Admin/Settings.php:972
 msgid "Community description"
 msgstr "社区简介"
 
-#: includes/Admin/Settings.php:1058
+#: includes/Admin/Settings.php:973
 msgid "Short description shown on the community landing page and in meta tags."
 msgstr "显示在社区首页和元标签中的简短简介。"
 
-#: includes/Admin/Settings.php:1065
+#: includes/Admin/Settings.php:980
 msgid "Discovery"
 msgstr "发现"
 
-#: includes/Admin/Settings.php:1072
+#: includes/Admin/Settings.php:987
 msgid "Public explore feed"
 msgstr "公开探索动态"
 
-#: includes/Admin/Settings.php:1073
+#: includes/Admin/Settings.php:988
 msgid "Allow guests to browse the explore feed without logging in."
 msgstr "允许访客无需登录即可浏览探索动态。"
 
-#: includes/Admin/Settings.php:1081
+#: includes/Admin/Settings.php:996
 msgid "Media links"
 msgstr "媒体链接"
 
-#: includes/Admin/Settings.php:1084
+#: includes/Admin/Settings.php:999
 msgid "Open the activity it was posted in"
 msgstr "打开其所属的动态"
 
-#: includes/Admin/Settings.php:1085
+#: includes/Admin/Settings.php:1000
 msgid "Open a dedicated media page"
 msgstr "打开独立的媒体页面"
 
-#: includes/Admin/Settings.php:1092
+#: includes/Admin/Settings.php:1007
 msgid "Members post media as activity updates. \"Open the activity\" keeps every media link inside the feed: its /media/ page redirects to the post it was shared in, so media is not exposed as a separate public URL. \"Open a dedicated media page\" keeps a standalone page per item, for gallery-style sites."
 msgstr "成员以动态更新的形式发布媒体。“打开其所属的动态”会将所有媒体链接保留在动态中:其 /media/ 页面会重定向到分享该媒体的动态,因此媒体不会以独立的公开 URL 暴露。“打开独立的媒体页面”则为每个项目保留一个独立页面,适用于相册式网站。"
 
-#: includes/Admin/Settings.php:1094
+#: includes/Admin/Settings.php:1009
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr "需要 MediaVerse。启用后可选择媒体链接的打开方式。"
 
-#: includes/Admin/Settings.php:1104 includes/Bridges/WPMediaVerseBridge.php:775
+#: includes/Admin/Settings.php:1019 includes/Bridges/WPMediaVerseBridge.php:775
 msgid "Stories"
 msgstr "快拍"
 
-#: includes/Admin/Settings.php:1119
+#: includes/Admin/Settings.php:1034
 msgid "Direct Messaging"
 msgstr "私信"
 
-#: includes/Admin/Settings.php:1142
+#: includes/Admin/Settings.php:1057
 msgid "Directory columns"
 msgstr "目录列数"
 
-#: includes/Admin/Settings.php:1148
+#: includes/Admin/Settings.php:1063
 msgid "Member directory columns (desktop)"
 msgstr "成员目录列数(桌面端)"
 
-#: includes/Admin/Settings.php:1152
+#: includes/Admin/Settings.php:1067
 msgid "How many member cards per row on desktop. A fixed value caps the row and still steps down to fewer columns on tablet and mobile; Auto fits as many as the width allows."
 msgstr "桌面端每行显示的成员卡片数量。固定值会限制每行数量,在平板和手机上仍会自动减少列数;“自动”则根据宽度尽可能多地排列。"
 
-#: includes/Admin/Settings.php:1159
+#: includes/Admin/Settings.php:1074
 msgid "Space directory columns (desktop)"
 msgstr "空间目录列数（桌面端）"
 
-#: includes/Admin/Settings.php:1163
+#: includes/Admin/Settings.php:1078
 msgid "How many space cards per row on desktop in the Spaces directory. A fixed value caps the row and still steps down on tablet and mobile; Auto fits as many as the width allows."
 msgstr "桌面端空间目录中每行显示的空间卡片数量。设置固定数值会限制每行数量，并且在平板和手机上仍会相应减少；选择“自动”则根据宽度尽可能多地排列。"
 
-#: includes/Admin/Settings.php:1170 templates/shell/hub-shell.php:125
+#: includes/Admin/Settings.php:1085 templates/shell/hub-shell.php:125
 msgid "Community menu"
 msgstr "社区菜单"
 
-#: includes/Admin/Settings.php:1176
+#: includes/Admin/Settings.php:1091
 msgid "Community navigation (theme menu, rail and mobile bar)"
 msgstr "社区导航（主题菜单、侧边栏和移动端底栏）"
 
-#: includes/Admin/Settings.php:1178
+#: includes/Admin/Settings.php:1093
 msgid "Drops the Feed / Members / Spaces menu into your theme and shows the desktop rail and mobile bottom bar. Turn off to use only your theme's own menu: the rail and bottom bar go too. To rename, reorder, or hide individual items, use the Navigation tab."
 msgstr "将\"动态 / 成员 / 空间\"菜单添加到您的主题中，并显示桌面端侧边栏和移动端底栏。关闭后将仅使用主题自带的菜单，侧边栏和底栏也会一并隐藏。如需重命名、重新排序或隐藏单个项目，请使用\"导航\"选项卡。"
 
-#: includes/Admin/Settings.php:1186
+#: includes/Admin/Settings.php:1101
 msgid "Show the desktop sidebar rail"
 msgstr "显示桌面端侧边导航栏"
 
-#: includes/Admin/Settings.php:1188
+#: includes/Admin/Settings.php:1103
 msgid "The left navigation rail on desktop hub pages. Turn off to hide the desktop rail while keeping the mobile bottom bar. Only applies when community navigation (above) is on."
 msgstr "桌面端社区页面左侧的导航栏。关闭后将隐藏桌面端导航栏，但保留手机端底部导航栏。仅在上方的社区导航开启时生效。"
 
-#: includes/Admin/Settings.php:1196
+#: includes/Admin/Settings.php:1111
 msgid "Show the mobile bottom tab bar"
 msgstr "显示手机端底部标签栏"
 
-#: includes/Admin/Settings.php:1198
+#: includes/Admin/Settings.php:1113
 msgid "The bottom navigation bar on mobile hub pages. Turn off to hide the mobile bar while keeping the desktop rail. Only applies when community navigation (above) is on."
 msgstr "手机端社区页面底部的导航栏。关闭后将隐藏手机端导航栏，但保留桌面端导航栏。仅在上方的社区导航开启时生效。"
 
-#: includes/Admin/Settings.php:1215
+#: includes/Admin/Settings.php:1130
 #: includes/Admin/Settings/OwnStoreSettings.php:297
 #: includes/Core/PageRouter.php:1340 assets/js/blocks.js:529
 msgid "Activity Feed"
 msgstr "动态"
 
-#: includes/Admin/Settings.php:1221
+#: includes/Admin/Settings.php:1136
 msgid "Default post visibility"
 msgstr "动态的默认可见性"
 
-#: includes/Admin/Settings.php:1229
+#: includes/Admin/Settings.php:1144
 msgid "Members can override this in their own post composer."
 msgstr "成员可以在自己的动态编辑器中更改此设置。"
 
-#: includes/Admin/Settings.php:1236
+#: includes/Admin/Settings.php:1151
 msgid "Enable link previews"
 msgstr "启用链接预览"
 
-#: includes/Admin/Settings.php:1238
+#: includes/Admin/Settings.php:1153
 msgid "When a post contains a URL, fetch and display its Open Graph preview (title, image, description)."
 msgstr "动态中包含 URL 时，获取并显示其 Open Graph 预览（标题、图片、描述）。"
 
-#: includes/Admin/Settings.php:1245
+#: includes/Admin/Settings.php:1160
 msgid "Enable emoji picker"
 msgstr "启用表情选择器"
 
-#: includes/Admin/Settings.php:1247
+#: includes/Admin/Settings.php:1162
 msgid "Show the emoji picker button in the post composer and comment editor."
 msgstr "在动态编辑器和评论编辑器中显示表情选择按钮。"
 
-#: includes/Admin/Settings.php:1254
+#: includes/Admin/Settings.php:1169
 msgid "Show new-posts indicator"
 msgstr "显示新动态提示"
 
-#: includes/Admin/Settings.php:1256
+#: includes/Admin/Settings.php:1171
 msgid "Show a \"new posts\" pill on the activity feed when fresh posts arrive. While the feed tab is open it checks for new posts about once a minute (paused when the tab is hidden); turn this off to stop those background checks entirely. Developers can tune the cadence with the buddynext_feed_new_count_interval filter."
 msgstr "当有新动态时，在动态页面上显示“有新动态”提示。动态标签页打开时，约每分钟检查一次新动态（标签页隐藏时暂停）；关闭此项可完全停止这些后台检查。开发者可以通过 buddynext_feed_new_count_interval 过滤器调整检查频率。"
 
-#: includes/Admin/Settings.php:1263
+#: includes/Admin/Settings.php:1178
 msgid "Close the edit window after a while"
 msgstr "编辑时限到期后关闭编辑"
 
-#: includes/Admin/Settings.php:1264
+#: includes/Admin/Settings.php:1179
 msgid "Post edit window (minutes)"
 msgstr "动态编辑时限（分钟）"
 
-#: includes/Admin/Settings.php:1267
+#: includes/Admin/Settings.php:1182
 msgid "How many minutes after posting a member can edit their post."
 msgstr "成员发布动态后可以编辑的时间（分钟）。"
 
-#: includes/Admin/Settings.php:1274
+#: includes/Admin/Settings.php:1189
 msgid "Members-only teaser length (%)"
 msgstr "仅限成员可见内容的预览长度（%）"
 
-#: includes/Admin/Settings.php:1282
+#: includes/Admin/Settings.php:1197
 msgid "How much of a members-only post a non-member sees as a preview, as a percentage of its length. Capped at 95% so the gate always keeps something back; 0 shows only the lock notice. Posts under 40 words show no preview."
 msgstr "非成员在预览仅限成员可见的动态时所看到的内容比例（占全文长度的百分比）。上限为 95%，以确保始终保留部分内容不显示；设为 0 则仅显示锁定提示。少于 40 个字的动态不显示预览。"
 
-#: includes/Admin/Settings.php:1303
+#: includes/Admin/Settings.php:1218
 msgid "Ask for a note when connecting"
 msgstr "添加好友时要求填写附言"
 
-#: includes/Admin/Settings.php:1317
+#: includes/Admin/Settings.php:1232
 msgid "Off (default): one click sends the connection request, like Facebook. On: the member is asked to add a short note with their request, like LinkedIn - and the note is shown to the recipient in their connection-request inbox, next to Accept and Decline."
 msgstr "关闭（默认）：点击一次即可发送好友请求，与 Facebook 相同。开启：要求成员在请求中附上简短的附言，与 LinkedIn 相同，附言会显示在接收方的好友请求收件箱中，位于“接受”和“拒绝”按钮旁边。"
 
-#: includes/Admin/Settings.php:1334
+#: includes/Admin/Settings.php:1249
 msgid "Stories in the home feed"
 msgstr "首页动态中的快拍"
 
-#: includes/Admin/Settings.php:1336
+#: includes/Admin/Settings.php:1251
 msgid "Stories need MediaVerse Pro. Activate it to let members post stories from the home feed."
 msgstr "快拍需要 MediaVerse Pro。启用后，成员可以在首页动态中发布快拍。"
 
 #. translators: %s: how long a story stays up, e.g. "24 hours".
-#: includes/Admin/Settings.php:1343
+#: includes/Admin/Settings.php:1258
 #, php-format
 msgid "On. Stories show in the home feed and last %s. Set in MediaVerse."
 msgstr "已开启。快拍显示在首页动态中，保留 %s。在 MediaVerse 中设置。"
 
-#: includes/Admin/Settings.php:1347
+#: includes/Admin/Settings.php:1262
 msgid "Off. Turn Stories on in MediaVerse to show them in the home feed."
 msgstr "已关闭。请在 MediaVerse 中开启快拍，才能在首页动态中显示。"
 
-#: includes/Admin/Settings.php:1351 includes/Admin/Settings.php:1381
-#: includes/Admin/Settings.php:1400 includes/Admin/Settings.php:2929
+#: includes/Admin/Settings.php:1266 includes/Admin/Settings.php:1296
+#: includes/Admin/Settings.php:1315 includes/Admin/Settings.php:2844
 msgid "Change in MediaVerse"
 msgstr "在 MediaVerse 中更改"
 
-#: includes/Admin/Settings.php:1368
+#: includes/Admin/Settings.php:1283
 msgid "Who can message members"
 msgstr "谁可以给成员发消息"
 
-#: includes/Admin/Settings.php:1370
+#: includes/Admin/Settings.php:1285
 msgid "Direct messages need MediaVerse. Activate it to set who can message members."
 msgstr "私信功能需要 MediaVerse。启用后可设置哪些人可以向成员发送消息。"
 
 #. translators: %s: the site-wide "who can message you" level, e.g. "Everyone".
-#: includes/Admin/Settings.php:1376
+#: includes/Admin/Settings.php:1291
 #, php-format
 msgid "Set in MediaVerse: %s. Members can choose this or stricter in their privacy settings."
 msgstr "在 MediaVerse 中设置为：%s。成员可在隐私设置中选择相同或更严格的选项。"
 
-#: includes/Admin/Settings.php:1398
+#: includes/Admin/Settings.php:1313
 msgid "Chat bubble"
 msgstr "聊天气泡"
 
-#: includes/Admin/Settings.php:1399
+#: includes/Admin/Settings.php:1314
 msgid "To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages."
 msgstr "要显示、隐藏或移动聊天气泡，请前往 MediaVerse > 设置 > 消息。"
 
-#: includes/Admin/Settings.php:1413
+#: includes/Admin/Settings.php:1328
 msgid "Who can create spaces"
 msgstr "谁可以创建空间"
 
-#: includes/Admin/Settings.php:1414
+#: includes/Admin/Settings.php:1329
 msgid "Set under People > Roles & Capabilities."
 msgstr "在“成员 > 角色与权限”中设置。"
 
-#: includes/Admin/Settings.php:1415
+#: includes/Admin/Settings.php:1330
 msgid "Change in Roles & Capabilities"
 msgstr "在\"角色与权限\"中更改"
 
-#: includes/Admin/Settings.php:1433
+#: includes/Admin/Settings.php:1348
 msgid "Choose which reactions members can use on posts and comments, including your custom reactions. If you untick them all, every reaction stays on: to switch reactions off, use Platform → Features."
 msgstr "选择成员可在动态和评论上使用的表情回应，包括您自定义的表情回应。如果全部取消勾选，则所有表情回应都会保持开启；如需关闭表情回应，请前往“平台 → 功能”。"
 
-#: includes/Admin/Settings.php:1465
+#: includes/Admin/Settings.php:1380
 msgid "Creation & limits"
 msgstr "创建与限制"
 
-#: includes/Admin/Settings.php:1480
+#: includes/Admin/Settings.php:1395
 msgid "Cap how many spaces a member can create"
 msgstr "限制成员可创建的空间数量"
 
-#: includes/Admin/Settings.php:1481
+#: includes/Admin/Settings.php:1396
 msgid "Max spaces per member"
 msgstr "每位成员可创建的最多空间数"
 
-#: includes/Admin/Settings.php:1483
+#: includes/Admin/Settings.php:1398
 msgid "Maximum number of top-level spaces a single member can create. Sub-spaces inside their own space do not count. Admins are exempt."
 msgstr "单个成员可创建的顶级空间数量上限。其自有空间内的子空间不计入。管理员不受限制。"
 
-#: includes/Admin/Settings.php:1490
+#: includes/Admin/Settings.php:1405
 msgid "Allow sub-spaces"
 msgstr "允许子空间"
 
-#: includes/Admin/Settings.php:1493
+#: includes/Admin/Settings.php:1408
 msgid "Let space owners create spaces nested inside their own. Turn off to keep every space top-level."
 msgstr "允许空间所有者在自己的空间内创建子空间。关闭后，所有空间都将保持为顶级空间。"
 
-#: includes/Admin/Settings.php:1502
+#: includes/Admin/Settings.php:1417
 msgid "Cap sub-spaces per space"
 msgstr "限制每个空间的子空间数量"
 
-#: includes/Admin/Settings.php:1503
+#: includes/Admin/Settings.php:1418
 msgid "Max sub-spaces per space"
 msgstr "每个空间的子空间上限数"
 
-#: includes/Admin/Settings.php:1505
+#: includes/Admin/Settings.php:1420
 msgid "Maximum number of sub-spaces a space owner can create inside their space. Applies only while Allow sub-spaces is on."
 msgstr "空间所有者可在其空间内创建的子空间数量上限。仅在启用“允许子空间”时生效。"
 
-#: includes/Admin/Settings.php:1512
+#: includes/Admin/Settings.php:1427
 msgid "New-space defaults"
 msgstr "新建空间默认设置"
 
-#: includes/Admin/Settings.php:1518
+#: includes/Admin/Settings.php:1433
 msgid "Default visibility for new spaces"
 msgstr "新建空间的默认可见性"
 
-#: includes/Admin/Settings.php:1527
+#: includes/Admin/Settings.php:1442
 msgid "The visibility a space starts with when created. Owners can still change it per space."
 msgstr "空间创建时的初始可见性。所有者仍可为每个空间单独修改。"
 
-#: includes/Admin/Settings.php:1534
+#: includes/Admin/Settings.php:1449
 msgid "Default category for new spaces"
 msgstr "新建空间的默认分类"
 
-#: includes/Admin/Settings.php:1547
+#: includes/Admin/Settings.php:1462
 msgid "New spaces without a chosen category are filed here. Manage the list under Spaces → Directory → Categories."
 msgstr "未选择分类的新空间将归入此处。请在“空间 → 目录 → 分类”下管理分类列表。"
 
-#: includes/Admin/Settings.php:1581
+#: includes/Admin/Settings.php:1496
 msgid "Auto-moderation thresholds"
 msgstr "自动审核阈值"
 
-#: includes/Admin/Settings.php:1587
+#: includes/Admin/Settings.php:1502
 msgid "Auto-hide after N reports"
 msgstr "被举报 N 次后自动隐藏"
 
-#: includes/Admin/Settings.php:1599
+#: includes/Admin/Settings.php:1514
 msgid "Content is hidden automatically once it reaches this number of reports, and waits in the moderation queue. Reports from accounts younger than 7 days do not count, and an automatic flag (a new member's post, a duplicate, a rule) counts as one. Set to 0 to turn automatic hiding off."
 msgstr "内容被举报次数达到此数值后将自动隐藏，并进入审核队列等待处理。注册未满 7 天的账户所做的举报不计入在内，自动标记（新成员的动态、重复动态、规则触发）计为一次举报。设为 0 可关闭自动隐藏。"
 
-#: includes/Admin/Settings.php:1606
+#: includes/Admin/Settings.php:1521
 msgid "Email admins when the queue builds up"
 msgstr "审核队列积压时通知管理员"
 
-#: includes/Admin/Settings.php:1607
+#: includes/Admin/Settings.php:1522
 msgid "Queue alert threshold"
 msgstr "队列提醒阈值"
 
-#: includes/Admin/Settings.php:1614
+#: includes/Admin/Settings.php:1529
 msgid "Send a daily email to admins when the moderation queue exceeds this many unreviewed items."
 msgstr "当审核队列中未处理的内容超过此数量时，每天向管理员发送一封电子邮件。"
 
-#: includes/Admin/Settings.php:1621
+#: includes/Admin/Settings.php:1536
 msgid "Strike system"
 msgstr "违规记录系统"
 
-#: includes/Admin/Settings.php:1627
+#: includes/Admin/Settings.php:1542
 msgid "Strikes before warning"
 msgstr "发出警告前的违规次数"
 
-#: includes/Admin/Settings.php:1630
+#: includes/Admin/Settings.php:1545
 msgid "From this many active strikes, the notice a member gets with each strike also warns that their account is at risk of suspension."
 msgstr "当有效警告达到此次数后，成员每次收到的警告通知中还会提示其账户面临停用风险。"
 
-#: includes/Admin/Settings.php:1637
+#: includes/Admin/Settings.php:1552
 msgid "Strikes before suspension"
 msgstr "停权前的违规次数"
 
-#: includes/Admin/Settings.php:1640
+#: includes/Admin/Settings.php:1555
 msgid "The member is automatically suspended after this many active strikes."
 msgstr "成员有效违规记录达到此数量后，将被自动停权。"
 
-#: includes/Admin/Settings.php:1647
+#: includes/Admin/Settings.php:1562
 msgid "Permanently ban after enough strikes"
 msgstr "违规达到一定次数后永久封禁"
 
-#: includes/Admin/Settings.php:1648
+#: includes/Admin/Settings.php:1563
 msgid "Strikes before permanent ban"
 msgstr "永久封禁前的违规次数"
 
-#: includes/Admin/Settings.php:1651
+#: includes/Admin/Settings.php:1566
 msgid "The member is permanently banned after this many active strikes (reversed strikes do not count), even if they are already suspended."
 msgstr "成员累计有效警告达到此次数后将被永久封禁（已撤销的警告不计入），即使其已被暂时封禁。"
 
-#: includes/Admin/Settings.php:1658
+#: includes/Admin/Settings.php:1573
 msgid "Content safeguards"
 msgstr "内容防护"
 
-#: includes/Admin/Settings.php:1665 includes/Spaces/CoreSpaceFields.php:244
+#: includes/Admin/Settings.php:1580 includes/Spaces/CoreSpaceFields.php:244
 #: templates/parts/space-settings-panel-moderation.php:78
 msgid "Banned words"
 msgstr "禁用词"
 
-#: includes/Admin/Settings.php:1666
+#: includes/Admin/Settings.php:1581
 msgid "One word or phrase per line. A post using any of them is rejected. Whole words only, so \"art\" does not block \"start\" or \"particle\". Add * to catch variants: \"spam*\" also blocks \"spammer\"."
 msgstr "每行一个词语或短语。含有任一词语的动态将被拒绝。仅按整词匹配，因此“art”不会屏蔽“start”或“particle”。添加 * 可匹配变体：“spam*”也会屏蔽“spammer”。"
 
-#: includes/Admin/Settings.php:1675
+#: includes/Admin/Settings.php:1590
 msgid "Banned hashtags"
 msgstr "禁用话题标签"
 
-#: includes/Admin/Settings.php:1676
+#: includes/Admin/Settings.php:1591
 msgid "One hashtag per line (without the # sign). Posts using these tags are rejected."
 msgstr "每行一个话题标签（不含 # 符号）。使用这些标签的动态将被拒绝。"
 
-#: includes/Admin/Settings.php:1684
+#: includes/Admin/Settings.php:1599
 msgid "Blocked link domains"
 msgstr "屏蔽的链接域名"
 
-#: includes/Admin/Settings.php:1685
+#: includes/Admin/Settings.php:1600
 msgid "One domain per line (for example spam.example.com). Posts linking to these domains are rejected."
 msgstr "每行一个域名（例如 spam.example.com）。包含这些域名链接的动态将被拒绝。"
 
-#: includes/Admin/Settings.php:1693
+#: includes/Admin/Settings.php:1608
 msgid "Blocked IP addresses"
 msgstr "屏蔽的 IP 地址"
 
-#: includes/Admin/Settings.php:1695
+#: includes/Admin/Settings.php:1610
 msgid "One IP address per line (IPv4 or IPv6). These addresses cannot sign in, register, post, or comment - including on accounts they already hold. Your own address cannot be added. Invalid entries are dropped on save."
 msgstr "每行一个 IP 地址（IPv4 或 IPv6）。这些地址无法登录、注册、发布动态或评论，包括已拥有账户的情况。无法添加您自己的 IP 地址。保存时将删除无效条目。"
 
-#: includes/Admin/Settings.php:1702
+#: includes/Admin/Settings.php:1617
 msgid "Rate-limit posting"
 msgstr "限制发布频率"
 
-#: includes/Admin/Settings.php:1703
+#: includes/Admin/Settings.php:1618
 msgid "Post rate limit (per minute)"
 msgstr "发布频率限制（每分钟）"
 
-#: includes/Admin/Settings.php:1706
+#: includes/Admin/Settings.php:1621
 msgid "Maximum number of posts a member can create per minute."
 msgstr "成员每分钟可发布动态的最大数量。"
 
-#: includes/Admin/Settings.php:1713
+#: includes/Admin/Settings.php:1628
 msgid "Rate-limit commenting"
 msgstr "限制评论频率"
 
-#: includes/Admin/Settings.php:1714
+#: includes/Admin/Settings.php:1629
 msgid "Comment rate limit (per minute)"
 msgstr "评论频率限制（每分钟）"
 
-#: includes/Admin/Settings.php:1717
+#: includes/Admin/Settings.php:1632
 msgid "Maximum number of comments a member can post per minute."
 msgstr "成员每分钟可发表评论的最大数量。"
 
-#: includes/Admin/Settings.php:1724
+#: includes/Admin/Settings.php:1639
 msgid "Flag duplicate posts"
 msgstr "标记重复动态"
 
-#: includes/Admin/Settings.php:1725
+#: includes/Admin/Settings.php:1640
 msgid "Duplicate post window (minutes)"
 msgstr "重复动态检测时间窗口（分钟）"
 
-#: includes/Admin/Settings.php:1728
+#: includes/Admin/Settings.php:1643
 msgid "When the member has already posted identical content within this many minutes, the post publishes immediately and files a report in Moderation > Reports."
 msgstr "若成员在此分钟数内已发布过相同内容，该动态将立即发布，并在“审核 > 举报”中生成一条举报记录。"
 
-#: includes/Admin/Settings.php:1735
+#: includes/Admin/Settings.php:1650
 msgid "Flag posts from new members"
 msgstr "标记新成员的动态"
 
-#: includes/Admin/Settings.php:1736
+#: includes/Admin/Settings.php:1651
 msgid "New member review threshold"
 msgstr "新成员审核门槛"
 
-#: includes/Admin/Settings.php:1739
+#: includes/Admin/Settings.php:1654
 msgid "Posts by members with fewer than this many published posts publish immediately and file a report in Moderation > Reports."
 msgstr "已发布动态数少于此数值的成员,其动态将立即发布,并在“管理 > 举报”中生成一条举报记录。"
 
-#: includes/Admin/Settings.php:1756
+#: includes/Admin/Settings.php:1671
 msgid "Default notification preferences"
 msgstr "默认通知偏好设置"
 
-#: includes/Admin/Settings.php:1764
+#: includes/Admin/Settings.php:1679
 msgid "Notify members by default when someone follows them."
 msgstr "默认在有人关注成员时通知该成员。"
 
-#: includes/Admin/Settings.php:1773
+#: includes/Admin/Settings.php:1688
 msgid "Notify members by default when they receive a connection request."
 msgstr "默认在成员收到好友请求时通知该成员。"
 
-#: includes/Admin/Settings.php:1781
+#: includes/Admin/Settings.php:1696
 msgid "Reaction on post"
 msgstr "动态表情回应"
 
-#: includes/Admin/Settings.php:1783
+#: includes/Admin/Settings.php:1698
 msgid "Notify members by default when someone reacts to their post."
 msgstr "默认在有人对成员的动态表情回应时通知该成员。"
 
-#: includes/Admin/Settings.php:1791
+#: includes/Admin/Settings.php:1706
 msgid "Comment on post"
 msgstr "动态评论"
 
-#: includes/Admin/Settings.php:1793
+#: includes/Admin/Settings.php:1708
 msgid "Notify members by default when someone comments on their post."
 msgstr "默认在有人评论成员的动态时通知该成员。"
 
-#: includes/Admin/Settings.php:1800
+#: includes/Admin/Settings.php:1715
 msgid "@mention in post or comment"
 msgstr "在动态或评论中提及"
 
-#: includes/Admin/Settings.php:1802
+#: includes/Admin/Settings.php:1717
 msgid "Notify members by default when they are mentioned."
 msgstr "默认在成员被提及时通知该成员。"
 
-#: includes/Admin/Settings.php:1809
+#: includes/Admin/Settings.php:1724
 #: includes/Notifications/NotificationMessageService.php:736
 msgid "New space member"
 msgstr "新空间成员"
 
-#: includes/Admin/Settings.php:1811
+#: includes/Admin/Settings.php:1726
 msgid "Notify space owners by default when someone joins their space."
 msgstr "默认在有人加入空间时通知空间管理者。"
 
-#: includes/Admin/Settings.php:1818
+#: includes/Admin/Settings.php:1733
 msgid "Email digest"
 msgstr "邮件摘要"
 
-#: includes/Admin/Settings.php:1824
+#: includes/Admin/Settings.php:1739
 msgid "Digest emails"
 msgstr "摘要邮件"
 
-#: includes/Admin/Settings.php:1857
+#: includes/Admin/Settings.php:1772
 msgid "Disabled: no digest emails"
 msgstr "已禁用:不发送摘要邮件"
 
-#: includes/Admin/Settings.php:1859
+#: includes/Admin/Settings.php:1774
 msgid "Whether BuddyNext sends digests of unread notifications at all. Each member chooses daily or weekly in their own notification preferences."
 msgstr "BuddyNext 是否发送未读通知的摘要邮件。每位成员可在各自的通知偏好设置中选择每日或每周接收。"
 
-#: includes/Admin/Settings.php:1866
+#: includes/Admin/Settings.php:1781
 msgid "Admin alerts"
 msgstr "管理员提醒"
 
-#: includes/Admin/Settings.php:1873
+#: includes/Admin/Settings.php:1788
 msgid "Admin alert email"
 msgstr "管理员提醒邮箱"
 
-#: includes/Admin/Settings.php:1876
+#: includes/Admin/Settings.php:1791
 msgid "Receives the daily alert when the moderation queue is long. Leave it empty to use the WordPress admin email."
 msgstr "接收审核队列过长时的每日提醒。留空则使用 WordPress 管理员邮箱。"
 
-#: includes/Admin/Settings.php:1893
+#: includes/Admin/Settings.php:1808
 msgid "Sender identity"
 msgstr "发件人信息"
 
-#: includes/Admin/Settings.php:1900
+#: includes/Admin/Settings.php:1815
 msgid "From name"
 msgstr "发件人名称"
 
-#: includes/Admin/Settings.php:1902
+#: includes/Admin/Settings.php:1817
 msgid "Display name shown in the \"From:\" field of all community emails. Defaults to your site name."
 msgstr "显示在所有社区邮件“发件人”字段中的名称。默认为您的网站名称。"
 
-#: includes/Admin/Settings.php:1910
+#: includes/Admin/Settings.php:1825
 msgid "From address"
 msgstr "发件人邮箱"
 
-#: includes/Admin/Settings.php:1913
+#: includes/Admin/Settings.php:1828
 msgid "Sending address for all BuddyNext system emails. Defaults to your admin email; use a verified domain for best deliverability."
 msgstr "用于发送所有 BuddyNext 系统邮件的地址。默认为您的管理员邮箱;为获得最佳送达率,请使用已验证的域名。"
 
-#: includes/Admin/Settings.php:1921
+#: includes/Admin/Settings.php:1836
 msgid "Reply-To address"
 msgstr "回复地址"
 
-#: includes/Admin/Settings.php:1923
+#: includes/Admin/Settings.php:1838
 msgid "Optional. If set, replies to community emails go here instead of the From address. Applied to every BuddyNext email."
 msgstr "可选。若设置,社区邮件的回复将发送至此地址,而非发件人邮箱。适用于所有 BuddyNext 邮件。"
 
-#: includes/Admin/Settings.php:1930
+#: includes/Admin/Settings.php:1845
 msgid "Email footer"
 msgstr "邮件页脚"
 
-#: includes/Admin/Settings.php:1937
+#: includes/Admin/Settings.php:1852
 msgid "Footer text"
 msgstr "页脚文字"
 
-#: includes/Admin/Settings.php:1938
+#: includes/Admin/Settings.php:1853
 msgid "Appended to the bottom of every BuddyNext email. Plain text, plus the placeholders {{site_name}}, {{site_url}}, and {{current_year}}."
 msgstr "添加到每封 BuddyNext 邮件底部。支持纯文本,以及占位符 {{site_name}}、{{site_url}} 和 {{current_year}}。"
 
-#: includes/Admin/Settings.php:1954
+#: includes/Admin/Settings.php:1869
 msgid "Open: anyone can register"
 msgstr "开放:任何人都可注册"
 
-#: includes/Admin/Settings.php:1955
+#: includes/Admin/Settings.php:1870
 msgid "Invite Only: requires an invitation"
 msgstr "仅限邀请:需要邀请才能注册"
 
-#: includes/Admin/Settings.php:1956
+#: includes/Admin/Settings.php:1871
 msgid "Admin Approval: admin reviews each request"
 msgstr "管理员审核:由管理员审核每个申请"
 
-#: includes/Admin/Settings.php:1957
+#: includes/Admin/Settings.php:1872
 msgid "Closed: nobody can create an account"
 msgstr "关闭:任何人都无法创建账户"
 
-#: includes/Admin/Settings.php:1970
+#: includes/Admin/Settings.php:1885
 msgid "Restricted: they can look around, but cannot post or comment until they confirm"
 msgstr "受限:可以浏览,但需确认后才能发布动态或评论"
 
-#: includes/Admin/Settings.php:1971
+#: includes/Admin/Settings.php:1886
 msgid "Full: they cannot use the community at all until they confirm"
 msgstr "完全限制:确认前无法使用社区的任何功能"
 
-#: includes/Admin/Settings.php:1982
+#: includes/Admin/Settings.php:1897
 msgid "Nobody: members can still switch it on themselves"
 msgstr "无人:成员仍可自行开启"
 
-#: includes/Admin/Settings.php:1983
+#: includes/Admin/Settings.php:1898
 msgid "Administrators"
 msgstr "管理员"
 
-#: includes/Admin/Settings.php:1984
+#: includes/Admin/Settings.php:1899
 msgid "Administrators and editors"
 msgstr "管理员和编辑"
 
-#: includes/Admin/Settings.php:1985
+#: includes/Admin/Settings.php:1900
 #: templates/parts/settings-privacy-fields.php:55
 #: templates/parts/settings-privacy-fields.php:59
 msgid "Everyone"
 msgstr "所有人"
 
-#: includes/Admin/Settings.php:2005 includes/Admin/Settings.php:3033
+#: includes/Admin/Settings.php:1920 includes/Admin/Settings.php:2948
 msgid "Registration settings"
 msgstr "注册设置"
 
-#: includes/Admin/Settings.php:2013 includes/Admin/Settings.php:3072
+#: includes/Admin/Settings.php:1928 includes/Admin/Settings.php:2987
 #: includes/Onboarding/SetupWizard.php:1203
 msgid "Registration mode"
 msgstr "注册模式"
 
-#: includes/Admin/Settings.php:2014 includes/Admin/Settings.php:3055
+#: includes/Admin/Settings.php:1929 includes/Admin/Settings.php:2970
 msgid "Controls who can create a new account on your community."
 msgstr "控制谁可以在您的社区中创建新账户。"
 
-#: includes/Admin/Settings.php:2022 includes/Admin/Settings.php:3126
+#: includes/Admin/Settings.php:1937 includes/Admin/Settings.php:3041
 #: includes/Onboarding/SetupWizard.php:1233
 msgid "Require email verification"
 msgstr "要求验证电子邮件"
 
-#: includes/Admin/Settings.php:2023
+#: includes/Admin/Settings.php:1938
 msgid "Ask new members to confirm their email address. Choose how strictly it is enforced below."
 msgstr "要求新成员确认其电子邮件地址。请在下方选择验证的严格程度。"
 
-#: includes/Admin/Settings.php:2033 includes/Admin/Settings.php:3141
+#: includes/Admin/Settings.php:1948 includes/Admin/Settings.php:3056
 msgid "How strictly to enforce verification"
 msgstr "验证的严格程度"
 
-#: includes/Admin/Settings.php:2034
+#: includes/Admin/Settings.php:1949
 msgid "Restricted (recommended): members can look around but cannot post or comment until they confirm. Full: they cannot use the community at all until they confirm."
 msgstr "受限（推荐）：成员可以浏览，但在确认之前无法发布动态或发表评论。完全：成员在确认之前无法使用社区的任何功能。"
 
-#: includes/Admin/Settings.php:2043 includes/Admin/Settings.php:3090
+#: includes/Admin/Settings.php:1958 includes/Admin/Settings.php:3005
 msgid "Require members to accept your terms"
 msgstr "要求成员接受您的条款"
 
-#: includes/Admin/Settings.php:2044 includes/Admin/Settings.php:3091
+#: includes/Admin/Settings.php:1959 includes/Admin/Settings.php:3006
 msgid "Shows a consent checkbox on every sign-up route, linked to the Terms page chosen under Legal pages below."
 msgstr "在每个注册入口显示同意复选框，并链接到下方“法律页面”中所选的条款页面。"
 
-#: includes/Admin/Settings.php:2052 includes/Admin/Settings.php:3103
+#: includes/Admin/Settings.php:1967 includes/Admin/Settings.php:3018
 msgid "Ask new members for their name"
 msgstr "要求新成员填写姓名"
 
-#: includes/Admin/Settings.php:2053 includes/Admin/Settings.php:3104
+#: includes/Admin/Settings.php:1968 includes/Admin/Settings.php:3019
 msgid "On by default. This is the name other members see. Turn it off only if your community wants handles rather than names."
 msgstr "默认开启。这是其他成员看到的名称。仅当您的社区希望使用昵称而非真实姓名时才关闭。"
 
-#: includes/Admin/Settings.php:2061 includes/Admin/Settings.php:3110
+#: includes/Admin/Settings.php:1976 includes/Admin/Settings.php:3025
 msgid "Let members choose their own username"
 msgstr "允许成员自行选择用户名"
 
-#: includes/Admin/Settings.php:2062 includes/Admin/Settings.php:3111
+#: includes/Admin/Settings.php:1977 includes/Admin/Settings.php:3026
 msgid "Off by default: a username is generated from their email so nobody has to invent one to join, and they can change it later in Settings. Turn this on to ask for one at sign-up."
 msgstr "默认关闭：系统会根据电子邮件自动生成用户名，因此无需额外创建即可加入，成员之后可在设置中修改。开启此选项后，注册时将要求填写用户名。"
 
-#: includes/Admin/Settings.php:2070 includes/Admin/Settings.php:3117
+#: includes/Admin/Settings.php:1985 includes/Admin/Settings.php:3032
 msgid "Also allow the WordPress sign-up form"
 msgstr "同时允许 WordPress 注册表单"
 
-#: includes/Admin/Settings.php:2071 includes/Admin/Settings.php:3118
+#: includes/Admin/Settings.php:1986 includes/Admin/Settings.php:3033
 msgid "Off by default: wp-login.php sign-ups are sent to your BuddyNext sign-up page instead. Turn this on if another plugin relies on the WordPress form. It is protected by your settings either way."
 msgstr "默认关闭：通过 wp-login.php 的注册将改为跳转到您的 BuddyNext 注册页面。如果其他插件依赖 WordPress 表单，请开启此选项。无论如何，该表单都受您的设置保护。"
 
-#: includes/Admin/Settings.php:2078 includes/Admin/Settings.php:3164
+#: includes/Admin/Settings.php:1993 includes/Admin/Settings.php:3079
 msgid "Login &amp; Sign-up Panel"
 msgstr "登录与注册面板"
 
-#: includes/Admin/Settings.php:2085 includes/Admin/Settings.php:3168
+#: includes/Admin/Settings.php:2000 includes/Admin/Settings.php:3083
 msgid "Show the branding panel"
 msgstr "显示品牌面板"
 
-#: includes/Admin/Settings.php:2086
+#: includes/Admin/Settings.php:2001
 msgid "Displays a branded side panel next to the login and sign-up forms."
 msgstr "在登录和注册表单旁显示带有品牌标识的侧边面板。"
 
-#: includes/Admin/Settings.php:2095 includes/Admin/Settings.php:3182
+#: includes/Admin/Settings.php:2010 includes/Admin/Settings.php:3097
 msgid "Panel heading"
 msgstr "面板标题"
 
-#: includes/Admin/Settings.php:2104 includes/Admin/Settings.php:3195
+#: includes/Admin/Settings.php:2019 includes/Admin/Settings.php:3110
 msgid "Panel tagline"
 msgstr "面板标语"
 
-#: includes/Admin/Settings.php:2113 includes/Admin/Settings.php:3209
+#: includes/Admin/Settings.php:2028 includes/Admin/Settings.php:3124
 msgid "Featured quote"
 msgstr "精选引言"
 
-#: includes/Admin/Settings.php:2122 includes/Admin/Settings.php:3223
+#: includes/Admin/Settings.php:2037 includes/Admin/Settings.php:3138
 msgid "Panel banner image"
 msgstr "面板横幅图片"
 
-#: includes/Admin/Settings.php:2130 includes/Admin/Settings.php:3234
+#: includes/Admin/Settings.php:2045 includes/Admin/Settings.php:3149
 msgid "Sign-up form subtitle"
 msgstr "注册表单副标题"
 
-#: includes/Admin/Settings.php:2131
+#: includes/Admin/Settings.php:2046
 msgid "Shown under \"Join the community\" on the sign-up form."
 msgstr "显示在注册表单的“加入社区”下方。"
 
-#: includes/Admin/Settings.php:2138 includes/Admin/Settings.php:3241
+#: includes/Admin/Settings.php:2053 includes/Admin/Settings.php:3156
 msgid "Legal pages"
 msgstr "法律页面"
 
-#: includes/Admin/Settings.php:2145 includes/Admin/Settings.php:3253
+#: includes/Admin/Settings.php:2060 includes/Admin/Settings.php:3168
 msgid "Terms of Service page"
 msgstr "服务条款页面"
 
-#: includes/Admin/Settings.php:2147
+#: includes/Admin/Settings.php:2062
 msgid "Linked from the sign-up consent line. The ID of the page; 0 for none."
 msgstr "从注册同意语句链接到此页面。填页面 ID；0 表示无。"
 
-#: includes/Admin/Settings.php:2152
+#: includes/Admin/Settings.php:2067
 msgid "There is no page with that ID for the Terms of Service."
 msgstr "没有该 ID 对应的服务条款页面。"
 
-#: includes/Admin/Settings.php:2156 includes/Admin/Settings.php:3288
+#: includes/Admin/Settings.php:2071 includes/Admin/Settings.php:3203
 msgid "Spam &amp; Abuse Protection"
 msgstr "垃圾信息与滥用防护"
 
-#: includes/Admin/Settings.php:2164 includes/Admin/Settings.php:3297
+#: includes/Admin/Settings.php:2079 includes/Admin/Settings.php:3212
 msgid "Require two-factor authentication"
 msgstr "要求双重身份验证"
 
-#: includes/Admin/Settings.php:2165
+#: includes/Admin/Settings.php:2080
 msgid "Members are always free to switch two-factor on themselves. This makes it mandatory for the roles you choose."
 msgstr "成员始终可以自行开启双重身份验证。此设置会对您所选角色强制启用该功能。"
 
-#: includes/Admin/Settings.php:2173 includes/Admin/Settings.php:3305
+#: includes/Admin/Settings.php:2088 includes/Admin/Settings.php:3220
 msgid "Protect the sign-up form"
 msgstr "保护注册表单"
 
-#: includes/Admin/Settings.php:2174
+#: includes/Admin/Settings.php:2089
 msgid "In-house rate limit, honeypot, and time-trap. On by default."
 msgstr "内置频率限制、蜜罐和时间陷阱。默认开启。"
 
-#: includes/Admin/Settings.php:2183 includes/Admin/Settings.php:3316
+#: includes/Admin/Settings.php:2098 includes/Admin/Settings.php:3231
 msgid "Show a human-verification question"
 msgstr "显示人机验证问题"
 
-#: includes/Admin/Settings.php:2184
+#: includes/Admin/Settings.php:2099
 msgid "Adds an accessible verification question to the sign-up form."
 msgstr "在注册表单中添加无障碍验证问题。"
 
-#: includes/Admin/Settings.php:2192 includes/Admin/Settings.php:3330
+#: includes/Admin/Settings.php:2107 includes/Admin/Settings.php:3245
 msgid "Rate-limit sign-ups per IP"
 msgstr "按 IP 限制注册频率"
 
-#: includes/Admin/Settings.php:2193 includes/Admin/Settings.php:3328
+#: includes/Admin/Settings.php:2108 includes/Admin/Settings.php:3243
 msgid "Sign-ups per hour per IP"
 msgstr "每个 IP 每小时的注册次数"
 
-#: includes/Admin/Settings.php:2196
+#: includes/Admin/Settings.php:2111
 msgid "Maximum sign-up attempts from one IP per hour."
 msgstr "每个 IP 每小时允许的最大注册尝试次数。"
 
-#: includes/Admin/Settings.php:2203 includes/Admin/Settings.php:3336
+#: includes/Admin/Settings.php:2118 includes/Admin/Settings.php:3251
 msgid "Access restrictions"
 msgstr "访问限制"
 
-#: includes/Admin/Settings.php:2210 includes/Admin/Settings.php:3340
+#: includes/Admin/Settings.php:2125 includes/Admin/Settings.php:3255
 msgid "Allowed email domains"
 msgstr "允许的电子邮件域名"
 
-#: includes/Admin/Settings.php:2211
+#: includes/Admin/Settings.php:2126
 msgid "One domain per line. When set, only these domains can register."
 msgstr "每行一个域名。设置后，仅这些域名可以注册。"
 
-#: includes/Admin/Settings.php:2219 includes/Admin/Settings.php:3355
+#: includes/Admin/Settings.php:2134 includes/Admin/Settings.php:3270
 msgid "Blocked email domains"
 msgstr "禁止的电子邮件域名"
 
-#: includes/Admin/Settings.php:2220
+#: includes/Admin/Settings.php:2135
 msgid "One domain per line. Addresses from these domains cannot register."
 msgstr "每行一个域名。来自这些域名的邮箱地址无法注册。"
 
-#: includes/Admin/Settings.php:2227 includes/Admin/Settings.php:3387
+#: includes/Admin/Settings.php:2142 includes/Admin/Settings.php:3302
 msgid "Redirects"
 msgstr "重定向"
 
-#: includes/Admin/Settings.php:2235
+#: includes/Admin/Settings.php:2150
 msgid "After login"
 msgstr "登录后"
 
-#: includes/Admin/Settings.php:2236
+#: includes/Admin/Settings.php:2151
 msgid "Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here."
 msgstr "成员登录后前往的位置：站点上的一个页面（例如 /spaces/）或完整地址。留空则前往动态页。如果成员是从某个具体页面（如空间、动态或个人主页）被引导去登录的，则会返回该页面；从首页或主要目录进入时才来到这里。"
 
-#: includes/Admin/Settings.php:2245
+#: includes/Admin/Settings.php:2160
 msgid "After logout"
 msgstr "退出登录后"
 
-#: includes/Admin/Settings.php:2246
+#: includes/Admin/Settings.php:2161
 msgid "Where members go after logging out: a page on your site, for example /welcome/, or a full address. Leave empty for the login page."
 msgstr "成员退出登录后前往的位置：可以是站点上的页面（例如 /welcome/），也可以是完整地址。留空则前往登录页面。"
 
-#: includes/Admin/Settings.php:2256
+#: includes/Admin/Settings.php:2171
 msgid "After onboarding"
 msgstr "完成引导后"
 
-#: includes/Admin/Settings.php:2257
+#: includes/Admin/Settings.php:2172
 msgid "Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first."
 msgstr "新成员完成引导后前往的位置：站点上的一个页面（例如 /spaces/）或完整地址。留空则前往动态页。如果成员是从某个具体页面（如空间、动态或个人主页）注册的，则会返回该页面；从首页或主要目录进入时才来到这里。待处理的空间邀请优先。"
 
-#: includes/Admin/Settings.php:2264 includes/Admin/Settings.php:2273
-#: includes/Admin/Settings.php:3408
+#: includes/Admin/Settings.php:2179 includes/Admin/Settings.php:2188
+#: includes/Admin/Settings.php:3323
 #: includes/Admin/Settings/OwnStoreSettings.php:368
 msgid "Social login"
 msgstr "社交账号登录"
 
-#: includes/Admin/Settings.php:2274
+#: includes/Admin/Settings.php:2189
 msgid "Sign in with Google, Facebook, and more."
 msgstr "使用 Google、Facebook 等账号登录。"
 
-#: includes/Admin/Settings.php:2294
+#: includes/Admin/Settings.php:2209
 msgid "Webhook secret"
 msgstr "Webhook 密钥"
 
-#: includes/Admin/Settings.php:2301 includes/Admin/Settings.php:3840
+#: includes/Admin/Settings.php:2216 includes/Admin/Settings.php:3747
 msgid "Shared secret"
 msgstr "共享密钥"
 
-#: includes/Admin/Settings.php:2302
+#: includes/Admin/Settings.php:2217
 msgid "Verifies inbound access requests only. Outgoing webhooks are signed with the per-endpoint secret set under Outbound endpoints."
 msgstr "仅用于验证传入的访问请求。外发 Webhook 使用在“出站端点”下为每个端点设置的密钥签名。"
 
-#: includes/Admin/Settings.php:2309
+#: includes/Admin/Settings.php:2224
 msgid "Signature verification"
 msgstr "签名验证"
 
-#: includes/Admin/Settings.php:2322 includes/Admin/Settings.php:3889
+#: includes/Admin/Settings.php:2237 includes/Admin/Settings.php:3796
 msgid "Require replay-proof webhook signatures"
 msgstr "要求防重放的 Webhook 签名"
 
-#: includes/Admin/Settings.php:2323 includes/Admin/Settings.php:3890
+#: includes/Admin/Settings.php:2238 includes/Admin/Settings.php:3797
 msgid "On by default: only the timestamped signature scheme (with an X-BuddyNext-Timestamp header) is accepted and the older body-only scheme is rejected. The body-only scheme cannot be replay-checked, so a captured request stays valid indefinitely. Turn this OFF only while migrating a service that still sends body-only signatures, and re-enable it once every caller sends a timestamp."
 msgstr "默认开启：仅接受带时间戳的签名方案（包含 X-BuddyNext-Timestamp 标头），并拒绝较旧的仅针对请求正文的签名方案。仅针对正文的签名无法进行重放检测，因此被截获的请求会永久有效。仅当仍在迁移发送仅针对正文签名的服务时才关闭此选项，待所有调用方都发送时间戳后请重新开启。"
 
-#: includes/Admin/Settings.php:2331 includes/Admin/Settings.php:3896
+#: includes/Admin/Settings.php:2246 includes/Admin/Settings.php:3803
 msgid "Allow role changes from outside"
 msgstr "允许从外部更改角色"
 
-#: includes/Admin/Settings.php:2332 includes/Admin/Settings.php:3897
+#: includes/Admin/Settings.php:2247 includes/Admin/Settings.php:3804
 msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
 msgstr "默认关闭。开启后，经签名的请求可将成员设为社区管理员、版主或普通成员。除非您运行的服务需要此功能，否则请保持关闭：您的共享密钥会授权每一项操作，而这是权限最大的一项。方案、能力和积分不受此设置影响。"
 
-#: includes/Admin/Settings.php:2340 includes/Admin/Settings.php:3903
+#: includes/Admin/Settings.php:2255 includes/Admin/Settings.php:3810
 msgid "Create an account for a new buyer"
 msgstr "为新买家创建账户"
 
-#: includes/Admin/Settings.php:2341 includes/Admin/Settings.php:3904
+#: includes/Admin/Settings.php:2256 includes/Admin/Settings.php:3811
 msgid "Off by default. When on, a signed request that gives a plan, an ability or credits to an email address with no account creates the member (as a new member, never an administrator) and emails them a link to set their password. Use it when you take payment in another tool and connect it with Make or Zapier. Accounts are only created from requests signed with your secret."
 msgstr "默认关闭。开启后，若经签名的请求为一个尚无账户的邮箱地址分配方案、能力或积分，系统将创建该成员（始终为普通成员，绝不会是管理员），并向其发送设置密码的链接。适用于您在其他工具中收款并通过 Make 或 Zapier 与之连接的情况。仅会通过使用您密钥签名的请求创建账户。"
 
-#: includes/Admin/Settings.php:2535
+#: includes/Admin/Settings.php:2450
 msgid "The pasted Apple .p8 private key could not be read, so the previous key was kept. Paste the full file contents, including the BEGIN and END lines."
 msgstr "无法读取粘贴的 Apple .p8 私钥，因此保留了之前的密钥。请粘贴完整的文件内容，包括 BEGIN 和 END 行。"
 
-#: includes/Admin/Settings.php:2603
+#: includes/Admin/Settings.php:2518
 msgid "BuddyNext Settings"
 msgstr "BuddyNext 设置"
 
-#: includes/Admin/Settings.php:2612
+#: includes/Admin/Settings.php:2527
 msgid "Configure your community platform"
 msgstr "配置您的社区平台"
 
-#: includes/Admin/Settings.php:2640 includes/Onboarding/SetupWizard.php:182
+#: includes/Admin/Settings.php:2555 includes/Onboarding/SetupWizard.php:182
 msgid "Registration"
 msgstr "注册"
 
-#: includes/Admin/Settings.php:2658
+#: includes/Admin/Settings.php:2573
 msgid "Search BuddyNext settings"
 msgstr "搜索 BuddyNext 设置"
 
-#: includes/Admin/Settings.php:2664
+#: includes/Admin/Settings.php:2579
 msgid "Search settings (Cmd/Ctrl + K)…"
 msgstr "搜索设置（Cmd/Ctrl + K）…"
 
-#: includes/Admin/Settings.php:2764
+#: includes/Admin/Settings.php:2679
 msgid "Core (always on)"
 msgstr "核心（始终开启）"
 
-#: includes/Admin/Settings.php:2765
+#: includes/Admin/Settings.php:2680
 msgid "Community features"
 msgstr "社区功能"
 
-#: includes/Admin/Settings.php:2766
+#: includes/Admin/Settings.php:2681
 msgid "Power-user integrations"
 msgstr "高级集成"
 
-#: includes/Admin/Settings.php:2776
+#: includes/Admin/Settings.php:2691
 msgid "You can enable or disable everything except core features from this tab - changes apply immediately on save."
 msgstr "您可以在此选项卡中启用或禁用除核心功能以外的所有功能，保存后更改立即生效。"
 
-#: includes/Admin/Settings.php:2786
+#: includes/Admin/Settings.php:2701
 msgid "Search features..."
 msgstr "搜索功能…"
 
-#: includes/Admin/Settings.php:2787
+#: includes/Admin/Settings.php:2702
 msgid "Search features"
 msgstr "搜索功能"
 
-#: includes/Admin/Settings.php:2789
+#: includes/Admin/Settings.php:2704
 msgid "No features match your search."
 msgstr "没有与您的搜索匹配的功能。"
 
 #. translators: %s: link to the Integration Settings tab.
-#: includes/Admin/Settings.php:2797
+#: includes/Admin/Settings.php:2712
 #, php-format
 msgid "The Power-user integrations group below turns connected apps on or off; control where they appear under %s."
 msgstr "下方的“高级集成”组用于开启或关闭已连接的应用；其显示位置请在 %s 下控制。"
 
-#: includes/Admin/Settings.php:2835
+#: includes/Admin/Settings.php:2750
 msgid "Always on"
 msgstr "始终开启"
 
-#: includes/Admin/Settings.php:2861
+#: includes/Admin/Settings.php:2776
 msgid "Default: on"
 msgstr "默认：开启"
 
-#: includes/Admin/Settings.php:2861
+#: includes/Admin/Settings.php:2776
 msgid "Default: off"
 msgstr "默认：关闭"
 
 #. translators: %s: required plugin name
-#: includes/Admin/Settings.php:2868
+#: includes/Admin/Settings.php:2783
 #, php-format
 msgid "Requires the %s plugin: install and activate it to enable this integration."
 msgstr "需要 %s 插件：请安装并激活它以启用此集成。"
 
 #. translators: %s: list of required feature names
-#: includes/Admin/Settings.php:2883
+#: includes/Admin/Settings.php:2798
 #, php-format
 msgid "Requires: %s"
 msgstr "需要：%s"
 
 #. translators: %s: list of feature names that are switched off
-#: includes/Admin/Settings.php:2890
+#: includes/Admin/Settings.php:2805
 #, php-format
 msgid "Off until %s is turned on again."
 msgstr "在重新开启%s之前保持关闭。"
 
 #. translators: %s: list of feature names that need this one
-#: includes/Admin/Settings.php:2902
+#: includes/Admin/Settings.php:2817
 #, php-format
 msgid "Needed by: %s. Turning this off turns those off too."
 msgstr "依赖此功能：%s。关闭此功能会同时关闭它们。"
 
-#: includes/Admin/Settings.php:2918
+#: includes/Admin/Settings.php:2833
 msgid "Open its settings"
 msgstr "打开其设置"
 
-#: includes/Admin/Settings.php:2925
+#: includes/Admin/Settings.php:2840
 msgid "Install MediaVerse"
 msgstr "安装 MediaVerse"
 
-#: includes/Admin/Settings.php:2927
+#: includes/Admin/Settings.php:2842
 msgid "Turn on"
 msgstr "启用"
 
-#: includes/Admin/Settings.php:2932
+#: includes/Admin/Settings.php:2847
 msgid "This feature is always on and cannot be disabled."
 msgstr "此功能始终开启，无法禁用。"
 
 #. translators: %s: list of feature names that are switched off
-#: includes/Admin/Settings.php:2953
+#: includes/Admin/Settings.php:2868
 #, php-format
 msgid "Turn on %s first"
 msgstr "请先开启%s"
 
 #. translators: %s: feature label
-#: includes/Admin/Settings.php:2956
+#: includes/Admin/Settings.php:2871
 #, php-format
 msgid "%s (unavailable, required plugin not active)"
 msgstr "%s（不可用，所需插件未激活）"
 
 #. translators: 1: feature label, 2: list of feature names that are switched off
-#: includes/Admin/Settings.php:2958
+#: includes/Admin/Settings.php:2873
 #, php-format
 msgid "%1$s (off until %2$s is turned on)"
 msgstr "%1$s（在开启%2$s之前关闭）"
 
 #. translators: %s: number of members.
-#: includes/Admin/Settings.php:3060
+#: includes/Admin/Settings.php:2975
 #, php-format
 msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgstr[0] "有 %s 位成员在等待审批。更改模式不会批准他们：他们仍留在“成员 > 成员目录 > 待处理”中，在您做出决定前无法登录。"
 
-#: includes/Admin/Settings.php:3127
+#: includes/Admin/Settings.php:3042
 msgid "Ask new members to confirm their email address."
 msgstr "要求新成员确认其邮箱地址。"
 
-#: includes/Admin/Settings.php:3147
+#: includes/Admin/Settings.php:3062
 msgid "Restricted is recommended: a hard gate costs you sign-ups, because confirmation emails land in spam folders more often than you would like."
 msgstr "建议选择“受限”：严格限制会减少注册人数，因为确认邮件更常被放入垃圾邮件文件夹。"
 
 #. translators: %s: link to the Features settings tab
-#: includes/Admin/Settings.php:3156
+#: includes/Admin/Settings.php:3071
 #, php-format
 msgid "Email verification is turned off under %s. Enable the Email Verification feature there to require it for new registrations."
 msgstr "邮箱验证已在 %s 中关闭。请在该处启用邮箱验证功能，以要求新注册用户完成验证。"
 
-#: includes/Admin/Settings.php:3169
+#: includes/Admin/Settings.php:3084
 msgid "Displays a branded side panel next to the login and sign-up forms. Turn off for a centered form only."
 msgstr "在登录和注册表单旁显示带品牌标识的侧边栏。如只需居中表单，请关闭此项。"
 
-#: includes/Admin/Settings.php:3184
+#: includes/Admin/Settings.php:3099
 msgid "Shown large on the branding panel. Defaults to your site title."
 msgstr "在品牌侧边栏中以大字显示。默认使用您的网站标题。"
 
-#: includes/Admin/Settings.php:3197
+#: includes/Admin/Settings.php:3112
 msgid "A short line beneath the heading. Defaults to your site tagline."
 msgstr "标题下方的简短文字。默认使用您的网站副标题。"
 
-#: includes/Admin/Settings.php:3211
+#: includes/Admin/Settings.php:3126
 msgid "A short quote shown prominently on the panel (for example a welcome line or member testimonial)."
 msgstr "在侧边栏中醒目显示的简短引语（例如欢迎语或成员推荐语）。"
 
-#: includes/Admin/Settings.php:3225
+#: includes/Admin/Settings.php:3140
 msgid "A full-bleed banner image behind the panel. Pick one from the media library or paste an image URL. Defaults to the built-in network-textured gradient."
 msgstr "面板背后的全幅横幅图片。可从媒体库中选择，或粘贴图片 URL。默认使用内置的网格纹理渐变背景。"
 
-#: includes/Admin/Settings.php:3236
+#: includes/Admin/Settings.php:3151
 msgid "Shown under \"Join the community\" on the sign-up form. Reword it if joining your community is not free - for example when you only sell paid plans."
 msgstr "显示在注册表单中\"加入社区\"下方。如果加入社区并非免费（例如仅提供付费方案），请修改此文字。"
 
-#: includes/Admin/Settings.php:3256
+#: includes/Admin/Settings.php:3171
 msgid "Linked from the \"I agree to the Terms of Service\" line on the sign-up form. First create a page (Pages → Add New) with your terms, then choose it here: no code, no URL to paste. Leave as None to show the wording without a link."
 msgstr "注册表单中“我同意服务条款”一行将链接到此页面。请先创建一个包含您条款的页面（页面 → 新建页面），然后在此处选择它：无需代码，也无需粘贴 URL。选择“无”则仅显示文字，不添加链接。"
 
-#: includes/Admin/Settings.php:3263
+#: includes/Admin/Settings.php:3178
 msgid "No Privacy Policy page is set yet."
 msgstr "尚未设置隐私政策页面。"
 
 #. translators: %s: the current Privacy Policy page title
-#: includes/Admin/Settings.php:3267
+#: includes/Admin/Settings.php:3182
 #, php-format
 msgid "Currently using \"%s\"."
 msgstr "当前使用的是\"%s\"。"
 
-#: includes/Admin/Settings.php:3273
+#: includes/Admin/Settings.php:3188
 msgid "That page is not published yet: publish it so members can open the link."
 msgstr "该页面尚未发布：请发布它，以便成员可以打开此链接。"
 
-#: includes/Admin/Settings.php:3276
+#: includes/Admin/Settings.php:3191
 msgid "Privacy Policy page"
 msgstr "隐私政策页面"
 
 #. translators: 1: current privacy page status sentence, 2: link to the WordPress Privacy settings screen
-#: includes/Admin/Settings.php:3280
+#: includes/Admin/Settings.php:3195
 #, php-format
 msgid "The \"Privacy Policy\" link uses your site's Privacy Policy page. %1$s Set or change it under %2$s."
 msgstr "\"隐私政策\"链接指向您网站的隐私政策页面。%1$s 请在 %2$s 下进行设置或更改。"
 
-#: includes/Admin/Settings.php:3282
+#: includes/Admin/Settings.php:3197
 msgid "Settings → Privacy"
 msgstr "设置 → 隐私"
 
-#: includes/Admin/Settings.php:3300
+#: includes/Admin/Settings.php:3215
 msgid "Anyone in a required role is asked to set two-factor up the next time they sign in, and cannot use the community until they do."
 msgstr "所需角色中的任何用户在下次登录时都将被要求设置双因素验证，在完成设置之前无法使用社区。"
 
-#: includes/Admin/Settings.php:3306
+#: includes/Admin/Settings.php:3221
 msgid "In-house, no third-party service: a per-IP rate limit, a honeypot field, and a time-trap that rejects implausibly fast or forged submissions. On by default."
 msgstr "内置功能，无需第三方服务：包括按 IP 限速、蜜罐字段，以及拒绝异常快速或伪造提交的时间陷阱。默认开启。"
 
-#: includes/Admin/Settings.php:3317
+#: includes/Admin/Settings.php:3232
 msgid "Adds an accessible \"what is three plus five?\" question to the sign-up form, verified with a signed token. No images, no cookies, no external captcha. Requires spam protection to be on."
 msgstr "在注册表单中添加一个无障碍的\"三加五等于多少？\"问题，并通过签名令牌进行验证。不使用图片、Cookie 或外部验证码。需要先开启垃圾注册防护。"
 
-#: includes/Admin/Settings.php:3331
+#: includes/Admin/Settings.php:3246
 msgid "Maximum sign-up attempts allowed from one IP address per hour."
 msgstr "每小时从单个 IP 地址允许的最大注册尝试次数。"
 
-#: includes/Admin/Settings.php:3342
+#: includes/Admin/Settings.php:3257
 msgid "One domain per line (for example mycompany.com). When set, only addresses from these domains can register. Leave blank to allow all domains."
 msgstr "每行一个域名（例如 mycompany.com）。设置后，仅允许这些域名的邮箱地址注册。留空则允许所有域名。"
 
-#: includes/Admin/Settings.php:3357
+#: includes/Admin/Settings.php:3272
 msgid "One domain per line. Addresses from these domains cannot register. Use this to shut out a single abusive domain without having to allow-list every other domain on earth."
 msgstr "每行一个域名。这些域名的邮箱地址无法注册。用于屏蔽某个滥用域名，而无需将其他所有域名都加入允许列表。"
 
-#: includes/Admin/Settings.php:3366
+#: includes/Admin/Settings.php:3281
 msgid "Invite management"
 msgstr "邀请管理"
 
-#: includes/Admin/Settings.php:3375
+#: includes/Admin/Settings.php:3290
 msgid "Manage invitations"
 msgstr "管理邀请"
 
-#: includes/Admin/Settings.php:3380
+#: includes/Admin/Settings.php:3295
 msgid "Create, resend, and revoke invitations. Active in Invite Only mode."
 msgstr "创建、重新发送和撤销邀请。在仅限邀请模式下生效。"
 
-#: includes/Admin/Settings.php:3412
+#: includes/Admin/Settings.php:3327
 msgid "Let people sign in with an account they already have. For each network you want, create a free \"developer app\" on their site, paste the two keys it gives you (a Client ID and a Client Secret), and copy the redirect link below back into their app. Once enabled, a button appears on your Login and Sign-up screens. No coding required."
 msgstr "允许用户使用其已有的账号登录。对于您需要的每个平台，请在其网站上创建一个免费的\"开发者应用\"，粘贴其提供的两个密钥（客户端 ID 和客户端密钥），并将下方的重定向链接复制回该应用中。启用后，登录和注册页面将显示相应按钮。无需编程。"
 
-#: includes/Admin/Settings.php:3421
+#: includes/Admin/Settings.php:3336
 msgid "Apple requires Sign in with Apple in an iPhone app that offers other social sign-in buttons (App Store rule 4.8). Apple is not set up yet, so set it up before the mobile app goes to members."
 msgstr "Apple 要求：提供其他社交登录按钮的 iPhone 应用必须支持“通过 Apple 登录”（App Store 审核指南 4.8）。Apple 尚未设置，请在移动应用面向成员发布前完成设置。"
 
-#: includes/Admin/Settings.php:3422
+#: includes/Admin/Settings.php:3337
 msgid "Set up Apple"
 msgstr "设置 Apple"
 
-#: includes/Admin/Settings.php:3438
+#: includes/Admin/Settings.php:3353
 #: includes/Admin/Settings/OwnStoreSettings.php:328
 msgid "Client ID"
 msgstr "客户端 ID"
 
-#: includes/Admin/Settings.php:3442
+#: includes/Admin/Settings.php:3357
 #: includes/Admin/Settings/OwnStoreSettings.php:330
 msgid "Client secret"
 msgstr "客户端密钥"
 
-#: includes/Admin/Settings.php:3470
+#: includes/Admin/Settings.php:3385
 msgid "Configured (off)"
 msgstr "已配置（已关闭）"
 
-#: includes/Admin/Settings.php:3473
+#: includes/Admin/Settings.php:3388
 msgid "Not set up"
 msgstr "未设置"
 
-#: includes/Admin/Settings.php:3485
+#: includes/Admin/Settings.php:3400
 msgid "Show this button"
 msgstr "显示此按钮"
 
 #. translators: %s: provider name (e.g. Apple).
-#: includes/Admin/Settings.php:3493
+#: includes/Admin/Settings.php:3408
 #, php-format
 msgid "%s sign-in returns to your site over a secure cross-site request, so it only works on HTTPS. This site is not using HTTPS, so the button will stay hidden even when configured."
 msgstr "%s 登录需要通过安全的跨站请求返回您的网站，因此仅在 HTTPS 下有效。本网站未使用 HTTPS，因此即使已配置，该按钮也将保持隐藏。"
 
-#: includes/Admin/Settings.php:3500
+#: includes/Admin/Settings.php:3415
 msgid "Keys and setup"
 msgstr "密钥与设置"
 
-#: includes/Admin/Settings.php:3518
+#: includes/Admin/Settings.php:3433
 msgid "Saved. Leave blank to keep it, or paste a new one to replace it."
 msgstr "已保存。留空则保留现有内容，或粘贴新内容以替换。"
 
 #. translators: %s: credential field label (e.g. Client ID).
-#: includes/Admin/Settings.php:3520
+#: includes/Admin/Settings.php:3435
 #, php-format
 msgid "Paste the %s here"
 msgstr "在此粘贴 %s"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3543
+#: includes/Admin/Settings.php:3458
 #, php-format
 msgid "Redirect link (paste this into %s)"
 msgstr "重定向链接（粘贴到 %s 中）"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3548
+#: includes/Admin/Settings.php:3463
 #, php-format
 msgid "Copy the redirect link for %s"
 msgstr "复制 %s 的重定向链接"
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3548 includes/Admin/Settings.php:3859
-#: includes/Admin/Settings.php:3927 includes/Admin/Settings.php:4249
+#: includes/Admin/Settings.php:3463 includes/Admin/Settings.php:3766
+#: includes/Admin/Settings.php:3834 includes/Admin/Settings.php:4156
 #: templates/parts/space-settings-panel-invite.php:153
 msgid "Copy"
 msgstr "复制"
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3557
+#: includes/Admin/Settings.php:3472
 #, php-format
 msgid "How to get your %s keys"
 msgstr "如何获取 %s 密钥"
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3569
+#: includes/Admin/Settings.php:3484
 #, php-format
 msgid "Open the %s developer site"
 msgstr "打开 %s 开发者网站"
 
 #. translators: %s: link to the Integration Settings screen.
-#: includes/Admin/Settings.php:3609
+#: includes/Admin/Settings.php:3524
 #, php-format
 msgid "Install companions here; choose where each one appears under %s."
 msgstr "在此安装配套插件；在 %s 下选择每个插件的显示位置。"
 
-#: includes/Admin/Settings.php:3621
+#: includes/Admin/Settings.php:3536
 msgid "Installing..."
 msgstr "正在安装..."
 
-#: includes/Admin/Settings.php:3622
+#: includes/Admin/Settings.php:3537
 msgid "Installed - reloading..."
 msgstr "已安装,正在重新加载..."
 
-#: includes/Admin/Settings.php:3623 assets/js/admin/settings.js:351
+#: includes/Admin/Settings.php:3538 assets/js/admin/settings.js:351
 msgid "Install failed."
 msgstr "安装失败。"
 
-#: includes/Admin/Settings.php:3624
+#: includes/Admin/Settings.php:3539
 msgid "Install failed - network error."
 msgstr "安装失败,网络错误。"
 
-#: includes/Admin/Settings.php:3642 includes/Admin/Settings.php:3653
-#: includes/Admin/Settings.php:3656
-msgid "Installed"
-msgstr "已安装"
+#: includes/Admin/Settings.php:3544
+msgid "On this site"
+msgstr "本网站上"
 
-#: includes/Admin/Settings.php:3659
-msgid "Installed, activate"
-msgstr "已安装,请启用"
+#: includes/Admin/Settings.php:3545
+msgid "Add to your site"
+msgstr "添加到您的网站"
 
-#: includes/Admin/Settings.php:3662
+#: includes/Admin/Settings.php:3589 includes/Admin/Settings.php:3683
+msgid "Installed, not active"
+msgstr "已安装，未启用"
+
+#: includes/Admin/Settings.php:3592
 msgid "Not installed"
 msgstr "未安装"
 
-#: includes/Admin/Settings.php:3671
-msgid "Connects with BuddyNext Pro"
-msgstr "与 BuddyNext Pro 连接"
-
 #. translators: %s: what the integration adds, e.g. "Job posts as activity cards in the feed."
-#: includes/Admin/Settings.php:3684
+#: includes/Admin/Settings.php:3610
 #, php-format
-msgid "Needs BuddyNext Pro to connect. With Pro: %s"
-msgstr "需要 BuddyNext Pro 才能连接。使用 Pro 版可实现：%s"
+msgid "With BuddyNext Pro: %s"
+msgstr "搭配 BuddyNext Pro：%s"
 
-#: includes/Admin/Settings.php:3700 includes/Admin/Settings.php:3705
-#: includes/Integrations/CompanionRegistry.php:372
+#: includes/Admin/Settings.php:3621 includes/Admin/Settings.php:3626
+#: includes/Integrations/CompanionRegistry.php:373
 msgid "Activate"
 msgstr "激活"
 
-#: includes/Admin/Settings.php:3700 includes/Admin/Settings.php:3708
-#: includes/Admin/Settings.php:3794
+#: includes/Admin/Settings.php:3621 includes/Admin/Settings.php:3629
+#: includes/Admin/Settings.php:3701
 msgid "Install free"
 msgstr "免费安装"
 
-#: includes/Admin/Settings.php:3718 includes/Admin/Settings.php:3796
+#: includes/Admin/Settings.php:3640 includes/Admin/Spaces.php:341
+#: includes/Spaces/SpaceTypeRegistry.php:72
+#: templates/parts/hashtag-posts-list.php:167
+#: templates/parts/notification-row.php:248
+msgid "Open"
+msgstr "公开"
+
+#: includes/Admin/Settings.php:3646 includes/Admin/Settings.php:3703
 msgid "Learn more"
 msgstr "了解更多"
 
-#: includes/Admin/Settings.php:3734
+#: includes/Admin/Settings.php:3664
 msgid "Every product above is a standalone Wbcom plugin. BuddyNext detects each one and lights up the matching features automatically when it is active."
 msgstr "以上每个产品都是独立的 Wbcom 插件。启用后,BuddyNext 会自动检测并开启对应功能。"
 
-#: includes/Admin/Settings.php:3747
-msgid "Free community theme built for BuddyNext - dark mode and chrome tuned to match."
-msgstr "专为 BuddyNext 打造的免费社区主题,已调整深色模式和界面样式,使其协调统一。"
+#: includes/Admin/Settings.php:3670
+msgid "Free community theme. BuddyNext follows its colors and its dark mode."
+msgstr "免费社区主题。BuddyNext 会跟随其配色和深色模式。"
 
-#: includes/Admin/Settings.php:3755
-msgid "Premium BuddyX with deeper layout, header, and community controls."
-msgstr "高级版 BuddyX,提供更丰富的布局、页头和社区控制选项。"
+#: includes/Admin/Settings.php:3671
+msgid "Everything in BuddyX, with more header, layout and color choices."
+msgstr "包含 BuddyX 的全部功能，并提供更多页眉、布局和配色选择。"
 
-#: includes/Admin/Settings.php:3758 includes/Admin/Settings.php:3765
-msgid "Premium"
-msgstr "高级版"
+#: includes/Admin/Settings.php:3672
+msgid "Premium community theme with ready-made designs you can start from."
+msgstr "高级社区主题，附带可直接使用的现成设计。"
 
-#: includes/Admin/Settings.php:3762
-msgid "Premium multi-purpose community theme with rich BuddyNext layouts."
-msgstr "高级多用途社区主题,内置丰富的 BuddyNext 布局。"
-
-#: includes/Admin/Settings.php:3771
+#: includes/Admin/Settings.php:3675
 msgid "Recommended themes"
 msgstr "推荐主题"
 
-#: includes/Admin/Settings.php:3773
-msgid "The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Other themes can work but often need custom styling."
-msgstr "要获得完整的 BuddyNext 体验(包括深色模式、社区界面以及在各页面经过测试的布局),需要使用专用主题,而并非所有主题都提供深色模式。其他主题也可以使用,但通常需要自定义样式。"
+#: includes/Admin/Settings.php:3681
+msgid "Free"
+msgstr "免费"
 
-#: includes/Admin/Settings.php:3830
+#: includes/Admin/Settings.php:3681
+msgid "Premium"
+msgstr "高级版"
+
+#: includes/Admin/Settings.php:3697
+msgid "Customize"
+msgstr "自定义"
+
+#: includes/Admin/Settings.php:3699
+msgid "Preview and activate"
+msgstr "预览并启用"
+
+#: includes/Admin/Settings.php:3737
 msgid "Inbound access webhook (always active)"
 msgstr "入站访问 Webhook(始终启用)"
 
-#: includes/Admin/Settings.php:3833
+#: includes/Admin/Settings.php:3740
 msgid "These settings secure the inbound POST buddynext/v1/webhook/access endpoint. They stay active whether or not the Webhooks feature is enabled: that toggle governs only the outbound endpoints below."
 msgstr "这些设置用于保护入站 POST buddynext/v1/webhook/access 接口。无论是否启用 Webhook 功能,这些设置都会保持生效;该开关仅控制下方的出站接口。"
 
-#: includes/Admin/Settings.php:3853 includes/Admin/Settings.php:3855
+#: includes/Admin/Settings.php:3760 includes/Admin/Settings.php:3762
 #: includes/Core/AssetService.php:2647 templates/auth/login.php:187
 #: templates/auth/login.php:190 templates/auth/signup.php:502
 #: templates/auth/signup.php:505 templates/gamification/leaderboard.php:521
@@ -9421,102 +9706,102 @@ msgstr "这些设置用于保护入站 POST buddynext/v1/webhook/access 接口�
 msgid "Show"
 msgstr "显示"
 
-#: includes/Admin/Settings.php:3864 assets/js/admin/settings.js:445
+#: includes/Admin/Settings.php:3771 assets/js/admin/settings.js:445
 msgid "New secret generated. Click Save Settings to apply, then copy it into your receiving service."
 msgstr "已生成新密钥。请点击“保存设置”使其生效,然后将其复制到您的接收服务中。"
 
-#: includes/Admin/Settings.php:3865
+#: includes/Admin/Settings.php:3772
 msgid "Rotate"
 msgstr "轮换"
 
-#: includes/Admin/Settings.php:3865
+#: includes/Admin/Settings.php:3772
 msgid "Generate"
 msgstr "生成"
 
-#: includes/Admin/Settings.php:3872
+#: includes/Admin/Settings.php:3779
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Rotate for a new strong secret, then Save; the old value stops working immediately, so update whatever calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr "此密钥仅用于验证发送至 POST buddynext/v1/webhook/access 的入站请求。出站 Webhook 使用您在下方“出站接口”中为每个接口单独设置的密钥签名,而非此密钥,请勿将此值复制到 Slack 或 Zapier 中。点击“轮换”生成新的强密钥后保存;旧值会立即失效,因此请同步更新所有调用该接口的服务。留空时,入站接口将拒绝所有请求。"
 
-#: includes/Admin/Settings.php:3874
+#: includes/Admin/Settings.php:3781
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Generate, then Save, and give the value to whatever service calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr "此密钥仅用于验证发送至 POST buddynext/v1/webhook/access 的入站请求。出站 Webhook 使用您在下方“出站接口”中为每个接口单独设置的密钥签名,而非此密钥,请勿将此值复制到 Slack 或 Zapier 中。点击“生成”后保存,并将该值提供给调用此接口的服务。留空时,入站接口将拒绝所有请求。"
 
-#: includes/Admin/Settings.php:3924 includes/Admin/Settings.php:4062
-#: includes/Admin/Settings.php:4087
+#: includes/Admin/Settings.php:3831 includes/Admin/Settings.php:3969
+#: includes/Admin/Settings.php:3994
 msgid "Endpoint"
 msgstr "接口"
 
-#: includes/Admin/Settings.php:3929
+#: includes/Admin/Settings.php:3836
 msgid "POST JSON here. Sign \"{timestamp}.{body}\" with HMAC-SHA256 and the shared secret, then send the timestamp in X-BuddyNext-Timestamp and the hex signature in X-BuddyNext-Signature. Make and Zapier can do this with their built-in functions."
 msgstr "将 JSON 以 POST 方式发送至此处。使用 HMAC-SHA256 和共享密钥对 \"{timestamp}.{body}\" 进行签名，然后在 X-BuddyNext-Timestamp 中发送时间戳，在 X-BuddyNext-Signature 中发送十六进制签名。Make 和 Zapier 可通过其内置功能完成此操作。"
 
-#: includes/Admin/Settings.php:3932
+#: includes/Admin/Settings.php:3839
 msgid "Example: give a plan after a payment"
 msgstr "示例：付款后分配方案"
 
-#: includes/Admin/Settings.php:3935
+#: includes/Admin/Settings.php:3842
 msgid "Copy example"
 msgstr "复制示例"
 
-#: includes/Admin/Settings.php:3937
+#: includes/Admin/Settings.php:3844
 msgid "Use extend_plan with a new expires_at when a renewal is paid, and cancel_plan when the buyer cancels (access lasts to the end of the period; send \"at_period_end\": false to end it now). reference, amount and currency are kept on the member's plan so you can match the payment; they are not counted as revenue. Plans need BuddyNext Pro."
 msgstr "续费付款成功时，请使用 extend_plan 并设置新的 expires_at；买家取消时，请使用 cancel_plan（权限将持续至当前周期结束；若要立即结束，请发送 \"at_period_end\": false）。reference、amount 和 currency 将保存在成员的方案中，便于您核对付款，但不计入收入。方案功能需要 BuddyNext Pro。"
 
-#: includes/Admin/Settings.php:3944
+#: includes/Admin/Settings.php:3851
 msgid "Recent requests"
 msgstr "最近的请求"
 
-#: includes/Admin/Settings.php:3946
+#: includes/Admin/Settings.php:3853
 msgid "No requests yet. Requests show here as they arrive, newest first."
 msgstr "暂无请求。新请求会按时间从新到旧显示在此处。"
 
-#: includes/Admin/Settings.php:3956 includes/Admin/Settings.php:3973
+#: includes/Admin/Settings.php:3863 includes/Admin/Settings.php:3880
 #: assets/js/blocks.js:330
 msgid "From"
 msgstr "起始时间"
 
-#: includes/Admin/Settings.php:3957 includes/Admin/Settings.php:3974
+#: includes/Admin/Settings.php:3864 includes/Admin/Settings.php:3881
 msgid "Result"
 msgstr "结果"
 
-#: includes/Admin/Settings.php:3972
+#: includes/Admin/Settings.php:3879
 msgid "Removed member"
 msgstr "已移除成员"
 
-#: includes/Admin/Settings.php:3974 includes/Admin/SetupChecklist.php:564
+#: includes/Admin/Settings.php:3881 includes/Admin/SetupChecklist.php:564
 #: includes/Onboarding/SetupWizard.php:202
 msgid "Done"
 msgstr "完成"
 
-#: includes/Admin/Settings.php:3974
+#: includes/Admin/Settings.php:3881
 msgid "Refused"
 msgstr "已拒绝"
 
-#: includes/Admin/Settings.php:4006 includes/Admin/Settings.php:4027
+#: includes/Admin/Settings.php:3913 includes/Admin/Settings.php:3934
 msgid "Outbound endpoints (requires Webhooks feature)"
 msgstr "出站接口(需启用 Webhook 功能)"
 
 #. translators: %s: link to the Features settings tab.
-#: includes/Admin/Settings.php:4011
+#: includes/Admin/Settings.php:3918
 #, php-format
 msgid "Webhooks are turned off. Enable the Webhooks feature in %s to register and manage endpoints."
 msgstr "Webhook 已关闭。请在 %s 中启用 Webhook 功能,以注册和管理接口。"
 
-#: includes/Admin/Settings.php:4012
+#: includes/Admin/Settings.php:3919
 msgid "Platform → Features"
 msgstr "平台 → 功能"
 
 #. translators: %d: limit count.
-#: includes/Admin/Settings.php:4039
+#: includes/Admin/Settings.php:3946
 #, php-format
 msgid "You have %d endpoint registered (Free limit). Pro lifts this cap via the buddynext_outbound_webhook_limit filter."
 msgstr "您已注册 %d 个端点（免费版上限）。Pro 可通过 buddynext_outbound_webhook_limit 过滤器提高此上限。"
 
-#: includes/Admin/Settings.php:4043
+#: includes/Admin/Settings.php:3950
 msgid "Each endpoint has its own signing secret. The host receives JSON with `event`, `timestamp` and `data`, and an `X-BuddyNext-Signature` header to verify it."
 msgstr "每个接口都有独立的签名密钥。接收方将收到包含 `event`、`timestamp` 和 `data` 的 JSON 数据,并可通过 `X-BuddyNext-Signature` 请求头进行验证。"
 
-#: includes/Admin/Settings.php:4065 includes/Admin/Settings.php:4115
+#: includes/Admin/Settings.php:3972 includes/Admin/Settings.php:4022
 #: includes/Admin/Spaces.php:560 includes/Admin/Spaces.php:680
 #: includes/Onboarding/SetupWizard.php:1574
 #: templates/parts/space-about-panel.php:164
@@ -9524,87 +9809,87 @@ msgstr "每个接口都有独立的签名密钥。接收方将收到包含 `even
 msgid "Created"
 msgstr "创建时间"
 
-#: includes/Admin/Settings.php:4074
+#: includes/Admin/Settings.php:3981
 msgid "No webhooks registered yet"
 msgstr "尚未注册任何 Webhook"
 
-#: includes/Admin/Settings.php:4075
+#: includes/Admin/Settings.php:3982
 msgid "Add an endpoint below to start receiving events."
 msgstr "请在下方添加接口,以开始接收事件。"
 
-#: includes/Admin/Settings.php:4125
+#: includes/Admin/Settings.php:4032
 msgid "Re-enable"
 msgstr "重新启用"
 
-#: includes/Admin/Settings.php:4139
+#: includes/Admin/Settings.php:4046
 msgid "View log"
 msgstr "查看日志"
 
-#: includes/Admin/Settings.php:4160
+#: includes/Admin/Settings.php:4067
 msgid "New member registered"
 msgstr "新成员注册"
 
-#: includes/Admin/Settings.php:4161
+#: includes/Admin/Settings.php:4068
 msgid "Member email verified"
 msgstr "成员邮箱已验证"
 
-#: includes/Admin/Settings.php:4164
+#: includes/Admin/Settings.php:4071
 msgid "Member ability granted"
 msgstr "已授予成员权限"
 
-#: includes/Admin/Settings.php:4165
+#: includes/Admin/Settings.php:4072
 msgid "Member ability revoked"
 msgstr "已撤销成员权限"
 
-#: includes/Admin/Settings.php:4166
+#: includes/Admin/Settings.php:4073
 msgid "New post created"
 msgstr "新建动态"
 
-#: includes/Admin/Settings.php:4167
+#: includes/Admin/Settings.php:4074
 msgid "Post deleted"
 msgstr "动态已删除"
 
-#: includes/Admin/Settings.php:4168
+#: includes/Admin/Settings.php:4075
 msgid "New comment created"
 msgstr "已创建新评论"
 
-#: includes/Admin/Settings.php:4169
+#: includes/Admin/Settings.php:4076
 msgid "Reaction added"
 msgstr "已添加表情回应"
 
-#: includes/Admin/Settings.php:4170
+#: includes/Admin/Settings.php:4077
 msgid "New follow"
 msgstr "新关注"
 
-#: includes/Admin/Settings.php:4173
+#: includes/Admin/Settings.php:4080
 msgid "Space left"
 msgstr "已退出空间"
 
-#: includes/Admin/Settings.php:4188
+#: includes/Admin/Settings.php:4095
 msgid "New endpoint URL"
 msgstr "新端点 URL"
 
-#: includes/Admin/Settings.php:4195
+#: includes/Admin/Settings.php:4102
 msgid "HTTPS endpoint that receives the JSON payload."
 msgstr "接收 JSON 数据的 HTTPS 端点。"
 
-#: includes/Admin/Settings.php:4199
+#: includes/Admin/Settings.php:4106
 msgid "Events to forward"
 msgstr "要转发的事件"
 
-#: includes/Admin/Settings.php:4226
+#: includes/Admin/Settings.php:4133
 msgid "Register endpoint"
 msgstr "注册端点"
 
-#: includes/Admin/Settings.php:4238
+#: includes/Admin/Settings.php:4145
 msgid "Signing secret for the new endpoint"
 msgstr "新端点的签名密钥"
 
-#: includes/Admin/Settings.php:4251
+#: includes/Admin/Settings.php:4158
 msgid "Copy it now and save it in the receiving service. It verifies the X-BuddyNext-Signature header on every request and is not shown again."
 msgstr "请立即复制并保存到接收服务中。它用于验证每个请求中的 X-BuddyNext-Signature 标头,且之后不会再次显示。"
 
-#: includes/Admin/Settings.php:4253
+#: includes/Admin/Settings.php:4160
 msgid "Done, I have copied it"
 msgstr "完成,我已复制"
 
@@ -10124,8 +10409,8 @@ msgid "Set up a complete community site in 5 minutes"
 msgstr "5 分钟搭建完整的社区站点"
 
 #: includes/Admin/SetupVideosScreen.php:60
-msgid "Starts on a fresh site with only the theme and the free Demo Installer. One click installs every plugin and builds the site."
-msgstr "从仅有主题和免费 Demo Installer 的全新站点开始。一键安装所有插件并搭建站点。"
+msgid "Starts on a fresh site with only the theme and the free Wbcom Assistant. One click installs every plugin and builds the site."
+msgstr "从只安装了主题和免费 Wbcom Assistant 的全新网站开始。一键安装所有插件并搭建网站。"
 
 #: includes/Admin/SetupVideosScreen.php:67
 msgid "Take your demo site live and keep your setup"
@@ -10349,12 +10634,6 @@ msgstr "无法删除该空间。它可能已经不存在。"
 #: includes/Admin/Spaces.php:337
 msgid "Total spaces"
 msgstr "空间总数"
-
-#: includes/Admin/Spaces.php:341 includes/Spaces/SpaceTypeRegistry.php:72
-#: templates/parts/hashtag-posts-list.php:167
-#: templates/parts/notification-row.php:248
-msgid "Open"
-msgstr "公开"
 
 #: includes/Admin/Spaces.php:345 includes/Spaces/SpaceTypeRegistry.php:78
 msgid "Private"
@@ -16337,11 +16616,6 @@ msgstr "可安装应用(PWA)"
 msgid "Let members install the community as an app on their phone or computer. Without a connection it shows an offline notice."
 msgstr "允许成员将社区安装为手机或电脑上的应用。无网络连接时会显示离线提示。"
 
-#: includes/Core/FeatureRegistry.php:525
-#: includes/Notifications/NotificationPrefCatalogue.php:331
-msgid "Scheduled posts"
-msgstr "定时动态"
-
 #: includes/Core/FeatureRegistry.php:526
 msgid "Let members compose a post now and have it publish automatically at a chosen time."
 msgstr "允许成员先撰写动态，并在选定时间自动发布。"
@@ -16928,6 +17202,10 @@ msgstr "若要再次建立好友关系，需要重新发送请求并等待对方
 msgid "Remove connection"
 msgstr "移除好友"
 
+#: includes/Core/PageRouter.php:2107 templates/profile/edit.php:437
+msgid "Upgrade"
+msgstr "升级"
+
 #: includes/Core/PageRouter.php:2117
 msgid "That is not possible any more. Reload the page to see the latest."
 msgstr "此操作已无法执行。请重新加载页面查看最新内容。"
@@ -17179,12 +17457,12 @@ msgid "Sample content is loaded: %1$d members, %2$d spaces, %3$d posts. Remove i
 msgstr "示例内容已加载：%1$d 位成员、%2$d 个空间、%3$d 条动态。您可随时删除，您的真实内容不会受到影响。"
 
 #: includes/Demo/DemoAdmin.php:198
-msgid "Preview your whole site with the Wbcom Demo Installer"
-msgstr "使用 Wbcom Demo Installer 预览整个站点"
+msgid "Preview your whole site with the Wbcom Assistant"
+msgstr "使用 Wbcom Assistant 预览整个网站"
 
 #: includes/Demo/DemoAdmin.php:199
-msgid "Pick what your site is for and the installer builds a demo with your theme and the Wbcom products, then removes it in one click."
-msgstr "选择站点的用途，安装器会用您的主题和 Wbcom 产品构建演示站点，并可一键移除。"
+msgid "Pick what your site is for and it builds a demo with your theme and the Wbcom products, then removes it in one click."
+msgstr "选择您网站的用途，它会用您的主题和 Wbcom 产品搭建演示站，并可一键移除。"
 
 #: includes/Demo/DemoAdmin.php:207
 msgid "Your demo is being set up"
@@ -17195,8 +17473,8 @@ msgid "The installer is working. Open it to follow the progress."
 msgstr "安装器正在工作。打开它可查看进度。"
 
 #: includes/Demo/DemoAdmin.php:209
-msgid "Open the installer"
-msgstr "打开安装器"
+msgid "Open the Assistant"
+msgstr "打开 Assistant"
 
 #. translators: %s: demo name
 #: includes/Demo/DemoAdmin.php:213
@@ -17211,17 +17489,17 @@ msgstr "您的演示站点已就绪"
 #. translators: %d: number of sample items
 #: includes/Demo/DemoAdmin.php:217
 #, php-format
-msgid "%d sample item is on the site. Open the installer to look around, take it live or remove everything."
-msgid_plural "%d sample items are on the site. Open the installer to look around, take it live or remove everything."
-msgstr[0] "站点上有 %d 个示例项目。打开安装器可以查看、正式上线或移除所有内容。"
+msgid "%d sample item is on the site. Open the Assistant to look around, take it live or remove everything."
+msgid_plural "%d sample items are on the site. Open the Assistant to look around, take it live or remove everything."
+msgstr[0] "网站上有 %d 个示例项目。打开 Assistant 查看、正式上线或全部移除。"
 
 #: includes/Demo/DemoAdmin.php:220
 msgid "Manage the demo"
 msgstr "管理演示站点"
 
 #: includes/Demo/DemoAdmin.php:279
-msgid "The installer is on this site but switched off. Switch it on to pick a demo for your site."
-msgstr "安装器已在此站点上，但已关闭。请开启它，为您的站点选择演示。"
+msgid "The Assistant is on this site but switched off. Switch it on to pick a demo for your site."
+msgstr "此网站上已有 Assistant，但处于停用状态。启用后即可为网站选择演示。"
 
 #: includes/Demo/DemoAdmin.php:279
 msgid "A free plugin that sets up your theme and the Wbcom products with sample people and content and a designed home page, then removes it all in one click."
@@ -17232,16 +17510,16 @@ msgid "Installs from the public GitHub release (buddynext/wbcom-demo-installer).
 msgstr "从 GitHub 公开发布版本（buddynext/wbcom-demo-installer）安装。不会更改您自己的内容。"
 
 #: includes/Demo/DemoAdmin.php:289 includes/Demo/DemoAdmin.php:294
-msgid "Activate the installer"
-msgstr "启用安装器"
+msgid "Activate the Assistant"
+msgstr "启用 Assistant"
 
 #: includes/Demo/DemoAdmin.php:289
 msgid "Install and set up a demo"
 msgstr "安装并设置演示站点"
 
 #: includes/Demo/DemoAdmin.php:296
-msgid "Get the installer"
-msgstr "获取安装器"
+msgid "Get the Assistant"
+msgstr "获取 Assistant"
 
 #: includes/Demo/DemoAdmin.php:332
 msgid "Demos for your site"
@@ -18022,23 +18300,23 @@ msgstr "成员个人资料中的“文章”标签页，以及动态中的文章
 msgid "Sets up your theme and the Wbcom products with sample people and content, then removes it all in one click."
 msgstr "用示例用户和内容设置你的主题和 Wbcom 产品，然后一键全部移除。"
 
-#: includes/Integrations/CompanionRegistry.php:222
+#: includes/Integrations/CompanionRegistry.php:223
 msgid "Blocks and widgets for designing your home page and community pages."
 msgstr "用于设计首页和社区页面的区块和小工具。"
 
-#: includes/Integrations/CompanionRegistry.php:379
+#: includes/Integrations/CompanionRegistry.php:380
 msgid "View add-on"
 msgstr "查看扩展组件"
 
-#: includes/Integrations/CompanionRegistry.php:379
+#: includes/Integrations/CompanionRegistry.php:380
 msgid "Install"
 msgstr "安装"
 
-#: includes/Integrations/CompanionRegistry.php:428
+#: includes/Integrations/CompanionRegistry.php:429
 msgid "Activate BuddyNext Pro"
 msgstr "激活 BuddyNext Pro"
 
-#: includes/Integrations/CompanionRegistry.php:434
+#: includes/Integrations/CompanionRegistry.php:435
 msgid "Get BuddyNext Pro"
 msgstr "获取 BuddyNext Pro"
 
@@ -30009,6 +30287,117 @@ msgstr "热门"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "话题"
+
+#~ msgid "Upgrade to BuddyNext Pro"
+#~ msgstr "升级到 BuddyNext Pro"
+
+#~ msgid "You're on BuddyNext Free. Upgrade to Pro to unlock automation, analytics, monetization, and real-time."
+#~ msgstr "您正在使用 BuddyNext 免费版。升级到 Pro 版即可解锁自动化、数据分析、变现和实时功能。"
+
+#~ msgid "Activity feed: posts, polls, reactions, comments, shares, saved posts"
+#~ msgstr "动态：动态发布、投票、表情回应、评论、分享、收藏动态"
+
+#~ msgid "Open, private and secret spaces, member directory, profiles, full-text search"
+#~ msgstr "公开、私密和隐藏空间、成员目录、个人资料、全文搜索"
+
+#~ msgid "Schedule a post for a later date"
+#~ msgstr "定时在以后的日期发布动态"
+
+#~ msgid "1:1 direct messages (via MediaVerse)"
+#~ msgstr "一对一私信（通过 MediaVerse）"
+
+#~ msgid "In-app bell + transactional email notifications"
+#~ msgstr "站内铃铛提醒和交易类邮件通知"
+
+#~ msgid "Report queue, strikes, suspensions, appeals"
+#~ msgstr "举报队列、警告、停权、申诉"
+
+#~ msgid "REST API, Gutenberg blocks, 1 outbound webhook"
+#~ msgstr "REST API、Gutenberg 区块、1 个出站 Webhook"
+
+#~ msgid "Membership plans, members-only spaces and content, Stripe and PayPal payments"
+#~ msgstr "成员方案、成员专属空间和内容、Stripe 和 PayPal 付款"
+
+#~ msgid "Broadcast email campaigns + drip welcome sequences"
+#~ msgstr "群发邮件活动和渐进式欢迎邮件序列"
+
+#~ msgid "Site + per-space analytics with CSV export"
+#~ msgstr "全站及各空间数据分析，支持导出 CSV"
+
+#~ msgid "Live feed and messages, browser push notifications"
+#~ msgstr "实时动态和消息、浏览器推送通知"
+
+#~ msgid "Advanced moderation: keyword/link rules, AI, bulk actions"
+#~ msgstr "高级管理：关键词/链接规则、AI、批量操作"
+
+#~ msgid "AI feed ranking + AI content moderation"
+#~ msgstr "AI 动态排序和 AI 内容审核"
+
+#~ msgid "Advanced profile fields + custom member labels"
+#~ msgstr "高级个人资料字段和自定义成员标签"
+
+#~ msgid "Saved searches + advanced filters"
+#~ msgstr "已保存的搜索和高级筛选"
+
+#~ msgid "One queue for every scheduled post, up to 3 pinned posts"
+#~ msgstr "统一管理所有定时动态，最多置顶 3 条"
+
+#~ msgid "Custom reaction emoji set (up to 20)"
+#~ msgstr "自定义表情回应集（最多 20 个）"
+
+#~ msgid "White-label branding"
+#~ msgstr "白标品牌"
+
+#~ msgid "Installed"
+#~ msgstr "已安装"
+
+#~ msgid "Installed, activate"
+#~ msgstr "已安装,请启用"
+
+#~ msgid "Connects with BuddyNext Pro"
+#~ msgstr "与 BuddyNext Pro 连接"
+
+#, php-format
+#~ msgid "Needs BuddyNext Pro to connect. With Pro: %s"
+#~ msgstr "需要 BuddyNext Pro 才能连接。使用 Pro 版可实现：%s"
+
+#~ msgid "Free community theme built for BuddyNext - dark mode and chrome tuned to match."
+#~ msgstr "专为 BuddyNext 打造的免费社区主题,已调整深色模式和界面样式,使其协调统一。"
+
+#~ msgid "Premium BuddyX with deeper layout, header, and community controls."
+#~ msgstr "高级版 BuddyX,提供更丰富的布局、页头和社区控制选项。"
+
+#~ msgid "Premium multi-purpose community theme with rich BuddyNext layouts."
+#~ msgstr "高级多用途社区主题,内置丰富的 BuddyNext 布局。"
+
+#~ msgid "The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Other themes can work but often need custom styling."
+#~ msgstr "要获得完整的 BuddyNext 体验(包括深色模式、社区界面以及在各页面经过测试的布局),需要使用专用主题,而并非所有主题都提供深色模式。其他主题也可以使用,但通常需要自定义样式。"
+
+#~ msgid "Starts on a fresh site with only the theme and the free Demo Installer. One click installs every plugin and builds the site."
+#~ msgstr "从仅有主题和免费 Demo Installer 的全新站点开始。一键安装所有插件并搭建站点。"
+
+#~ msgid "Preview your whole site with the Wbcom Demo Installer"
+#~ msgstr "使用 Wbcom Demo Installer 预览整个站点"
+
+#~ msgid "Pick what your site is for and the installer builds a demo with your theme and the Wbcom products, then removes it in one click."
+#~ msgstr "选择站点的用途，安装器会用您的主题和 Wbcom 产品构建演示站点，并可一键移除。"
+
+#~ msgid "Open the installer"
+#~ msgstr "打开安装器"
+
+#, php-format
+#~ msgid "%d sample item is on the site. Open the installer to look around, take it live or remove everything."
+#~ msgid_plural "%d sample items are on the site. Open the installer to look around, take it live or remove everything."
+#~ msgstr[0] "站点上有 %d 个示例项目。打开安装器可以查看、正式上线或移除所有内容。"
+
+#~ msgid "The installer is on this site but switched off. Switch it on to pick a demo for your site."
+#~ msgstr "安装器已在此站点上，但已关闭。请开启它，为您的站点选择演示。"
+
+#~ msgid "Activate the installer"
+#~ msgstr "启用安装器"
+
+#~ msgid "Get the installer"
+#~ msgstr "获取安装器"
 
 #~ msgid "Spaces, member directory, profiles, full-text search"
 #~ msgstr "空间、成员目录、个人资料、全文搜索"

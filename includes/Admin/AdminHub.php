@@ -158,7 +158,7 @@ class AdminHub {
 			),
 			'upgrade'              => array(
 				'slug'  => 'buddynext-upgrade',
-				'label' => __( 'Upgrade', 'buddynext' ),
+				'label' => __( 'Free vs Pro', 'buddynext' ),
 				'icon'  => 'rocket',
 			),
 		);

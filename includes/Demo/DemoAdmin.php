@@ -25,7 +25,7 @@ use BuddyNext\Integrations\CompanionRegistry;
 class DemoAdmin {
 
 	/**
-	 * The Wbcom Demo Installer's slug in CompanionRegistry::tools().
+	 * The Wbcom Assistant's slug in CompanionRegistry::tools().
 	 */
 	private const INSTALLER = 'wbcom-demo-installer';
 
@@ -163,7 +163,7 @@ class DemoAdmin {
 	}
 
 	/**
-	 * The Wbcom Demo Installer card, ahead of BuddyNext's own sample community.
+	 * The Wbcom Assistant card, ahead of BuddyNext's own sample community.
 	 *
 	 * The installer builds a whole demo (theme, every Wbcom product, a designed home page)
 	 * and works from its own wizard, so this card only reads its status and links in. It
@@ -195,8 +195,8 @@ class DemoAdmin {
 			return;
 		}
 
-		$idle_title = __( 'Preview your whole site with the Wbcom Demo Installer', 'buddynext' );
-		$idle_sub   = __( 'Pick what your site is for and the installer builds a demo with your theme and the Wbcom products, then removes it in one click.', 'buddynext' );
+		$idle_title = __( 'Preview your whole site with the Wbcom Assistant', 'buddynext' );
+		$idle_sub   = __( 'Pick what your site is for and it builds a demo with your theme and the Wbcom products, then removes it in one click.', 'buddynext' );
 
 		if ( 'missing' === $status ) {
 			$this->render_install_card( $tool, $idle_title, $idle_sub, $wizard );
@@ -206,7 +206,7 @@ class DemoAdmin {
 		if ( in_array( $status, array( 'building', 'finishing' ), true ) ) {
 			$title = __( 'Your demo is being set up', 'buddynext' );
 			$sub   = __( 'The installer is working. Open it to follow the progress.', 'buddynext' );
-			$label = __( 'Open the installer', 'buddynext' );
+			$label = __( 'Open the Assistant', 'buddynext' );
 		} elseif ( 'built' === $status ) {
 			$title = '' !== $demo
 				/* translators: %s: demo name */
@@ -214,7 +214,7 @@ class DemoAdmin {
 				: __( 'Your demo is ready', 'buddynext' );
 			$sub = sprintf(
 				/* translators: %d: number of sample items */
-				_n( '%d sample item is on the site. Open the installer to look around, take it live or remove everything.', '%d sample items are on the site. Open the installer to look around, take it live or remove everything.', max( 1, $left ), 'buddynext' ),
+				_n( '%d sample item is on the site. Open the Assistant to look around, take it live or remove everything.', '%d sample items are on the site. Open the Assistant to look around, take it live or remove everything.', max( 1, $left ), 'buddynext' ),
 				$left
 			);
 			$label = __( 'Manage the demo', 'buddynext' );
@@ -276,7 +276,7 @@ class DemoAdmin {
 			<div class="bn-setup-card__head">
 				<div class="bn-setup-card__heading">
 					<h2 class="bn-setup-card__title"><?php echo esc_html( $title ); ?></h2>
-					<p class="bn-setup-card__sub" data-bn-gh-sub><?php echo esc_html( $installed ? __( 'The installer is on this site but switched off. Switch it on to pick a demo for your site.', 'buddynext' ) : __( 'A free plugin that sets up your theme and the Wbcom products with sample people and content and a designed home page, then removes it all in one click.', 'buddynext' ) ); ?></p>
+					<p class="bn-setup-card__sub" data-bn-gh-sub><?php echo esc_html( $installed ? __( 'The Assistant is on this site but switched off. Switch it on to pick a demo for your site.', 'buddynext' ) : __( 'A free plugin that sets up your theme and the Wbcom products with sample people and content and a designed home page, then removes it all in one click.', 'buddynext' ) ); ?></p>
 					<?php if ( ! $installed && $one_click ) : ?>
 						<p class="bn-demo-installer__trust"><?php esc_html_e( 'Installs from the public GitHub release (buddynext/wbcom-demo-installer). Your own content is never changed.', 'buddynext' ); ?></p>
 					<?php endif; ?>
@@ -286,14 +286,14 @@ class DemoAdmin {
 						<?php if ( $one_click ) : ?>
 							<button type="button" class="bn-btn" data-variant="secondary" data-bn-gh-go>
 								<span class="bn-gh-spinner" aria-hidden="true"></span>
-								<span data-bn-gh-label><?php echo esc_html( $installed ? __( 'Activate the installer', 'buddynext' ) : __( 'Install and set up a demo', 'buddynext' ) ); ?></span>
+								<span data-bn-gh-label><?php echo esc_html( $installed ? __( 'Activate the Assistant', 'buddynext' ) : __( 'Install and set up a demo', 'buddynext' ) ); ?></span>
 							</button>
 						<?php endif; ?>
 					</div>
 				<?php elseif ( $installed && current_user_can( 'activate_plugins' ) ) : ?>
-					<a class="bn-btn" data-variant="secondary" href="<?php echo esc_url( CompanionRegistry::activate_url( (string) CompanionRegistry::tools()[ self::INSTALLER ]['free']['basename'] ) ); ?>"><?php esc_html_e( 'Activate the installer', 'buddynext' ); ?></a>
+					<a class="bn-btn" data-variant="secondary" href="<?php echo esc_url( CompanionRegistry::activate_url( (string) CompanionRegistry::tools()[ self::INSTALLER ]['free']['basename'] ) ); ?>"><?php esc_html_e( 'Activate the Assistant', 'buddynext' ); ?></a>
 				<?php elseif ( ! $installed ) : ?>
-					<a class="bn-btn" data-variant="secondary" href="https://github.com/buddynext/wbcom-demo-installer/releases/latest" target="_blank" rel="noopener"><?php esc_html_e( 'Get the installer', 'buddynext' ); ?></a>
+					<a class="bn-btn" data-variant="secondary" href="https://github.com/buddynext/wbcom-demo-installer/releases/latest" target="_blank" rel="noopener"><?php esc_html_e( 'Get the Assistant', 'buddynext' ); ?></a>
 				<?php endif; ?>
 			</div>
 			<?php

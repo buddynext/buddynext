@@ -194,24 +194,15 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		// Free standalone: surface a Free vs Pro comparison so owners can see
 		// what the Pro upgrade unlocks. Hidden automatically once Pro is active.
 		if ( ! defined( 'BUDDYNEXTPRO_VERSION' ) ) {
-			// Pro already installed but switched off: activate it, never sell it again.
-			$pro            = \BuddyNext\Integrations\CompanionRegistry::pro_action();
-			$upgrade_action = sprintf(
-				'<a class="bn-btn" data-variant="primary" data-size="sm" href="%1$s"%2$s>%3$s</a>',
-				esc_url( $pro['url'] ),
-				$pro['external'] ? ' target="_blank" rel="noopener noreferrer"' : '',
-				esc_html( $pro['external'] ? __( 'Upgrade to BuddyNext Pro', 'buddynext' ) : $pro['label'] )
-			);
 			AdminHub::register_tab(
 				'upgrade',
 				'compare',
 				__( 'Free vs Pro', 'buddynext' ),
-				function (): void {
-					$this->render_upgrade_tab();
+				static function (): void {
+					ProductPages::render_free_vs_pro( \BuddyNext\Integrations\CompanionRegistry::pro_action()['url'] );
 				},
 				array(
-					'subtitle' => __( "You're on BuddyNext Free. Upgrade to Pro to unlock automation, analytics, monetization, and real-time.", 'buddynext' ),
-					'action'   => $upgrade_action,
+					'subtitle' => __( 'What you have today, and what Pro adds.', 'buddynext' ),
 				)
 			);
 		}
@@ -573,82 +564,6 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			</p>
 		</div>
 		<?php
-	}
-
-	/**
-	 * Render the Free vs Pro comparison (free standalone only).
-	 *
-	 * Shows the site owner exactly what the current install already includes
-	 * and what the Pro upgrade unlocks, so the Pro feature set is discoverable
-	 * even though Pro-only sections stay hidden until Pro is installed.
-	 *
-	 * @return void
-	 */
-	private function render_upgrade_tab(): void {
-		// The subtitle + the "Upgrade to BuddyNext Pro" button are rendered by
-		// AdminHub's sub-header bar (declared via the register_tab() 'subtitle'
-		// and 'action' args), so the body prints only the comparison table.
-
-		// Comparison rows: label + whether the Free plan already includes it.
-		// Pro includes every row. Keep in step with docs/website/getting-started/01-introduction.md.
-		$rows = array(
-			array( __( 'Activity feed: posts, polls, reactions, comments, shares, saved posts', 'buddynext' ), true ),
-			array( __( 'Open, private and secret spaces, member directory, profiles, full-text search', 'buddynext' ), true ),
-			array( __( 'Schedule a post for a later date', 'buddynext' ), true ),
-			array( __( '1:1 direct messages (via MediaVerse)', 'buddynext' ), true ),
-			array( __( 'In-app bell + transactional email notifications', 'buddynext' ), true ),
-			array( __( 'Report queue, strikes, suspensions, appeals', 'buddynext' ), true ),
-			array( __( 'REST API, Gutenberg blocks, 1 outbound webhook', 'buddynext' ), true ),
-			array( __( 'Membership plans, members-only spaces and content, Stripe and PayPal payments', 'buddynext' ), false ),
-			array( __( 'Broadcast email campaigns + drip welcome sequences', 'buddynext' ), false ),
-			array( __( 'Site + per-space analytics with CSV export', 'buddynext' ), false ),
-			array( __( 'Live feed and messages, browser push notifications', 'buddynext' ), false ),
-			array( __( 'Advanced moderation: keyword/link rules, AI, bulk actions', 'buddynext' ), false ),
-			array( __( 'AI feed ranking + AI content moderation', 'buddynext' ), false ),
-			array( __( 'Advanced profile fields + custom member labels', 'buddynext' ), false ),
-			array( __( 'Saved searches + advanced filters', 'buddynext' ), false ),
-			array( __( 'One queue for every scheduled post, up to 3 pinned posts', 'buddynext' ), false ),
-			array( __( 'Custom reaction emoji set (up to 20)', 'buddynext' ), false ),
-			array( __( 'White-label branding', 'buddynext' ), false ),
-		);
-		if ( \BuddyNext\Integrations\CompanionRegistry::pro_action()['external'] ) {
-			CollectionOffer::render_pro_sale_line();
-		}
-		$this->open_section( __( 'Free vs Pro', 'buddynext' ) );
-		?>
-		<table class="bn-table widefat">
-			<thead>
-				<tr>
-					<th scope="col"><?php esc_html_e( 'Feature', 'buddynext' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Free', 'buddynext' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Pro', 'buddynext' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $rows as $row ) : ?>
-					<?php
-					$label    = (string) $row[0];
-					$in_free  = (bool) $row[1];
-					$yes_icon = '<span class="bn-feature-check">' . \BuddyNext\Core\IconService::render( 'check' ) . '</span>';
-					?>
-					<tr>
-						<td><?php echo esc_html( $label ); ?></td>
-						<td>
-							<?php
-							if ( $in_free ) {
-								echo $yes_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService output is wp_kses'd.
-							} else {
-								echo '<span aria-hidden="true">&mdash;</span><span class="screen-reader-text">' . esc_html__( 'Not included', 'buddynext' ) . '</span>';
-							}
-							?>
-						</td>
-						<td><?php echo $yes_icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService output is wp_kses'd. ?></td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
-		<?php
-		$this->close_section();
 	}
 
 	/**
@@ -3595,7 +3510,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	 * @return void
 	 */
 	private function render_tab_integrations(): void {
-		// The free GitHub site tools (Demo Installer, Wbcom Essential) list after the companions.
+		// The free GitHub site tools (Wbcom Assistant, Wbcom Essential) list after the companions.
 		$companions   = \BuddyNext\Integrations\CompanionRegistry::all() + \BuddyNext\Integrations\CompanionRegistry::tools();
 		$can_install  = current_user_can( 'install_plugins' );
 		$files_ok     = wp_is_file_mod_allowed( 'buddynext_companion_install' );
@@ -3614,7 +3529,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 
 		<?php CollectionOffer::render_card(); ?>
 
-		<div class="bn-companion-grid"
+		<div
 			data-bn-companions
 			data-rest="<?php echo esc_url( rest_url( 'buddynext/v1/companions/install' ) ); ?>"
 			data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
@@ -3624,94 +3539,107 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			data-i18n-network="<?php esc_attr_e( 'Install failed - network error.', 'buddynext' ); ?>">
 			<?php
 			$bn_pro_action = \BuddyNext\Integrations\CompanionRegistry::pro_action();
-			foreach ( $companions as $bn_slug => $bn_c ) :
-				$bn_status   = \BuddyNext\Integrations\CompanionRegistry::status( (string) $bn_slug );
-				$bn_label    = (string) ( $bn_c['label'] ?? $bn_slug );
-				$bn_why      = (string) ( $bn_c['why'] ?? '' );
-				$bn_unlocks  = (string) ( $bn_c['unlocks'] ?? '' );
-				$bn_store    = (string) ( $bn_c['store_url'] ?? '' );
-				$bn_basename = (string) ( $bn_c['free']['basename'] ?? '' );
-				$bn_github   = 'github' === ( $bn_c['source'] ?? '' );
-				// A GitHub tool installs or activates in place; with installs blocked it shows the manual steps.
-				// DISALLOW_FILE_MODS also removes install_plugins, so a locked host is judged on activate_plugins.
-				$bn_gh_block = $bn_github && 'not_installed' === $bn_status && ! $files_ok && $can_activate;
-				$bn_gh_click = $bn_github && 'active' !== $bn_status && ( $can_install || $bn_gh_block );
-				$bn_gh_attrs = '';
-				if ( $bn_gh_click ) {
-					\BuddyNext\Integrations\CompanionGithubUi::enqueue();
-					$bn_gh_attrs = \BuddyNext\Integrations\CompanionGithubUi::attrs( (string) $bn_slug, $bn_status, array( 'badge' => __( 'Installed', 'buddynext' ) ) );
-				}
-
-				// Four of these connect through a bridge that ships in BuddyNext Pro.
-				// Without Pro the plugin is installed but nothing is wired, so the
-				// card must not say "Connected" or tick off what it unlocks.
-				$bn_needs_pro     = ! empty( $bn_c['needs_pro'] ) && ! defined( 'BUDDYNEXTPRO_VERSION' );
-				$bn_waits_for_pro = 'active' === $bn_status && $bn_needs_pro;
-
-				if ( $bn_waits_for_pro ) {
-					$bn_badge_class = 'bn-companion-badge bn-companion-badge--warning';
-					$bn_badge_label = __( 'Installed', 'buddynext' );
-				} elseif ( 'active' === $bn_status ) {
-					$bn_badge_class = 'bn-companion-badge bn-companion-badge--success';
-					$bn_badge_label = $bn_github ? __( 'Installed', 'buddynext' ) : __( 'Connected', 'buddynext' );
-				} elseif ( 'inactive' === $bn_status ) {
-					$bn_badge_class = 'bn-companion-badge bn-companion-badge--warning';
-					$bn_badge_label = __( 'Installed, activate', 'buddynext' );
-				} else {
-					$bn_badge_class = 'bn-companion-badge bn-companion-badge--muted';
-					$bn_badge_label = __( 'Not installed', 'buddynext' );
-				}
+			// What the site already has comes first, then what it can add.
+			$bn_groups = array(
+				__( 'On this site', 'buddynext' )     => array(),
+				__( 'Add to your site', 'buddynext' ) => array(),
+			);
+			$bn_titles = array_keys( $bn_groups );
+			foreach ( $companions as $bn_slug => $bn_c ) {
+				$bn_c['status'] = \BuddyNext\Integrations\CompanionRegistry::status( (string) $bn_slug );
+				$bn_groups[ $bn_titles[ 'not_installed' === $bn_c['status'] ? 1 : 0 ] ][ $bn_slug ] = $bn_c;
+			}
+			foreach ( array_filter( $bn_groups ) as $bn_title => $bn_items ) :
 				?>
+			<h2 class="bn-companion-group"><?php echo esc_html( $bn_title ); ?></h2>
+			<div class="bn-companion-grid">
+				<?php
+				foreach ( $bn_items as $bn_slug => $bn_c ) :
+					$bn_status   = $bn_c['status'];
+					$bn_label    = (string) ( $bn_c['label'] ?? $bn_slug );
+					$bn_why      = (string) ( $bn_c['why'] ?? '' );
+					$bn_unlocks  = (string) ( $bn_c['unlocks'] ?? '' );
+					$bn_store    = (string) ( $bn_c['store_url'] ?? '' );
+					$bn_basename = (string) ( $bn_c['free']['basename'] ?? '' );
+					$bn_github   = 'github' === ( $bn_c['source'] ?? '' );
+					// A GitHub tool installs or activates in place; with installs blocked it shows the manual steps.
+					// DISALLOW_FILE_MODS also removes install_plugins, so a locked host is judged on activate_plugins.
+					$bn_gh_block = $bn_github && 'not_installed' === $bn_status && ! $files_ok && $can_activate;
+					$bn_gh_click = $bn_github && 'active' !== $bn_status && ( $can_install || $bn_gh_block );
+					$bn_gh_attrs = '';
+					if ( $bn_gh_click ) {
+						\BuddyNext\Integrations\CompanionGithubUi::enqueue();
+						$bn_gh_attrs = \BuddyNext\Integrations\CompanionGithubUi::attrs( (string) $bn_slug, $bn_status, array( 'badge' => __( 'Active', 'buddynext' ) ) );
+					}
+
+					// Four of these connect through a bridge that ships in BuddyNext Pro.
+					// Without Pro the plugin is installed but nothing is wired, so the
+					// card must not say "Connected" or tick off what it unlocks.
+					$bn_needs_pro     = ! empty( $bn_c['needs_pro'] ) && ! defined( 'BUDDYNEXTPRO_VERSION' );
+					$bn_waits_for_pro = 'active' === $bn_status && $bn_needs_pro;
+
+					if ( $bn_waits_for_pro ) {
+						$bn_badge_class = 'bn-companion-badge bn-companion-badge--muted';
+						$bn_badge_label = __( 'Active', 'buddynext' );
+					} elseif ( 'active' === $bn_status ) {
+						$bn_badge_class = 'bn-companion-badge bn-companion-badge--success';
+						$bn_badge_label = $bn_github ? __( 'Active', 'buddynext' ) : __( 'Connected', 'buddynext' );
+					} elseif ( 'inactive' === $bn_status ) {
+						$bn_badge_class = 'bn-companion-badge bn-companion-badge--warning';
+						$bn_badge_label = __( 'Installed, not active', 'buddynext' );
+					} else {
+						$bn_badge_class = 'bn-companion-badge bn-companion-badge--muted';
+						$bn_badge_label = __( 'Not installed', 'buddynext' );
+					}
+					?>
 			<div class="bn-companion-card" id="bn-companion-<?php echo esc_attr( sanitize_html_class( (string) $bn_slug ) ); ?>" data-status="<?php echo esc_attr( $bn_status ); ?>" data-slug="<?php echo esc_attr( $bn_slug ); ?>"<?php echo $bn_gh_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CompanionGithubUi::attrs() escapes every value. ?>>
 				<div class="bn-companion-card__head">
 					<?php echo ProductIcon::for_companion( (string) $bn_slug, $bn_c ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ProductIcon escapes its markup. ?>
 					<h3 class="bn-companion-card__title"><?php echo esc_html( $bn_label ); ?></h3>
 					<span class="<?php echo esc_attr( $bn_badge_class ); ?>" data-bn-gh-badge><?php echo esc_html( $bn_badge_label ); ?></span>
-					<?php if ( $bn_needs_pro && ! $bn_waits_for_pro ) : ?>
-						<span class="bn-companion-badge bn-companion-badge--muted"><?php esc_html_e( 'Connects with BuddyNext Pro', 'buddynext' ); ?></span>
-					<?php endif; ?>
 				</div>
 
-				<?php if ( '' !== $bn_why ) : ?>
+					<?php if ( '' !== $bn_why ) : ?>
 					<p class="bn-companion-card__why"><?php echo esc_html( $bn_why ); ?></p>
 				<?php endif; ?>
 
-				<?php if ( $bn_waits_for_pro ) : ?>
-					<p class="bn-companion-card__unlocks">
-						<?php buddynext_icon( 'lock' ); ?>
+					<?php if ( '' !== $bn_unlocks ) : ?>
+					<p class="bn-companion-card__unlocks<?php echo 'active' === $bn_status && ! $bn_needs_pro ? '' : ' is-waiting'; ?>">
 						<?php
 						/* translators: %s: what the integration adds, e.g. "Job posts as activity cards in the feed." */
-						echo esc_html( sprintf( __( 'Needs BuddyNext Pro to connect. With Pro: %s', 'buddynext' ), $bn_unlocks ) );
+						echo esc_html( $bn_needs_pro ? sprintf( __( 'With BuddyNext Pro: %s', 'buddynext' ), $bn_unlocks ) : $bn_unlocks );
 						?>
-					</p>
-				<?php elseif ( 'active' === $bn_status && '' !== $bn_unlocks ) : ?>
-					<p class="bn-companion-card__unlocks">
-						<?php buddynext_icon( 'check' ); ?>
-						<?php echo esc_html( $bn_unlocks ); ?>
 					</p>
 				<?php endif; ?>
 
 				<div class="bn-companion-card__actions">
-					<?php // Active companions already carry the "Connected" status badge in the card head, so the actions row shows only "Learn more". ?>
-					<?php if ( $bn_gh_click ) : ?>
-						<?php if ( ! $bn_gh_block ) : ?>
-							<button type="button" class="bn-addon-row__action" data-bn-gh-go>
+						<?php // Active companions already carry the "Connected" status badge in the card head, so the actions row shows only "Learn more". ?>
+						<?php if ( $bn_gh_click ) : ?>
+							<?php if ( ! $bn_gh_block ) : ?>
+							<button type="button" class="bn-btn bn-addon-row__action" data-variant="primary" data-size="sm" data-bn-gh-go>
 								<span class="bn-gh-spinner" aria-hidden="true"></span>
 								<span data-bn-gh-label><?php echo esc_html( 'inactive' === $bn_status ? __( 'Activate', 'buddynext' ) : __( 'Install free', 'buddynext' ) ); ?></span>
 							</button>
 						<?php endif; ?>
 					<?php elseif ( 'inactive' === $bn_status && $can_activate && '' !== $bn_basename ) : ?>
 						<a href="<?php echo esc_url( \BuddyNext\Integrations\CompanionRegistry::activate_url( $bn_basename ) ); ?>"
-							class="bn-addon-row__action"><?php esc_html_e( 'Activate', 'buddynext' ); ?></a>
+							class="bn-btn bn-addon-row__action" data-variant="primary" data-size="sm"><?php esc_html_e( 'Activate', 'buddynext' ); ?></a>
 					<?php elseif ( 'not_installed' === $bn_status && $can_install && ! $bn_github ) : ?>
 						<button type="button" class="bn-btn bn-addon-row__action bn-companion-install" data-variant="primary" data-size="sm" data-slug="<?php echo esc_attr( $bn_slug ); ?>">
 							<?php esc_html_e( 'Install free', 'buddynext' ); ?>
 						</button>
 					<?php elseif ( $bn_waits_for_pro && null !== $bn_pro_action ) : ?>
-						<a href="<?php echo esc_url( $bn_pro_action['url'] ); ?>" class="bn-addon-row__action"<?php echo $bn_pro_action['external'] ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $bn_pro_action['label'] ); ?></a>
+						<a href="<?php echo esc_url( $bn_pro_action['url'] ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost"<?php echo $bn_pro_action['external'] ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo esc_html( $bn_pro_action['label'] ); ?></a>
 					<?php endif; ?>
 
-					<?php if ( '' !== $bn_store ) : ?>
+						<?php
+						// Each of our plugins opens on the page named after its folder; Listora drops the prefix.
+						$bn_screen = 'active' === $bn_status ? menu_page_url( (string) ( $bn_c['screen'] ?? ( 'wb-listora' === $bn_slug ? 'listora' : $bn_slug ) ), false ) : '';
+						?>
+						<?php if ( '' !== $bn_screen ) : ?>
+						<a href="<?php echo esc_url( $bn_screen ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost"><?php esc_html_e( 'Open', 'buddynext' ); ?><span class="screen-reader-text"> <?php echo esc_html( $bn_label ); ?></span></a>
+					<?php endif; ?>
+						<?php if ( '' !== $bn_store ) : ?>
 						<a href="<?php echo esc_url( $bn_store ); ?>"
 							class="bn-addon-row__action bn-addon-row__action--ghost"
 							target="_blank"
@@ -3720,12 +3648,14 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 
 					<span class="bn-companion-msg" role="status" aria-live="polite"></span>
 				</div>
-				<?php
-				if ( $bn_gh_click ) {
-					\BuddyNext\Integrations\CompanionGithubUi::render_status();
-					\BuddyNext\Integrations\CompanionGithubUi::render_fallback( (string) $bn_slug, $bn_gh_block ? \BuddyNext\Integrations\CompanionGithubUi::blocked_reason() : '' );
-				}
-				?>
+					<?php
+					if ( $bn_gh_click ) {
+						\BuddyNext\Integrations\CompanionGithubUi::render_status();
+						\BuddyNext\Integrations\CompanionGithubUi::render_fallback( (string) $bn_slug, $bn_gh_block ? \BuddyNext\Integrations\CompanionGithubUi::blocked_reason() : '' );
+					}
+					?>
+			</div>
+				<?php endforeach; ?>
 			</div>
 			<?php endforeach; ?>
 		</div>
@@ -3735,65 +3665,42 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		</p>
 
 		<?php
-		// Recommended themes. BuddyNext's full experience (dark-mode bridge,
-		// community chrome, tested layouts) needs a purpose-built theme; other
-		// themes can work but often need custom styling. Framed as a strong
-		// suggestion the owner can dismiss, never a hard requirement.
-		$bn_theme_recommended = array( 'buddyx', 'buddyx-pro', 'reign', 'reign-theme' );
-		$bn_active_template   = strtolower( (string) get_template() );
-		$bn_themes            = array(
-			array(
-				'label'   => 'BuddyX',
-				'why'     => __( 'Free community theme built for BuddyNext - dark mode and chrome tuned to match.', 'buddynext' ),
-				'active'  => in_array( $bn_active_template, array( 'buddyx' ), true ),
-				'install' => admin_url( 'theme-install.php?search=buddyx' ),
-				'store'   => 'https://wbcomdesigns.com/downloads/buddyx-theme/',
-				'tier'    => __( 'Free', 'buddynext' ),
-			),
-			array(
-				'label'  => 'BuddyX Pro',
-				'why'    => __( 'Premium BuddyX with deeper layout, header, and community controls.', 'buddynext' ),
-				'active' => in_array( $bn_active_template, array( 'buddyx-pro' ), true ),
-				'store'  => 'https://buddyxtheme.com/',
-				'tier'   => __( 'Premium', 'buddynext' ),
-			),
-			array(
-				'label'  => 'Reign',
-				'why'    => __( 'Premium multi-purpose community theme with rich BuddyNext layouts.', 'buddynext' ),
-				'active' => in_array( $bn_active_template, array( 'reign', 'reign-theme' ), true ),
-				'store'  => 'https://wbcomdesigns.com/downloads/reign-theme/',
-				'tier'   => __( 'Premium', 'buddynext' ),
-			),
+		// Our three themes: the one in use, or how to get it. Suggested, never required.
+		$bn_themes = array(
+			'buddyx'      => array( 'BuddyX', __( 'Free community theme. BuddyNext follows its colors and its dark mode.', 'buddynext' ), 'https://wbcomdesigns.com/downloads/buddyx-theme/' ),
+			'buddyx-pro'  => array( 'BuddyX Pro', __( 'Everything in BuddyX, with more header, layout and color choices.', 'buddynext' ), 'https://wbcomdesigns.com/downloads/buddyx-pro-theme/' ),
+			'reign-theme' => array( 'Reign', __( 'Premium community theme with ready-made designs you can start from.', 'buddynext' ), 'https://wbcomdesigns.com/downloads/reign-theme/' ),
 		);
 		?>
-		<div class="bn-fam-header bn-fam-header--themes">
-			<div class="bn-fam-header__body">
-				<h2 class="bn-fam-header__title"><?php esc_html_e( 'Recommended themes', 'buddynext' ); ?></h2>
-				<p class="bn-fam-header__desc">
-					<?php esc_html_e( 'The full BuddyNext experience - dark mode, community chrome, and layouts tested on every surface - needs a purpose-built theme, and not every theme offers dark mode. Other themes can work but often need custom styling.', 'buddynext' ); ?>
-				</p>
-			</div>
-		</div>
-
+		<h2 class="bn-companion-group"><?php esc_html_e( 'Recommended themes', 'buddynext' ); ?></h2>
 		<div class="bn-companion-grid bn-companion-grid--themes">
-			<?php foreach ( $bn_themes as $bn_t ) : ?>
-			<div class="bn-companion-card" data-status="<?php echo $bn_t['active'] ? 'active' : 'not_installed'; ?>">
+			<?php
+			foreach ( $bn_themes as $bn_slug => list( $bn_name, $bn_why, $bn_store ) ) :
+				$bn_active = get_template() === $bn_slug;
+				$bn_here   = $bn_active || wp_get_theme( $bn_slug )->exists();
+				$bn_badge  = 'buddyx' === $bn_slug ? __( 'Free', 'buddynext' ) : __( 'Premium', 'buddynext' );
+				if ( $bn_here ) {
+					$bn_badge = $bn_active ? __( 'Active', 'buddynext' ) : __( 'Installed, not active', 'buddynext' );
+				}
+				?>
+			<div class="bn-companion-card" data-status="<?php echo $bn_active ? 'active' : 'not_installed'; ?>">
 				<div class="bn-companion-card__head">
-					<h3 class="bn-companion-card__title"><?php echo esc_html( (string) $bn_t['label'] ); ?></h3>
-					<?php if ( $bn_t['active'] ) : ?>
-						<span class="bn-companion-badge bn-companion-badge--success"><?php esc_html_e( 'Active', 'buddynext' ); ?></span>
-					<?php else : ?>
-						<span class="bn-companion-badge bn-companion-badge--muted"><?php echo esc_html( (string) $bn_t['tier'] ); ?></span>
-					<?php endif; ?>
+					<span class="bn-int-tile has-icon" aria-hidden="true"><img src="<?php echo esc_url( $logo_base . ( 'reign-theme' === $bn_slug ? $bn_slug : 'buddyx' ) . '.svg' ); ?>" alt="" width="28" height="28" loading="lazy" /></span>
+					<h3 class="bn-companion-card__title"><?php echo esc_html( $bn_name ); ?></h3>
+					<span class="bn-companion-badge bn-companion-badge--<?php echo $bn_active ? 'success' : 'muted'; ?>"><?php echo esc_html( $bn_badge ); ?></span>
 				</div>
 
-				<p class="bn-companion-card__why"><?php echo esc_html( (string) $bn_t['why'] ); ?></p>
+				<p class="bn-companion-card__why"><?php echo esc_html( $bn_why ); ?></p>
 
 				<div class="bn-companion-card__actions">
-					<?php if ( ! $bn_t['active'] && ! empty( $bn_t['install'] ) && $can_install ) : ?>
-						<a href="<?php echo esc_url( (string) $bn_t['install'] ); ?>" class="bn-btn" data-variant="secondary" data-size="sm"><?php esc_html_e( 'Install free', 'buddynext' ); ?></a>
+					<?php if ( $bn_active && current_user_can( 'customize' ) ) : ?>
+						<a href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost"><?php esc_html_e( 'Customize', 'buddynext' ); ?></a>
+					<?php elseif ( $bn_here && current_user_can( 'switch_themes' ) ) : ?>
+						<a href="<?php echo esc_url( admin_url( 'themes.php?theme=' . $bn_slug ) ); ?>" class="bn-btn" data-variant="secondary" data-size="sm"><?php esc_html_e( 'Preview and activate', 'buddynext' ); ?></a>
+					<?php elseif ( 'buddyx' === $bn_slug && current_user_can( 'install_themes' ) ) : ?>
+						<a href="<?php echo esc_url( admin_url( 'theme-install.php?theme=buddyx' ) ); ?>" class="bn-btn" data-variant="secondary" data-size="sm"><?php esc_html_e( 'Install free', 'buddynext' ); ?></a>
 					<?php endif; ?>
-					<a href="<?php echo esc_url( (string) $bn_t['store'] ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'buddynext' ); ?></a>
+					<a href="<?php echo esc_url( $bn_store ); ?>" class="bn-addon-row__action bn-addon-row__action--ghost" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'buddynext' ); ?><span class="screen-reader-text"> <?php echo esc_html( $bn_name ); ?></span></a>
 				</div>
 			</div>
 			<?php endforeach; ?>

@@ -174,7 +174,9 @@ class AppearanceTab {
 				</div>
 			</div>
 
-			<p><button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button></p>
+			<div class="bn-save-bar">
+				<button type="submit" class="bn-btn" data-variant="primary"><?php esc_html_e( 'Save changes', 'buddynext' ); ?></button>
+			</div>
 		</form>
 		<?php
 	}

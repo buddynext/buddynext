@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Reign</title>
+  <defs>
+    <linearGradient id="rg-warm" x1="10" y1="17" x2="54" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="0.55" stop-color="#F97316"/>
+      <stop offset="1" stop-color="#EF4444"/>
+    </linearGradient>
+    <linearGradient id="rg-cool" x1="20" y1="22" x2="20" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#06B6D4"/>
+      <stop offset="0.5" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="rg-violet" x1="44" y1="22" x2="44" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EC4899"/>
+      <stop offset="0.5" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <!-- Warm lid: the incoming piece, mid-snap -->
+  <polygon points="32,4 54,17 32,30 10,17" fill="url(#rg-warm)"/>
+  <!-- Cool left face -->
+  <polygon points="10,22 30,34 30,60 10,48" fill="url(#rg-cool)"/>
+  <!-- Violet right face -->
+  <polygon points="54,22 34,34 34,60 54,48" fill="url(#rg-violet)"/>
+</svg>

@@ -9,8 +9,6 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Admin;
 
-use BuddyNext\Core\Dates;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -24,7 +22,18 @@ final class CollectionOffer {
 	private const SALE_CODE = 'XMASSALE';
 
 	/** Product logos shown on the card, from assets/img/companions/. */
-	private const LOGOS = array( 'wpmediaverse', 'jetonomy', 'wb-gamification', 'learnomy', 'eventonomy', 'wb-listora', 'wp-career-board' );
+	private const LOGOS = array( 'buddynext', 'wpmediaverse', 'jetonomy', 'wb-gamification', 'learnomy', 'eventonomy', 'wb-listora', 'wp-career-board' );
+
+	/** The paid plugins in the Collection: folder of the free plugin => name of its Pro edition. */
+	private const PRO = array(
+		'buddynext'       => 'BuddyNext Pro',
+		'wpmediaverse'    => 'MediaVerse Pro',
+		'jetonomy'        => 'Jetonomy Pro',
+		'learnomy'        => 'Learnomy Pro',
+		'eventonomy'      => 'Eventonomy Pro',
+		'wb-listora'      => 'Listora Pro',
+		'wp-career-board' => 'WP Career Board Pro',
+	);
 
 	/**
 	 * Whether the sale is running.
@@ -54,27 +63,38 @@ final class CollectionOffer {
 	}
 
 	/**
-	 * The Collection card. The sale line and code show only while the sale runs.
+	 * The Collection card, worded for what this site already has. The sale line and code show only
+	 * while the sale runs, and a site with every Pro plugin sees no card.
 	 *
-	 * @param int|null $now Unix time, defaults to now.
+	 * @param int|null      $now   Unix time, defaults to now.
+	 * @param string[]|null $owned Keys of self::PRO present here, defaults to the plugins folder.
 	 * @return void
 	 */
-	public static function render_card( ?int $now = null ): void {
+	public static function render_card( ?int $now = null, ?array $owned = null ): void {
+		$owned ??= self::owned();
+		$has     = array_intersect_key( self::PRO, array_flip( $owned ) );
+		if ( count( $has ) === count( self::PRO ) ) {
+			return;
+		}
 		?>
 		<section class="bn-offer" aria-labelledby="bn-offer-title">
 			<div class="bn-offer__body">
 				<?php if ( self::on_sale( $now ) ) : ?>
-					<p class="bn-offer__sale">
-						<?php
-						/* translators: %s: last day of the sale, e.g. 12 January. */
-						echo esc_html( sprintf( __( 'New Year sale: 25%% off until %s', 'buddynext' ), self::last_day() ) );
-						?>
-					</p>
+					<p class="bn-offer__sale"><?php esc_html_e( 'Limited time: 25% off', 'buddynext' ); ?></p>
 				<?php endif; ?>
 				<h2 class="bn-offer__title" id="bn-offer-title"><?php esc_html_e( 'The whole Wbcom Collection. One lifetime license.', 'buddynext' ); ?></h2>
-				<p class="bn-offer__desc"><?php esc_html_e( 'BuddyNext Pro, forums, media, courses, events, listings, jobs and our community themes. Pay once.', 'buddynext' ); ?></p>
+				<p class="bn-offer__desc">
+					<?php
+					if ( $has ) {
+						/* translators: %s: list of product names, e.g. BuddyNext Pro and Jetonomy Pro. */
+						echo esc_html( sprintf( __( 'You already have %s. The Collection adds every other Pro plugin and our community themes. Pay once.', 'buddynext' ), wp_sprintf( '%l', $has ) ) );
+					} else {
+						esc_html_e( 'BuddyNext Pro, forums, media, courses, events, listings, jobs and our community themes. Pay once.', 'buddynext' );
+					}
+					?>
+				</p>
 				<div class="bn-offer__logos" aria-hidden="true">
-					<?php foreach ( self::LOGOS as $logo ) : ?>
+					<?php foreach ( $has ? array_keys( array_diff_key( self::PRO, $has ) ) : self::LOGOS as $logo ) : ?>
 						<img src="<?php echo esc_url( BUDDYNEXT_URL . 'assets/img/companions/' . $logo . '.svg' ); ?>" alt="" width="30" height="30" />
 					<?php endforeach; ?>
 				</div>
@@ -103,9 +123,8 @@ final class CollectionOffer {
 		<p class="bn-offer bn-offer--line">
 			<?php
 			printf(
-				/* translators: 1: last day of the sale, e.g. 12 January. 2: coupon code. */
-				esc_html__( 'New Year sale: 25%% off Pro until %1$s with code %2$s', 'buddynext' ),
-				esc_html( self::last_day() ),
+				/* translators: %s: coupon code. */
+				esc_html__( 'Limited time: 25%% off Pro with code %s', 'buddynext' ),
 				'<code>' . esc_html( self::SALE_CODE ) . '</code>'
 			);
 			?>
@@ -114,11 +133,16 @@ final class CollectionOffer {
 	}
 
 	/**
-	 * The last day of the sale in the site's timezone and language.
+	 * The Pro plugins present on this site, switched on or not.
 	 *
-	 * @return string
+	 * @return string[]
 	 */
-	private static function last_day(): string {
-		return Dates::date_label( (int) strtotime( self::SALE_ENDS ), _x( 'j F', 'day and month, PHP date format', 'buddynext' ) );
+	private static function owned(): array {
+		return array_values(
+			array_filter(
+				array_keys( self::PRO ),
+				static fn( string $slug ): bool => file_exists( WP_PLUGIN_DIR . "/{$slug}-pro/{$slug}-pro.php" )
+			)
+		);
 	}
 }

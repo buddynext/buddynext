@@ -121,8 +121,9 @@ To add messages and media, forums, or points and badges to a community you alrea
 * Improve  - The brand colour in the setup wizard and under Appearance starts from the BuddyX colour when none is chosen.
 * Improve  - The Get Started list reminds you to launch points and badges, because members earn nothing until then.
 * Improve  - The page that connects the app shows only its one question, without the WordPress toolbar or the chat button.
-* Improve  - The Add-ons page shows the Wbcom Collection, with the New Year sale until 12 January, and the Upgrade page shows the sale code for Pro.
-* Improve  - The Upgrade page offers Activate when BuddyNext Pro is installed but not active.
+* Improve  - The Add-ons page lists what is on your site, what you can add, the Wbcom Assistant, our themes and the Wbcom Collection.
+* Improve  - A new Free vs Pro page shows what each edition does for you, and offers Activate when BuddyNext Pro is installed but not active.
+* Improve  - Every settings screen has the same layout: clear rows, 40px fields and buttons, and a menu that fits a phone.
 * Fix      - The setup wizard continues after it installs WB Gamification or WB Listora, instead of opening their own setup.
 * Fix      - The Free vs Pro table lists private spaces and post scheduling as free, and names memberships, payments and push notifications under Pro.
 * Fix      - Learn more on the MediaVerse, WB Listora and WB Gamification cards opens the product's own page.

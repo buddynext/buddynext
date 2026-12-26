@@ -1475,7 +1475,7 @@ class NavManager extends AdminPageBase {
 		}
 		?>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="bn-nav-form">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="bn-nav-form" class="bn-admin-hub__form-bare">
 			<?php wp_nonce_field( 'bn_save_nav' ); ?>
 			<input type="hidden" name="action" value="bn_save_nav">
 
