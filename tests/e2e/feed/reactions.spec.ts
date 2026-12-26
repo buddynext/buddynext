@@ -278,7 +278,7 @@ test.describe('feed / reactions', () => {
             expect(moving.lift, 'the focused reaction lifts by default').not.toBe('none');
         });
 
-        test('a mark plays on hover with a mouse only', async ({ authenticatedPage: page }, testInfo) => {
+        test('a mark plays on hover with a mouse only', async ({ authenticatedPage: page }) => {
             await withPost(page, async ({ card }) => {
                 test.skip(!(await card.locator(`${picker} img[data-animated-src]`).count()), 'No animated set without BuddyNext Pro.');
                 const button = card.locator(sel.postReact).first();
@@ -291,7 +291,7 @@ test.describe('feed / reactions', () => {
                 await point('touch');
                 await page.waitForTimeout(600);
                 await expect(card.locator('.bn-emoji-live'), 'a finger never starts it').toHaveCount(0);
-                if (testInfo.project.name === 'mobile') {
+                if (await page.evaluate(() => !window.matchMedia('(hover: hover)').matches)) {
                     await point('mouse');
                     await page.waitForTimeout(600);
                     await expect(card.locator('.bn-emoji-live'), 'nor does a device that cannot hover').toHaveCount(0);
