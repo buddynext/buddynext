@@ -95,6 +95,7 @@ The mobile app shows your logo without extra setup.
 * Improve  - Members showcase and Community activity blocks: the title can be hidden, and members in the Grid layout can show in 1 to 4 columns.
 * Fix      - Community activity block: a photo posted without a caption says Photo and opens the post; the row said only "posted".
 * Fix      - Members showcase block, Grid layout: the Follow button sits under the name; it covered long names.
+* Improve  - The General, Announcements and Introductions Space categories each have their own icon; all three showed a house.
 * Improve  - The setup shows that add-ons are installing on the Continue button, and says when the pages already exist.
 
 = 1.3.5 - December 2026 =
