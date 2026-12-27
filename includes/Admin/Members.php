@@ -2280,7 +2280,8 @@ class Members extends AdminPageBase {
 										// account, nor on someone who outranks you. With nothing to offer, no menu.
 										$bn_can_suspend = null === buddynext_service( 'moderation' )->suspend_refusal( absint( $member['id'] ), get_current_user_id() );
 										$bn_can_shadow  = null === buddynext_service( 'moderation' )->shadow_ban_refusal( absint( $member['id'] ), get_current_user_id() );
-										if ( $member['suspended'] || $member['shadow_banned'] || $bn_can_suspend || $bn_can_shadow ) :
+										$bn_can_unhide  = $member['shadow_banned'] && buddynext_service( 'moderation' )->can_lift_shadow_ban( get_current_user_id(), absint( $member['id'] ) );
+										if ( $member['suspended'] || $bn_can_unhide || $bn_can_suspend || $bn_can_shadow ) :
 											?>
 										<div class="bn-more-menu" data-uid="<?php echo absint( $member['id'] ); ?>">
 											<button type="button" class="bn-more-btn" aria-label="
@@ -2317,7 +2318,7 @@ class Members extends AdminPageBase {
 														</button>
 													</form>
 												<?php endif; ?>
-												<?php if ( $member['shadow_banned'] ) : ?>
+												<?php if ( $bn_can_unhide ) : ?>
 													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 														<input type="hidden" name="action" value="bn_shadow_ban_member">
 														<input type="hidden" name="user_id" value="<?php echo absint( $member['id'] ); ?>">
@@ -2325,7 +2326,7 @@ class Members extends AdminPageBase {
 														<?php wp_nonce_field( 'bn_shadow_ban_member' ); ?>
 														<button type="submit" class="bn-dropdown-item"><?php esc_html_e( 'Lift shadow ban', 'buddynext' ); ?></button>
 													</form>
-												<?php elseif ( $bn_can_shadow ) : ?>
+												<?php elseif ( ! $member['shadow_banned'] && $bn_can_shadow ) : ?>
 													<form method="post"
 														action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 														data-bn-confirm="1"

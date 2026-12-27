@@ -484,7 +484,7 @@ $posts_pct_abs = abs( $posts_pct );
 							$bn_ca_m_susp  = ! empty( $bn_ca_m['suspended'] );
 							$bn_ca_m_lift  = $bn_ca_m_susp && $bn_ca_mod_svc->can_lift_suspension( $current_user_id, $bn_ca_m_id, (int) ( $bn_ca_m['suspended_by'] ?? 0 ) );
 							$bn_ca_m_hid   = ! empty( $bn_ca_m['shadow_banned'] );
-							$bn_ca_m_unhid = $bn_ca_m_hid && buddynext_can( $current_user_id, 'buddynext-moderation/suspend-user' );
+							$bn_ca_m_unhid = $bn_ca_m_hid && $bn_ca_mod_svc->can_lift_shadow_ban( $current_user_id, $bn_ca_m_id );
 							$bn_ca_m_hide  = ! $bn_ca_m_hid && null === $bn_ca_mod_svc->shadow_ban_refusal( $bn_ca_m_id, $current_user_id );
 							$bn_ca_m_siteb = $bn_ca_space_members->site_ban_allowed( $current_user_id, $bn_ca_m_id );
 							$bn_ca_m_ban   = $bn_ca_m_siteb && in_array( $bn_ca_m_id, $bn_ca_ban_reach['member'], true );

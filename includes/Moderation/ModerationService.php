@@ -2929,10 +2929,9 @@ class ModerationService {
 	 * @return true|WP_Error
 	 */
 	public function unshadow_ban( int $user_id, int $actor_id ): bool|WP_Error {
-		// Authorise the declared actor, not the current user (see shadow_ban). A
-		// site-wide community moderator qualifies (card 10264294189).
-		if ( ! $this->is_site_moderator( $actor_id, 'buddynext-moderation/suspend-user' ) ) {
-			return new WP_Error( 'buddynext_forbidden', __( 'Insufficient permissions.', 'buddynext' ), array( 'status' => 403 ) );
+		// Authorise the declared actor, not the current user (see shadow_ban).
+		if ( ! $this->can_lift_shadow_ban( $actor_id, $user_id ) ) {
+			return new WP_Error( 'buddynext_forbidden', __( 'You do not have permission to lift this shadow ban.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
 		delete_user_meta( $user_id, 'bn_shadow_banned' );
@@ -3294,6 +3293,35 @@ class ModerationService {
 		return $this->is_site_moderator( $viewer_id, 'buddynext-moderation/suspend-user' )
 			&& ! $roles->outranks( $user_id, $viewer_id )
 			&& ! $roles->outranks( $suspended_by, $viewer_id );
+	}
+
+	/**
+	 * Whether a viewer may lift this member's shadow ban: the rule for lifting a suspension, asked of
+	 * whoever applied the ban, and never of your own unless you are a WordPress administrator (rank 4). unshadow_ban() enforces it
+	 * and every screen that offers the action asks it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $viewer_id Viewer.
+	 * @param int $user_id   Shadow-banned member.
+	 * @return bool
+	 */
+	public function can_lift_shadow_ban( int $viewer_id, int $user_id ): bool {
+		global $wpdb;
+
+		if ( $viewer_id === $user_id && ( new \BuddyNext\Core\RoleService() )->rank( $viewer_id ) < 4 ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed row, for a shadow-banned member only.
+		$applied_by = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT actor_id FROM {$wpdb->prefix}bn_mod_log WHERE target_user_id = %d AND action = 'shadow_ban' ORDER BY id DESC LIMIT 1",
+				$user_id
+			)
+		);
+
+		return $this->can_lift_suspension( $viewer_id, $user_id, $applied_by );
 	}
 
 	/**

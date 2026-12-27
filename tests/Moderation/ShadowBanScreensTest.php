@@ -46,4 +46,24 @@ class ShadowBanScreensTest extends \WP_UnitTestCase {
 		$active = ( new Members() )->list_members( array( 'status' => 'active', 'per_page' => 100 ) );
 		$this->assertContains( $this->member, array_map( 'intval', array_column( $active['members'], 'id' ) ), 'A shadow-banned member is still active.' );
 	}
+
+	public function test_a_moderator_lifts_neither_their_own_ban_nor_one_set_above_them(): void {
+		$mod = buddynext_service( 'moderation' );
+		$ids = self::factory()->user->create_many( 2 );
+		foreach ( $ids as $id ) {
+			( new \BuddyNext\Core\RoleService() )->set_role( $id, 'moderator' );
+		}
+		list( $one, $two ) = $ids;
+
+		$this->assertTrue( $mod->shadow_ban( $one, $two ) );
+		$this->assertWPError( $mod->unshadow_ban( $one, $one ), 'Not their own.' );
+		$this->assertTrue( $mod->unshadow_ban( $one, $two ) );
+
+		$this->assertTrue( $mod->shadow_ban( $this->member, $this->admin ) );
+		$this->assertFalse( $mod->can_lift_shadow_ban( $one, $this->member ) );
+		$this->assertWPError( $mod->unshadow_ban( $this->member, $one ), 'Not one an administrator set.' );
+		$this->assertTrue( $mod->is_shadow_banned( $this->member ) );
+		$this->assertTrue( $mod->unshadow_ban( $this->member, $this->admin ) );
+		$this->assertTrue( $mod->can_lift_shadow_ban( $this->admin, $this->admin ), 'The only administrator is never locked out.' );
+	}
 }

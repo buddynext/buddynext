@@ -36,7 +36,7 @@ A suspension always needs a reason. Every suspend screen (the moderation queue i
 
 To see who is suspended, open **Community Admin > Members** and choose **Suspended** in the filter next to the search box. Each suspended member's row has an **Unsuspend** button, shown only to moderators who may lift that suspension: a moderator cannot lift a suspension issued (or made longer) by someone above them. Lifting is logged, and a suspension someone else already lifted reports that instead of a false success.
 
-To see who is shadow-banned, choose **Shadow-banned** in the same filter, or the **Shadow-banned** tab on the wp-admin Members screen. **Lift shadow ban** on the row undoes it. The same people who can suspend a member can shadow-ban them, and nobody can shadow-ban someone who outranks them.
+To see who is shadow-banned, choose **Shadow-banned** in the same filter, or the **Shadow-banned** tab on the wp-admin Members screen. **Lift shadow ban** on the row undoes it. The same people who can suspend a member can shadow-ban them, and nobody can shadow-ban someone who outranks them. A moderator cannot lift their own shadow ban, or one set by someone above them.
 
 Nobody can suspend the site owner's account (the user whose email is the **Administration Email Address** under **Settings > General**), and the owner cannot be given strikes, so strike thresholds and automated rules never suspend them either. Administrators can still suspend other administrators, and nobody can suspend themselves.
 
