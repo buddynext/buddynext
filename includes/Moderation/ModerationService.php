@@ -1016,6 +1016,22 @@ class ModerationService {
 	}
 
 	/**
+	 * Objects of one type with a report still open, newest first.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $object_type Reported object type.
+	 * @return int[] Object ids, at most 500.
+	 */
+	public function open_reported_ids( string $object_type ): array {
+		global $wpdb;
+
+		// shortcut: the newest 500 open reports of a type; a queue longer than that is worked from the top anyway.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND status IN ('pending','escalated') ORDER BY object_id DESC LIMIT 500", sanitize_key( $object_type ) ) ) );
+	}
+
+	/**
 	 * Resolve one batch of open reports whose post or comment is already removed.
 	 *
 	 * A one-off 1.3.1 upgrade step (owner decision, card 10556665592). Before 1.3.1

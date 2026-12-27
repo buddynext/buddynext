@@ -724,6 +724,7 @@ body.bn-lightbox-open { overflow: hidden; }
 	font-size: var( --bn-text-xs );
 	color: var( --bn-ink-3 );
 }
+.bn-lightbox__field-hint a { text-decoration: underline; }
 .bn-lightbox__field-input {
 	font: inherit;
 	font-size: var( --bn-text-sm, 0.875rem );

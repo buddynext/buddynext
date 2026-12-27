@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,9 @@ The mobile app shows your logo without extra setup.
 * Fix      - Members showcase block, Grid layout: the Follow button sits under the name; it covered long names.
 * Improve  - The General, Announcements and Introductions Space categories each have their own icon; all three showed a house.
 * Improve  - The setup shows that add-ons are installing on the Continue button, and says when the pages already exist.
+* Improve  - Editing a photo that is in an album says the album sets who can see it, with a link to the album.
+* Fix      - Suspending or hiding a member, and undoing it, refreshes the cached pages visitors see.
+* Fix      - Site moderators open a member's private media when it is reported or held for review.
 
 = 1.3.5 - December 2026 =
 

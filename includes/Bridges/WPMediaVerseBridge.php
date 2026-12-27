@@ -802,6 +802,10 @@ class WPMediaVerseBridge {
 	 * already hold it, so every other capability check passes straight through
 	 * (and the manage_options check inside can_moderate_site cannot loop back).
 	 *
+	 * MediaVerse sends the item id when it asks whether the moderator may see what
+	 * a member kept private (0 for every item): only an item that needs a
+	 * moderator, never all of them.
+	 *
 	 * @param array<string, bool> $allcaps Capabilities the user holds.
 	 * @param string[]            $caps    Primitive capabilities being checked.
 	 * @param array<int, mixed>   $args    Original has_cap() arguments.
@@ -819,9 +823,42 @@ class WPMediaVerseBridge {
 		if ( ! isset( self::$moderation_answers[ $uid ] ) ) {
 			self::$moderation_answers[ $uid ] = buddynext_service( 'roles' )->can_moderate_site( $uid );
 		}
-		$allcaps['moderate_mvs_media'] = self::$moderation_answers[ $uid ];
+		$allcaps['moderate_mvs_media'] = self::$moderation_answers[ $uid ]
+			&& ( ! isset( $args[2] ) || $this->media_needs_moderator( (int) $args[2] ) );
 
 		return $allcaps;
+	}
+
+	/**
+	 * Whether a site moderator may open this item whatever its audience.
+	 *
+	 * Yes for media open to every member anyway, and for media that is held,
+	 * flagged or rejected, or that has an open report on it or on a message that
+	 * carries it. Everything else a member kept narrower stays closed.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id Media ID, 0 for every item.
+	 * @return bool
+	 */
+	private function media_needs_moderator( int $media_id ): bool {
+		$repo = $media_id > 0 ? MediaClient::repo() : null;
+		if ( ! is_object( $repo ) ) {
+			return false;
+		}
+		if ( in_array( (string) $repo->get( $media_id, 'privacy' ), array( 'public', 'members', 'loggedin' ), true )
+			|| in_array( (string) $repo->get( $media_id, 'moderation_status' ), array( 'pending', 'flagged', 'rejected' ), true ) ) {
+			return true;
+		}
+
+		$moderation = buddynext_service( 'moderation' );
+		if ( $moderation->open_report_id_for( 'media', $media_id ) > 0 ) {
+			return true;
+		}
+		$messaging = MediaClient::messaging();
+		// Added in MediaVerse 2.8.3; an older one opens the photo only when the photo itself is reported.
+		return is_object( $messaging ) && method_exists( $messaging, 'messages_carry_media' )
+			&& $messaging->messages_carry_media( $moderation->open_reported_ids( 'message' ), $media_id );
 	}
 
 	/**
