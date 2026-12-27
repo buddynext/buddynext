@@ -470,6 +470,7 @@ class ModerationListener implements ListenerInterface {
 			);
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			wp_cache_delete( "post_{$object_id}", 'buddynext_posts' );
+			\BuddyNext\Feed\PostService::announce_files_left( (array) buddynext_service( 'post_service' )->get( $object_id ) );
 
 			return true;
 		}

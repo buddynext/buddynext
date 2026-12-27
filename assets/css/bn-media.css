@@ -518,6 +518,8 @@ body.bn-lightbox-open { overflow: hidden; }
 	border: 0;
 }
 .bn-lightbox__action svg { width: 20px; height: 20px; }
+.bn-lightbox--look-only [data-bn-lb-share],
+.bn-lightbox--look-only :is( [data-bn-lb-favorite], [data-bn-lb-save] ):not( [aria-pressed="true"] ) { display: none; }
 /* Pressed (saved) state — declared after :hover so the accent colour holds even
    while hovered. The bookmark fills, so the saved state is unmistakable. */
 .bn-lightbox__action[aria-pressed="true"],

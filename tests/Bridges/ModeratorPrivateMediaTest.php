@@ -159,4 +159,52 @@ class ModeratorPrivateMediaTest extends \WP_UnitTestCase {
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $id, 'title', 'Garden walk' );
 		$this->assertSame( 'Garden walk', \BuddyNext\Core\ObjectLabels::excerpt( 'media', $id ) );
 	}
+
+	/** @return array<string,int> Status of each write on the photo, as the member. */
+	private function writes( int $media_id, int $member ): array {
+		wp_set_current_user( $member );
+		\WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->flush_cache();
+		$status = array();
+		foreach ( array( 'reactions' => array( 'reaction_type' => 'like' ), 'comments' => array( 'content' => 'Nice ' . wp_generate_uuid4() ), 'favorite' => array(), 'share' => array() ) as $what => $params ) {
+			$request = new \WP_REST_Request( 'POST', "/mvs/v1/media/{$media_id}/{$what}" );
+			$request->set_body_params( $params );
+			$status[ $what ] = rest_do_request( $request )->get_status();
+		}
+		return $status;
+	}
+
+	/** Card 10638353338: opened to look at a report is not an audience. */
+	public function test_a_photo_opened_only_for_review_takes_nothing_from_the_moderator(): void {
+		$private = $this->photo( 'private' );
+		$public  = $this->photo( 'public' );
+		foreach ( array( $private, $public ) as $id ) {
+			$this->report( 'media', $id );
+		}
+		$this->assertTrue( $this->opens( $private ) );
+		$this->assertSame( array( 403 ), array_values( array_unique( $this->writes( $private, $this->moderator ) ) ) );
+		$this->assertSame( array(), array_filter( $this->writes( $public, $this->moderator ), static fn( int $code ): bool => $code >= 300 ), 'A photo everyone sees is theirs to like.' );
+		$this->assertSame( array(), array_filter( $this->writes( $private, $this->owner ), static fn( int $code ): bool => $code >= 300 ), 'The owner keeps everything.' );
+
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertTrue( apply_filters( 'mvs_can_take_part', true, $private, $admin ) );
+	}
+
+	/** Card 10638332251: the owner of a space sees the photo of someone who blocked them, and only sees it. */
+	public function test_a_block_stops_every_write_on_a_photo_its_space_owner_can_see(): void {
+		$boss   = self::factory()->user->create();
+		$space  = (int) buddynext_service( 'spaces' )->create( $boss, array( 'name' => 'S', 'slug' => 's-' . wp_generate_uuid4(), 'type' => 'private' ) );
+		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$photo  = $this->photo( 'space' );
+		$repo->set( $photo, 'drive_type', 'space' );
+		$repo->set( $photo, 'drive_id', $space );
+		$blocks = buddynext_service( 'blocks' );
+		$this->assertTrue( $blocks->block( $this->owner, $boss ) );
+		$this->assertSame( array( 403 ), array_values( array_unique( $this->writes( $photo, $boss ) ) ) );
+		$item = rest_do_request( new \WP_REST_Request( 'GET', "/mvs/v1/media/{$photo}" ) );
+		$this->assertSame( 200, $item->get_status(), 'They still see it.' );
+		$this->assertSame( array( false, false, false ), array( $item->get_data()['can_take_part'], $item->get_data()['can_react'], $item->get_data()['can_comment'] ) );
+
+		$blocks->unblock( $this->owner, $boss );
+		$this->assertSame( array(), array_filter( $this->writes( $photo, $boss ), static fn( int $code ): bool => $code >= 300 ) );
+	}
 }

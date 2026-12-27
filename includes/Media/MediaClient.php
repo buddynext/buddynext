@@ -270,6 +270,17 @@ class MediaClient {
 	}
 
 	/**
+	 * The media moderation service (holding an item for review and releasing it).
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return object|null
+	 */
+	public static function moderation() {
+		return self::service( 'moderation' );
+	}
+
+	/**
 	 * The privacy service (per-viewer can_view checks on media/albums).
 	 *
 	 * @return object|null

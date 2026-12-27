@@ -394,6 +394,8 @@ class WPMediaVerseBridge {
 		// A space's own files close to new comments and reactions with the space.
 		add_filter( 'mvs_can_comment', array( $this, 'space_takes_activity' ), 20, 3 );
 		add_filter( 'mvs_can_react', array( $this, 'space_takes_activity' ), 20, 3 );
+		// Who may look at a file but not react, comment, save or share.
+		add_filter( 'mvs_can_take_part', array( $this, 'takes_part_in_media' ), 10, 3 );
 
 		// A media report lands in the one BuddyNext moderation queue, where the
 		// moderator's Remove, Warn, Strike and Suspend already work. MediaVerse
@@ -517,6 +519,10 @@ class WPMediaVerseBridge {
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_files_left', array( $this, 'close_files_left' ), 10, 2 );
+		// A photo goes out of sight with the post that reports or a moderator hid, and comes back with it.
+		add_action( 'buddynext_post_auto_hidden', array( $this, 'hold_files_under_review' ), 10, 1 );
+		add_action( 'buddynext_post_restored', array( $this, 'hold_files_under_review' ), 10, 1 );
+		add_filter( 'mvs_safety_refuses', array( $this, 'space_moderator_sees_held_media' ), 5, 4 );
 		// A file narrowed or widened after posting changes who may see its photo post.
 		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
@@ -1916,8 +1922,9 @@ class WPMediaVerseBridge {
 		if ( ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
 			return;
 		}
-		$posts = new PostService();
-		foreach ( array_filter( array_map( 'intval', (array) $media_ids ) ) as $media_id ) {
+		$posts     = new PostService();
+		$media_ids = array_filter( array_map( 'intval', (array) $media_ids ) );
+		foreach ( $media_ids as $media_id ) {
 			if ( in_array( (string) $repo->get( $media_id, 'privacy' ), array( '', 'private', 'dm' ), true ) || self::owned_by_other( $media_id, (int) $author_id ) ) {
 				continue;
 			}
@@ -1933,6 +1940,99 @@ class WPMediaVerseBridge {
 				$this->sync_post_files( (int) $post_id, 'narrower' );
 			}
 		}
+		$this->settle_review_hold( $media_ids );
+	}
+
+	/**
+	 * A post was hidden for review or came back: its files go with it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post.
+	 * @return void
+	 */
+	public function hold_files_under_review( $post_id ): void {
+		$post = MediaClient::available() ? buddynext_service( 'post_service' )->get( (int) $post_id ) : null;
+		if ( ! is_array( $post ) ) {
+			return;
+		}
+		$ids  = is_array( $post['media_ids'] ?? null ) ? $post['media_ids'] : (array) json_decode( (string) ( $post['media_ids'] ?? '' ), true );
+		$meta = is_array( $post['link_meta'] ?? null ) ? $post['link_meta'] : (array) json_decode( (string) ( $post['link_meta'] ?? '' ), true );
+		$ids  = array_map( 'intval', array_merge( $ids, array( $meta['doc_id'] ?? 0 ) ) );
+
+		// Only the author's own: nobody else's file closes because of this post.
+		$this->settle_review_hold( array_filter( $ids, static fn( int $id ): bool => $id > 0 && ! self::owned_by_other( $id, (int) $post['user_id'] ) ) );
+	}
+
+	/**
+	 * Have MediaVerse hold each file that only posts under review show, and release the others.
+	 *
+	 * MediaVerse's own "held for review" does the hiding, in its lists and by link, and keeps the audience the member
+	 * chose. A file that a visible post, an album or a space's Files shows stays open.
+	 *
+	 * @param int[] $media_ids Files.
+	 * @return void
+	 */
+	private function settle_review_hold( array $media_ids ): void {
+		$holds = MediaClient::moderation();
+		$repo  = MediaClient::repo();
+		if ( ! is_object( $holds ) || ! method_exists( $holds, 'hold' ) || ! is_object( $repo ) ) {
+			return; // Added in MediaVerse 2.8.3.
+		}
+		$posts = new PostService();
+		foreach ( $media_ids as $media_id ) {
+			$shown = array() !== $posts->ids_with_media( $media_id, 'published' )
+				|| array() !== $posts->document_posts( (int) $repo->get( $media_id, 'post_author' ), $media_id )
+				|| (int) $repo->get( $media_id, 'album_id' ) > 0
+				|| array() !== \BuddyNext\Media\Galleries::space_albums_for_media( $media_id )
+				|| self::lives_in_space_files( $media_id );
+			if ( ! $shown && $this->posts_under_review( $media_id ) ) {
+				$holds->hold( $media_id, 'buddynext' );
+			} else {
+				$holds->release( $media_id, 'buddynext', get_current_user_id() );
+			}
+		}
+	}
+
+	/**
+	 * The posts under review that carry a file.
+	 *
+	 * @param int $media_id File.
+	 * @return int[]
+	 */
+	private function posts_under_review( int $media_id ): array {
+		$posts = buddynext_service( 'post_service' );
+		$repo  = MediaClient::repo();
+		return array_merge(
+			$posts->ids_with_media( $media_id, 'under_review' ),
+			array_column( $posts->document_posts( (int) $repo->get( $media_id, 'post_author' ), $media_id, 'under_review' ), 'id' )
+		);
+	}
+
+	/**
+	 * Let a space's own moderators see the photo of a post they are reviewing.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool  $refuses  What MediaVerse decided.
+	 * @param int   $media_id Item id.
+	 * @param int   $user_id  Viewer.
+	 * @param array $args     The caller's values.
+	 * @return bool
+	 */
+	public function space_moderator_sees_held_media( $refuses, $media_id, $user_id, $args = array() ): bool {
+		$holds = $refuses && (int) $user_id > 0 && false !== ( $args['is_media'] ?? true ) ? MediaClient::moderation() : null;
+		if ( ! is_object( $holds ) || ! method_exists( $holds, 'is_held_by' ) || ! $holds->is_held_by( (int) $media_id, 'buddynext' ) ) {
+			return (bool) $refuses;
+		}
+		foreach ( $this->posts_under_review( (int) $media_id ) as $post_id ) {
+			$space_id = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
+			if ( $space_id > 0 && buddynext_service( 'permissions' )->can( (int) $user_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -2077,11 +2177,12 @@ class WPMediaVerseBridge {
 	 *
 	 * @since 1.3.6
 	 *
-	 * @param int  $space_id Space.
-	 * @param bool $dry_run  Count without writing.
+	 * @param int               $space_id Space.
+	 * @param bool              $dry_run  Count without writing.
+	 * @param array<int,string> $levels   Levels a dry run already gave files, by media id.
 	 * @return array<int,array{id:int,from:string,to:string}> Files closed.
 	 */
-	public static function narrow_space_drive( int $space_id, bool $dry_run = false ): array {
+	public static function narrow_space_drive( int $space_id, bool $dry_run = false, array $levels = array() ): array {
 		$repo  = MediaClient::repo();
 		$types = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
 		$space = buddynext_service( 'spaces' )->get( $space_id );
@@ -2090,13 +2191,14 @@ class WPMediaVerseBridge {
 		}
 
 		$closed = array();
-		$close  = static function ( int $media_id, string $held, string $target ) use ( &$closed, $dry_run, $space_id ): void {
+		$close  = static function ( int $media_id, string $held, string $target ) use ( &$closed, $dry_run, $space_id, $levels ): void {
+			$held  = $levels[ $media_id ] ?? $held;
 			$level = self::settle_level( $held, $target );
 			if ( '' === $level ) {
 				return;
 			}
 			// A photo in a member's album stays at the album's level, so it did not change.
-			if ( ! $dry_run && self::apply_media_privacy( $media_id, $level, $space_id ) !== $level ) {
+			if ( $dry_run ? self::album_decides( $media_id ) : self::apply_media_privacy( $media_id, $level, $space_id ) !== $level ) {
 				return;
 			}
 			$closed[] = array(
@@ -2153,6 +2255,25 @@ class WPMediaVerseBridge {
 		if ( ! \BuddyNext\Core\CronScheduler::enqueue_once( self::RESYNC_SPACE_HOOK, $args ) && ! wp_next_scheduled( self::RESYNC_SPACE_HOOK, $args ) ) {
 			wp_schedule_single_event( time(), self::RESYNC_SPACE_HOOK, $args );
 		}
+	}
+
+	/**
+	 * Whether a photo shows with its album's level, so a level asked for it changes nothing now.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $media_id File.
+	 * @return bool
+	 */
+	public static function album_decides( int $media_id ): bool {
+		$albums = MediaClient::albums();
+		if ( ! is_object( $albums ) || ! method_exists( $albums, 'album_of' ) || ! method_exists( $albums, 'inherits_privacy' ) ) {
+			return false;
+		}
+		$album = (int) $albums->album_of( $media_id );
+
+		return $album > 0 && $albums->inherits_privacy( $album, array( $media_id ) );
 	}
 
 	/**
@@ -3132,7 +3253,7 @@ class WPMediaVerseBridge {
 			return '';
 		}
 
-		return $this->media_home_url( $media_id );
+		return $this->media_home_url( $media_id, get_current_user_id() );
 	}
 
 	/**
@@ -3140,13 +3261,15 @@ class WPMediaVerseBridge {
 	 * else the owner's Media tab with the item open, else the Explore feed, else ''.
 	 * One rule for the /media/ redirect and the notification link.
 	 *
-	 * @param int $media_id Media id.
+	 * @param int      $media_id Media id.
+	 * @param int|null $viewer   Skip a post this viewer may not open (0 = visitor): a moderator opens a reported
+	 *                           photo whose post was never reported. Null = whoever gets the link.
 	 * @return string URL, or '' when nothing fits (render the native page).
 	 */
-	private function media_home_url( int $media_id ): string {
+	private function media_home_url( int $media_id, ?int $viewer = null ): string {
 		// Prefer the activity the media was posted in.
 		$post_id = $this->source_post_for_media( $media_id );
-		if ( $post_id > 0 ) {
+		if ( $post_id > 0 && ( null === $viewer || null === buddynext_service( 'post_service' )->visibility_error( $post_id, $viewer ) ) ) {
 			$url = \BuddyNext\Core\PageRouter::post_url( $post_id );
 			if ( '' !== $url ) {
 				return $url;
@@ -4042,8 +4165,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * The places a file is shown in, as space ids: the space it was filed in, that of its album, and those
-	 * of the posts that carry it (0 = an album or post outside any space).
+	 * The places a file is shown in, as space ids: the space it was filed in, those whose Files link to it, that
+	 * of its album, and those of the posts that carry it (0 = an album or post outside any space).
 	 *
 	 * @since 1.3.6
 	 *
@@ -4060,8 +4183,12 @@ class WPMediaVerseBridge {
 		foreach ( $this->posts_carrying( $media_id ) as $post_id ) {
 			$spaces[] = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
 		}
+		$links = MediaClient::space_links();
+		if ( is_object( $links ) && method_exists( $links, 'spaces_for_media' ) ) {
+			$spaces = array_merge( $spaces, array_map( 'intval', (array) $links->spaces_for_media( $media_id ) ) );
+		}
 
-		return array_unique( $spaces );
+		return array_values( array_unique( $spaces ) );
 	}
 
 	/**
@@ -4085,6 +4212,40 @@ class WPMediaVerseBridge {
 			}
 		}
 		return $can && array() === $places;
+	}
+
+	/**
+	 * Whether a member who can see a file may also react, comment, save and share it: the rule of a post
+	 * (PostService::seen_past_a_rule()). Not across a block, and not when it opened only because it needs a moderator.
+	 * Administrators open every file as themselves, so only a block stops them.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool $can      Earlier answer.
+	 * @param int  $media_id File.
+	 * @param int  $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public function takes_part_in_media( $can, $media_id, $user_id ): bool {
+		$repo   = $can && (int) $user_id > 0 ? MediaClient::repo() : null;
+		$author = is_object( $repo ) ? (int) $repo->get( (int) $media_id, 'post_author' ) : 0;
+		if ( $author <= 0 || $author === (int) $user_id ) {
+			return (bool) $can;
+		}
+		if ( null !== \BuddyNext\Moderation\InteractionGuard::author_refusal( (int) $user_id, $author ) ) {
+			return false;
+		}
+		if ( buddynext_service( 'roles' )->rank( (int) $user_id ) > 3 ) { // A WordPress administrator.
+			return true;
+		}
+		if ( 'approved' !== (string) $repo->get( (int) $media_id, 'moderation_status' ) ) {
+			return false;
+		}
+		$privacy = MediaClient::privacy();
+
+		return ! buddynext_service( 'roles' )->can_moderate_site( (int) $user_id )
+			|| ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view_as_member' )
+			|| $privacy->can_view_as_member( (int) $media_id, (int) $user_id );
 	}
 
 	/**

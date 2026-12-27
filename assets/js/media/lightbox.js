@@ -1612,15 +1612,17 @@
 
 	/**
 	 * MediaVerse owns whether an item takes comments and reactions and says so on the
-	 * media: `allow_comments` (its switch), `can_comment` and `can_react` (this viewer).
+	 * media: `allow_comments` (its switch), `can_comment`, `can_react` and `can_take_part` (this viewer).
 	 * Closed, the composer goes and MediaVerse's note shows, and the reaction buttons
-	 * stay as counts. null = not known yet.
+	 * stay as counts. Someone who may only look gets no Share, and no Save beyond taking one
+	 * back (bn-media.css). null = not known yet.
 	 *
 	 * @param {Object|null} m Media REST response.
 	 */
 	function applyCommentsAllowed( m ) {
 		var off = !! m && ( false === m.allow_comments || false === m.can_comment );
 		overlay.querySelectorAll( '.bn-lightbox__reaction' ).forEach( function ( btn ) { btn.disabled = !! m && false === m.can_react; } );
+		overlay.classList.toggle( 'bn-lightbox--look-only', !! m && false === m.can_take_part );
 		if ( panel.form ) { panel.form.hidden = off; }
 		if ( panel.commentsOff ) { panel.commentsOff.hidden = ! off; }
 	}

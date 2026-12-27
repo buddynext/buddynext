@@ -20,7 +20,7 @@
  *      `space` privacy only means anything when the file is ON that space's
  *      drive, so this moves it there too.
  *
- * It also closes (1.3.6) the files of posts that were never published, documents whose post is
+ * It also closes (1.3.6) the files of posts that were taken down or never published, documents whose post is
  * less open than they are, and files uploaded or linked straight into a members-only space.
  *
  * Only ever tightens. A file already at the level its post implies is skipped, so
@@ -193,6 +193,13 @@ class MediaPrivacyRepairCommand {
 	);
 
 	/**
+	 * Levels a dry run gave files so far, so a later step starts from them as the real run does.
+	 *
+	 * @var array<int,string>
+	 */
+	private array $levels = array();
+
+	/**
 	 * One batch of one phase.
 	 *
 	 * @param bool   $dry_run Report without writing.
@@ -255,7 +262,7 @@ class MediaPrivacyRepairCommand {
 
 		$select = "SELECT id, user_id, status, privacy, members_only, space_id, media_ids, link_meta
 			   FROM {$wpdb->prefix}bn_posts
-			  WHERE ( privacy <> 'public' OR space_id > 0 OR members_only = 1 OR status IN ( 'draft', 'scheduled', 'pending' )
+			  WHERE ( privacy <> 'public' OR space_id > 0 OR members_only = 1 OR status IN ( 'draft', 'scheduled', 'pending', 'deleted' )
 			          OR user_id IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'bn_account_private' AND meta_value = '1' ) )
 			    AND media_ids IS NOT NULL AND media_ids <> '' AND media_ids <> '[]'";
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- $select and the placeholder list are built here; every value is bound.
@@ -284,9 +291,9 @@ class MediaPrivacyRepairCommand {
 			$author   = (int) $post['user_id'];
 			$space_id = (int) $post['space_id'];
 			$target   = WPMediaVerseBridge::media_privacy_for_post( (string) $post['privacy'], $space_id, $author, ! empty( $post['members_only'] ) );
-			// Not published yet, so only its author may open its files. A card its media source
+			// Not published yet, or taken down, so only its author may open its files. A card its media source
 			// withdrew is a draft too, and comes back with the file.
-			$unpublished = in_array( $post['status'], array( 'draft', 'scheduled', 'pending' ), true )
+			$unpublished = in_array( $post['status'], array( 'draft', 'scheduled', 'pending', 'deleted' ), true )
 				&& ! str_contains( (string) $post['link_meta'], '"media_withdrawn"' );
 			if ( $unpublished ) {
 				$target = 'private';
@@ -342,7 +349,7 @@ class MediaPrivacyRepairCommand {
 		global $wpdb;
 
 		$select = "SELECT id, user_id, status, privacy, members_only, space_id, link_meta FROM {$wpdb->prefix}bn_posts
-			  WHERE type = 'document' AND status IN ( 'published', 'draft', 'scheduled', 'pending' )";
+			  WHERE type = 'document' AND status IN ( 'published', 'draft', 'scheduled', 'pending', 'deleted' )";
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$batch = (array) $wpdb->get_results( $wpdb->prepare( "{$select} AND id > %d ORDER BY id ASC LIMIT %d", $after, self::CHUNK ), ARRAY_A );
 		$plan  = array();
@@ -416,9 +423,11 @@ class MediaPrivacyRepairCommand {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$space_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id > %d ORDER BY id ASC LIMIT %d", $after, 20 ) ) );
 		foreach ( $space_ids as $id ) {
-			foreach ( WPMediaVerseBridge::narrow_space_drive( $id, $dry_run ) as $closed ) {
+			foreach ( WPMediaVerseBridge::narrow_space_drive( $id, $dry_run, $this->levels ) as $closed ) {
 				$this->changed( sprintf( 'media #%d: %s -> %s, in space %d', $closed['id'], $closed['from'], $closed['to'], $id ) );
-				if ( ! $dry_run ) {
+				if ( $dry_run ) {
+					$this->levels[ $closed['id'] ] = $closed['to'];
+				} else {
 					$this->log_change( $closed['id'], $closed['from'], $closed['to'], $id );
 				}
 			}
@@ -499,7 +508,7 @@ class MediaPrivacyRepairCommand {
 			);
 		}
 
-		$current    = (string) $repo->get( $media_id, 'privacy' );
+		$current    = $this->levels[ $media_id ] ?? (string) $repo->get( $media_id, 'privacy' );
 		$drive_type = (string) $repo->get( $media_id, 'drive_type' );
 		$drive_id   = (int) $repo->get( $media_id, 'drive_id' );
 
@@ -540,7 +549,15 @@ class MediaPrivacyRepairCommand {
 			$target = 'private';
 		}
 
-		if ( ! $dry_run ) {
+		if ( $dry_run ) {
+			if ( WPMediaVerseBridge::album_decides( $media_id ) ) {
+				return array(
+					'state'   => 'correct',
+					'message' => '',
+				);
+			}
+			$this->levels[ $media_id ] = $target;
+		} else {
 			// MediaVerse's own writers: the drive move, then its privacy setter, so
 			// an album still decides for its photos and a chat file stays locked.
 			$stored = WPMediaVerseBridge::apply_media_privacy( $media_id, $target, $move_to_space ? $space_id : 0 );

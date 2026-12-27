@@ -151,7 +151,11 @@ The mobile app shows your logo without extra setup.
 * Fix      - The report that hides a photo for review also reaches the reports queue.
 * Fix      - The background check of file audiences works in short steps, so it finishes on large communities.
 * Fix      - A photo keeps following its post while the post is under review, in the trash with its photo, or shared in two Spaces.
-* Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.
+* Fix      - A photo goes with its post: out of sight while the post is under review, back when it is restored, and only its author's when a moderator removes the post.
+* Fix      - A member who can see a photo only to review it, or in a block with its author, can look but not react, comment, save or share.
+* Fix      - The preview of the file audience check lists the same files as the check itself.
+* Fix      - A moderator who opens a reported photo by its link reaches the photo, not a missing page.
+* Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
 

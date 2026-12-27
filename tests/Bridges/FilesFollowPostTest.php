@@ -343,4 +343,124 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$this->assertSame( "Changed from Public to the members of {$name} to match its post or space.", $notes[ $photo ]->note );
 		$this->assertSame( 'Changed from Public to only its author to match its post or space.', $notes[ $alone ]->note );
 	}
+
+	private function opens( int $file, int $viewer ): bool {
+		$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+		$privacy->flush_cache();
+		return $privacy->can_view( $file, $viewer );
+	}
+
+	/** Card 10638562305: hidden with its post, back with it, exactly as it was. */
+	public function test_a_photo_is_out_of_sight_while_its_post_is_under_review(): void {
+		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$member = self::factory()->user->create();
+		$posts  = new PostService();
+		$photo  = $this->file();
+		$twice  = $this->file();
+		$album  = $this->file( 'public', 'image', array( 'album_id' => self::factory()->post->create( array( 'post_type' => 'mvs_album' ) ) ) );
+		$post   = $this->post( array( $photo, $twice, $album ) );
+		$second = $this->post( array( $twice ) );
+
+		$this->assertTrue( $posts->set_hidden( $post, true, $admin ) );
+		foreach ( array( 0, $member ) as $viewer ) {
+			$this->assertFalse( $this->opens( $photo, $viewer ) );
+			$this->assertTrue( $this->opens( $twice, $viewer ), 'Another post shows it.' );
+			$this->assertTrue( $this->opens( $album, $viewer ), 'An album shows it.' );
+		}
+		$this->assertTrue( $this->opens( $photo, $this->author ) );
+		$this->assertNotContains( $photo, array_map( 'intval', wp_list_pluck( $this->repo->query( array( 'privacy' => 'explore', 'moderation_status' => 'approved', 'viewer_id' => $member, 'author_id' => $this->author ) ), 'media_id' ) ) );
+
+		$this->assertTrue( $posts->set_hidden( $second, true, $admin ) );
+		$this->assertFalse( $this->opens( $twice, $member ), 'Now nothing visible shows it.' );
+
+		$this->assertTrue( $posts->set_hidden( $post, false, $admin ) );
+		$this->assertTrue( $this->opens( $photo, 0 ) );
+		$this->assertTrue( $this->opens( $twice, 0 ) );
+		$this->assertSame( 'public', $this->level( $photo ) );
+
+		$posts->set_hidden( $post, true, $admin );
+		wp_set_current_user( $this->author );
+		$posts->delete( $post, $this->author );
+		$this->assertFalse( $this->opens( $photo, $member ), 'Gone with its post.' );
+	}
+
+	/** A moderator's removal leaves the photo with its author, as the author's own delete does. */
+	public function test_a_post_a_moderator_removes_leaves_its_photo_to_its_author(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$photo = $this->file();
+		$held  = $this->file();
+		$twice = $this->file();
+		$post  = $this->post( array( $photo, $twice ) );
+		$under = $this->post( array( $held ) );
+		$this->post( array( $twice ) );
+		( new PostService() )->set_hidden( $under, true, $admin );
+		foreach ( array( $post, $under ) as $id ) {
+			$this->assertTrue( apply_filters( 'buddynext_content_removal_handled', false, 'post', $id, $admin ) );
+		}
+		$this->assertSame( array( 'private', 'private', 'public' ), array_map( array( $this, 'level' ), array( $photo, $held, $twice ) ) );
+		$this->assertSame( 'approved', \WPMediaVerse\Core\Plugin::container()->get( 'moderation' )->get_status( $held ), 'Nothing left to review.' );
+
+		// One taken down before 1.3.6: the one-time repair closes it.
+		$this->repo->set( $photo, 'privacy', 'public' );
+		MediaPrivacyRepairCommand::run();
+		$this->assertSame( array( 'private', 'public' ), array_map( array( $this, 'level' ), array( $photo, $twice ) ) );
+	}
+
+	public function test_a_hold_that_is_not_ours_stays_when_the_post_comes_back(): void {
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$holds = \WPMediaVerse\Core\Plugin::container()->get( 'moderation' );
+		$photo = $this->file();
+		$post  = $this->post( array( $photo ) );
+		( new PostService() )->set_hidden( $post, true, $admin );
+		$holds->set_status( $photo, 'flagged' ); // Its own scan flags it meanwhile.
+		( new PostService() )->set_hidden( $post, false, $admin );
+		$this->assertSame( 'flagged', $holds->get_status( $photo ) );
+	}
+
+	public function test_a_space_moderator_still_sees_the_photo_of_the_post_they_review(): void {
+		$boss   = self::factory()->user->create();
+		$member = self::factory()->user->create();
+		$space  = (int) buddynext_service( 'spaces' )->create( $boss, array( 'name' => 'S', 'slug' => 's-' . wp_generate_uuid4(), 'type' => 'open' ) );
+		buddynext_service( 'space_members' )->join( $space, $this->author );
+		$photo = $this->file();
+		$post  = $this->post( array( $photo ), array( 'space_id' => $space ) );
+		$this->assertTrue( ( new PostService() )->set_hidden( $post, true, $boss ) );
+		$this->assertFalse( $this->opens( $photo, $member ) );
+		$this->assertTrue( $this->opens( $photo, $boss ) );
+	}
+
+	/** A photo shared further after the report is no longer one space's to act on. */
+	public function test_a_space_moderator_acts_on_a_photo_only_while_their_space_is_its_one_place(): void {
+		$space    = $this->space( 'private' );
+		$other    = $this->space( 'private' );
+		$reporter = self::factory()->user->create();
+		$mod      = buddynext_service( 'moderation' );
+		$photo    = $this->file( 'public' );
+		$this->post( array( $photo ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		add_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
+		$report = $mod->report( $reporter, 'media', $photo, 'spam' );
+		$this->assertTrue( $mod->can_action_report( $this->author, $report ) );
+		\BuddyNext\Media\MediaClient::space_links()->link( $photo, $other, $this->author );
+		$this->assertFalse( $mod->can_action_report( $this->author, $report ), 'Also in the Files of another space.' );
+		$this->assertSame( 0, (int) apply_filters( 'buddynext_report_space', 0, 'media', $photo ) );
+	}
+
+	/** Card 10638562359: the preview and the run list the same files. */
+	public function test_a_dry_run_counts_what_the_run_changes(): void {
+		$space   = $this->space( 'private' );
+		$album   = self::factory()->post->create( array( 'post_type' => 'mvs_album' ) );
+		$waiting = $this->file( 'public', 'image', array( 'drive_type' => 'space', 'drive_id' => $space ) );
+		$inside  = $this->file();
+		$this->post( array( $inside ), array( 'privacy' => 'followers' ) );
+		$this->post( array( $waiting ), array( 'privacy' => 'private' ) );
+		$this->repo->set( $waiting, 'privacy', 'public' );
+		$this->repo->set( $inside, 'privacy', 'public' );
+		$this->repo->set( $inside, 'album_id', $album );
+
+		$dry  = MediaPrivacyRepairCommand::run( true );
+		$real = MediaPrivacyRepairCommand::run();
+		$this->assertSame( $real['changes'], $dry['changes'] );
+		$this->assertSame( array( $real['changed'], $real['correct'] ), array( $dry['changed'], $dry['correct'] ) );
+		$this->assertSame( 1, $real['changed'] );
+	}
 }

@@ -2344,7 +2344,15 @@ class ModerationService {
 			return false;
 		}
 
-		return $this->actor_moderates_space( $actor_id, (int) ( $report['space_id'] ?? 0 ) );
+		$space_id = (int) ( $report['space_id'] ?? 0 );
+		// A photo can be shown in more places after it was reported: it is one space's to act on only while it is
+		// shown there alone. A post or comment never changes space.
+		if ( $space_id > 0 && ! in_array( (string) $report['object_type'], array( 'post', 'comment' ), true )
+			&& $this->space_for_object( (string) $report['object_type'], (int) $report['object_id'] ) !== $space_id ) {
+			return false;
+		}
+
+		return $this->actor_moderates_space( $actor_id, $space_id );
 	}
 
 	/**

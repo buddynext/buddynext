@@ -1380,6 +1380,33 @@ class PostService {
 	}
 
 	/**
+	 * Tell listeners which files a post that is gone carried.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post Post row: user_id, type, media_ids, link_meta.
+	 * @return void
+	 */
+	public static function announce_files_left( array $post ): void {
+		$files = array_map( 'intval', (array) self::decode_json_field( $post['media_ids'] ?? null ) );
+		if ( 'document' === ( $post['type'] ?? '' ) ) {
+			$files[] = (int) ( ( (array) self::decode_json_field( $post['link_meta'] ?? null ) )['doc_id'] ?? 0 );
+		}
+		$files = array_values( array_unique( array_filter( $files ) ) );
+		if ( $files ) {
+			/**
+			 * Fires after a post stopped carrying files: it was deleted, a moderator took it down, or an edit removed them.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param int[] $media_ids Files the post carried. They still exist.
+			 * @param int   $author_id Author of the post.
+			 */
+			do_action( 'buddynext_post_files_left', $files, (int) $post['user_id'] );
+		}
+	}
+
+	/**
 	 * Invalidate the cached copy of a single post.
 	 *
 	 * Exposed so collaborators that mutate a post's denormalised state without
@@ -3067,7 +3094,7 @@ class PostService {
 		do_action( 'buddynext_post_updated', $post_id, $user_id, $fields );
 
 		if ( ! empty( $media_change['removed'] ) ) {
-			/** This action is documented in delete(). */
+			/** This action is documented in announce_files_left(). */
 			do_action( 'buddynext_post_files_left', $media_change['removed'], (int) ( $row['user_id'] ?? 0 ) );
 		}
 
@@ -3176,22 +3203,7 @@ class PostService {
 		 */
 		do_action( 'buddynext_post_deleted', $post_id, $user_id, (int) ( $bn_deleted_row['user_id'] ?? 0 ) );
 
-		$bn_files = array_map( 'intval', (array) self::decode_json_field( $bn_deleted_row['media_ids'] ?? null ) );
-		if ( 'document' === ( $bn_deleted_row['type'] ?? '' ) ) {
-			$bn_files[] = (int) ( ( (array) self::decode_json_field( $bn_deleted_row['link_meta'] ?? null ) )['doc_id'] ?? 0 );
-		}
-		$bn_files = array_values( array_unique( array_filter( $bn_files ) ) );
-		if ( $bn_files ) {
-			/**
-			 * Fires after a post stopped carrying files: it was deleted, or an edit removed them.
-			 *
-			 * @since 1.3.6
-			 *
-			 * @param int[] $media_ids Files the post carried. They still exist.
-			 * @param int   $author_id Author of the post.
-			 */
-			do_action( 'buddynext_post_files_left', $bn_files, (int) $bn_deleted_row['user_id'] );
-		}
+		self::announce_files_left( (array) $bn_deleted_row );
 		$this->announce_comments_deleted( $bn_comments_by_post );
 
 		if ( $bn_deleted_space_id > 0 ) {
@@ -4505,18 +4517,19 @@ class PostService {
 	}
 
 	/**
-	 * The published document posts of one member that carry a given document.
+	 * The document posts of one member that carry a given document, published ones unless asked otherwise.
 	 *
 	 * A document post keeps its file in link_meta (doc_id), not in media_ids, so
 	 * bn_post_media does not know it. The author's own document posts are a
 	 * short list, found through the author index; the JSON match runs on those
 	 * rows only.
 	 *
-	 * @param int $author_id Post author (the document's owner).
-	 * @param int $doc_id    Document media id.
+	 * @param int    $author_id Post author (the document's owner).
+	 * @param int    $doc_id    Document media id.
+	 * @param string $status    Post status.
 	 * @return array<int,array{id:int,privacy:string,space_id:int}>
 	 */
-	public function document_posts( int $author_id, int $doc_id ): array {
+	public function document_posts( int $author_id, int $doc_id, string $status = 'published' ): array {
 		if ( $author_id <= 0 || $doc_id <= 0 ) {
 			return array();
 		}
@@ -4525,11 +4538,12 @@ class PostService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, privacy, space_id FROM {$wpdb->prefix}bn_posts
-				  WHERE user_id = %d AND type = 'document' AND status = 'published'
+				  WHERE user_id = %d AND type = 'document' AND status = %s
 				    AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
 				    AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.doc_id' ) ) AS UNSIGNED ) = %d
 				  ORDER BY id DESC LIMIT 20",
 				$author_id,
+				$status,
 				$doc_id
 			),
 			ARRAY_A
