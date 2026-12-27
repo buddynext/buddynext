@@ -545,7 +545,7 @@ class PostController extends BaseRestController {
 		// Single source of truth for the 4 privacy gates (block / secret-space /
 		// followers-only / private). Reused by the engagement-read endpoints so the
 		// gate logic lives in exactly one place.
-		$denied = $service->visibility_error( $post_id, get_current_user_id() );
+		$denied = $service->read_error( $post_id, get_current_user_id() );
 		if ( $denied instanceof WP_Error ) {
 			return $denied;
 		}

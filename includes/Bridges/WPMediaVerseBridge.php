@@ -59,13 +59,6 @@ class WPMediaVerseBridge {
 	private static array $moderation_answers = array();
 
 	/**
-	 * Open reports per kind and moderator, for the request (see open_reported()).
-	 *
-	 * @var array<string,array<int,int[]>>
-	 */
-	private array $open_reported = array();
-
-	/**
 	 * Re-entrancy guard for the two-way follow mirror: true while this bridge is
 	 * propagating a follow/unfollow into the other store, so the reciprocal
 	 * action it triggers there is ignored instead of looping back.
@@ -523,16 +516,6 @@ class WPMediaVerseBridge {
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_files_left', array( $this, 'close_files_left' ), 10, 2 );
-		foreach ( array( 'buddynext_report_created', 'buddynext_reports_actioned' ) as $reports_changed ) {
-			add_action(
-				$reports_changed,
-				function (): void {
-					$this->open_reported = array();
-				},
-				1,
-				0
-			);
-		}
 		// A file narrowed or widened after posting changes who may see its photo post.
 		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
@@ -859,8 +842,8 @@ class WPMediaVerseBridge {
 	 * Whether a site moderator may open this item whatever its audience.
 	 *
 	 * Yes for media open to every member anyway, and for media that is held,
-	 * flagged or rejected, or that has an open report on it or on a message that
-	 * carries it. Everything else a member kept narrower stays closed. The
+	 * flagged or rejected, or that has an open report on it, or on a post or
+	 * message that carries it. Everything else a member kept narrower stays closed. The
 	 * moderator's own report does not count: it would open whatever they report.
 	 *
 	 * @since 1.3.6
@@ -879,29 +862,19 @@ class WPMediaVerseBridge {
 			return true;
 		}
 
-		$reported = $this->open_reported( 'media', $moderator );
-		if ( in_array( $media_id, $reported, true )
-			|| ( count( $reported ) >= 500 && buddynext_service( 'moderation' )->open_report_id_for( 'media', $media_id, $moderator ) > 0 ) ) { // The list stops at 500.
+		$moderation = buddynext_service( 'moderation' );
+		if ( in_array( $media_id, $moderation->open_for_review( 'media', $moderator ), true ) ) {
 			return true;
 		}
-		$messages  = $this->open_reported( 'message', $moderator );
+		$posts = $moderation->open_for_review( 'post', $moderator );
+		if ( $posts && array_intersect( $posts, $this->posts_carrying( $media_id ) ) ) {
+			return true;
+		}
+		$messages  = $moderation->open_for_review( 'message', $moderator );
 		$messaging = $messages ? MediaClient::messaging() : null;
 		// Added in MediaVerse 2.8.3; an older one opens the photo only when the photo itself is reported.
 		return is_object( $messaging ) && method_exists( $messaging, 'messages_carry_media' )
 			&& $messaging->messages_carry_media( $messages, $media_id );
-	}
-
-	/**
-	 * What is reported and still open, asked once per request: a page of photos asks this for each one.
-	 *
-	 * @param string $type      Reported kind.
-	 * @param int    $moderator Moderator asking; their own reports do not count.
-	 * @return int[]
-	 */
-	private function open_reported( string $type, int $moderator ): array {
-		$this->open_reported[ $type ][ $moderator ] ??= buddynext_service( 'moderation' )->open_reported_ids( $type, $moderator );
-
-		return $this->open_reported[ $type ][ $moderator ];
 	}
 
 	/**

@@ -359,6 +359,30 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Why a user may not invite to a space, or null when they may: can_invite() with its reason.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id   Space ID.
+	 * @param int $inviter_id User who would send the invitation.
+	 * @return WP_Error|null
+	 */
+	public function invite_refusal( int $space_id, int $inviter_id ): ?WP_Error {
+		if ( $this->can_invite( $space_id, $inviter_id ) ) {
+			return null;
+		}
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return new WP_Error( 'space_archived', __( 'This space is archived and is not accepting new members.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+		$message = array(
+			'members' => __( 'Only members of this space can invite others.', 'buddynext' ),
+			'owner'   => __( 'Only the space owner can invite members.', 'buddynext' ),
+		)[ (string) buddynext_get_space_field( $space_id, 'who_can_invite' ) ] ?? __( 'Only the space owner or a moderator can invite members.', 'buddynext' );
+
+		return new WP_Error( 'forbidden', $message, array( 'status' => 403 ) );
+	}
+
+	/**
 	 * Whether a user may invite members to a space (owner, moderator, or admin).
 	 *
 	 * @param int $space_id   Space ID.
@@ -435,21 +459,9 @@ class SpaceMemberService {
 			);
 		}
 
-		// Same rule as join() and request_join(): an archived space takes no new
-		// members, so an invitation would be one nobody can accept.
-		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
-			return new WP_Error(
-				'space_archived',
-				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
-
-		if ( ! $this->can_invite( $space_id, $inviter_id ) ) {
-			return new WP_Error(
-				'forbidden',
-				__( 'Only the space owner or a moderator can invite members.', 'buddynext' )
-			);
+		$refusal = $this->invite_refusal( $space_id, $inviter_id );
+		if ( null !== $refusal ) {
+			return $refusal;
 		}
 
 		// An account that does not exist, or one hidden from the inviter, cannot

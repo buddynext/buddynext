@@ -42,7 +42,7 @@ If you are an owner or moderator (and in spaces where members are allowed to inv
 
 > **Note:** Who is allowed to send invites is a space setting. By default only moderators and the owner can invite, but the owner can open invites to all members. See Setting it up below.
 
-The **Invite** button follows the space's **Who can invite new members** setting. If the owner opens invites to all members, every member sees it. If it is set to moderators and owner, only they see it. Being able to manage the space is no longer what decides it.
+The **Invite** button follows the space's **Who can invite new members** setting. If the owner opens invites to all members, every member sees it. If it is set to moderators and owner, only they see it. Being able to manage the space is no longer what decides it. An archived space shows no invite button or form, because nobody can join it.
 
 When you invite by email address, the answer depends on your role:
 

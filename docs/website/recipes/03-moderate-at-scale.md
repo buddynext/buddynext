@@ -13,7 +13,7 @@ Moderation on BuddyNext is reactive by design - members post freely, and problem
 
 ## Steps
 
-1. **Learn the queue.** Every report on a post, comment, message, profile or space lands in one review queue with the context a moderator needs to decide (Community Admin > Moderation on the front end, **BuddyNext > Moderation > Reports** in wp-admin). Reports on photos and videos go to **MediaVerse > Moderation** instead. Know how to action, dismiss, and escalate before volume arrives.
+1. **Learn the queue.** Every report on a post, comment, message, profile or space lands in one review queue with the context a moderator needs to decide (Community Admin > Moderation on the front end, **BuddyNext > Moderation > Reports** in wp-admin). Reports on photos and videos land there too, and also in **MediaVerse > Moderation**; closing one closes the other. Know how to action, dismiss, and escalate before volume arrives.
    Full guide: [Moderation Queue](../moderation/02-moderation-queue.md) and [Reporting Content](../moderation/01-reporting-content.md).
 
 2. **Recruit moderators.** Give trusted members moderator capability so reviews are shared. Set expectations for what gets removed versus warned.

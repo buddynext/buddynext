@@ -37,6 +37,28 @@ namespace BuddyNext\Core;
 final class ObjectLabels {
 
 	/**
+	 * The kinds a report queue can be narrowed to, for wp-admin and Community Admin alike.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return array<string,string> Object type => plural label.
+	 */
+	public static function report_type_labels(): array {
+		$labels = array(
+			'post'    => __( 'Posts', 'buddynext' ),
+			'comment' => __( 'Comments', 'buddynext' ),
+			'user'    => __( 'Members', 'buddynext' ),
+			'space'   => __( 'Spaces', 'buddynext' ),
+		);
+		if ( \BuddyNext\Media\MediaClient::available() ) {
+			$labels['message'] = __( 'Messages', 'buddynext' );
+			$labels['media']   = __( 'Media', 'buddynext' );
+		}
+
+		return $labels;
+	}
+
+	/**
 	 * Resolved existence, keyed "type:id". True = alive, false = gone.
 	 *
 	 * @var array<string, bool>
@@ -354,6 +376,10 @@ final class ObjectLabels {
 			// so the row says that instead of a bare "Message #74".
 			return __( 'Private message (content hidden)', 'buddynext' );
 		}
+		if ( 'media' === $object_type ) {
+			$repo    = \BuddyNext\Media\MediaClient::repo();
+			$content = is_object( $repo ) ? (string) $repo->get( $object_id, 'title' ) : '';
+		}
 		if ( 'post' === $object_type ) {
 			$row = $wpdb->get_row( $wpdb->prepare( "SELECT content, JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.title' ) ) AS title FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
 			// A bridged card (discussion, event, job ...) stores boilerplate content
@@ -413,6 +439,11 @@ final class ObjectLabels {
 			return $post_id > 0 ? PageRouter::post_url( $post_id ) : '';
 		}
 
+		if ( 'media' === $object_type ) {
+			$repo = \BuddyNext\Media\MediaClient::repo();
+			return is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $object_id ) : '';
+		}
+
 		// 'message' returns '' deliberately, and this is the one type where that is
 		// the right answer rather than an oversight. A reported DM has no page a
 		// moderator can open, and manufacturing one would expose a private
@@ -438,6 +469,8 @@ final class ObjectLabels {
 				return __( 'View reported comment', 'buddynext' );
 			case 'space':
 				return __( 'View reported space', 'buddynext' );
+			case 'media':
+				return __( 'View reported media', 'buddynext' );
 			default:
 				return __( 'View reported item', 'buddynext' );
 		}

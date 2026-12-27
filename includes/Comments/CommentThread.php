@@ -184,23 +184,28 @@ final class CommentThread {
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object id.
 	 * @param int    $viewer_id   Viewer.
-	 * @return array{can_pin:bool, pinned_id:int, space_id:int}
+	 * @return array{can_pin:bool, pinned_id:int, space_id:int, can_react:bool, can_comment:bool}
 	 */
 	private function scope( string $object_type, int $object_id, int $viewer_id ): array {
+		$posts = buddynext_service( 'post_service' );
+		$post  = $posts->get( $posts->resolve_post_id( $object_type, $object_id ) );
 		return array(
+			// The post's own answer; a thread on something that is not a post leaves it to the write.
+			'can_react'   => null === $post ? $viewer_id > 0 : \BuddyNext\Feed\PostService::viewer_can_react( $post, $viewer_id ),
+			'can_comment' => null === $post ? $viewer_id > 0 : CommentService::viewer_can_comment( $post, $viewer_id ),
 			// Admins, plus moderators of the post's space, may pin.
-			'can_pin'   => $this->comments->can_pin_comment( $viewer_id, $object_type, $object_id ),
-			'pinned_id' => (int) get_option( 'bn_pinned_comment_' . sanitize_key( $object_type ) . '_' . $object_id, 0 ),
-			'space_id'  => $this->comments->space_of( $object_type, $object_id ),
+			'can_pin'     => $this->comments->can_pin_comment( $viewer_id, $object_type, $object_id ),
+			'pinned_id'   => (int) get_option( 'bn_pinned_comment_' . sanitize_key( $object_type ) . '_' . $object_id, 0 ),
+			'space_id'    => $this->comments->space_of( $object_type, $object_id ),
 		);
 	}
 
 	/**
 	 * Add the viewer-facing fields to one stored comment.
 	 *
-	 * @param array<string, mixed>                             $comment   Stored comment row.
-	 * @param int                                              $viewer_id Viewer.
-	 * @param array{can_pin:bool, pinned_id:int, space_id:int} $scope     Per-object facts.
+	 * @param array<string, mixed>                                                               $comment   Stored comment row.
+	 * @param int                                                                                $viewer_id Viewer.
+	 * @param array{can_pin:bool, pinned_id:int, space_id:int, can_react:bool, can_comment:bool} $scope Per-object facts.
 	 * @return array<string, mixed>
 	 */
 	private function enrich( array $comment, int $viewer_id, array $scope ): array {
@@ -233,6 +238,12 @@ final class CommentThread {
 			$comment['viewer_liked']      = false;
 			$comment['viewer_reaction']   = null;
 		}
+
+		// React and Reply follow the write: refused when the comment is frozen, or its author and the viewer blocked each other.
+		$frozen               = ! empty( $comment['is_deleted'] ) || ! empty( $comment['is_hidden'] );
+		$refused              = $frozen || ( ! $is_own && $viewer_id > 0 && null !== \BuddyNext\Moderation\InteractionGuard::author_refusal( $viewer_id, (int) $comment['user_id'] ) );
+		$comment['can_react'] = $scope['can_react'] && ! $refused;
+		$comment['can_reply'] = $scope['can_comment'] && ! $refused;
 
 		// Under review (auto-hidden by reports): only its author or a moderator
 		// receives it at all (CommentService drops it for everyone else). It keeps

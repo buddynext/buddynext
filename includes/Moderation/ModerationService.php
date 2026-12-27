@@ -584,6 +584,7 @@ class ModerationService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$report_id = (int) $wpdb->insert_id;
+		self::forget_open_reports();
 
 		// Bust the per-viewer report-state cache so the action menu flips to
 		// "Reported" immediately on the next render.
@@ -1047,6 +1048,52 @@ class ModerationService {
 		// shortcut: the newest 500 open reports of a type; a queue longer than that is worked from the top anyway.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND status IN ('pending','escalated') AND ( %d = 0 OR reporter_id <> %d ) ORDER BY object_id DESC LIMIT 500", sanitize_key( $object_type ), $not_by, $not_by ) ) );
+	}
+
+	/**
+	 * Open reports per kind and moderator, for the request.
+	 *
+	 * @var array<string,array<int,int[]>>
+	 */
+	private static array $for_review = array();
+
+	/**
+	 * What a site moderator may open because it is reported, whatever its audience: only while a report
+	 * someone else filed is open. A reported comment opens the post it is on.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $object_type post, media or message.
+	 * @param int    $moderator   Viewer.
+	 * @return int[] Object ids, empty for anyone who does not moderate the site.
+	 */
+	public function open_for_review( string $object_type, int $moderator ): array {
+		if ( ! $this->sees_hidden_authors( $moderator ) ) {
+			return array();
+		}
+		if ( ! isset( self::$for_review[ $object_type ][ $moderator ] ) ) {
+			$ids      = $this->open_reported_ids( $object_type, $moderator );
+			$comments = 'post' === $object_type ? $this->open_reported_ids( 'comment', $moderator ) : array();
+			if ( $comments ) {
+				global $wpdb;
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- one %d per id.
+				$ids = array_merge( $ids, array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND id IN (" . implode( ',', array_fill( 0, count( $comments ), '%d' ) ) . ')', ...$comments ) ) ) );
+			}
+			self::$for_review[ $object_type ][ $moderator ] = $ids;
+		}
+
+		return self::$for_review[ $object_type ][ $moderator ];
+	}
+
+	/**
+	 * Read the open reports again: one was filed or closed.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return void
+	 */
+	public static function forget_open_reports(): void {
+		self::$for_review = array();
 	}
 
 	/**
@@ -4294,6 +4341,8 @@ class ModerationService {
 				array( 'status' => 409 )
 			);
 		}
+
+		self::forget_open_reports();
 
 		if ( $escalating ) {
 			$this->notify_escalation( $recorded_actor, (string) $target['object_type'], (int) $target['object_id'] );

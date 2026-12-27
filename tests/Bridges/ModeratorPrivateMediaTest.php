@@ -68,7 +68,7 @@ class ModeratorPrivateMediaTest extends \WP_UnitTestCase {
 				'status'      => 'pending',
 			)
 		);
-		do_action( 'buddynext_report_created', (int) $wpdb->insert_id, $type, $id, $by ? $by : $this->owner ); // As ModerationService::report() does.
+		\BuddyNext\Moderation\ModerationService::forget_open_reports(); // As report() does.
 	}
 
 	public function test_private_media_stays_closed_until_it_is_reported(): void {
@@ -144,5 +144,19 @@ class ModeratorPrivateMediaTest extends \WP_UnitTestCase {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		get_userdata( $admin )->add_cap( 'moderate_mvs_media' );
 		$this->assertTrue( \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( $this->photo( 'private' ), $admin ) );
+	}
+
+	public function test_a_photo_opens_with_the_reported_post_that_carries_it_and_the_report_links_to_it(): void {
+		$id    = $this->photo( 'followers' );
+		$other = $this->photo( 'followers' );
+		$post  = ( new \BuddyNext\Feed\PostService() )->create( $this->owner, array( 'type' => 'photo', 'content' => 'x', 'media_ids' => array( $id ), 'privacy' => 'followers' ) );
+		$this->assertIsInt( $post );
+		$this->assertFalse( $this->opens( $id ) );
+		$this->report( 'post', $post );
+		$this->assertTrue( $this->opens( $id ) );
+		$this->assertFalse( $this->opens( $other ), 'Nothing else of that member.' );
+		$this->assertStringContainsString( 'http', \BuddyNext\Core\ObjectLabels::view_url( 'media', $id ) );
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $id, 'title', 'Garden walk' );
+		$this->assertSame( 'Garden walk', \BuddyNext\Core\ObjectLabels::excerpt( 'media', $id ) );
 	}
 }

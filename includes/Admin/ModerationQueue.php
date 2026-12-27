@@ -316,12 +316,7 @@ class ModerationQueue {
 	 * @return void
 	 */
 	private function render_queue_filters( string $type, string $reason, string $sort ): void {
-		$types = array(
-			'post'    => __( 'Posts', 'buddynext' ),
-			'comment' => __( 'Comments', 'buddynext' ),
-			'user'    => __( 'Members', 'buddynext' ),
-			'space'   => __( 'Spaces', 'buddynext' ),
-		);
+		$types = \BuddyNext\Core\ObjectLabels::report_type_labels();
 		?>
 		<form method="get" class="bn-mod-queue-filters">
 			<?php

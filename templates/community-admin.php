@@ -192,14 +192,7 @@ if ( ! empty( $bn_appeal_user_ids ) ) {
 // Paged on the Moderation section (the only full front-end report queue: the
 // wp-admin one is administrator-only). Same ?mpage= param as the other tabs.
 $bn_ca_rp_page  = ( 'moderation' === $admin_section && isset( $_GET['mpage'] ) ) ? max( 1, (int) $_GET['mpage'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$bn_ca_rp_types = array(
-	''        => __( 'All types', 'buddynext' ),
-	'post'    => __( 'Posts', 'buddynext' ),
-	'comment' => __( 'Comments', 'buddynext' ),
-	'message' => __( 'Messages', 'buddynext' ),
-	'user'    => __( 'Profiles', 'buddynext' ),
-	'space'   => __( 'Spaces', 'buddynext' ),
-);
+$bn_ca_rp_types = array( '' => __( 'All types', 'buddynext' ) ) + \BuddyNext\Core\ObjectLabels::report_type_labels();
 $bn_ca_rp_type  = isset( $_GET['rtype'] ) ? sanitize_key( wp_unslash( $_GET['rtype'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $bn_ca_rp_type  = isset( $bn_ca_rp_types[ $bn_ca_rp_type ] ) ? $bn_ca_rp_type : '';
 $bn_ca_rp_sort  = ( isset( $_GET['rsort'] ) && 'reported' === $_GET['rsort'] ) ? 'reported' : 'newest'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

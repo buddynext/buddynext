@@ -2640,11 +2640,11 @@ class SpaceController extends BaseRestController {
 		}
 
 		$space_id = (int) $request->get_param( 'id' );
-		if ( null === ( new SpaceService() )->get( $space_id ) || ( new SpaceMemberService() )->can_invite( $space_id, get_current_user_id() ) ) {
+		if ( null === ( new SpaceService() )->get( $space_id ) ) {
 			return true;
 		}
 
-		return new WP_Error( 'forbidden', __( 'Only the space owner or a moderator can invite members.', 'buddynext' ), array( 'status' => 403 ) );
+		return ( new SpaceMemberService() )->invite_refusal( $space_id, get_current_user_id() ) ?? true;
 	}
 
 	/**
@@ -3052,6 +3052,11 @@ class SpaceController extends BaseRestController {
 		$denied   = $this->invite_link_denied( $space_id );
 		if ( null !== $denied ) {
 			return $denied;
+		}
+
+		// A link into an archived space would be one nobody can use.
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return new WP_Error( 'space_archived', __( 'This space is archived and is not accepting new members.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
 		$link = ( new SpaceInviteLinkService() )->create(

@@ -1999,6 +1999,7 @@ class PostService {
 		);
 
 		$has_access = ( $viewer > 0 && $viewer === $author_id )
+			|| self::opened_for_review( $post, $viewer )
 			|| (bool) apply_filters( 'buddynext_members_only_has_access', ( $viewer > 0 ), $viewer, $post_ctx );
 		if ( $has_access ) {
 			return $open;
@@ -2317,6 +2318,37 @@ class PostService {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Why a member may not READ a post, or null when they may: visibility_error(), except that a site
+	 * moderator opens a reported post while the report is open. Reading only: taking part in it, editing
+	 * it and being told about it keep asking visibility_error().
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id   Post.
+	 * @param int $viewer_id Viewer (0 = guest).
+	 * @return WP_Error|null
+	 */
+	public function read_error( int $post_id, int $viewer_id ): ?WP_Error {
+		$post = $this->get( $post_id );
+
+		return null !== $post && self::opened_for_review( $post, $viewer_id ) ? null : $this->visibility_error( $post_id, $viewer_id );
+	}
+
+	/**
+	 * Whether a report opens this post to a moderator: published, or held because of its reports.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post   Post row.
+	 * @param int                 $viewer Viewer (0 = guest).
+	 * @return bool
+	 */
+	public static function opened_for_review( array $post, int $viewer ): bool {
+		return $viewer > 0 && in_array( (string) ( $post['status'] ?? '' ), array( 'published', 'under_review' ), true )
+			&& in_array( (int) ( $post['id'] ?? 0 ), buddynext_service( 'moderation' )->open_for_review( 'post', $viewer ), true );
 	}
 
 	/**
@@ -4756,11 +4788,31 @@ class PostService {
 		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
 			return false;
 		}
-		// Whoever runs the space sees this post past a block, but the block still refuses these.
-		if ( $space_id > 0 && buddynext_service( 'privacy' )->is_hidden_from( (int) ( $post['user_id'] ?? 0 ), $viewer ) ) {
+		if ( self::seen_past_a_rule( $post, $viewer ) ) {
 			return false;
 		}
 		return buddynext_can( $viewer, 'buddynext-feed/interact' );
+	}
+
+	/**
+	 * Whether a member reads this post only because of what they run, so may look but not take part:
+	 * whoever moderates the space or the site sees past a block, and a moderator opens a reported post.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post   Post row.
+	 * @param int                 $viewer Viewer.
+	 * @return bool
+	 */
+	public static function seen_past_a_rule( array $post, int $viewer ): bool {
+		$author = (int) ( $post['user_id'] ?? 0 );
+		// Only those two meet a post past a block; everyone else never gets the card, so nothing is asked.
+		$may_see_past = (int) ( $post['space_id'] ?? 0 ) > 0 || buddynext_service( 'moderation' )->sees_hidden_authors( $viewer );
+		if ( $may_see_past && $author > 0 && $author !== $viewer && null !== \BuddyNext\Moderation\InteractionGuard::author_refusal( $viewer, $author ) ) {
+			return true;
+		}
+
+		return self::opened_for_review( $post, $viewer ) && null !== buddynext_service( 'post_service' )->visibility_error( (int) $post['id'], $viewer );
 	}
 
 	/**

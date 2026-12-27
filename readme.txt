@@ -86,6 +86,10 @@ The mobile app shows your logo without extra setup.
 
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
+* Improve  - Report queues can be narrowed to Messages and Media, and a reported photo shows its title and a link to it.
+* Improve  - A site moderator can read a reported post while its report is open.
+* Fix      - React, Reply, Save and Share are no longer offered where a block would refuse them.
+* Fix      - An archived Space no longer offers an invite form, and says why when an invite or invite link is refused.
 * Fix      - The Login page opens in the WordPress editor, and lists of pages load over REST, while you are logged in.
 * Improve  - A page that asks a visitor to log in shows a Log in button instead of a plain text link.
 * Fix      - When the activity feed is your home page, visitors who are not signed in see Explore with a way to join, instead of an empty member feed.

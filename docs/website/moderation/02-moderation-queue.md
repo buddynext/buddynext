@@ -25,7 +25,7 @@ Members without moderation permission cannot open the Community Admin panel.
 Each row is one reported item, with all of its reports merged:
 
 - **Reason** - the reason given, with a coloured dot for how urgent the item is (more reporters, stronger colour).
-- **What was reported** - the first line of the post or comment (a shared discussion, event or listing shows its title), or the member's or space's name.
+- **What was reported** - the first line of the post or comment (a shared discussion, event or listing shows its title), the title of a photo or video, or the member's or space's name.
 - **Reporters and age** - how many members reported it, and when.
 
 On a reported **profile**, the More menu's member actions read Warn member, Strike member and Suspend member, and act on the reported member.
@@ -36,12 +36,12 @@ The list shows 20 items per page, with Previous and Next links underneath. A spa
 
 Above the list:
 
-- **Type** - All types, Posts, Comments, Messages, Profiles, or Spaces.
+- **Type** - All types, Posts, Comments, Members or Spaces, plus Messages and Media when MediaVerse is active.
 - **Sort** - Newest first, or Most reported (the items with the most reporters first).
 
 Choose a type and sort, then select **Filter**. Paging keeps your choice.
 
-> **Note:** Reported photos and videos do not come here. They go to the media plugin's own review queue, under **MediaVerse > Moderation** in the WordPress admin, because that plugin owns the media. If your community allows photo and video uploads, put both queues on your moderators' rounds.
+> **Note:** Reported photos and videos appear here and in the media plugin's own review queue, under **MediaVerse > Moderation** in the WordPress admin. Closing a report in one closes it in the other, so your moderators can work from either.
 
 ## Acting on a report
 
@@ -52,7 +52,7 @@ Two actions sit on every row:
 
 Everything else is in the row's **More** menu:
 
-- **View reported member**, **View reported post**, **View reported comment** or **View reported space** - the link names what was reported. It opens the post, comment (on its post), profile, or space in a new tab. Not offered for direct messages, and not offered once the item has been deleted.
+- **View reported member**, **View reported post**, **View reported comment**, **View reported media** or **View reported space** - the link names what was reported. It opens the post, comment (on its post), photo or video, profile, or space in a new tab. A site moderator can open a reported post or photo even when its audience would not include them, only to read it, and only while someone else's report on it is open. Not offered for direct messages, and not offered once the item has been deleted.
 - **Resolve** - closes the report as handled.
 - **Escalate** - flags the report for a more senior decision. The row stays in the queue.
 - **Content warning** (posts only) - blurs the post behind a label instead of removing it. See Content Warnings.

@@ -1513,6 +1513,8 @@ final class ResponseSchema {
 				'can_edit'          => array( 'type' => 'boolean' ),
 				'can_delete'        => array( 'type' => 'boolean' ),
 				'can_pin'           => array( 'type' => 'boolean' ),
+				'can_react'         => array( 'type' => 'boolean' ),
+				'can_reply'         => array( 'type' => 'boolean' ),
 				'is_pinned'         => array( 'type' => 'boolean' ),
 				'author_meta_html'  => array( 'type' => 'string' ),
 				'content_html'      => array( 'type' => 'string' ),

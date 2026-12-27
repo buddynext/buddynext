@@ -423,7 +423,7 @@ abstract class BaseRestController {
 			return false;
 		}
 
-		return $posts->visibility_error( $post_id, get_current_user_id() ) instanceof WP_Error;
+		return $posts->read_error( $post_id, get_current_user_id() ) instanceof WP_Error;
 	}
 
 	/**
@@ -502,13 +502,10 @@ abstract class BaseRestController {
 
 		$post     = $posts->get( $posts->resolve_post_id( $object_type, $object_id ) );
 		$space_id = (int) ( $post['space_id'] ?? 0 );
-		if ( $space_id <= 0 ) {
-			return null;
-		}
-		if ( buddynext_service( 'privacy' )->is_hidden_from( (int) $post['user_id'], get_current_user_id() ) ) {
+		if ( is_array( $post ) && \BuddyNext\Feed\PostService::seen_past_a_rule( $post, get_current_user_id() ) ) {
 			return new WP_Error( 'forbidden', __( 'You cannot interact with this content.', 'buddynext' ), array( 'status' => 403 ) );
 		}
-		if ( ! buddynext_service( 'permissions' )->is_space_banned( get_current_user_id(), $space_id ) ) {
+		if ( $space_id <= 0 || ! buddynext_service( 'permissions' )->is_space_banned( get_current_user_id(), $space_id ) ) {
 			return null;
 		}
 

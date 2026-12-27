@@ -1989,8 +1989,8 @@ class PageRouter {
 		// The template shows the not-found state, but its own status_header() runs
 		// too late on a block theme, so the page answered 200. Same gates, set here.
 		if ( null === $post
-			|| ( 'published' !== ( $post['status'] ?? 'published' ) && (int) $post['user_id'] !== $viewer_id )
-			|| null !== $posts->visibility_error( $post_id, $viewer_id ) ) {
+			|| ( 'published' !== ( $post['status'] ?? 'published' ) && (int) $post['user_id'] !== $viewer_id && ! $posts::opened_for_review( $post, $viewer_id ) )
+			|| null !== $posts->read_error( $post_id, $viewer_id ) ) {
 			status_header( 404 );
 			nocache_headers();
 			HeadMeta::emit_not_found();

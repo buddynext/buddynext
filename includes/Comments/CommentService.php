@@ -1413,8 +1413,7 @@ class CommentService {
 		if ( $space_id > 0 && ( buddynext_service( 'spaces' )->is_archived( $space_id ) || buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) ) {
 			return false;
 		}
-		// Whoever runs the space sees this post past a block, but the block still refuses a comment.
-		if ( $space_id > 0 && buddynext_service( 'privacy' )->is_hidden_from( (int) ( $post['user_id'] ?? 0 ), $viewer ) ) {
+		if ( PostService::seen_past_a_rule( $post, $viewer ) ) {
 			return false;
 		}
 		// MediaVerse owns whether one of its items takes comments; a post carrying one that does not, does not either.
