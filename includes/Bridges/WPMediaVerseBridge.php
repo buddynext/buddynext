@@ -1716,6 +1716,9 @@ class WPMediaVerseBridge {
 			return;
 		}
 
+		if ( $doc_id > 0 && self::owned_by_other( $doc_id, (int) $row['user_id'] ) ) {
+			$doc_id = 0;
+		}
 		if ( $doc_id > 0 && '' !== $keep ) {
 			$this->sync_posted_document( $doc_id, $row, $keep );
 		} elseif ( $doc_id > 0 ) {
@@ -1749,7 +1752,12 @@ class WPMediaVerseBridge {
 			if ( '' !== $keep ) {
 				$repo = MediaClient::repo();
 				$held = is_object( $repo ) ? (string) $repo->get( $media_id, 'privacy' ) : '';
-				if ( ! ( 'space' === $keep && 'space' === $held ) && '' === self::settle_level( $held, $target ) ) {
+				// A file held by a different crowd goes private, never on to a new crowd.
+				$level = 'space' === $keep && 'space' === $held ? $target : self::settle_level( $held, $target );
+				if ( $level !== $target ) {
+					if ( '' !== $level ) {
+						self::apply_media_privacy( $media_id, $level );
+					}
 					continue;
 				}
 			}
@@ -1804,7 +1812,7 @@ class WPMediaVerseBridge {
 	 */
 	private function sync_posted_document( int $doc_id, array $row, string $keep ): void {
 		$repo = MediaClient::repo();
-		if ( ! is_object( $repo ) || self::owned_by_other( $doc_id, (int) $row['user_id'] ) ) {
+		if ( ! is_object( $repo ) ) {
 			return;
 		}
 		$space_id = (int) $row['space_id'];
@@ -3944,7 +3952,37 @@ class WPMediaVerseBridge {
 			$author = is_object( $repo ) ? (int) $repo->get( (int) $media_id, 'post_author' ) : 0;
 		}
 
-		return $author > 0 && buddynext_service( 'privacy' )->is_hidden_from( $author, (int) $user_id );
+		$privacy = buddynext_service( 'privacy' );
+		if ( $author <= 0 || ! $privacy->is_hidden_from( $author, (int) $user_id ) ) {
+			return false;
+		}
+
+		// In a space the viewer runs, a block hides nothing its members put there.
+		foreach ( (int) $user_id > 0 && false !== ( $args['is_media'] ?? true ) ? $this->spaces_showing( (int) $media_id ) : array() as $space_id ) {
+			if ( ! $privacy->is_hidden_from( $author, (int) $user_id, $space_id ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * The spaces a file is shown in: the one it was filed in, and those of the posts that carry it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id File.
+	 * @return int[]
+	 */
+	private function spaces_showing( int $media_id ): array {
+		$repo   = MediaClient::repo();
+		$spaces = is_object( $repo ) && 'space' === (string) $repo->get( $media_id, 'drive_type' ) ? array( (int) $repo->get( $media_id, 'drive_id' ) ) : array();
+		foreach ( $this->posts_carrying( $media_id ) as $post_id ) {
+			$spaces[] = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
+		}
+
+		return array_unique( array_filter( $spaces ) );
 	}
 
 	/**

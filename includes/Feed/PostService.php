@@ -2166,10 +2166,10 @@ class PostService {
 		$author_id = (int) ( $post['user_id'] ?? 0 );
 		$is_author = $author_id > 0 && $author_id === $viewer_id;
 
-		// Gate 1 — author hidden from this viewer: a block either way, or the
-		// author's hide-posts suspension or shadow ban. Staff and the author see
-		// through it. 404 so the post's existence does not leak.
-		if ( ! $past_hidden_author && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id ) ) {
+		// Gate 1 — author hidden from this viewer: a block either way (not in a space
+		// the viewer runs), or the author's hide-posts suspension or shadow ban. Staff
+		// and the author see through it. 404 so the post's existence does not leak.
+		if ( ! $past_hidden_author && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id, (int) ( $post['space_id'] ?? 0 ) ) ) {
 			return new WP_Error(
 				'post_not_found',
 				__( 'Post not found.', 'buddynext' ),
@@ -2500,7 +2500,7 @@ class PostService {
 			}
 
 			$author_id = (int) ( $post['user_id'] ?? 0 );
-			if ( $author_id <= 0 || isset( $hidden[ $author_id ] ) ) {
+			if ( $author_id <= 0 || ( isset( $hidden[ $author_id ] ) && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer, (int) ( $post['space_id'] ?? 0 ) ) ) ) {
 				continue;
 			}
 			$is_author = $author_id === $viewer;
@@ -3043,12 +3043,8 @@ class PostService {
 			// Owners delete their own posts; site admins and space moderators
 			// may remove another member's post as a moderation action. Any
 			// other error (e.g. a missing post) is returned unchanged.
-			// "Delete anyone's post" (Roles screen, moderators by default) is what
-			// the Delete button and the REST route test, so the service honours it
-			// here, for deletion only: it does not let anyone edit or hide a post.
-			$may_delete = $this->can_moderate_post( $post_id, $user_id )
-				|| ( function_exists( 'buddynext_can' ) && buddynext_can( $user_id, 'buddynext-feed/delete-any-post' ) );
-			if ( 'not_post_owner' !== $ownership->get_error_code() || ! $may_delete ) {
+			// The Delete button and the REST route ask the same method.
+			if ( 'not_post_owner' !== $ownership->get_error_code() || ! self::may_delete( (array) $this->get( $post_id ), $user_id ) ) {
 				return $ownership;
 			}
 		}
@@ -4746,6 +4742,10 @@ class PostService {
 		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
 			return false;
 		}
+		// Whoever runs the space sees this post past a block, but the block still refuses these.
+		if ( $space_id > 0 && buddynext_service( 'privacy' )->is_hidden_from( (int) ( $post['user_id'] ?? 0 ), $viewer ) ) {
+			return false;
+		}
 		return buddynext_can( $viewer, 'buddynext-feed/interact' );
 	}
 
@@ -5951,6 +5951,26 @@ class PostService {
 			return false;
 		}
 		return user_can( $user_id, 'manage_options' ) || null === $this->visibility_error( $post_id, $user_id );
+	}
+
+	/**
+	 * Whether a member may delete a post: the author, whoever holds "Delete anyone's post", and the
+	 * owner and moderators of the space it is in. Deletion only; editing and hiding ask
+	 * can_moderate_post().
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post      Post row (user_id, space_id).
+	 * @param int                 $user_id   Acting member.
+	 * @return bool
+	 */
+	public static function may_delete( array $post, int $user_id ): bool {
+		$author_id = (int) ( $post['user_id'] ?? 0 );
+
+		return $user_id > 0 && $author_id > 0
+			&& ( $author_id === $user_id
+				|| buddynext_can( $user_id, 'buddynext-feed/delete-any-post' )
+				|| buddynext_service( 'privacy' )->runs_space( $user_id, (int) ( $post['space_id'] ?? 0 ) ) );
 	}
 
 	/**

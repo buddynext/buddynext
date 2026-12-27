@@ -104,6 +104,35 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$this->assertSame( 'followers', $this->level( $photo ) );
 	}
 
+	public function test_two_different_crowds_leave_the_photo_to_its_owner(): void {
+		$photo = $this->file();
+		$open  = $this->post( array( $photo ) );
+		$this->post( array( $photo ), array( 'privacy' => 'followers' ) );
+		$this->post( array( $photo ), array( 'privacy' => 'connections' ) );
+		$this->repo->set( $photo, 'privacy', 'public' );
+		$this->assertTrue( ( new PostService() )->delete( $open, $this->author ) );
+		$this->assertSame( 'private', $this->level( $photo ) );
+	}
+
+	public function test_a_space_owner_opens_the_photo_of_a_member_who_blocked_them(): void {
+		$runner = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		$space  = (int) buddynext_service( 'spaces' )->create( $runner, array( 'name' => 'S', 'slug' => 's-' . wp_generate_uuid4(), 'type' => 'open' ) );
+		buddynext_service( 'space_members' )->join( $space, $this->author );
+		$photo = $this->file();
+		$mine  = $this->file();
+		$this->post( array( $photo ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		$this->post( array( $mine ) );
+		foreach ( array( $runner, $other ) as $who ) {
+			buddynext_service( 'blocks' )->block( $this->author, $who );
+		}
+		$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+		$privacy->flush_cache();
+		$this->assertTrue( $privacy->can_view( $photo, $runner ) );
+		$this->assertFalse( $privacy->can_view( $mine, $runner ), 'Outside the space the block holds.' );
+		$this->assertFalse( $privacy->can_view( $photo, $other ) );
+	}
+
 	public function test_a_photo_taken_off_a_post_closes(): void {
 		$keep = $this->file();
 		$gone = $this->file();
@@ -124,6 +153,12 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$this->author = $sharer;
 		wp_set_current_user( $sharer );
 		$with_doc   = $this->document_post( $doc );
+		$secret_doc = $this->file( 'private', 'document', array( 'post_author' => $owner ) );
+		global $wpdb;
+		$public_card = $this->document_post( $secret_doc );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'privacy' => 'public' ), array( 'id' => $public_card ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		do_action( 'buddynext_post_updated', $public_card, $sharer, array() );
+		$this->assertSame( 'private', $this->level( $secret_doc ), 'Sharing a member\'s private document does not open it.' );
 		$with_photo = $this->post( array( $photo, $closed ), array( 'privacy' => 'private' ) );
 		$this->assertSame( 0, MediaPrivacyRepairCommand::run()['changed'] );
 		$this->assertTrue( $service->update( $with_photo, $sharer, array( 'privacy' => 'public' ) ) );

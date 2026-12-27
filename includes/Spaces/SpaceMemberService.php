@@ -1448,11 +1448,17 @@ class SpaceMemberService {
 	 * members held back from the community. Viewer 0 gets the guest form.
 	 * Shared by every roster read so a count always matches its rows.
 	 *
+	 * The space's owner and moderators see every member, blocks and suspensions included: they are
+	 * the ones who remove or ban.
+	 *
 	 * @param int $viewer_id Viewing user ID (0 = none).
+	 * @param int $space_id  Space.
 	 * @return string SQL fragment with a leading space.
 	 */
-	private function roster_where( int $viewer_id ): string {
-		return ' ' . buddynext_service( 'privacy' )->hidden_members_where( 'sm.user_id', $viewer_id )
+	private function roster_where( int $viewer_id, int $space_id ): string {
+		$privacy = buddynext_service( 'privacy' );
+
+		return ' ' . ( $privacy->runs_space( $viewer_id, $space_id ) ? '' : $privacy->hidden_members_where( 'sm.user_id', $viewer_id ) )
 			. ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'sm.user_id' );
 	}
 
@@ -1500,7 +1506,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$block_where = $this->roster_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id, $space_id );
 
 		// Optional role filter (validated against the allow-list).
 		$role_where = '';
@@ -1607,7 +1613,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$block_where = $this->roster_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id, $space_id );
 
 		$role_where = '';
 		$role       = isset( $args['role'] ) ? (string) $args['role'] : '';
@@ -1649,16 +1655,17 @@ class SpaceMemberService {
 	 * the caller's query joins wp_users — get_member_ids has no join, so it passes
 	 * $with_search = false.
 	 *
+	 * @param int                  $space_id    Space.
 	 * @param int                  $viewer_id   Viewer (0 = guest form); see roster_where().
 	 * @param array<string, mixed> $args        role / search refinements.
 	 * @param bool                 $with_search Whether to apply the u.* name search.
 	 * @return string SQL fragment beginning with a leading space, or ''.
 	 */
-	private function member_filters_sql( int $viewer_id, array $args, bool $with_search ): string {
+	private function member_filters_sql( int $space_id, int $viewer_id, array $args, bool $with_search ): string {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql  = $this->roster_where( $viewer_id );
+		$sql  = $this->roster_where( $viewer_id, $space_id );
 		$role = isset( $args['role'] ) ? (string) $args['role'] : '';
 		if ( in_array( $role, self::ALLOWED_ROLES, true ) ) {
 			$sql .= $wpdb->prepare( ' AND sm.role = %s', $role );
@@ -1714,7 +1721,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$filters     = $this->member_filters_sql( $viewer_id, $args, true );
+		$filters     = $this->member_filters_sql( $space_id, $viewer_id, $args, true );
 		$cursor_data = ( null !== $cursor && '' !== $cursor ) ? \BuddyNext\Core\CursorCodec::decode( $cursor ) : null;
 
 		// Owner, then moderators, then members, as a group's member list reads
@@ -1839,7 +1846,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$filters       = $this->member_filters_sql( $viewer_id, $args, false );
+		$filters       = $this->member_filters_sql( $space_id, $viewer_id, $args, false );
 		$cursor_data   = ( null !== $cursor && '' !== $cursor ) ? \BuddyNext\Core\CursorCodec::decode( $cursor ) : null;
 		$cursor_where  = '';
 		$cursor_params = array();
@@ -2263,7 +2270,7 @@ class SpaceMemberService {
 	public function count_members( int $space_id, int $viewer_id = 0, array $args = array() ): int {
 		global $wpdb;
 
-		$block_where = $this->roster_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id, $space_id );
 
 		// Optional role filter (validated against the allow-list) — mirrors get_members().
 		$role_where = '';

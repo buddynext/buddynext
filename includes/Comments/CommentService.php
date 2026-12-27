@@ -940,6 +940,7 @@ class CommentService {
 		// controller. Post owner is NOT automatically a comment moderator: owning the
 		// post you were commented on does not grant moderation of the commenters.
 		$can_moderate_hidden = false;
+		$post_space_id       = 0;
 		if ( $viewer_id > 0 && 'post' === $object_type && function_exists( 'buddynext_service' ) ) {
 			$post_space_id       = $this->post_space_id( $object_id );
 			$can_moderate_hidden = (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer_id, $post_space_id );
@@ -953,7 +954,7 @@ class CommentService {
 		//
 		// Writes are not this rule: InteractionGuard refuses engaging with a
 		// blocker's own post or comment; commenting on a third party's post is fine.
-		$hidden_map = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) );
+		$hidden_map = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, null, $post_space_id ) );
 		if ( ! empty( $restricted_ids ) && ! $is_owner && ! $is_admin ) {
 			$hidden_map += array_flip( array_map( 'intval', $restricted_ids ) );
 		}
@@ -1386,6 +1387,10 @@ class CommentService {
 		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
 			return false;
 		}
+		// Whoever runs the space sees this post past a block, but the block still refuses a comment.
+		if ( $space_id > 0 && buddynext_service( 'privacy' )->is_hidden_from( (int) ( $post['user_id'] ?? 0 ), $viewer ) ) {
+			return false;
+		}
 		// MediaVerse owns whether one of its items takes comments; a post carrying one that does not, does not either.
 		if ( \BuddyNext\Bridges\WPMediaVerseBridge::comments_closed( $post['media_ids'] ?? array(), $viewer ) ) {
 			return false;
@@ -1429,12 +1434,22 @@ class CommentService {
 		$is_admin   = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $viewer );
 		$sees_all   = $viewer > 0 && (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer, 0 );
 
+		// In a space the viewer runs, a block hides nobody (PrivacyService::runs_space()).
+		$spaces   = array();
+		$by_space = array();
+		if ( $viewer > 0 && $hidden_ids ) {
+			$spaces = $this->post_space_ids( array_keys( $owners ) );
+			foreach ( array_unique( $spaces ) as $space_id ) {
+				$by_space[ $space_id ] = array_map( 'intval', buddynext_service( 'privacy' )->hidden_member_ids( $viewer, null, $space_id ) );
+			}
+		}
+
 		// Per post: who is left out, and the cache key that says so.
 		$out     = array();
 		$missing = array();
 		$exclude = array();
 		foreach ( $owners as $pid => $owner ) {
-			$skip = $hidden_ids;
+			$skip = $by_space[ $spaces[ $pid ] ?? 0 ] ?? $hidden_ids;
 			if ( $viewer !== $owner && ! $is_admin ) {
 				$skip = array_merge( $skip, array_map( 'intval', (array) ( $restricted[ $owner ] ?? array() ) ) );
 			}
@@ -1704,6 +1719,22 @@ class CommentService {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) );
+	}
+
+	/**
+	 * The space of each post that is in one, in one query.
+	 *
+	 * @param int[] $post_ids Post ids.
+	 * @return array<int,int> Post id => space id.
+	 */
+	private function post_space_ids( array $post_ids ): array {
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a placeholder list.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in}) AND space_id > 0", $post_ids ), ARRAY_A );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		return array_map( 'intval', array_column( $rows, 'space_id', 'id' ) );
 	}
 
 	/**

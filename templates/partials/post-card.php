@@ -243,10 +243,8 @@ $within_edit_window = \BuddyNext\Feed\PostService::within_edit_window( (string) 
 $can_edit           = ( ( $is_own_post && $within_edit_window ) || ( $current_user_id > 0 && buddynext_can( $current_user_id, 'buddynext-feed/edit-any-post' ) ) )
 	&& \BuddyNext\Feed\PostService::has_editable_text( (string) $bn_post_type, (string) ( $bn_post['content'] ?? '' ) );
 // Mirror the server (PostController::delete_post): deleting your own post is
-// always allowed; deleting anyone else's requires buddynext-feed/delete-any-post.
-// buddynext_can() already grants that to WP admins (manage_options bypass) AND
-// community moderators, so the affordance now shows for mods, not just admins.
-$can_delete = $is_own_post || ( $current_user_id > 0 && buddynext_can( $current_user_id, 'buddynext-feed/delete-any-post' ) );
+// always allowed; anyone else's asks the same rule as the service and the route.
+$can_delete = $is_own_post || \BuddyNext\Feed\PostService::may_delete( (array) $bn_post, $current_user_id );
 
 /*
  * Pin is PROFILE-ONLY. A member pins their own post to the top of their own

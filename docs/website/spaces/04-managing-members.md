@@ -107,6 +107,7 @@ The **BuddyNext > Community > Spaces directory** roster in wp-admin gained two o
 - **Invited vs requested are different states.** An invited person was added by you and is waiting to accept. A requested person asked to join and is waiting for you to approve. Both sit outside the active roster, but the direction is opposite: an invite is yours to send, a request is theirs to make.
 - **Secret-space invites are not auto-accepted.** When you invite someone to a secret space, they receive the invite but are not a member yet. They have to accept it before they appear as an active member. Until they do, they hold the invited state.
 - **Removing is not banning.** Removing a member lets them come back; banning blocks them from rejoining. Choose removal for a routine cleanup and banning for someone who should stay out.
+- **A member who blocks you is still in your Space.** The owner and moderators keep seeing every member, with their posts, photos and comments in the Space, and can remove or ban them. Outside the Space the block works as usual.
 - **A banned member cannot rejoin.** If you ban someone from the space, any later attempt to join is refused until you lift the ban.
 - **The owner is part of the roster too.** The space owner always appears in the member list with the owner role and is counted as an active member.
 

@@ -692,7 +692,7 @@ class FeedController extends BaseRestController {
 					|| buddynext_can( $viewer, 'buddynext-feed/edit-any-post' )
 				),
 				// The web post card's Delete rule. No edit window and no text needed, unlike can_edit.
-				'can_delete'   => $viewer > 0 && ( $viewer === $aid || buddynext_can( $viewer, 'buddynext-feed/delete-any-post' ) ),
+				'can_delete'   => PostService::may_delete( $item, $viewer ),
 				// Stable too: the pin route's own rule (own, profile, published), read off the row.
 				'can_pin'      => null === PostService::pin_refusal( $item, $viewer ),
 				// The web post card's own two rules: no React, Share, Save or Vote, and no comment
