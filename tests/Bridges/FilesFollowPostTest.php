@@ -1,0 +1,158 @@
+<?php
+/**
+ * A file is seen only where its post or space can be seen (card 10638320427).
+ *
+ * @package BuddyNext\Tests\Bridges
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Bridges;
+
+use BuddyNext\Bridges\MediaPrivacyRepairCommand;
+use BuddyNext\Bridges\WPMediaVerseBridge;
+use BuddyNext\Core\Installer;
+use BuddyNext\Feed\PostService;
+
+/**
+ * Runs against the real MediaVerse (T_PARTNERS=wpmediaverse); skipped without it.
+ *
+ * @covers \BuddyNext\Bridges\WPMediaVerseBridge
+ * @covers \BuddyNext\Bridges\MediaPrivacyRepairCommand
+ */
+class FilesFollowPostTest extends \WP_UnitTestCase {
+
+	private int $author = 0;
+
+	/** @var object */
+	private $repo;
+
+	public function set_up(): void {
+		parent::set_up();
+		if ( ! class_exists( '\WPMediaVerse\Core\Plugin' ) || ! method_exists( '\WPMediaVerse\Services\PrivacyService', 'staff_sees' ) ) {
+			$this->markTestSkipped( 'Needs MediaVerse.' );
+		}
+		Installer::run();
+		$this->author = self::factory()->user->create();
+		$this->repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		wp_set_current_user( $this->author );
+	}
+
+	private function file( string $privacy = 'private', string $type = 'image', array $extra = array() ): int {
+		return (int) $this->repo->insert(
+			$extra + array(
+				'title'             => 'File',
+				'post_author'       => $this->author,
+				'status'            => 'publish',
+				'privacy'           => $privacy,
+				'moderation_status' => 'approved',
+				'media_type'        => $type,
+				'file_type'         => 'document' === $type ? 'application/pdf' : 'image/jpeg',
+				'file_path'         => '2026/12/follow-' . wp_generate_uuid4() . '.jpg',
+			)
+		);
+	}
+
+	private function level( int $id ): string {
+		return (string) $this->repo->get( $id, 'privacy' );
+	}
+
+	private function space( string $type ): int {
+		return (int) buddynext_service( 'spaces' )->create( $this->author, array( 'name' => 'S', 'slug' => 's-' . wp_generate_uuid4(), 'type' => $type ) );
+	}
+
+	private function post( array $media, array $extra = array() ): int {
+		$id = ( new PostService() )->create( $this->author, $extra + array( 'type' => 'photo', 'content' => 'x', 'media_ids' => $media, 'privacy' => 'public' ) );
+		$this->assertIsInt( $id );
+		return $id;
+	}
+
+	private function document_post( int $doc, string $status = 'published', int $space = 0 ): int {
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'bn_posts',
+			array( 'user_id' => $this->author, 'type' => 'document', 'status' => $status, 'privacy' => 'private', 'space_id' => $space ? $space : null, 'content' => '', 'link_meta' => wp_json_encode( array( 'doc_id' => $doc ) ), 'created_at' => current_time( 'mysql', true ) )
+		);
+		return (int) $wpdb->insert_id;
+	}
+
+	public function test_deleting_a_post_closes_its_photo_unless_it_is_used_elsewhere(): void {
+		$alone  = $this->file();
+		$shared = $this->file();
+		$post   = $this->post( array( $alone, $shared ) );
+		$this->post( array( $shared ) );
+		$this->assertSame( 'public', $this->level( $alone ), 'Published: the photo opens with its post.' );
+
+		$this->assertTrue( ( new PostService() )->delete( $post, $this->author ) );
+		$this->assertSame( 'private', $this->level( $alone ) );
+		$this->assertSame( 'public', $this->level( $shared ), 'Another post still shows it.' );
+		$this->assertTrue( $this->repo->exists( $alone ), 'Nothing is deleted.' );
+	}
+
+	public function test_deleting_a_document_post_closes_the_document(): void {
+		$doc = $this->file( 'public', 'document' );
+		$this->assertTrue( ( new PostService() )->delete( $this->document_post( $doc ), $this->author ) );
+		$this->assertSame( 'private', $this->level( $doc ) );
+	}
+
+	public function test_an_unpublished_post_keeps_its_photo_closed_through_an_edit(): void {
+		$photo = $this->file();
+		$post  = $this->post( array( $photo ), array( 'scheduled_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
+		$this->assertTrue( ( new PostService() )->update( $post, $this->author, array( 'content' => 'edited' ) ) );
+		$this->assertSame( 'scheduled', ( new PostService() )->get( $post )['status'] );
+		$this->assertSame( 'private', $this->level( $photo ) );
+
+		// The photo another post already shows stays open.
+		$open = $this->file();
+		$this->post( array( $open ) );
+		$this->post( array( $open ), array( 'scheduled_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
+		$this->assertSame( 'public', $this->level( $open ) );
+	}
+
+	public function test_files_follow_a_space_both_ways_and_keep_a_narrower_choice(): void {
+		$space  = $this->space( 'open' );
+		$photo  = $this->file();
+		$narrow = $this->file();
+		$this->post( array( $photo ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		$this->post( array( $narrow ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		$this->repo->set( $photo, 'privacy', 'public' );
+		$this->repo->set( $narrow, 'privacy', 'private' );
+		$tab_photo = $this->file( 'public', 'image', array( 'drive_type' => 'space', 'drive_id' => $space ) );
+
+		$spaces = buddynext_service( 'spaces' );
+		$this->assertTrue( $spaces->update( $space, $this->author, array( 'type' => 'private' ) ) );
+		$this->assertTrue( \BuddyNext\Core\CronScheduler::is_scheduled( WPMediaVerseBridge::RESYNC_SPACE_HOOK, array( $space, 0 ) ) || (bool) wp_next_scheduled( WPMediaVerseBridge::RESYNC_SPACE_HOOK, array( $space, 0 ) ), 'The change queues the walk.' );
+		do_action( WPMediaVerseBridge::RESYNC_SPACE_HOOK, $space, 0 );
+		$this->assertSame( 'space', $this->level( $photo ) );
+		$this->assertSame( 'space', $this->level( $tab_photo ), 'A photo added on the Media tab has no post.' );
+		$this->assertSame( 'private', $this->level( $narrow ), "The member's own choice stays." );
+
+		$this->assertTrue( $spaces->update( $space, $this->author, array( 'type' => 'open' ) ) );
+		do_action( WPMediaVerseBridge::RESYNC_SPACE_HOOK, $space, 0 );
+		$this->assertSame( 'private', $this->level( $narrow ) );
+	}
+
+	public function test_the_repair_closes_documents_unpublished_files_and_space_uploads_once_and_logs_them(): void {
+		global $wpdb;
+		$space     = $this->space( 'private' );
+		$doc       = $this->file( 'public', 'document' );
+		$waiting   = $this->file();
+		$tab_photo = $this->file( 'public', 'image', array( 'drive_type' => 'space', 'drive_id' => $space ) );
+		$library   = $this->file( 'public' );
+		$this->document_post( $doc );
+		$this->post( array( $waiting ), array( 'scheduled_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );
+		$this->repo->set( $waiting, 'privacy', 'public' );
+
+		$dry = MediaPrivacyRepairCommand::run( true );
+		$this->assertSame( 3, $dry['changed'] );
+		$this->assertSame( 'public', $this->level( $doc ), 'A dry run writes nothing.' );
+
+		$this->assertSame( 3, MediaPrivacyRepairCommand::run()['changed'] );
+		$this->assertSame( 'private', $this->level( $doc ) );
+		$this->assertSame( 'private', $this->level( $waiting ) );
+		$this->assertSame( 'space', $this->level( $tab_photo ) );
+		$this->assertSame( 'public', $this->level( $library ), 'A photo with no post is not touched.' );
+		$this->assertSame( 3, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_mod_log WHERE action = 'close_file'" ) ); // phpcs:ignore
+		$this->assertSame( 0, MediaPrivacyRepairCommand::run()['changed'], 'Running it again changes nothing.' );
+	}
+}

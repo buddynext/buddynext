@@ -392,6 +392,16 @@ class MediaController extends BaseRestController {
 			return $media_id;
 		}
 
+		// While members may not choose, MediaVerse stores its default whatever was asked. A file
+		// waiting for its post would then be open before the post exists.
+		if ( class_exists( $bridge ) ) {
+			$repo  = MediaClient::repo();
+			$level = is_object( $repo ) && method_exists( $repo, 'get' ) ? $bridge::settle_level( (string) $repo->get( (int) $media_id, 'privacy' ), (string) $args['privacy'] ) : '';
+			if ( '' !== $level ) {
+				$bridge::apply_media_privacy( (int) $media_id, $level, $bn_space_id );
+			}
+		}
+
 		// A video the engine cannot extract an embedded poster from otherwise shows
 		// the bundled default poster in the feed, even though the composer already
 		// captured a real frame. When the client posts that frame as a `thumbnail`
@@ -1360,8 +1370,8 @@ class MediaController extends BaseRestController {
 	 *
 	 * The same answer the post-privacy sync and the repair command use
 	 * (WPMediaVerseBridge::media_privacy_for_post), so an upload and a later
-	 * privacy change can never disagree. No choice sent means the site's default
-	 * for uploads (public in a space, which decides itself); a word nobody knows is private.
+	 * privacy change can never disagree. No choice sent, or a word nobody knows, is private: the
+	 * post the file goes into gives it its audience.
 	 *
 	 * @param string $privacy  Post-vocabulary privacy (public/followers/connections/space_members/private).
 	 * @param int    $space_id Space the upload is for, or 0.
@@ -1371,7 +1381,7 @@ class MediaController extends BaseRestController {
 		$privacy = sanitize_key( $privacy );
 
 		if ( '' === $privacy ) {
-			$privacy = $space_id > 0 ? 'public' : \BuddyNext\Bridges\WPMediaVerseBridge::default_media_audience();
+			$privacy = 'private';
 		}
 
 		return \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post( $privacy, $space_id, get_current_user_id() );

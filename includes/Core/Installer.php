@@ -540,7 +540,8 @@ class Installer {
 	 * 85 - bn_spaces.type is text, not an ENUM of the three built-in types: a type added with
 	 *      buddynext_space_types was stored as ''. dbDelta changes the column in place; values stay.
 	 * 86 - sub-spaces saved more open than their parent are narrowed to the parent's level in the
-	 *      background (SpaceService::narrow_subspaces). No table change.
+	 *      background (SpaceService::narrow_subspaces), and the media privacy repair runs once more, now also over
+	 *      document posts, unpublished posts and space drives. No table change.
 	 */
 	private const SCHEMA_VERSION = 86;
 
@@ -1643,6 +1644,7 @@ class Installer {
 		// v86: sub-spaces saved more open than their parent are narrowed in the background.
 		if ( $bn_stored_schema < 86 ) {
 			\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'sub_spaces', 0 );
+			delete_option( 'buddynext_media_privacy_repair_queued' ); // PDFs, Files tabs and unpublished posts were not covered.
 		}
 
 		// run() is authoritative on the schema version: it stamps it when the schema

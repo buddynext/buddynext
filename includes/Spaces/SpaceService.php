@@ -983,12 +983,8 @@ class SpaceService {
 
 		return new WP_Error(
 			'subspace_too_open',
-			sprintf(
-				/* translators: 1: parent space name, 2: its type, for example "Private". */
-				__( 'A sub-space cannot be more open than its parent. "%1$s" is %2$s.', 'buddynext' ),
-				(string) $parent['name'],
-				$types->label( (string) $parent['type'] )
-			),
+			// No parent name or type: the sub-space's owner may not be allowed to see the parent.
+			__( 'A sub-space cannot be more open than its parent space.', 'buddynext' ),
 			array( 'status' => 422 )
 		);
 	}

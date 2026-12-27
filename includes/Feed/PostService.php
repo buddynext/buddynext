@@ -3056,7 +3056,7 @@ class PostService {
 		// over posts needs this to invalidate.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$bn_deleted_row      = $wpdb->get_row(
-			$wpdb->prepare( "SELECT space_id, user_id, type, shared_post_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ),
+			$wpdb->prepare( "SELECT space_id, user_id, type, shared_post_id, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ),
 			ARRAY_A
 		);
 		$bn_deleted_space_id = (int) ( $bn_deleted_row['space_id'] ?? 0 );
@@ -3128,6 +3128,23 @@ class PostService {
 		 * @param int $author_id Author of the deleted post.
 		 */
 		do_action( 'buddynext_post_deleted', $post_id, $user_id, (int) ( $bn_deleted_row['user_id'] ?? 0 ) );
+
+		$bn_files = array_map( 'intval', (array) self::decode_json_field( $bn_deleted_row['media_ids'] ?? null ) );
+		if ( 'document' === ( $bn_deleted_row['type'] ?? '' ) ) {
+			$bn_files[] = (int) ( ( (array) self::decode_json_field( $bn_deleted_row['link_meta'] ?? null ) )['doc_id'] ?? 0 );
+		}
+		$bn_files = array_values( array_unique( array_filter( $bn_files ) ) );
+		if ( $bn_files ) {
+			/**
+			 * Fires after a post that carried photos, videos, audio or a document was deleted.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param int[] $media_ids Files the post carried. They still exist.
+			 * @param int   $author_id Author of the deleted post.
+			 */
+			do_action( 'buddynext_post_files_left', $bn_files, (int) $bn_deleted_row['user_id'] );
+		}
 		$this->announce_comments_deleted( $bn_comments_by_post );
 
 		if ( $bn_deleted_space_id > 0 ) {

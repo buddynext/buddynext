@@ -156,6 +156,7 @@ class CronScheduler {
 		'buddynext_finish_upgrade',
 		'buddynext_space_link_backfill_chunk',
 		'buddynext_reconcile_media_privacy',
+		'buddynext_resync_space_media',
 		'buddynext_async_withdraw_forum_surfaces',
 		'buddynext_jetonomy_grant_space_members',
 		'buddynext_jetonomy_copy_forum_members',

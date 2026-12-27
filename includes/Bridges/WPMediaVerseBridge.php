@@ -359,6 +359,10 @@ class WPMediaVerseBridge {
 		}
 		add_action( self::RESYNC_AUTHOR_HOOK, array( $this, 'resync_author_media' ), 10, 3 );
 
+		// A space that changes type changes who may open the files in it.
+		add_action( 'buddynext_space_updated', array( $this, 'on_space_type_changed' ), 10, 4 );
+		add_action( self::RESYNC_SPACE_HOOK, array( $this, 'resync_space_media' ), 10, 2 );
+
 		// MediaVerse's friends level is BuddyNext's connections.
 		// A document on a followers-only or connections-only post: MediaVerse has
 		// no document level for those crowds, so it asks whether the viewer may
@@ -508,6 +512,7 @@ class WPMediaVerseBridge {
 
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
+		add_action( 'buddynext_post_files_left', array( $this, 'close_files_left' ), 10, 2 );
 		// A file narrowed or widened after posting changes who may see its photo post.
 		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
@@ -1664,6 +1669,18 @@ class WPMediaVerseBridge {
 	 * @return void
 	 */
 	public function on_post_privacy_changed( int $post_id ): void {
+		$this->sync_post_files( $post_id );
+	}
+
+	/**
+	 * Bring one post's files to the level the post implies (see on_post_privacy_changed()).
+	 *
+	 * @param int  $post_id       Post.
+	 * @param bool $space_changed The space changed, not the post: a file its member made narrower by
+	 *                            hand stays as it is.
+	 * @return void
+	 */
+	private function sync_post_files( int $post_id, bool $space_changed = false ): void {
 		// Same bootstrap-symbol guard the rest of this bridge uses — never an MVS
 		// option read across the boundary.
 		if ( $post_id <= 0 || ! class_exists( '\\WPMediaVerse\\Core\\Plugin' ) ) {
@@ -1675,7 +1692,7 @@ class WPMediaVerseBridge {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT user_id, space_id, type, privacy, members_only, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
+				"SELECT user_id, space_id, type, status, privacy, members_only, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
 				$post_id
 			),
 			ARRAY_A
@@ -1684,10 +1701,20 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		if ( 'document' === (string) $row['type'] ) {
-			$meta = json_decode( (string) $row['link_meta'], true );
+		$meta   = 'document' === (string) $row['type'] ? json_decode( (string) $row['link_meta'], true ) : null;
+		$doc_id = (int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 );
+
+		// Nobody but the author sees the post yet, so nobody else opens its files. Publishing
+		// fires buddynext_post_created, which gives them the post's audience.
+		if ( in_array( (string) $row['status'], array( 'draft', 'scheduled', 'pending' ), true ) ) {
+			$files = array_map( 'intval', (array) json_decode( (string) $row['media_ids'], true ) );
+			$this->close_files_left( array_merge( $files, array( $doc_id ) ), (int) $row['user_id'] );
+			return;
+		}
+
+		if ( $doc_id > 0 ) {
 			self::share_document_with_post_audience(
-				(int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 ),
+				$doc_id,
 				(int) $row['user_id'],
 				(int) $row['space_id'],
 				(string) ( $row['privacy'] ?? 'public' ),
@@ -1711,6 +1738,14 @@ class WPMediaVerseBridge {
 			$media_id = (int) $media_id;
 			if ( $media_id <= 0 ) {
 				continue;
+			}
+
+			if ( $space_changed ) {
+				$repo = MediaClient::repo();
+				$held = is_object( $repo ) ? (string) $repo->get( $media_id, 'privacy' ) : '';
+				if ( 'space' !== $held && '' === self::settle_level( $held, $target ) ) {
+					continue;
+				}
 			}
 
 			$stored = self::apply_media_privacy( $media_id, $target, $space_id );
@@ -1746,6 +1781,251 @@ class WPMediaVerseBridge {
 					$repaired ? ' - applied directly instead' : ' - MEDIA MAY STILL BE READABLE'
 				)
 			);
+		}
+	}
+
+	/**
+	 * Keep files no published post shows any more to their owner. Nothing is deleted.
+	 *
+	 * A file that another published post carries, or that is in an album, keeps its level.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[] $media_ids Files a deleted or unpublished post carries.
+	 * @param int   $author_id Post author.
+	 * @return void
+	 */
+	public function close_files_left( $media_ids, $author_id ): void {
+		$repo = MediaClient::available() ? MediaClient::repo() : null;
+		if ( ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
+			return;
+		}
+		foreach ( array_filter( array_map( 'intval', (array) $media_ids ) ) as $media_id ) {
+			if ( ! in_array( (string) $repo->get( $media_id, 'privacy' ), array( '', 'private', 'dm' ), true ) && ! self::shown_elsewhere( $media_id, (int) $author_id ) ) {
+				self::apply_media_privacy( $media_id, 'private' );
+			}
+		}
+	}
+
+	/**
+	 * Whether a file is on show without the post in hand: in a published post, a space album, or as
+	 * a document uploaded to a space's own Files. A normal album is not asked here: MediaVerse keeps
+	 * its photos at the album's level whatever is requested. A document that is only linked into a
+	 * space does not count, because sharing it in a post is what links it; the link stays, and lets
+	 * the space's members open it.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $media_id  File.
+	 * @param int $author_id Post author.
+	 * @return bool
+	 */
+	public static function shown_elsewhere( int $media_id, int $author_id ): bool {
+		$posts = new PostService();
+
+		return array() !== $posts->ids_with_media( $media_id, 'published' )
+			|| array() !== $posts->document_posts( $author_id, $media_id )
+			|| array() !== \BuddyNext\Media\Galleries::space_albums_for_media( $media_id )
+			|| self::lives_in_space_files( $media_id );
+	}
+
+	/**
+	 * Whether a document was uploaded to a space's own Files.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $doc_id Media id.
+	 * @return bool
+	 */
+	public static function lives_in_space_files( int $doc_id ): bool {
+		$repo = MediaClient::repo();
+
+		return is_object( $repo ) && 'document' === (string) $repo->get( $doc_id, 'media_type' ) && 'space' === (string) $repo->get( $doc_id, 'drive_type' );
+	}
+
+	/**
+	 * Whether a document is linked into the Files of an open space, which opens it to everyone.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $doc_id Document.
+	 * @return bool
+	 */
+	public static function linked_to_open_space( int $doc_id ): bool {
+		$links = MediaClient::space_links();
+		if ( ! is_object( $links ) || ! method_exists( $links, 'spaces_for_media' ) ) {
+			return false;
+		}
+		foreach ( (array) $links->spaces_for_media( $doc_id ) as $space_id ) {
+			$space = buddynext_service( 'spaces' )->get( (int) $space_id );
+			if ( is_array( $space ) && ! \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) $space['type'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Queue a file resync when a space's type really changed.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $space_id Space.
+	 * @param int    $user_id  Who changed it (unused).
+	 * @param array  $fields   Saved fields.
+	 * @param string $was      Type before the save.
+	 * @return void
+	 */
+	public function on_space_type_changed( $space_id, $user_id = 0, $fields = array(), $was = '' ): void {
+		unset( $user_id );
+		if ( is_array( $fields ) && isset( $fields['type'] ) && $fields['type'] !== $was && MediaClient::available() ) {
+			self::queue_space_resync( (int) $space_id );
+		}
+	}
+
+	/**
+	 * Bring the files in a space in line with the space again, 200 posts per background run.
+	 *
+	 * First the space's posts, newest first. Then, when only members may see the space, the files
+	 * uploaded or linked straight into its Media and Files tabs, which have no post.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id  Space.
+	 * @param int $before_id Only posts with a lower id (0 = start from the newest).
+	 * @return void
+	 */
+	public function resync_space_media( $space_id, $before_id = 0 ): void {
+		global $wpdb;
+
+		$space_id  = (int) $space_id;
+		$before_id = (int) $before_id;
+		if ( $space_id <= 0 || ! MediaClient::available() ) {
+			return;
+		}
+
+		$batch = 200;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$post_ids = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT id FROM {$wpdb->prefix}bn_posts
+					  WHERE space_id = %d AND status <> 'deleted' AND ( %d = 0 OR id < %d )
+					    AND ( type = 'document' OR ( media_ids IS NOT NULL AND media_ids <> '' AND media_ids <> '[]' ) )
+					  ORDER BY id DESC LIMIT %d",
+					$space_id,
+					$before_id,
+					$before_id,
+					$batch
+				)
+			)
+		);
+		foreach ( $post_ids as $post_id ) {
+			$this->sync_post_files( $post_id, true );
+		}
+
+		if ( count( $post_ids ) === $batch ) {
+			self::queue_space_resync( $space_id, (int) end( $post_ids ) );
+			return;
+		}
+
+		self::narrow_space_drive( $space_id );
+	}
+
+	/**
+	 * Close the files on a members-only space's drive to everyone outside the space.
+	 *
+	 * Narrowing only, and never a file another open space also holds. Opening a space does not
+	 * reopen these: BuddyNext cannot tell which ones the member had made narrower.
+	 *
+	 * shortcut: one run walks the whole drive (a few reads per file). Page it over background runs
+	 * if a single space passes tens of thousands of files.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int  $space_id Space.
+	 * @param bool $dry_run  Count without writing.
+	 * @return array<int,array{id:int,from:string,to:string}> Files closed.
+	 */
+	public static function narrow_space_drive( int $space_id, bool $dry_run = false ): array {
+		$repo  = MediaClient::repo();
+		$types = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		$space = buddynext_service( 'spaces' )->get( $space_id );
+		if ( ! is_object( $repo ) || ! is_array( $space ) || ! $types->content_requires_membership( (string) $space['type'] ) ) {
+			return array();
+		}
+
+		$closed = array();
+		$close  = static function ( int $media_id, string $held, string $target ) use ( &$closed, $dry_run, $space_id ): void {
+			$level = self::settle_level( $held, $target );
+			if ( '' === $level ) {
+				return;
+			}
+			$closed[] = array(
+				'id'   => $media_id,
+				'from' => $held,
+				'to'   => $level,
+			);
+			if ( ! $dry_run ) {
+				self::apply_media_privacy( $media_id, $level, $space_id );
+			}
+		};
+
+		if ( method_exists( $repo, 'space_drive_media_ids' ) ) {
+			$after = 0;
+			do {
+				$ids = array_filter( array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, 200, $after ) ), static fn( int $id ): bool => $id > $after );
+				foreach ( $ids as $id ) {
+					$close( $id, (string) $repo->get( $id, 'privacy' ), 'space' );
+				}
+				$after = $ids ? max( $ids ) : 0;
+				$found = count( $ids );
+			} while ( $found >= 200 );
+		}
+
+		if ( self::documents_available() && method_exists( $repo, 'drive_documents' ) ) {
+			$page = 1;
+			do {
+				$docs = (array) $repo->drive_documents(
+					array(
+						'drive_type' => 'space',
+						'drive_id'   => $space_id,
+						'any_folder' => true,
+						'per_page'   => 100,
+						'page'       => $page,
+					)
+				);
+				foreach ( (array) ( $docs['items'] ?? array() ) as $doc ) {
+					$id   = (int) $doc['media_id'];
+					$home = 'space' === $doc['drive_type'] && (int) $doc['drive_id'] === $space_id;
+					if ( ! $home && self::linked_to_open_space( $id ) ) {
+						continue;
+					}
+					// A linked file stays on its owner's drive: the link lets the space's members in.
+					$close( $id, (string) $doc['privacy'], $home ? 'space' : 'private' );
+				}
+			} while ( $page++ < (int) ( $docs['pages'] ?? 0 ) );
+		}
+
+		return $closed;
+	}
+
+	/**
+	 * Queue one background run of the space file resync.
+	 *
+	 * @param int $space_id  Space.
+	 * @param int $before_id Continue below this post id (0 = from the newest).
+	 * @return void
+	 */
+	private static function queue_space_resync( int $space_id, int $before_id = 0 ): void {
+		$args = array( $space_id, $before_id );
+		if ( ! \BuddyNext\Core\CronScheduler::enqueue_once( self::RESYNC_SPACE_HOOK, $args ) && ! wp_next_scheduled( self::RESYNC_SPACE_HOOK, $args ) ) {
+			wp_schedule_single_event( time(), self::RESYNC_SPACE_HOOK, $args );
 		}
 	}
 
@@ -1835,6 +2115,38 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * The level a document gets from its post: the post's audience in the levels a document can hold.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param string $post_privacy BuddyNext post privacy.
+	 * @param int    $space_id     Post space, or 0.
+	 * @param int    $author_id    Post author.
+	 * @param bool   $members_only Whether the post is behind the members-only paywall.
+	 * @return string private|members|public
+	 */
+	public static function document_privacy_for_post( string $post_privacy, int $space_id, int $author_id, bool $members_only = false ): string {
+		$space   = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
+		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id );
+		if ( $members_only && 'public' === $privacy ) {
+			$privacy = 'members'; // A document has no `custom`; its lists ask members_only_refuses_media().
+		}
+		// A document can hold fewer levels than a photo (no followers, no friends).
+		// One it cannot hold stays with its author, never wider than the post: the
+		// old answer, `members`, showed a followers-only file to every member.
+		$valid = array( '\\WPMediaVersePro\\Documents\\DocumentSettings', 'is_valid_privacy' );
+		if ( is_callable( $valid ) && ! call_user_func( $valid, $privacy ) ) {
+			$privacy = 'private';
+		}
+		if ( is_array( $space ) ) {
+			$privacy = 'open' === (string) ( $space['type'] ?? '' ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
+		}
+
+		return $privacy;
+	}
+
+	/**
 	 * Give a composer document the audience of the post it was shared in.
 	 *
 	 * The composer uploads the file to the author's drive as private and the post
@@ -1865,20 +2177,7 @@ class WPMediaVerseBridge {
 		}
 
 		$space   = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
-		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id );
-		if ( $members_only && 'public' === $privacy ) {
-			$privacy = 'members'; // A document has no `custom`; its lists ask members_only_refuses_media().
-		}
-		// A document can hold fewer levels than a photo (no followers, no friends).
-		// One it cannot hold stays with its author, never wider than the post: the
-		// old answer, `members`, showed a followers-only file to every member.
-		$valid = array( '\\WPMediaVersePro\\Documents\\DocumentSettings', 'is_valid_privacy' );
-		if ( is_callable( $valid ) && ! call_user_func( $valid, $privacy ) ) {
-			$privacy = 'private';
-		}
-		if ( is_array( $space ) ) {
-			$privacy = 'open' === (string) ( $space['type'] ?? '' ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
-		}
+		$privacy = self::document_privacy_for_post( $post_privacy, $space_id, $author_id, $members_only );
 
 		$actor = get_current_user_id();
 		if ( $actor !== $author_id ) {
@@ -2345,6 +2644,11 @@ class WPMediaVerseBridge {
 	 * Background job that resyncs one member's media after an account privacy change.
 	 */
 	public const RESYNC_AUTHOR_HOOK = 'buddynext_resync_author_media';
+
+	/**
+	 * Background run that brings a space's files in line after its type changed.
+	 */
+	public const RESYNC_SPACE_HOOK = 'buddynext_resync_space_media';
 
 	/**
 	 * Whether a viewer may open a document because they may read its post.

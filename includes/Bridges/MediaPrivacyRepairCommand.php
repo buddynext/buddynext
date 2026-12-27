@@ -20,6 +20,9 @@
  *      `space` privacy only means anything when the file is ON that space's
  *      drive, so this moves it there too.
  *
+ * It also closes (1.3.6) the files of posts that were never published, documents whose post is
+ * less open than they are, and files uploaded or linked straight into a members-only space.
+ *
  * Only ever tightens. A file already at the level its post implies is skipped, so
  * the command is idempotent and safe to run repeatedly.
  *
@@ -169,9 +172,9 @@ class MediaPrivacyRepairCommand {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$batch = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT id, user_id, privacy, members_only, space_id, media_ids
+					"SELECT id, user_id, status, privacy, members_only, space_id, media_ids, link_meta
 					   FROM {$wpdb->prefix}bn_posts
-					  WHERE ( privacy <> 'public' OR space_id > 0 OR members_only = 1
+					  WHERE ( privacy <> 'public' OR space_id > 0 OR members_only = 1 OR status IN ( 'draft', 'scheduled', 'pending' )
 					          OR user_id IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'bn_account_private' AND meta_value = '1' ) )
 					    AND media_ids IS NOT NULL AND media_ids <> '' AND media_ids <> '[]'
 					  ORDER BY id ASC
@@ -194,13 +197,20 @@ class MediaPrivacyRepairCommand {
 
 				$space_id = (int) ( $post['space_id'] ?? 0 );
 				$target   = WPMediaVerseBridge::media_privacy_for_post( (string) ( $post['privacy'] ?? '' ), $space_id, (int) ( $post['user_id'] ?? 0 ), ! empty( $post['members_only'] ) );
+				// Not published yet, so only its author may open its files. A card its media source
+				// withdrew is a draft too, and comes back with the file.
+				$unpublished = in_array( $post['status'], array( 'draft', 'scheduled', 'pending' ), true )
+					&& ! str_contains( (string) $post['link_meta'], '"media_withdrawn"' );
+				if ( $unpublished ) {
+					$target = 'private';
+				}
 				if ( 'public' === $target ) {
 					continue; // Nothing can be wider than public, so there is nothing to tighten.
 				}
 
 				foreach ( $media_ids as $media_id ) {
 					$media_id = (int) $media_id;
-					if ( $media_id <= 0 ) {
+					if ( $media_id <= 0 || ( $unpublished && WPMediaVerseBridge::shown_elsewhere( $media_id, (int) $post['user_id'] ) ) ) {
 						continue;
 					}
 
@@ -233,6 +243,8 @@ class MediaPrivacyRepairCommand {
 			$offset += self::CHUNK;
 		} while ( self::CHUNK === $batch_size );
 
+		$plan += $this->plan_documents( $posts );
+
 		foreach ( $plan as $media_id => $decision ) {
 			$outcome = $this->reconcile_one(
 				$repo,
@@ -259,6 +271,26 @@ class MediaPrivacyRepairCommand {
 			}
 		}
 
+		// Files put straight into a members-only space have no post to follow.
+		$after = 0;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$space_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id > %d ORDER BY id ASC LIMIT %d", $after, self::CHUNK ) ) );
+			foreach ( $space_ids as $id ) {
+				foreach ( WPMediaVerseBridge::narrow_space_drive( $id, $dry_run ) as $closed ) {
+					++$changed;
+					if ( count( $changes ) < 25 ) {
+						$changes[] = sprintf( 'media #%d: %s -> %s, in space %d', $closed['id'], $closed['from'], $closed['to'], $id );
+					}
+					if ( ! $dry_run ) {
+						$this->log_change( $closed['id'], $closed['from'], $closed['to'] );
+					}
+				}
+			}
+			$after = $space_ids ? (int) end( $space_ids ) : 0;
+			$found = count( $space_ids );
+		} while ( self::CHUNK === $found );
+
 		return array(
 			'posts'   => $posts,
 			'changed' => $changed,
@@ -266,6 +298,80 @@ class MediaPrivacyRepairCommand {
 			'skipped' => $skipped,
 			'changes' => $changes,
 			'skips'   => $skips,
+		);
+	}
+
+	/**
+	 * What each posted document should be stored at. A document post keeps its file in link_meta.
+	 *
+	 * A document in several posts takes the widest of them: each post's readers were given it.
+	 *
+	 * @param int $posts Running count of posts looked at.
+	 * @return array<int,array{target:string,space_id:int,author:int}> Plan entries by document id.
+	 */
+	private function plan_documents( int &$posts ): array {
+		global $wpdb;
+
+		$plan  = array();
+		$after = 0;
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$batch = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT id, user_id, status, privacy, members_only, space_id, link_meta FROM {$wpdb->prefix}bn_posts
+					  WHERE type = 'document' AND status IN ( 'published', 'draft', 'scheduled', 'pending' ) AND id > %d
+					  ORDER BY id ASC LIMIT %d",
+					$after,
+					self::CHUNK
+				),
+				ARRAY_A
+			);
+			foreach ( $batch as $post ) {
+				++$posts;
+				$after  = (int) $post['id'];
+				$author = (int) $post['user_id'];
+				$meta   = json_decode( (string) $post['link_meta'], true );
+				$doc_id = (int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 );
+				if ( $doc_id <= 0 || isset( $meta['media_withdrawn'] ) ) {
+					continue;
+				}
+				$target = 'published' === $post['status']
+					? WPMediaVerseBridge::document_privacy_for_post( (string) $post['privacy'], (int) $post['space_id'], $author, ! empty( $post['members_only'] ) )
+					: 'private';
+				if ( isset( $plan[ $doc_id ] ) && '' !== WPMediaVerseBridge::settle_level( $plan[ $doc_id ]['target'], $target ) ) {
+					continue; // An earlier post shows it to more people.
+				}
+				$plan[ $doc_id ] = array(
+					'target'   => $target,
+					'space_id' => 0,
+					'author'   => $author,
+				);
+			}
+			$found = count( $batch );
+		} while ( self::CHUNK === $found );
+
+		// One that is also in a space's Files answers to that space (see narrow_space_drive()).
+		return array_filter( $plan, static fn( int $doc_id ): bool => ! WPMediaVerseBridge::lives_in_space_files( $doc_id ) && ! WPMediaVerseBridge::linked_to_open_space( $doc_id ), ARRAY_FILTER_USE_KEY );
+	}
+
+	/**
+	 * Write one repaired file to the moderation log, so the owner can see what changed.
+	 *
+	 * @param int    $media_id File.
+	 * @param string $from     Level it had.
+	 * @param string $to       Level it has now.
+	 * @return void
+	 */
+	private function log_change( int $media_id, string $from, string $to ): void {
+		( new \BuddyNext\Moderation\ModerationLogService() )->log(
+			0,
+			'close_file',
+			array(
+				'object_type' => 'media',
+				'object_id'   => $media_id,
+				/* translators: 1: old privacy level, 2: new privacy level. */
+				'note'        => sprintf( __( 'Changed from %1$s to %2$s to match its post or space.', 'buddynext' ), $from, $to ),
+			)
 		);
 	}
 
@@ -351,6 +457,7 @@ class MediaPrivacyRepairCommand {
 					'message' => '',
 				);
 			}
+			$this->log_change( $media_id, $current, $target );
 		}
 
 		return array(
