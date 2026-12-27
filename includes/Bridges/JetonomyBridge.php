@@ -1830,7 +1830,7 @@ class JetonomyBridge {
 		}
 
 		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
-		if ( ! is_array( $space ) || 'open' !== (string) ( $space['type'] ?? '' ) ) {
+		if ( ! is_array( $space ) || \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) ) {
 			return;
 		}
 

@@ -323,7 +323,29 @@ class SpaceTypeRegistry {
 	 * @return string Safe to interpolate: slugs are sanitize_key()'d in all().
 	 */
 	public function listed_sql( string $column = 'type' ): string {
-		$listed = array_filter( $this->keys(), fn( $k ) => $this->is_listed( $k ) );
-		return $listed ? $column . " IN ( '" . implode( "', '", $listed ) . "' )" : '1 = 0';
+		return self::types_sql( $column, array_filter( $this->keys(), fn( $k ) => $this->is_listed( $k ) ) );
+	}
+
+	/**
+	 * SQL condition for the spaces whose content anyone may read: content_requires_membership() for a query.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $column Column holding the type, with its table alias when there is one.
+	 * @return string Safe to interpolate, as in listed_sql().
+	 */
+	public function public_sql( string $column = 'type' ): string {
+		return self::types_sql( $column, array_filter( $this->keys(), fn( $k ) => ! $this->content_requires_membership( $k ) ) );
+	}
+
+	/**
+	 * "This column holds one of these types", or a condition nothing meets when there are none.
+	 *
+	 * @param string   $column Column.
+	 * @param string[] $types  Type slugs from keys().
+	 * @return string
+	 */
+	private static function types_sql( string $column, array $types ): string {
+		return $types ? $column . " IN ( '" . implode( "', '", $types ) . "' )" : '1 = 0';
 	}
 }

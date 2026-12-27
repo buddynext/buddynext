@@ -125,6 +125,14 @@ class InteractionGuard {
 			return self::suspended();
 		}
 
+		// (1b) A ban ends taking part in the space, whichever door the write comes through.
+		$bn_posts = buddynext_service( 'post_service' );
+		$bn_post  = $bn_posts->get( $bn_posts->resolve_post_id( $object_type, $object_id ) );
+		$bn_space = (int) ( $bn_post['space_id'] ?? 0 );
+		if ( $bn_space > 0 && buddynext_service( 'permissions' )->is_space_banned( $actor_id, $bn_space ) ) {
+			return new WP_Error( 'space_banned', \BuddyNext\Core\PermissionService::space_ban_message(), array( 'status' => 403 ) );
+		}
+
 		// (2) Author guard: the write rule (author_refusal()). Only object types
 		// with a resolvable author participate; an unknown type (author 0) skips it.
 		$author_id = self::resolve_author( $object_type, $object_id );

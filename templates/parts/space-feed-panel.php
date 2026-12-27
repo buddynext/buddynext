@@ -374,7 +374,7 @@ $bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 			'title' => __( 'No posts yet', 'buddynext' ),
 			'body'  => $bn_is_archived
 				? __( 'Nothing was posted before this space was archived.', 'buddynext' )
-				: __( 'Be the first to post in this space.', 'buddynext' ),
+				: ( $bn_can_post ? __( 'Be the first to post in this space.', 'buddynext' ) : '' ),
 		)
 	);
 	?>

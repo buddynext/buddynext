@@ -1203,8 +1203,9 @@ class NotificationListener implements ListenerInterface {
 		// The same question an ordinary Space post asks (documented in space_post_page()): may this person open it?
 		if ( $space_id > 0 ) {
 			$all_ids = array_values( array_map( 'intval', (array) apply_filters( 'buddynext_space_post_recipients', $all_ids, $post_id, $space_id ) ) );
-			$bell    = array_values( array_intersect( $bell, $all_ids ) );
 		}
+		$all_ids = $this->within_audience( $all_ids, $post_id );
+		$bell    = array_values( array_intersect( $bell, $all_ids ) );
 
 		// Blocks/mutes/restricts suppress BOTH the bell and the email.
 		$blocked = buddynext_service( 'blocks' )->silenced_ids( $author_id, $all_ids );
@@ -1431,6 +1432,27 @@ class NotificationListener implements ListenerInterface {
 	}
 
 	/**
+	 * Keep only the people a post's own audience lets open it.
+	 *
+	 * A post in a Space may still be for followers, connections or its author alone. The read rule is asked
+	 * per person only then; a post for everyone in the Space costs nothing extra.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[] $user_ids People about to be told.
+	 * @param int   $post_id  The post.
+	 * @return int[]
+	 */
+	private function within_audience( array $user_ids, int $post_id ): array {
+		$posts = buddynext_service( 'post_service' );
+		$post  = $posts->get( $post_id );
+		if ( \BuddyNext\Feed\PostService::is_for_whole_space( (string) ( $post['privacy'] ?? '' ) ) ) {
+			return $user_ids;
+		}
+		return array_values( array_filter( $user_ids, static fn( int $id ): bool => null === $posts->visibility_error( $post_id, $id ) ) );
+	}
+
+	/**
 	 * Read and gate one keyset page of space members for a new-post notification.
 	 *
 	 * The ONE place the space-post audience is decided: the per-space pref, blocks,
@@ -1524,6 +1546,7 @@ class NotificationListener implements ListenerInterface {
 		 * @param int   $space_id   The Space.
 		 */
 		$candidates = array_values( array_map( 'intval', (array) apply_filters( 'buddynext_space_post_recipients', $candidates, $post_id, $space_id ) ) );
+		$candidates = $this->within_audience( $candidates, $post_id );
 		if ( empty( $candidates ) ) {
 			return array(
 				'count'        => $fetched_count,

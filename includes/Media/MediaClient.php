@@ -252,6 +252,11 @@ class MediaClient {
 	 * @return bool
 	 */
 	public static function can_delete_album( int $album_id, int $user_id ): bool {
+		$privacy = self::privacy();
+		// Added in MediaVerse 2.8.3; the line below is the rule of older ones.
+		if ( is_object( $privacy ) && method_exists( $privacy, 'may_remove_space' ) ) {
+			return (bool) $privacy::may_remove_space( $album_id, $user_id );
+		}
 		return $user_id > 0 && ( (int) get_post_field( 'post_author', $album_id ) === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The engine registers it.
 	}
 

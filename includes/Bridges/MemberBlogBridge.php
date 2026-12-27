@@ -1164,7 +1164,7 @@ class MemberBlogBridge {
 	 */
 	public static function space_is_open( int $space_id ): bool {
 		$space = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
-		return is_array( $space ) && \BuddyNext\Spaces\SpaceService::TYPE_OPEN === (string) ( $space['type'] ?? '' );
+		return is_array( $space ) && ! \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) );
 	}
 
 	/**

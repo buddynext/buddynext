@@ -112,6 +112,10 @@ The mobile app shows your logo without extra setup.
 * Fix      - A member who was removed from a Space is told so when they post in it; the message blamed their role.
 * Fix      - An @name that belongs to nobody stays plain text instead of a link to a missing page.
 * Fix      - Without WPMediaVerse, the recommended settings and the Privacy page no longer mention messages, the notes link to its install page, and an old link to Messages offers the way back to the feed.
+* Fix      - Notifications, the new posts count and live updates in a Space follow each post's audience, the same as the feed.
+* Fix      - Space owners and moderators can delete a member's comment in their Space, and see every reaction there.
+* Fix      - A member banned from a Space can no longer comment on or react to its posts.
+* Fix      - Join and Invite show only where they work: not to a member the Space owner has blocked, and not in an archived Space.
 * Fix      - The "Finish setting up your profile" card stays under open dialogs; on a phone it covered their buttons.
 * Fix      - A Space cover shows exactly what you framed: the window, the Space page and the settings use one shape, 4 wide to 1 high. Covers set earlier take this shape too.
 * Fix      - The page that connects the mobile app shows only the question, without the site's header and footer, and the link to sign in as someone else looks like a link.

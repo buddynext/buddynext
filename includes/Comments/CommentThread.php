@@ -184,22 +184,23 @@ final class CommentThread {
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object id.
 	 * @param int    $viewer_id   Viewer.
-	 * @return array{can_pin:bool, pinned_id:int}
+	 * @return array{can_pin:bool, pinned_id:int, space_id:int}
 	 */
 	private function scope( string $object_type, int $object_id, int $viewer_id ): array {
 		return array(
 			// Admins, plus moderators of the post's space, may pin.
 			'can_pin'   => $this->comments->can_pin_comment( $viewer_id, $object_type, $object_id ),
 			'pinned_id' => (int) get_option( 'bn_pinned_comment_' . sanitize_key( $object_type ) . '_' . $object_id, 0 ),
+			'space_id'  => $this->comments->space_of( $object_type, $object_id ),
 		);
 	}
 
 	/**
 	 * Add the viewer-facing fields to one stored comment.
 	 *
-	 * @param array<string, mixed>               $comment   Stored comment row.
-	 * @param int                                $viewer_id Viewer.
-	 * @param array{can_pin:bool, pinned_id:int} $scope     Per-object facts.
+	 * @param array<string, mixed>                             $comment   Stored comment row.
+	 * @param int                                              $viewer_id Viewer.
+	 * @param array{can_pin:bool, pinned_id:int, space_id:int} $scope     Per-object facts.
 	 * @return array<string, mixed>
 	 */
 	private function enrich( array $comment, int $viewer_id, array $scope ): array {
@@ -214,7 +215,7 @@ final class CommentThread {
 		// Read from the map page() primed: one query for the whole thread.
 		$comment['viewer_reported'] = $viewer_id > 0 && buddynext_service( 'moderation' )->user_has_reported( $viewer_id, 'comment', $id );
 		$comment['can_edit']        = $is_own || buddynext_can( $viewer_id, 'buddynext-feed/edit-any-post' );
-		$comment['can_delete']      = $is_own || buddynext_can( $viewer_id, 'buddynext-feed/delete-any-post' );
+		$comment['can_delete']      = CommentService::may_delete( $comment, $viewer_id, $scope['space_id'] );
 		// pin() refuses a reply, so only a top-level comment offers Pin.
 		$comment['can_pin']          = $scope['can_pin'] && empty( $comment['parent_id'] );
 		$comment['is_pinned']        = $scope['pinned_id'] > 0 && $id === $scope['pinned_id'];

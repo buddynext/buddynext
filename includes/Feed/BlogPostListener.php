@@ -588,7 +588,7 @@ class BlogPostListener implements ListenerInterface {
 			return false;
 		}
 		$space = buddynext_service( 'spaces' )->get( $space_id );
-		if ( null === $space || \BuddyNext\Spaces\SpaceService::TYPE_OPEN !== (string) ( $space['type'] ?? '' ) ) {
+		if ( null === $space || \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) ) {
 			return false;
 		}
 		return $stored
@@ -622,7 +622,7 @@ class BlogPostListener implements ListenerInterface {
 		if ( null === $space ) {
 			return 0;
 		}
-		if ( \BuddyNext\Spaces\SpaceService::TYPE_OPEN !== (string) ( $space['type'] ?? '' ) ) {
+		if ( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) ) {
 			return $space_id;
 		}
 		// A suspension blocks new contributions only; it must not move an article

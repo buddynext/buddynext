@@ -585,12 +585,44 @@ class CommentService {
 	}
 
 	/**
+	 * Whether a member may delete a comment: its author, "Delete anyone's post", or whoever runs its space.
+	 *
+	 * The delete itself and the can_delete flag every thread carries ask here, as PostService::may_delete() is asked for posts.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $comment  Comment row (`user_id`).
+	 * @param int                 $user_id  Acting member.
+	 * @param int                 $space_id Space of the post it is on, or 0; see space_of().
+	 * @return bool
+	 */
+	public static function may_delete( array $comment, int $user_id, int $space_id ): bool {
+		return $user_id > 0
+			&& ( (int) ( $comment['user_id'] ?? 0 ) === $user_id
+				|| buddynext_can( $user_id, 'buddynext-feed/delete-any-post' )
+				|| buddynext_service( 'privacy' )->runs_space( $user_id, $space_id ) );
+	}
+
+	/**
+	 * The space a commented object sits in, or 0.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object id.
+	 * @return int
+	 */
+	public function space_of( string $object_type, int $object_id ): int {
+		$posts = buddynext_service( 'post_service' );
+		return (int) ( $posts->get( $posts->resolve_post_id( $object_type, $object_id ) )['space_id'] ?? 0 );
+	}
+
+	/**
 	 * Why a member may not delete a comment, or null when they may.
 	 *
 	 * The one answer for the delete: delete() returns it, and the DELETE route
 	 * asks it as its permission_callback so an app is told "permitted" only when
-	 * the delete would not be refused. The author may; anyone else needs
-	 * "Delete anyone's post".
+	 * the delete would not be refused. The rule is may_delete().
 	 *
 	 * @since 1.3.1
 	 *
@@ -605,7 +637,7 @@ class CommentService {
 			return new WP_Error( 'not_found', __( 'Comment not found.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
-		if ( $comment['user_id'] !== $user_id && ! buddynext_can( $user_id, 'buddynext-feed/delete-any-post' ) ) {
+		if ( ! self::may_delete( $comment, $user_id, $this->space_of( (string) $comment['object_type'], (int) $comment['object_id'] ) ) ) {
 			return new WP_Error( 'forbidden', __( 'You cannot delete this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 

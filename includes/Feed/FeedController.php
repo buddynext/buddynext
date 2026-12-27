@@ -1241,26 +1241,25 @@ class FeedController extends BaseRestController {
 			);
 		}
 
-		// Only a public space is readable by everyone. A private one is discoverable, but its
-		// posts are members-only (403); a hidden one does not exist for a non-member (404).
-		$space_type = (string) ( $space['type'] ?? '' );
-		$types      = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
-		if ( $types->content_requires_membership( $space_type ) ) {
-			$is_member = $viewer_id > 0 && ( new SpaceMemberService() )->is_member( $space_id, $viewer_id );
-			if ( ! $is_member && ! user_can( $viewer_id, 'manage_options' ) ) {
-				if ( $types->is_hidden_from_non_members( $space_type ) ) {
-					return new WP_Error(
-						'space_not_found',
-						__( 'Space not found.', 'buddynext' ),
-						array( 'status' => 404 )
-					);
-				}
-				return new WP_Error(
-					'space_members_only',
-					__( 'This space is members only. Join to view its posts.', 'buddynext' ),
-					array( 'status' => 403 )
-				);
-			}
+		// A space this viewer may not know about does not exist for them.
+		if ( ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, $viewer_id ) ) {
+			return new WP_Error(
+				'space_not_found',
+				__( 'Space not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		// A members-only space's posts are for its members. One whose plan ended is still a
+		// member: space_feed() gives them an empty page, not a line telling them to join.
+		if ( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) )
+			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_content( $space, $viewer_id )
+			&& ! ( new SpaceMemberService() )->is_member( $space_id, $viewer_id ) ) {
+			return new WP_Error(
+				'space_members_only',
+				__( 'This space is members only. Join to view its posts.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		$result = $this->feed_service()->space_feed( $space_id, $viewer_id, $cursor, $per_page, (string) $request->get_param( 'type' ) );

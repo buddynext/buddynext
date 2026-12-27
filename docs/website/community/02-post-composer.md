@@ -113,7 +113,7 @@ The composer's behavior is controlled from three admin tabs, shown in the **Wher
 - **Announcements need permission.** The megaphone (**Post as announcement**) button shows only for administrators, and for space owners and moderators inside their own space. The post pins to the top of the feed as the announcement banner described in Activity Feed, with an optional **Auto-expire at** time.
 - **Suspended members cannot post.** A suspended account is blocked from creating posts, comments, and reactions until the suspension ends.
 - **Unverified members are prompted to verify.** If your community enforces email verification, a member who has not confirmed their address sees a prompt in the composer instead of the post going through, with a **Resend verification email** button right there. Once they verify, posting works normally. When email verification is not enforced, this never appears.
-- **Archived spaces are read-only.** Once a space is archived it stops accepting new posts.
+- **Archived spaces are read-only.** Once a space is archived it stops accepting new posts. So do its sub-spaces, until it is restored.
 
 ## Free vs Pro
 

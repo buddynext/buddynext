@@ -445,7 +445,7 @@ class ModerationService {
 		}
 		// A comment by a member hidden from the reporter is not one they can see.
 		return ( 'post' === $row['object_type'] && $this->hidden_from_reporter( 'post', (int) $row['object_id'], $reporter_id ) )
-			|| buddynext_service( 'privacy' )->is_hidden_from( (int) $row['user_id'], $reporter_id );
+			|| buddynext_service( 'privacy' )->is_hidden_from( (int) $row['user_id'], $reporter_id, buddynext_service( 'comments' )->space_of( (string) $row['object_type'], (int) $row['object_id'] ) );
 	}
 
 	/**

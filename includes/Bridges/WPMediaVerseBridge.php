@@ -1439,7 +1439,9 @@ class WPMediaVerseBridge {
 		if ( 'message' === $object_type ) {
 			$messaging = MediaClient::messaging();
 			$chat      = is_object( $messaging ) ? (int) $messaging->get_message_conversation_id( $object_id ) : 0;
-			return $chat <= 0 || '' === $messaging->get_participant_role( $chat, $reporter_id );
+			return $chat <= 0 || ! ( method_exists( $messaging, 'can_read_conversation' ) // Added in MediaVerse 2.8.3: a message request can be reported too.
+				? $messaging->can_read_conversation( $chat, $reporter_id )
+				: '' !== $messaging->get_participant_role( $chat, $reporter_id ) );
 		}
 
 		return (bool) $hidden;
@@ -2169,7 +2171,7 @@ class WPMediaVerseBridge {
 	 */
 	public function on_document_linked_to_space( $media_id, $space_id, $user_id ): void {
 		$space = (int) $space_id > 0 ? buddynext_service( 'spaces' )->get( (int) $space_id ) : null;
-		if ( ! is_array( $space ) || 'open' !== (string) ( $space['type'] ?? '' ) ) {
+		if ( ! is_array( $space ) || \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) ) {
 			return;
 		}
 
@@ -2215,7 +2217,7 @@ class WPMediaVerseBridge {
 			$privacy = 'private';
 		}
 		if ( is_array( $space ) ) {
-			$privacy = 'open' === (string) ( $space['type'] ?? '' ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
+			$privacy = ! \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
 		}
 
 		return $privacy;
@@ -4431,9 +4433,7 @@ class WPMediaVerseBridge {
 			return false;
 		}
 
-		$role = buddynext_service( 'space_members' )->get_role( $space_id, $user_id );
-
-		return in_array( $role, array( 'owner', 'moderator' ), true );
+		return buddynext_service( 'privacy' )->runs_space( $user_id, $space_id );
 	}
 
 	/**
@@ -4509,9 +4509,7 @@ class WPMediaVerseBridge {
 			return true;
 		}
 
-		$role = buddynext_service( 'space_members' )->get_role( $space_id, $user_id );
-
-		return in_array( $role, array( 'owner', 'moderator' ), true );
+		return buddynext_service( 'privacy' )->runs_space( $user_id, $space_id );
 	}
 
 	/**

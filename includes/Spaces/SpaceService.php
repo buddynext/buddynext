@@ -3322,7 +3322,7 @@ class SpaceService {
 		);
 
 		// The cache is shared by every viewer; members hidden from this one leave after it.
-		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_column( $all, 'user_id' ) ) );
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_column( $all, 'user_id' ), $space_id ) );
 		$all    = array_filter( $all, static fn( array $row ): bool => ! isset( $hidden[ (int) $row['user_id'] ] ) );
 
 		return array_slice( array_values( $all ), 0, $limit );
@@ -3808,18 +3808,9 @@ class SpaceService {
 			return null;
 		}
 
-		// Visibility scope: an unlisted (secret) parent is hidden from a viewer who
-		// neither owns it, actively belongs to it, nor is a site admin — so an open
-		// child nested under a secret parent never leaks the parent's name + link.
-		$type = (string) ( $parent['type'] ?? 'open' );
-		if ( ! SpaceTypeRegistry::instance()->is_listed( $type ) ) {
-			$can_see = current_user_can( 'manage_options' )
-				|| ( $viewer_id > 0
-					&& ( (int) ( $parent['owner_id'] ?? 0 ) === $viewer_id
-						|| ( new SpaceMemberService() )->is_member( $parent_id, $viewer_id ) ) );
-			if ( ! $can_see ) {
-				return null;
-			}
+		// A secret parent's name never leaks through its open child.
+		if ( ! SpaceVisibility::can_view_space( $parent, $viewer_id ) ) {
+			return null;
 		}
 
 		return array(

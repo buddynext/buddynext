@@ -643,6 +643,7 @@ class Galleries {
 		}
 		// moderate_mvs_media is registered by WPMediaVerse (MediaCapabilities); this
 		// media bridge reuses that plugin's capability rather than minting its own.
-		return $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- capability owned by the WPMediaVerse companion plugin.
+		// 0 = every item: a site moderator, who may open only what needs a decision, is not let into private ones.
+		return $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media', 0 ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- capability owned by the WPMediaVerse companion plugin.
 	}
 }

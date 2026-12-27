@@ -366,6 +366,10 @@ class SpaceMemberService {
 	 * @return bool
 	 */
 	public function can_invite( int $space_id, int $inviter_id ): bool {
+		// An archived space takes no new members, whoever asks.
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return false;
+		}
 		if ( user_can( $inviter_id, 'manage_options' ) ) {
 			return true;
 		}
@@ -403,8 +407,8 @@ class SpaceMemberService {
 	 */
 	private function owner_block_refusal( array $space, int $user_id ): ?WP_Error {
 		$owner_id = (int) ( $space['owner_id'] ?? 0 );
-		if ( $owner_id <= 0 || $owner_id === $user_id || ! buddynext_service( 'blocks' )->is_blocking_either( $owner_id, $user_id ) ) {
-			return null;
+		if ( $owner_id <= 0 || $owner_id === $user_id || ! in_array( $owner_id, buddynext_service( 'blocks' )->block_related_ids( $user_id ), true ) ) {
+			return null; // Asked per card by can_join(): one cached list per member, not a query per owner.
 		}
 		return new WP_Error(
 			'space_join_blocked',
@@ -3160,6 +3164,11 @@ class SpaceMemberService {
 		// here. Guests (user_id 0) are unaffected — they get the "Log in to join" CTA.
 		if ( $user_id > 0 && function_exists( 'buddynext_can' )
 			&& ! buddynext_can( $user_id, 'buddynext-spaces/join', array( 'space_id' => $space_id ) ) ) {
+			return false;
+		}
+
+		// join() refuses a member the owner has blocked, or who blocked the owner, so nothing offers it.
+		if ( $user_id > 0 && null !== $this->owner_block_refusal( isset( $space_row['owner_id'] ) ? $space_row : (array) buddynext_service( 'spaces' )->get( $space_id ), $user_id ) ) {
 			return false;
 		}
 

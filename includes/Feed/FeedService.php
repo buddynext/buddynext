@@ -303,10 +303,11 @@ class FeedService {
 		 *
 		 * @param bool $keeps Default false.
 		 */
+		$public_types = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->public_sql();
 		$gated_events = (bool) apply_filters( 'buddynext_explore_keeps_gated_event_cards', false )
 			? "OR (
 					type = 'event'
-					AND space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE type = 'open' )
+					AND space_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE {$public_types} )
 					AND privacy IN ( 'public', 'space_members'{$members} )
 				)"
 			: '';
@@ -707,7 +708,7 @@ class FeedService {
 				$bn_boosts[] = 'user_id IN (' . implode( ',', $bn_conn_ids ) . ')' . $bn_recent;
 			}
 			if ( ! empty( $bn_interest_ids ) ) {
-				$bn_boosts[] = "space_id IN (SELECT id FROM {$wpdb->prefix}bn_spaces WHERE type = 'open' AND category_id IN ("
+				$bn_boosts[] = "space_id IN (SELECT id FROM {$wpdb->prefix}bn_spaces WHERE " . \BuddyNext\Spaces\SpaceTypeRegistry::instance()->public_sql() . ' AND category_id IN ('
 					. implode( ',', array_map( 'absint', $bn_interest_ids ) )
 					. ")){$bn_recent}";
 			}
@@ -1274,6 +1275,7 @@ class FeedService {
 
 		$excluded_where                   = $this->excluded_users_where( $user_id, $space_id );
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
+		[ $audience, $audience_params ]   = $this->post_audience_clause( $user_id );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
 		$row = $wpdb->get_row(
@@ -1289,10 +1291,11 @@ class FeedService {
 				       AND user_id <> %d
 				       {$excluded_where}
 				       {$hidden_where}
+				       AND {$audience}
 				     ORDER BY id DESC
 				     LIMIT %d
 				 ) AS bounded", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-				...array_merge( array( $after_id, $space_id, $after_id, $user_id ), $hidden_params, array( self::NEW_COUNT_CAP + 1 ) )
+				...array_merge( array( $after_id, $space_id, $after_id, $user_id ), $hidden_params, $audience_params, array( self::NEW_COUNT_CAP + 1 ) )
 			),
 			ARRAY_A
 		);

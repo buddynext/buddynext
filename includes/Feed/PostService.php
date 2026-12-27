@@ -2129,6 +2129,20 @@ class PostService {
 	}
 
 	/**
+	 * Whether a post audience takes in every member of the Space the post sits in.
+	 *
+	 * The anonymous half of post_audience_clause(): the levels that need no question about who is reading.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $privacy Post privacy.
+	 * @return bool
+	 */
+	public static function is_for_whole_space( string $privacy ): bool {
+		return in_array( $privacy, array( 'public', 'space_members', 'members' ), true );
+	}
+
+	/**
 	 * Resolve the visibility WP_Error a viewer should receive for a single post.
 	 *
 	 * Single source of truth for the per-post privacy gate that PostController::get_post()
