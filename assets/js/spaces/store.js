@@ -3620,10 +3620,31 @@ document.addEventListener( 'keydown', function ( event ) {
 		sync( selects[ i ] );
 	}
 
+	// Create form: hide the types more open than the chosen parent (the server refuses them).
+	function syncTypes( form ) {
+		var select = form ? form.querySelector( 'select[data-bn-type-rank]' ) : null;
+		var parent = form ? form.querySelector( PARENT ) : null;
+		if ( ! select || ! parent ) { return; }
+		var from = parent.options ? parent.options[ parent.selectedIndex ] : parent;
+		var min  = parseInt( ( from && from.getAttribute( 'data-rank' ) ) || '0', 10 );
+		var fits = null;
+		for ( var i = 0; i < select.options.length; i++ ) {
+			var opt = select.options[ i ];
+			opt.hidden = opt.disabled = parseInt( opt.getAttribute( 'data-rank' ), 10 ) < min;
+			if ( null === fits && ! opt.disabled ) { fits = i; }
+		}
+		if ( select.options[ select.selectedIndex ].disabled && null !== fits ) { select.selectedIndex = fits; }
+		var hint = form.querySelector( '[data-bn-type-hint]' );
+		if ( hint ) { hint.hidden = 0 === min; }
+	}
+
+	syncTypes( document.querySelector( '[data-bn-create-space-form]' ) );
+
 	document.addEventListener( 'change', function ( event ) {
 		var target = event.target;
 		if ( ! target || ! target.matches || ! target.matches( PARENT ) ) { return; }
 		var form   = target.closest( 'form' );
+		syncTypes( form );
 		var select = form ? form.querySelector( 'select[data-bn-category-level]' ) : null;
 		if ( select ) { sync( select ); }
 	} );

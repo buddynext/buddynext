@@ -246,6 +246,34 @@ class SpaceTypeRegistry {
 	}
 
 	/**
+	 * How closed a type is: 0 public, 1 private, 2 secret.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $type Type slug.
+	 * @return int
+	 */
+	public function privacy_rank( string $type ): int {
+		return (int) array_search( $this->visibility( $type ), self::VISIBILITIES, true );
+	}
+
+	/**
+	 * The type a sub-space may have under its parent: the one asked for, or the core type
+	 * matching the parent's visibility when that one is more open than the parent.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $type        Type slug asked for.
+	 * @param string $parent_type The parent space's type slug.
+	 * @return string Type slug. Equal to $type when it is allowed.
+	 */
+	public function type_within( string $type, string $parent_type ): string {
+		return $this->privacy_rank( $type ) >= $this->privacy_rank( $parent_type )
+			? $type
+			: $this->type_for_visibility( $this->visibility( $parent_type ) );
+	}
+
+	/**
 	 * Join method for a type ('direct'|'request'|'invite').
 	 *
 	 * @param string $type Type slug.

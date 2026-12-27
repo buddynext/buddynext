@@ -760,6 +760,7 @@ $bn_subtitle = sprintf(
 			static fn( $s ) => (object) array(
 				'id'   => (int) $s['id'],
 				'name' => (string) $s['name'],
+				'type' => (string) $s['type'],
 			),
 			$bn_space_service->owned_root_spaces( get_current_user_id() )
 		);

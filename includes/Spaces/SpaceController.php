@@ -1642,6 +1642,12 @@ class SpaceController extends BaseRestController {
 				$validation_errors['parent_id'] = __( 'The selected parent space does not exist.', 'buddynext' );
 			} elseif ( ! buddynext_service( 'permissions' )->can( $user_id, 'buddynext-manage-space', array( 'space_id' => $parent_id ) ) ) {
 				$validation_errors['parent_id'] = __( 'You can only add a sub-space to a space you manage.', 'buddynext' );
+			} elseif ( $request->has_param( 'type' ) || $request->has_param( 'visibility' ) ) {
+				// Left out, the site default applies and is narrowed to fit the parent.
+				$type_error = ( new SpaceService() )->subspace_type_error( $type, $parent_id );
+				if ( null !== $type_error ) {
+					$validation_errors['type'] = $type_error->get_error_message();
+				}
 			}
 		}
 

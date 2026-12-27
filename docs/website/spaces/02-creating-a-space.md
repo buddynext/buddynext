@@ -102,6 +102,8 @@ If an owner's account is deleted or removed from the site (including a GDPR eras
 
 A space can contain sub-spaces - child spaces nested one level under a parent. This suits a parent community that needs dedicated rooms, for example a "Design" parent with "UI", "Research", and "Branding" sub-spaces under it. Only someone who manages the parent space can add a sub-space to it. Nesting is limited to two levels (a parent and its direct children); a sub-space cannot itself have sub-spaces. The owner settings below control whether sub-spaces are allowed at all and how many a single parent may have.
 
+A sub-space is never more open than its parent. Under a Private parent it can be Private or Secret; under a Secret parent it is Secret. The forms only offer the types that fit. When you make a parent space more private, any sub-space that is more open changes with it, and each change is written to the moderation log. Opening the parent again does not open its sub-spaces: you choose that for each one.
+
 A parent space shows how many sub-spaces it has, but the number only counts the sub-spaces a given viewer is allowed to see. If a parent contains a secret sub-space that someone cannot access, that sub-space is left out of the count for them - so no one learns about a hidden room from the total.
 
 ## Setting it up (for owners)

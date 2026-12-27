@@ -72,12 +72,13 @@ class UserCleanupListener {
 	 * their thread; 'auto_join' drops deleted member-type slugs from Space
 	 * auto-join filters; 'polls' recounts polls whose stored counts disagree with
 	 * their vote rows; 'handles' moves members whose default handle was built
-	 * from their email address onto a name-based one (card 10553074955). Each
+	 * from their email address onto a name-based one (card 10553074955);
+	 * 'sub_spaces' (1.3.6) narrows sub-spaces more open than their parent. Each
 	 * stops on a failed write.
 	 *
 	 * @since 1.3.1
 	 *
-	 * @param string $step     'replies' | 'auto_join' | 'polls' | 'handles'.
+	 * @param string $step     'replies' | 'auto_join' | 'polls' | 'handles' | 'sub_spaces'.
 	 * @param int    $after_id Keyset cursor from the previous batch.
 	 * @return void
 	 */
@@ -86,6 +87,7 @@ class UserCleanupListener {
 			'auto_join' => ( new \BuddyNext\Spaces\AutoJoinService() )->drop_unknown_type_slugs( $after_id ),
 			'polls'     => ( new \BuddyNext\Feed\PollService() )->recount_drifted_polls( $after_id ),
 			'handles'   => ( new \BuddyNext\Profile\HandleRepair() )->rename_email_shaped( $after_id )['last'],
+			'sub_spaces' => ( new \BuddyNext\Spaces\SpaceService() )->narrow_subspaces( $after_id ),
 			default     => ( new \BuddyNext\Comments\CommentService() )->promote_orphaned_replies( $after_id ),
 		};
 		if ( $last > 0 ) {
@@ -98,7 +100,7 @@ class UserCleanupListener {
 	 *
 	 * @since 1.3.1
 	 *
-	 * @param string $step     'replies' | 'auto_join' | 'polls' | 'handles'.
+	 * @param string $step     'replies' | 'auto_join' | 'polls' | 'handles' | 'sub_spaces'.
 	 * @param int    $after_id Keyset cursor to continue after.
 	 * @return void
 	 */

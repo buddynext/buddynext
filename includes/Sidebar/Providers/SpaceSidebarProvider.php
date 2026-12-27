@@ -520,6 +520,7 @@ class SpaceSidebarProvider {
 					'fixed_parent' => (object) array(
 						'id'   => $space_id,
 						'name' => (string) $space->name,
+						'type' => (string) $space->type,
 					),
 				);
 				add_action(

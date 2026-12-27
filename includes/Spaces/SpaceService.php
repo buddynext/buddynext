@@ -511,7 +511,7 @@ class SpaceService {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$parent_row = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT id, parent_id, is_archived FROM {$wpdb->prefix}bn_spaces WHERE id = %d",
+					"SELECT id, parent_id, is_archived, type FROM {$wpdb->prefix}bn_spaces WHERE id = %d",
 					$parent_id
 				),
 				ARRAY_A
@@ -531,6 +531,10 @@ class SpaceService {
 					array( 'status' => 422 )
 				);
 			}
+
+			// Never more open than its parent. Narrowed, not refused, so an import keeps the space;
+			// the REST route refuses a member's own choice before it gets here.
+			$type = SpaceTypeRegistry::instance()->type_within( $type, (string) $parent_row['type'] );
 
 			$grandparent = $parent_row['parent_id'];
 			if ( null !== $grandparent && (int) $grandparent > 0 ) {
@@ -911,6 +915,17 @@ class SpaceService {
 			}
 		}
 
+		// Checked when the type or the parent changes, so other fields still save.
+		if ( isset( $fields['type'] ) || isset( $fields['parent_id'] ) ) {
+			$type_error = $this->subspace_type_error(
+				(string) ( $fields['type'] ?? $space['type'] ?? '' ),
+				(int) ( array_key_exists( 'parent_id', $fields ) ? $fields['parent_id'] : ( $space['parent_id'] ?? 0 ) )
+			);
+			if ( null !== $type_error ) {
+				return $type_error;
+			}
+		}
+
 		if ( ! empty( $fields ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
@@ -939,7 +954,112 @@ class SpaceService {
 		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
 		do_action( 'buddynext_space_updated', $space_id, $user_id, $fields, (string) ( $space['type'] ?? '' ) );
 
+		// A space that became more closed takes its sub-spaces with it.
+		if ( isset( $fields['type'] ) && ( $space['type'] ?? '' ) !== $fields['type'] ) {
+			$after = 0;
+			do {
+				$after = $this->narrow_subspaces( $after, $space_id, $user_id );
+			} while ( $after > 0 );
+		}
+
 		return true;
+	}
+
+	/**
+	 * Why a space cannot have this type under this parent, or null when it can.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $type      Type slug the space would have.
+	 * @param int    $parent_id Its parent space, 0 for a top-level space.
+	 * @return WP_Error|null
+	 */
+	public function subspace_type_error( string $type, int $parent_id ): ?WP_Error {
+		$parent = $parent_id > 0 ? $this->get( $parent_id ) : null;
+		$types  = SpaceTypeRegistry::instance();
+		if ( null === $parent || $types->type_within( $type, (string) $parent['type'] ) === $type ) {
+			return null;
+		}
+
+		return new WP_Error(
+			'subspace_too_open',
+			sprintf(
+				/* translators: 1: parent space name, 2: its type, for example "Private". */
+				__( 'A sub-space cannot be more open than its parent. "%1$s" is %2$s.', 'buddynext' ),
+				(string) $parent['name'],
+				$types->label( (string) $parent['type'] )
+			),
+			array( 'status' => 422 )
+		);
+	}
+
+	/**
+	 * Bring sub-spaces that are more open than their parent down to the parent's level.
+	 *
+	 * Runs for one parent when it becomes more closed, and once over all of them on the upgrade to
+	 * 1.3.6. Each change is written to the moderation log and fires buddynext_space_updated, so
+	 * search, media, discussions and page caches follow. A parent whose type is not registered
+	 * (its add-on is off) is left alone.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $after_id  Keyset cursor: only sub-spaces with a higher id.
+	 * @param int $parent_id Only this parent's sub-spaces, 0 for every parent.
+	 * @param int $actor_id  Who caused it, 0 for the system.
+	 * @return int Cursor for the next batch, 0 when there is none.
+	 */
+	public function narrow_subspaces( int $after_id = 0, int $parent_id = 0, int $actor_id = 0 ): int {
+		global $wpdb;
+
+		$scope = $parent_id > 0 ? 'c.parent_id = ' . absint( $parent_id ) : 'c.parent_id > 0';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $scope is a fixed clause with an absint() id.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.id, c.slug, c.type, p.type AS parent_type
+				 FROM {$wpdb->prefix}bn_spaces c
+				 INNER JOIN {$wpdb->prefix}bn_spaces p ON p.id = c.parent_id
+				 WHERE c.id > %d AND {$scope}
+				 ORDER BY c.id ASC LIMIT 200",
+				$after_id
+			)
+		);
+
+		$types = SpaceTypeRegistry::instance();
+		foreach ( $rows as $row ) {
+			$type = $types->type_within( (string) $row->type, (string) $row->parent_type );
+			if ( $type === $row->type || ! $types->is_valid( (string) $row->parent_type ) ) {
+				continue;
+			}
+			$id = (int) $row->id;
+			if ( ! $wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'type' => $type ), array( 'id' => $id ), array( '%s' ), array( '%d' ) ) ) {
+				continue;
+			}
+			wp_cache_delete( "space_{$id}", self::CACHE_GROUP );
+			wp_cache_delete( "space_slug_{$row->slug}", self::CACHE_GROUP );
+			self::flush_space_lists();
+
+			( new \BuddyNext\Moderation\ModerationLogService() )->log(
+				$actor_id,
+				'narrow_subspace',
+				array(
+					'object_type' => 'space',
+					'object_id'   => $id,
+					'space_id'    => $id,
+					'note'        => sprintf(
+						/* translators: 1: old space type, 2: new space type. */
+						__( 'Changed from %1$s to %2$s to match its parent space.', 'buddynext' ),
+						$types->label( (string) $row->type ),
+						$types->label( $type )
+					),
+				)
+			);
+
+			/** This action is documented in includes/Spaces/SpaceService.php */
+			do_action( 'buddynext_space_updated', $id, $actor_id, array( 'type' => $type ), (string) $row->type );
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return 200 === count( $rows ) ? (int) end( $rows )->id : 0;
 	}
 
 	/**
