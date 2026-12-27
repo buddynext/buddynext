@@ -363,6 +363,11 @@ class MediaPrivacyRepairCommand {
 	 * @return void
 	 */
 	private function log_change( int $media_id, string $from, string $to ): void {
+		$names = array( '\\WPMediaVerse\\Core\\TemplateHelpers', 'privacy_label' );
+		if ( is_callable( $names ) ) {
+			$from = (string) call_user_func( $names, $from );
+			$to   = (string) call_user_func( $names, $to );
+		}
 		( new \BuddyNext\Moderation\ModerationLogService() )->log(
 			0,
 			'close_file',
