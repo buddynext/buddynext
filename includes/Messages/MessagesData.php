@@ -532,16 +532,9 @@ class MessagesData {
 		$senders = array();
 
 		foreach ( $rows as $m ) {
-			// An "unsend" (delete for everyone) leaves no trace: MediaVerse blanks
-			// the row's content, so rendering it here would show an empty bubble on
-			// a reload within the unsend window. Skip it entirely. This is distinct
-			// from a per-user delete, which keeps a "message deleted" tombstone and
-			// travels on is_deleted, not deleted_for_all.
-			if ( 1 === (int) self::val( $m, 'deleted_for_all', 0 ) ) {
-				continue;
-			}
-			// Deleted by its sender: a note stays in its place, with nothing left to read.
-			$deleted = 1 === (int) self::val( $m, 'is_deleted', 0 );
+			// Deleted or unsent by its sender: a note stays in its place, with nothing
+			// left to read, the same as in MediaVerse's own chat.
+			$deleted = 1 === (int) self::val( $m, 'is_deleted', 0 ) || 1 === (int) self::val( $m, 'deleted_for_all', 0 );
 
 			$reactions = array();
 			foreach ( $deleted ? array() : (array) self::val( $m, 'reactions', array() ) as $r ) {

@@ -104,6 +104,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - Photos and documents follow their post and Space: when a Space changes type, a post is deleted or a photo is taken off a post, who can open the files changes too. Files stay in the member's library. Existing files are updated once in the background, with an entry in the moderation log for each.
 * Fix      - A file waiting for a draft or scheduled post stays private until the post is published.
 * Fix      - The owner and moderators of a Space see every member, post, photo and comment in it, also from a member who blocked them, and can remove or ban that member. Outside the Space the block works as before.
+* Fix      - Messages: an unsent message leaves "This message was deleted" in its place, the same as a deleted one, on every open screen.
 * Fix      - Space owners and moderators can delete a member's post in their Space; the action was missing.
 * Fix      - Reporting a message or a photo that does not exist on the site answers that it is gone, also without WPMediaVerse.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.

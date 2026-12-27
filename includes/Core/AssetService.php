@@ -1939,7 +1939,7 @@ class AssetService {
 					'deleteMsgNotSender'        => __( 'You can only delete your own messages.', 'buddynext' ),
 					'deleteMsgFailed'           => __( 'Could not delete the message. Try again.', 'buddynext' ),
 					'unsendMsgTitle'            => __( 'Unsend this message?', 'buddynext' ),
-					'unsendMsgBody'             => __( 'This removes the message for everyone, with no trace. Unsend only works for a short time after sending.', 'buddynext' ),
+					'unsendMsgBody'             => __( 'This removes the message for everyone and leaves a note in its place. Unsend only works for a short time after sending.', 'buddynext' ),
 					'unsendMsgConfirm'          => __( 'Unsend', 'buddynext' ),
 					'unsendMsgExpired'          => __( 'The time to unsend this message has passed. You can still delete it.', 'buddynext' ),
 					'unsendMsgNotSender'        => __( 'You can only unsend your own messages.', 'buddynext' ),

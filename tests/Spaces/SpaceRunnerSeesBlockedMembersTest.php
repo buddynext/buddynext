@@ -78,6 +78,18 @@ class SpaceRunnerSeesBlockedMembersTest extends \WP_UnitTestCase {
 		$this->assertTrue( buddynext_service( 'privacy' )->is_hidden_from( $this->member, $this->owner ) );
 	}
 
+	public function test_the_block_still_refuses_save_share_and_vote(): void {
+		do_action( 'rest_api_init' );
+		foreach ( array( $this->owner, $this->mod ) as $runner ) {
+			wp_set_current_user( $runner );
+			foreach ( array( 'bookmark' => array(), 'share' => array(), 'vote' => array( 'option_id' => 1 ) ) as $route => $body ) {
+				$request = new \WP_REST_Request( 'POST', "/buddynext/v1/posts/{$this->post}/{$route}" );
+				$request->set_body_params( $body );
+				$this->assertSame( 403, rest_do_request( $request )->get_status(), $route );
+			}
+		}
+	}
+
 	public function test_controls_the_block_refuses_are_not_offered(): void {
 		$post = (array) ( new PostService() )->get( $this->post );
 		$this->assertFalse( PostService::viewer_can_interact( $post, $this->owner ) );

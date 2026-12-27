@@ -900,7 +900,7 @@ function buildMessageNode( msg, viewer ) {
 	content.appendChild( meta );
 
 	wrap.appendChild( content );
-	if ( 1 === parseInt( msg.is_deleted, 10 ) || true === msg.is_deleted ) {
+	if ( isGone( msg ) ) {
 		markDeleted( wrap );
 	}
 	return wrap;
@@ -966,18 +966,11 @@ function appendMessage( msg, viewer, force ) {
 	}
 	const existing = log.querySelector( '.bn-dm-msg[data-msg-id="' + ( msg.id || 0 ) + '"]' );
 
-	// An "unsend" (delete for everyone, no trace) is re-served by the poll for a
-	// short window with deleted_for_all=1 and blanked content, so every open
-	// client can drop the message live. Remove the whole node — bubble AND the
-	// avatar/spacing that come with it — and never render a placeholder for it.
-	// Without this the poll re-added the blanked row as an empty bubble after the
-	// sender's own unsend (the "blank gap"), and the receiver kept the original
-	// message because appendMessage early-returned on the already-rendered node
-	// (the "leftover"). One guard fixes both sides.
-	if ( isUnsent( msg ) ) {
+	// The poll serves an unsent message again for a short window, blanked: the
+	// drawn one becomes the note, and one this page never drew is not added.
+	if ( isGone( msg ) ) {
 		if ( existing ) {
-			existing.remove();
-			syncDayLines( log );
+			showDeleted( msg.id );
 		}
 		return;
 	}
@@ -992,9 +985,6 @@ function appendMessage( msg, viewer, force ) {
 	// directly above the message they had just sent, until they reloaded.
 	//
 	// Dropped rather than hidden: the thread cannot become empty again from here.
-	// An unsend removes its own node above and can empty the log, but the
-	// placeholder is a first-paint state, not a live one - re-showing it would
-	// claim there was never a conversation.
 	const emptyState = log.querySelector( '.bn-dm-pane__empty-state' )
 		|| ( log.parentElement && log.parentElement.querySelector( '.bn-dm-pane__empty-state' ) );
 	if ( emptyState ) {
@@ -1010,17 +1000,13 @@ function appendMessage( msg, viewer, force ) {
 }
 
 /**
- * Whether a polled/loaded message row is an unsent one (deleted for everyone).
- *
- * MediaVerse re-serves an unsent message with deleted_for_all truthy and blanked
- * content so live clients can remove it; such a row must never render as a
- * bubble on any surface.
+ * Whether a message row was deleted or unsent by its sender: only a note is left to draw.
  *
  * @param {Object} msg Message row.
- * @return {boolean} True when the message was unsent for everyone.
+ * @return {boolean} True when nobody may read it any more.
  */
-function isUnsent( msg ) {
-	return !! msg && 1 === parseInt( msg.deleted_for_all, 10 );
+function isGone( msg ) {
+	return !! msg && [ msg.is_deleted, msg.deleted_for_all ].some( ( flag ) => true === flag || 1 === parseInt( flag, 10 ) );
 }
 
 /**
@@ -1603,9 +1589,9 @@ const messagesStore = store( 'buddynext/messages', {
 
 		// ── Delete / Unsend a message ─────────────────────────────────────────
 		// Both hit the WPMediaVerse messaging engine (mvsRest base) and are
-		// sender-only there. Delete leaves a "message deleted" tombstone for
-		// everyone (any time); Unsend recalls a recent message entirely (within
-		// the engine's time window → 410 when it has passed).
+		// sender-only there, and both leave the "message was deleted" note for
+		// everyone. Delete works any time; Unsend also deletes the attached file
+		// and only within the engine's time window (410 when it has passed).
 		async deleteMessage( msgEl ) {
 			const ctx   = getContext();
 			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
@@ -1649,7 +1635,7 @@ const messagesStore = store( 'buddynext/messages', {
 			}
 			const ok = await bnConfirm( {
 				title:        t( 'unsendMsgTitle', 'Unsend this message?' ),
-				body:         t( 'unsendMsgBody', 'This removes the message for everyone, with no trace. Unsend only works for a short time after sending.' ),
+				body:         t( 'unsendMsgBody', 'This removes the message for everyone and leaves a note in its place. Unsend only works for a short time after sending.' ),
 				confirmLabel: t( 'unsendMsgConfirm', 'Unsend' ),
 				tone:         'danger',
 			} );
@@ -1665,8 +1651,6 @@ const messagesStore = store( 'buddynext/messages', {
 				} );
 				if ( res.ok ) {
 					showDeleted( msgId );
-					msgEl.remove();
-					syncDayLines( logEl() );
 				} else if ( res.status === 410 ) {
 					bnToast( t( 'unsendMsgExpired', 'The time to unsend this message has passed. You can still delete it.' ), { tone: 'danger' } );
 				} else if ( res.status === 403 ) {
@@ -2628,10 +2612,6 @@ const messagesStore = store( 'buddynext/messages', {
 			list = list.slice().sort( ( a, b ) => ( parseInt( a.id, 10 ) || 0 ) - ( parseInt( b.id, 10 ) || 0 ) );
 			const anchor = wrap ? wrap.nextSibling : log.firstChild;
 			list.forEach( ( m ) => {
-				// An unsent message must not paginate back in as a blank bubble.
-				if ( isUnsent( m ) ) {
-					return;
-				}
 				if ( log.querySelector( '.bn-dm-msg[data-msg-id="' + ( m.id || 0 ) + '"]' ) ) {
 					return;
 				}
