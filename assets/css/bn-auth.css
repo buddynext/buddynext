@@ -286,7 +286,8 @@
 	margin: 0 0 var(--bn-s5);
 	line-height: 1.5;
 }
-.bn-auth-switch-user { margin-block-start: var(--bn-s3); }
+.bn-btn + .bn-auth-sub { margin-block-start: var(--bn-s3); }
+.bn-btn.bn-auth-switch-user { margin-block-start: var(--bn-s3); color: var(--bn-accent-text); text-decoration: underline; }
 
 /* Tabs strip — uses primitive .bn-tabs but compact centered variant. */
 .bn-auth-tabs {
@@ -940,6 +941,11 @@ body.bn-hub-auth .bn-app--auth {
 	padding: 0;
 	flex: 1 0 auto;
 	min-height: 70vh;
+}
+/* A page without the theme's header and footer (the app's connect page) has the whole screen. */
+body.bn-hub-auth .bn-standalone .bn-app--auth {
+	min-height: 100vh;
+	min-height: 100dvh;
 }
 body.bn-hub-auth .bn-app--auth .bn-auth {
 	flex: 1 1 auto;

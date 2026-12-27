@@ -242,9 +242,23 @@ class Appearance {
 	 * @return void
 	 */
 	public function attach_accent(): void {
+		$css = $this->accent_css();
+		if ( '' !== $css ) {
+			wp_add_inline_style( 'bn-base', $css );
+		}
+	}
+
+	/**
+	 * The owner's brand colour as CSS, for the pages and for the offline page, which has no wp_head().
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return string '' when the owner picked no colour.
+	 */
+	public function accent_css(): string {
 		$hex = self::picked_brand();
 		if ( '' === $hex ) {
-			return;
+			return '';
 		}
 
 		list( $hue, $chroma ) = $this->hex_to_oklch_hc( $hex );
@@ -298,7 +312,7 @@ class Appearance {
 		$css .= $bn_primary . ':is([disabled],[aria-disabled="true"]){'
 			. 'background-color:var(--bn-sunken)!important;border-color:var(--bn-line-control)!important;color:var(--bn-ink-3)!important;}';
 
-		wp_add_inline_style( 'bn-base', $css );
+		return $css;
 	}
 
 	/**

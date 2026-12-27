@@ -20,6 +20,9 @@ const PAN_STEP       = 2;
 const PAN_STEP_LARGE = 10;
 const ZOOM_STEP      = 0.1;
 
+/** Width / height of a space cover, everywhere it is shown (bn-spaces.css, "Space cover shape"). */
+export const SPACE_COVER_ASPECT = 4;
+
 /**
  * Open the reposition modal.
  *
@@ -70,7 +73,7 @@ function renderCoverReposModal( url, isFile, t, options, resolve ) {
 	// The frame has the shape of the real cover on this screen. A phone gets a
 	// taller frame than a desktop, so what is framed here is what is shown.
 	const phone  = window.matchMedia && window.matchMedia( '(max-width: 640px)' ).matches;
-	const aspect = Math.max( 1.5, Math.min( 4, options.aspect > 0 ? options.aspect : ( phone ? 2 : 3.2 ) ) );
+	const aspect = Math.max( 1.5, Math.min( 8, options.aspect > 0 ? options.aspect : ( phone ? 2 : 3.2 ) ) );
 	const W      = Math.max( 240, Math.min( 480, window.innerWidth - 72 ) );
 	const H      = Math.round( W / aspect );
 

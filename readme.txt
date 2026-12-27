@@ -113,6 +113,12 @@ The mobile app shows your logo without extra setup.
 * Fix      - An @name that belongs to nobody stays plain text instead of a link to a missing page.
 * Fix      - Without WPMediaVerse, the recommended settings and the Privacy page no longer mention messages, the notes link to its install page, and an old link to Messages offers the way back to the feed.
 * Fix      - The "Finish setting up your profile" card stays under open dialogs; on a phone it covered their buttons.
+* Fix      - A Space cover shows exactly what you framed: the window, the Space page and the settings use one shape, 4 wide to 1 high. Covers set earlier take this shape too.
+* Fix      - The page that connects the mobile app shows only the question, without the site's header and footer, and the link to sign in as someone else looks like a link.
+* Fix      - Community blocks on one page share the same width and have space above their Browse all button; Space cards stay readable in a narrow column.
+* Fix      - Activity feed block: the Follow button on a post shows its label and works.
+* Fix      - The installed app's name under its icon ends at a whole word.
+* Fix      - The offline page uses your brand color, and is renewed when you change it.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.

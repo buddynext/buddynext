@@ -1899,6 +1899,12 @@ class PageRouter {
 			? 'shell/auth-shell.php'
 			: 'shell/hub-shell.php';
 
+		// The app opens this page around one question: no site header or footer to wander off through.
+		if ( 'auth/connect-app.php' === $template ) {
+			$this->render_shell_in_block_document( $shell_template, $shell_context, false );
+			return;
+		}
+
 		// A block theme ships no header.php / footer.php, so locate_template() resolves
 		// to core's deprecated Kubrick fallback inside wp-includes. get_header() would
 		// load it (a deprecation line in the log on every hub load, and the theme's own
@@ -1931,23 +1937,31 @@ class PageRouter {
 	 *
 	 * @param string               $shell_template Relative shell template.
 	 * @param array<string, mixed> $shell_context  Shell template context.
+	 * @param bool                 $chrome         False leaves the theme's header and footer out.
 	 * @return void
 	 */
-	private function render_shell_in_block_document( string $shell_template, array $shell_context ): void {
+	private function render_shell_in_block_document( string $shell_template, array $shell_context, bool $chrome = true ): void {
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
+		<?php if ( ! $chrome ) : // The theme's header.php would have printed it; without it a phone shows the desktop page. ?>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+		<?php endif; ?>
 		<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 		<?php wp_body_open(); ?>
-<div class="wp-site-blocks">
+<div class="wp-site-blocks<?php echo $chrome ? '' : ' bn-standalone'; ?>">
 		<?php
-		block_template_part( 'header' );
+		if ( $chrome ) {
+			block_template_part( 'header' );
+		}
 		buddynext_get_template( $shell_template, $shell_context );
-		block_template_part( 'footer' );
+		if ( $chrome ) {
+			block_template_part( 'footer' );
+		}
 		?>
 </div>
 		<?php wp_footer(); ?>

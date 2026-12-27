@@ -91,6 +91,23 @@ class PwaService {
 	// ── Manifest ──────────────────────────────────────────────────────────────
 
 	/**
+	 * The name under the app icon: the whole words that fit in 12 letters. Only a first word longer than that is cut.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $name Community name.
+	 * @return string
+	 */
+	private static function short_name( string $name ): string {
+		$name = trim( $name );
+		if ( mb_strlen( $name ) <= 12 ) {
+			return $name;
+		}
+		$fits = (string) preg_replace( '/[\s\-–—&,:|]+\S*$/u', '', mb_substr( $name, 0, 13 ) );
+		return mb_substr( '' === $fits ? $name : $fits, 0, 12 );
+	}
+
+	/**
 	 * Return the Web App Manifest data array.
 	 *
 	 * Applies the `buddynext_pwa_manifest` filter before returning so themes
@@ -101,7 +118,7 @@ class PwaService {
 	public function get_manifest(): array {
 		$manifest = array(
 			'name'             => buddynext_site_name(),
-			'short_name'       => mb_substr( buddynext_site_name(), 0, 12 ),
+			'short_name'       => self::short_name( buddynext_site_name() ),
 			'description'      => get_bloginfo( 'description' ),
 			'start_url'        => home_url( '/' ),
 			'display'          => 'standalone',
@@ -216,8 +233,9 @@ class PwaService {
 	 * @return string JavaScript source.
 	 */
 	public function get_service_worker_script(): string {
-		$version     = defined( 'BUDDYNEXT_VERSION' ) ? BUDDYNEXT_VERSION : '1.0.0';
-		$shell_cache = 'buddynext-shell-' . $version;
+		$version = defined( 'BUDDYNEXT_VERSION' ) ? BUDDYNEXT_VERSION : '1.0.0';
+		// The page itself is part of the name: a new brand colour, theme or site name renews the stored copy.
+		$shell_cache = 'buddynext-shell-' . $version . '-' . substr( md5( $this->get_offline_page() ), 0, 8 );
 		// "own-" marks the cache that holds BuddyNext's files only; the previous
 		// catch-all cache (theme and other plugins' files) is deleted on activate.
 		$asset_cache = 'buddynext-assets-own-' . $version;
@@ -420,6 +438,7 @@ class PwaService {
 			. '<link rel="stylesheet" href="%4$sassets/css/bn-fonts.css">'
 			. '<link rel="stylesheet" href="%4$sassets/css/bn-base.css">'
 			. '<link rel="stylesheet" href="%4$sassets/css/bn-shell.css">'
+			. '<style>%12$s</style>'
 			. '</head><body class="bn-offline-body">'
 			. '<main class="bn-offline" role="main">'
 			. '<p class="bn-offline__site">%5$s</p>'
@@ -442,7 +461,8 @@ class PwaService {
 			esc_url( home_url( '/' ) ),
 			esc_html( $home ),
 			esc_url( $base ),
-			esc_attr( $theme )
+			esc_attr( $theme ),
+			( new \BuddyNext\Theme\Appearance() )->accent_css() // Built from a validated #rrggbb and numbers.
 		);
 		// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet, WordPress.WP.EnqueuedResources.NonEnqueuedScript
 

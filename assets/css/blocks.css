@@ -57,26 +57,28 @@
 	box-sizing: inherit;
 }
 
+/* Section blocks share one width, so their edges line up when they are stacked on a page. Only the inline
+   margins are ours: the space above and below is the theme's block gap. */
+:is(.wp-block-buddynext-activity-feed, .wp-block-buddynext-post-composer, .wp-block-buddynext-member-directory, .wp-block-buddynext-space-directory, .wp-block-buddynext-community-activity, .wp-block-buddynext-members-showcase, .wp-block-buddynext-spaces-showcase) {
+	max-width: 960px;
+	margin-inline: auto;
+}
+
 /* Alignment */
-.wp-block-buddynext-activity-feed.alignwide,
-.wp-block-buddynext-member-directory.alignwide,
-.wp-block-buddynext-space-directory.alignwide {
+:is(.wp-block-buddynext-activity-feed, .wp-block-buddynext-post-composer, .wp-block-buddynext-member-directory, .wp-block-buddynext-space-directory, .wp-block-buddynext-community-activity, .wp-block-buddynext-members-showcase, .wp-block-buddynext-spaces-showcase):is(.alignwide, .alignfull) {
 	max-width: 100%;
 }
 
-.wp-block-buddynext-activity-feed.alignfull,
-.wp-block-buddynext-member-directory.alignfull,
-.wp-block-buddynext-space-directory.alignfull {
-	max-width: 100%;
+:is(.wp-block-buddynext-activity-feed, .wp-block-buddynext-member-directory, .wp-block-buddynext-space-directory).alignfull {
 	padding-inline: var(--bn-s4);
 }
 
-/* ── Activity feed block ────────────────────────────────────────────── */
-
-.wp-block-buddynext-activity-feed {
-	max-width: 720px;
-	margin: 0 auto;
+/* "Browse all" under a directory grid. */
+:is(.wp-block-buddynext-member-directory, .wp-block-buddynext-space-directory) > .bn-btn {
+	margin-block-start: var(--bn-s4);
 }
+
+/* ── Activity feed block ────────────────────────────────────────────── */
 
 /* The activity-feed block renders its post cards as direct children of
    .bn-block-activity-feed, but only .bn-feed-list (the home/profile feed) ever
@@ -178,8 +180,7 @@
  * ──────────────────────────────────────────────────────────────────── */
 
 .wp-block-buddynext-post-composer {
-	max-width: 720px;
-	margin: 0 auto var(--bn-s4);
+	margin-block-end: var(--bn-s4);
 }
 
 .bn-block-post-composer {
@@ -261,11 +262,6 @@
 }
 
 /* ── Member directory block ─────────────────────────────────────────── */
-
-.wp-block-buddynext-member-directory {
-	max-width: 960px;
-	margin: 0 auto;
-}
 
 .bn-dir-filters {
 	display: flex;
@@ -376,13 +372,6 @@
 .bn-connect-btn--loading {
 	opacity: 0.6;
 	pointer-events: none;
-}
-
-/* ── Space directory block ──────────────────────────────────────────── */
-
-.wp-block-buddynext-space-directory {
-	max-width: 960px;
-	margin: 0 auto;
 }
 
 /* ── Space card block ───────────────────────────────────────────────── */

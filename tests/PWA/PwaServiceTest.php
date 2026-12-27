@@ -307,7 +307,7 @@ class PwaServiceTest extends \WP_UnitTestCase {
 		delete_option( 'buddynext_site_name' );
 
 		$this->assertSame( 'Weesocio Community Hub', $manifest['name'] );
-		$this->assertSame( 'Weesocio Com', $manifest['short_name'] );
+		$this->assertSame( 'Weesocio', $manifest['short_name'] );
 	}
 
 	/**
@@ -384,5 +384,56 @@ class PwaServiceTest extends \WP_UnitTestCase {
 	public function test_manifest_is_revalidated_not_cached_for_an_hour(): void {
 		$headers = $this->pwa->rest_manifest()->get_headers();
 		$this->assertSame( 'no-cache', $headers['Cache-Control'] ?? '' );
+	}
+
+	/**
+	 * The name under the app icon reads as words.
+	 *
+	 * @dataProvider short_names
+	 *
+	 * @param string $name     Community name.
+	 * @param string $expected Name under the icon.
+	 * @return void
+	 */
+	public function test_the_short_name_is_cut_at_a_whole_word( string $name, string $expected ): void {
+		$filter = static fn() => $name;
+		add_filter( 'pre_option_blogname', $filter );
+		$short = $this->pwa->get_manifest()['short_name'];
+		remove_filter( 'pre_option_blogname', $filter );
+
+		$this->assertSame( $expected, $short );
+	}
+
+	/**
+	 * Community names and what fits under an icon.
+	 *
+	 * @return array<string, array{0:string,1:string}>
+	 */
+	public static function short_names(): array {
+		return array(
+			'several words'       => array( 'Larchford Quilting Guild', 'Larchford' ),
+			'fits'                => array( 'Quilt Guild', 'Quilt Guild' ),
+			'word ends at twelve' => array( 'Twelveletter Club', 'Twelveletter' ),
+			'one long word'       => array( 'Quiltingneighbours', 'Quiltingneig' ),
+			'no loose sign'       => array( 'Photography & Film', 'Photography' ),
+			'accents'             => array( 'Élèves Étrangers', 'Élèves' ),
+		);
+	}
+
+	/**
+	 * The offline page takes the brand colour, and a new colour renews the stored copy.
+	 *
+	 * @return void
+	 */
+	public function test_the_offline_page_follows_the_brand_colour(): void {
+		$name = fn() => preg_match( '/buddynext-shell-[\w.\-]+/', $this->pwa->get_service_worker_script(), $m ) ? $m[0] : '';
+
+		update_option( 'buddynext_brand_color', '#4d7c0f' );
+		$green = $name();
+		$this->assertStringContainsString( '--bn-accent:#4d7c0f', $this->pwa->get_offline_page() );
+
+		update_option( 'buddynext_brand_color', '#9d174d' );
+		$this->assertStringContainsString( '--bn-accent:#9d174d', $this->pwa->get_offline_page() );
+		$this->assertNotSame( $green, $name() );
 	}
 }

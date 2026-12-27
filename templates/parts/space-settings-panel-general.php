@@ -141,40 +141,24 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 	</div>
 
 	<?php
-	// Reflect the cover's stored focal framing on the drop-zone thumbnail: pan via
-	// background-position, zoom via background-size (cover at 1x). Matches how the
-	// hero and the reposition modal frame the same image.
-	$bn_cover_bg_style = '';
-	if ( ! empty( $bn_space->cover_image_url ) ) {
-		$bn_cover_focal    = \BuddyNext\Spaces\SpaceService::cover_focal( (int) ( $bn_space->id ?? 0 ) );
-		$bn_cover_fx       = $bn_cover_focal['x'];
-		$bn_cover_fy       = $bn_cover_focal['y'];
-		$bn_cover_zoom     = $bn_cover_focal['zoom'];
-		$bn_cover_bg_size  = $bn_cover_zoom > 1.0 ? ( (string) round( $bn_cover_zoom * 100 ) . '%' ) : 'cover';
-		$bn_cover_bg_style = sprintf(
-			"background-image:url('%s');background-size:%s;background-position:%s%% %s%%;",
-			esc_url( (string) $bn_space->cover_image_url ),
-			esc_attr( $bn_cover_bg_size ),
-			esc_attr( (string) $bn_cover_fx ),
-			esc_attr( (string) $bn_cover_fy )
-		);
-	}
+	$bn_cover_url   = (string) ( $bn_space->cover_image_url ?? '' );
+	$bn_cover_focal = \BuddyNext\Spaces\SpaceService::cover_focal( (int) ( $bn_space->id ?? 0 ) );
 	?>
 	<div class="bn-space-settings__field" data-bn-cover-field>
 		<label><?php esc_html_e( 'Cover image', 'buddynext' ); ?></label>
 		<div
 			class="bn-space-settings__cover<?php echo ! empty( $bn_space->cover_image_url ) ? ' has-image' : ''; ?>"
 			data-bn-cover-preview
-			data-focal-x="<?php echo esc_attr( (string) ( $bn_cover_fx ?? 50 ) ); ?>"
-			data-focal-y="<?php echo esc_attr( (string) ( $bn_cover_fy ?? 50 ) ); ?>"
-			data-focal-zoom="<?php echo esc_attr( (string) ( $bn_cover_zoom ?? 1 ) ); ?>"
+			data-focal-x="<?php echo esc_attr( (string) ( $bn_cover_focal['x'] ) ); ?>"
+			data-focal-y="<?php echo esc_attr( (string) ( $bn_cover_focal['y'] ) ); ?>"
+			data-focal-zoom="<?php echo esc_attr( (string) ( $bn_cover_focal['zoom'] ) ); ?>"
 			role="button"
 			tabindex="0"
 			aria-label="<?php esc_attr_e( 'Upload cover photo', 'buddynext' ); ?>"
-			<?php if ( '' !== $bn_cover_bg_style ) : ?>
-				style="<?php echo esc_attr( $bn_cover_bg_style ); ?>"
-			<?php endif; ?>
 		>
+			<?php if ( '' !== $bn_cover_url ) : ?>
+				<img src="<?php echo esc_url( $bn_cover_url ); ?>" alt="" style="<?php echo esc_attr( \BuddyNext\Spaces\SpaceService::cover_frame_style( (int) ( $bn_space->id ?? 0 ) ) ); ?>">
+			<?php endif; ?>
 			<span class="bn-space-settings__cover-empty"<?php echo ! empty( $bn_space->cover_image_url ) ? ' hidden' : ''; ?>>
 				<?php buddynext_icon( 'image' ); ?> <?php esc_html_e( 'Upload cover photo', 'buddynext' ); ?>
 			</span>
@@ -218,7 +202,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 				<?php esc_html_e( 'Remove', 'buddynext' ); ?>
 			</button>
 		</div>
-		<p class="bn-space-settings__hint"><?php esc_html_e( 'Recommended 1500×500. Falls back to a gradient when empty.', 'buddynext' ); ?></p>
+		<p class="bn-space-settings__hint"><?php esc_html_e( 'Recommended 1600×400. Falls back to a gradient when empty.', 'buddynext' ); ?></p>
 	</div>
 
 	<?php if ( ! $args['is_space_owner'] ) : ?>

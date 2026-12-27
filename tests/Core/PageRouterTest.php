@@ -365,6 +365,26 @@ class PageRouterTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The app's connect page is only its question: no theme header or footer.
+	 *
+	 * @return void
+	 */
+	public function test_the_connect_page_leaves_out_the_theme_header_and_footer(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$header = did_action( 'get_header' );
+		$footer = did_action( 'get_footer' );
+
+		ob_start();
+		$this->router->render_shell_with_theme_chrome( 'auth', 'auth/connect-app.php', array() );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'bn-standalone', $html );
+		$this->assertStringContainsString( 'bn-auth-card', $html );
+		$this->assertStringContainsString( 'name="viewport"', $html, 'A phone needs it, and the theme header that printed it is gone.' );
+		$this->assertSame( array( $header, $footer ), array( did_action( 'get_header' ), did_action( 'get_footer' ) ) );
+	}
+
+	/**
 	 * Render method must not emit DOCTYPE / html / head / body — theme owns them.
 	 *
 	 * Stubs get_header() / get_footer() output via sentinel filters and
