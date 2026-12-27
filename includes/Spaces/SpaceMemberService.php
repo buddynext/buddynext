@@ -162,14 +162,14 @@ class SpaceMemberService {
 		if ( $this->is_hard_banned( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
 		if ( 'banned' === $this->get_status( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
@@ -314,7 +314,7 @@ class SpaceMemberService {
 		if ( $this->is_hard_banned( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
@@ -323,7 +323,7 @@ class SpaceMemberService {
 		if ( 'banned' === $status ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
@@ -610,6 +610,15 @@ class SpaceMemberService {
 			return new WP_Error(
 				'forbidden',
 				__( 'Only the space owner or a moderator can approve join requests.', 'buddynext' )
+			);
+		}
+
+		// Approval is a join, and an archived space takes no new members. The request stays pending.
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return new WP_Error(
+				'space_archived',
+				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
+				array( 'status' => 403 )
 			);
 		}
 
@@ -1318,7 +1327,7 @@ class SpaceMemberService {
 			$space_ids = array_map(
 				'intval',
 				(array) $wpdb->get_col(
-					$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE category_id = %d AND is_archived = 0", $category_id )
+					$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE category_id = %d AND " . SpaceService::not_archived_sql(), $category_id ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- predicate without values.
 				)
 			);
 		}
@@ -2173,16 +2182,16 @@ class SpaceMemberService {
 				global $wpdb;
 				$ids          = array_map( static fn( $row ): int => (int) $row->id, $rows );
 				$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 				$archived = array_flip(
 					array_map(
 						'intval',
 						(array) $wpdb->get_col(
-							$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$placeholders}) AND ( is_archived = 1 OR parent_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 ) )", ...$ids )
+							$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$placeholders}) AND NOT " . SpaceService::not_archived_sql(), ...$ids )
 						)
 					)
 				);
-				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 				if ( array() !== $archived ) {
 					$rows = array_values( array_filter( $rows, static fn( $row ): bool => ! isset( $archived[ (int) $row->id ] ) ) );
 				}

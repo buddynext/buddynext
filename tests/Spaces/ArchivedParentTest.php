@@ -53,6 +53,11 @@ class ArchivedParentTest extends WP_UnitTestCase {
 		return in_array( $this->child, array_map( 'intval', array_column( $rows['items'] ?? $rows, 'id' ) ), true );
 	}
 
+	private function indexed(): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_search_index WHERE object_type = 'space' AND object_id = %d", $this->child ) );
+	}
+
 	public function test_archiving_a_parent_closes_its_sub_spaces_until_it_is_restored(): void {
 		$members = new SpaceMemberService();
 		$this->assertTrue( $members->join( $this->child, $this->member ) );
@@ -74,10 +79,13 @@ class ArchivedParentTest extends WP_UnitTestCase {
 		$this->assertFalse( $members->can_join( (array) $this->spaces->get( $this->child ), $other ) );
 		$this->assertSame( 'none', $members->join_state( (array) $this->spaces->get( $this->child ), 0 ) );
 		$this->assertFalse( $this->listed(), 'A closed sub-space is not offered in the directory.' );
+		$this->assertTrue( rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/spaces/' . $this->child ) )->get_data()['is_archived'], 'The API gives the answer the page gives.' );
+		$this->assertSame( 0, $this->indexed(), 'Search leaves it out too.' );
 
 		$this->assertTrue( $this->spaces->unarchive( $this->parent, $this->owner ) );
 		$this->assertIsInt( buddynext_service( 'post_service' )->create( $this->member, $post ), 'Restoring the parent opens it again.' );
 		$this->assertSame( $was_listed, $this->listed() );
+		$this->assertSame( 1, $this->indexed() );
 	}
 
 	public function test_a_sub_space_is_not_restored_under_an_archived_parent(): void {
@@ -86,6 +94,39 @@ class ArchivedParentTest extends WP_UnitTestCase {
 		$this->assertSame( 'parent_archived', $this->spaces->unarchive( $this->child, $this->owner )->get_error_code() );
 		$this->spaces->unarchive( $this->parent, $this->owner );
 		$this->assertTrue( $this->spaces->is_archived( $this->child ), 'Its own archive outlives the parent being restored.' );
+	}
+
+	public function test_the_sub_spaces_owner_cannot_move_it_out_of_an_archived_parent(): void {
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'owner_id' => $this->member ), array( 'id' => $this->child ) );
+		$wpdb->replace(
+			$wpdb->prefix . 'bn_space_members',
+			array(
+				'space_id' => $this->child,
+				'user_id'  => $this->member,
+				'role'     => 'owner',
+				'status'   => 'active',
+			)
+		);
+		wp_cache_flush();
+		$this->spaces->archive( $this->parent, $this->owner );
+
+		$moved = $this->spaces->update( $this->child, $this->member, array( 'parent_id' => 0 ) );
+		$this->assertWPError( $moved );
+		$this->assertSame( 'parent_archived', $moved->get_error_code() );
+		$this->assertTrue( $this->spaces->is_archived( $this->child ) );
+		$this->assertStringNotContainsString( 'Gardens', $moved->get_error_message(), 'The owner may not know the parent.' );
+
+		$this->assertTrue( $this->spaces->update( $this->child, $this->owner, array( 'parent_id' => 0 ) ), 'Whoever may restore the parent may move it out.' );
+	}
+
+	public function test_a_waiting_request_is_not_approved_while_archived(): void {
+		$private = $this->space( 'Orchard', null, 'private' );
+		$members = new SpaceMemberService();
+		$this->assertTrue( $members->request_join( $private, $this->member ) );
+		$this->spaces->archive( $private, $this->owner );
+		$this->assertSame( 'space_archived', $members->approve_request( $private, $this->owner, $this->member )->get_error_code() );
+		$this->assertSame( 'pending', $members->get_status( $private, $this->member ), 'The request waits for the space to reopen.' );
 	}
 
 	public function test_the_delete_warning_names_only_sub_spaces_the_viewer_can_see(): void {

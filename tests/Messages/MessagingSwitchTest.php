@@ -87,7 +87,8 @@ class MessagingSwitchTest extends \WP_UnitTestCase {
 		include BUDDYNEXT_DIR . 'templates/messages/native.php';
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'Messages aren’t available right now', $html );
+		$this->assertStringContainsString( 'This community does not have messages', $html );
+		$this->assertStringContainsString( 'Go to the activity feed', $html, 'The page offers a next step.' );
 		$this->assertStringNotContainsString( 'turned off', $html );
 	}
 

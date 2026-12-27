@@ -556,7 +556,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		<div class="bn-card bn-recommended-card">
 			<h2 class="bn-recommended-card__title"><?php esc_html_e( 'Recommended for new communities', 'buddynext' ); ?></h2>
 			<p class="bn-recommended-card__text">
-				<?php esc_html_e( 'Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards.', 'buddynext' ); ?>
+				<?php esc_html_e( 'Turn on the full community experience in one click: public discovery, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards.', 'buddynext' ); ?>
 			</p>
 			<p class="bn-recommended-card__actions">
 				<a class="bn-btn" data-variant="primary" href="<?php echo esc_url( $apply_url ); ?>"><?php esc_html_e( 'Apply recommended settings', 'buddynext' ); ?></a>
@@ -1283,6 +1283,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 			<span class="bn-tl-title"><?php esc_html_e( 'Who can message members', 'buddynext' ); ?></span>
 			<?php if ( empty( $bn_options ) ) : ?>
 				<span class="bn-tl-desc"><?php esc_html_e( 'Direct messages need MediaVerse. Activate it to set who can message members.', 'buddynext' ); ?></span>
+				<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( AdminHub::tab_url( 'settings', 'integrations' ) ); ?>"><?php esc_html_e( 'Install MediaVerse', 'buddynext' ); ?></a>
 			<?php else : ?>
 				<span class="bn-tl-desc">
 					<?php

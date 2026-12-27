@@ -1111,6 +1111,10 @@ class SpaceService {
 			return new WP_Error( 'space_deleting', __( 'This space is being deleted. Delete it again to finish.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 
+		if ( ! $archived && $this->is_archived( (int) ( $space['parent_id'] ?? 0 ) ) ) {
+			return new WP_Error( 'parent_archived', __( 'Its parent space is archived and has to be restored first.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
 		if ( ! empty( $space['is_archived'] ) === $archived ) {
 			return true; // Already in the requested state.
 		}
@@ -1130,15 +1134,6 @@ class SpaceService {
 				if ( null !== $cap_error ) {
 					return $cap_error;
 				}
-			}
-			$parent = $parent_id > 0 ? $this->get( $parent_id ) : null;
-			if ( null !== $parent && ! empty( $parent['is_archived'] ) ) {
-				return new WP_Error(
-					'parent_archived',
-					/* translators: %s: name of the parent space. */
-					sprintf( __( 'Its parent space %s is archived. Restore that one first.', 'buddynext' ), (string) $parent['name'] ),
-					array( 'status' => 409 )
-				);
 			}
 			if ( $parent_id > 0 && $this->parent_id_of( $parent_id ) > 0 ) {
 				return new WP_Error(
@@ -1200,6 +1195,20 @@ class SpaceService {
 		}
 		$parent = (int) ( $space['parent_id'] ?? 0 ) > 0 ? $this->get( (int) $space['parent_id'] ) : null;
 		return null !== $parent && ! empty( $parent['is_archived'] );
+	}
+
+	/**
+	 * The same rule as is_archived(), for a query over bn_spaces: neither the space nor its parent is archived.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $alias Table alias in the query (code, never user input).
+	 * @return string SQL predicate without values to bind.
+	 */
+	public static function not_archived_sql( string $alias = '' ): string {
+		global $wpdb;
+		$col = '' === $alias ? '' : $alias . '.';
+		return "( {$col}is_archived = 0 AND ( {$col}parent_id IS NULL OR {$col}parent_id NOT IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 ) ) )";
 	}
 
 	/**
@@ -3492,13 +3501,11 @@ class SpaceService {
 			return array( array(), array() );
 		}
 
-		global $wpdb;
-		$parent_open = "( parent_id IS NULL OR parent_id NOT IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 ) )";
 		if ( $viewer_id > 0 ) {
-			return array( array( "( ( is_archived = 0 AND {$parent_open} ) OR owner_id = %d )" ), array( $viewer_id ) );
+			return array( array( '( ' . self::not_archived_sql() . ' OR owner_id = %d )' ), array( $viewer_id ) );
 		}
 
-		return array( array( 'is_archived = 0', $parent_open ), array() );
+		return array( array( self::not_archived_sql() ), array() );
 	}
 
 	/**
@@ -4043,10 +4050,17 @@ class SpaceService {
 	 * @return int|null|WP_Error
 	 */
 	private function validate_parent_move( int $space_id, array $space, int $user_id, int $new_parent ): int|null|WP_Error {
+		// Archiving a space is its owner's decision and covers its sub-spaces, so moving one out must not undo it.
+		$old_parent = (int) ( $space['parent_id'] ?? 0 );
+		if ( $old_parent > 0 && $this->is_archived( $old_parent )
+			&& ! buddynext_service( 'permissions' )->can( $user_id, 'buddynext-own-space', array( 'space_id' => $old_parent ) ) ) {
+			return new WP_Error( 'parent_archived', __( 'Its parent space is archived and has to be restored first.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
 		// Detach to the top level. The depth is always safe, but a sub-space becoming a root is a
 		// new top-level space for its owner, so the per-member cap applies as it does on create().
 		if ( $new_parent <= 0 ) {
-			if ( (int) ( $space['parent_id'] ?? 0 ) > 0 ) {
+			if ( $old_parent > 0 ) {
 				$cap_error = $this->member_cap_error( (int) ( $space['owner_id'] ?? 0 ), $user_id );
 				if ( null !== $cap_error ) {
 					return $cap_error;

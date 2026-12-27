@@ -59,14 +59,16 @@ if ( ! MessagesData::entry_enabled() ) :
 				<p class="bn-dm-dep-notice__body">
 					<?php esc_html_e( 'Install and activate the MediaVerse plugin to enable direct messaging in BuddyNext. (This notice is only shown to administrators.)', 'buddynext' ); ?>
 				</p>
-			<?php elseif ( $bn_dm_switched_off ) : ?>
-				<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'Messages are turned off', 'buddynext' ); ?></h2>
-				<p class="bn-dm-dep-notice__body">
-					<?php esc_html_e( 'Messages are turned off on this community.', 'buddynext' ); ?>
-				</p>
+				<p class="bn-dm-dep-notice__body"><a class="bn-btn" data-variant="primary" href="<?php echo esc_url( \BuddyNext\Admin\AdminHub::tab_url( 'settings', 'integrations' ) ); ?>"><?php esc_html_e( 'Install MediaVerse', 'buddynext' ); ?></a></p>
 			<?php else : ?>
-				<?php // The provider is missing, not switched off by the owner: say only that it is unavailable. ?>
-				<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'Messages aren’t available right now', 'buddynext' ); ?></h2>
+				<?php if ( $bn_dm_switched_off ) : ?>
+					<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'Messages are turned off', 'buddynext' ); ?></h2>
+					<p class="bn-dm-dep-notice__body"><?php esc_html_e( 'Messages are turned off on this community.', 'buddynext' ); ?></p>
+				<?php else : ?>
+					<?php // The provider is missing, not switched off by the owner. ?>
+					<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'This community does not have messages', 'buddynext' ); ?></h2>
+				<?php endif; ?>
+				<p class="bn-dm-dep-notice__body"><a class="bn-btn" data-variant="primary" href="<?php echo esc_url( PageRouter::activity_url() ); ?>"><?php esc_html_e( 'Go to the activity feed', 'buddynext' ); ?></a></p>
 			<?php endif; ?>
 		</div>
 	</div>

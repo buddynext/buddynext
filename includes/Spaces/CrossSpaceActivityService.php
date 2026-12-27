@@ -59,7 +59,7 @@ class CrossSpaceActivityService {
 			$space_ids = array_map(
 				'intval',
 				(array) $wpdb->get_col(
-					$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE category_id = %d AND is_archived = 0", $category_id )
+					$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE category_id = %d AND " . SpaceService::not_archived_sql(), $category_id ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- predicate without values.
 				)
 			);
 		}

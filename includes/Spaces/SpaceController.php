@@ -907,7 +907,7 @@ class SpaceController extends BaseRestController {
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
 
-		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'name_as_typed' ), $items ) ), 200 );
+		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'rest_row' ), $items ) ), 200 );
 	}
 
 	/**
@@ -1404,7 +1404,7 @@ class SpaceController extends BaseRestController {
 			// Why not, in the web composer's own wording; null when allowed.
 			$row['can_post_reason'] = SpacePostGuard::refusal_reason( $sid, $viewer_id );
 
-			$row = self::name_as_typed( $row );
+			$row = self::rest_row( $row );
 		}
 		unset( $row );
 
@@ -1412,14 +1412,16 @@ class SpaceController extends BaseRestController {
 	}
 
 	/**
-	 * A space row with its name (and its parent's) as typed: a client shows a name as plain text.
+	 * A space row as every REST answer sends it: its name (and its parent's) as typed, because a client
+	 * shows a name as plain text, and `is_archived` true when its parent is archived too, as the page shows it.
 	 *
 	 * The description and rules stay as stored, which is HTML-safe text ("&lt;" for "<").
 	 *
 	 * @param array<string, mixed> $row Space row.
 	 * @return array<string, mixed>
 	 */
-	private static function name_as_typed( array $row ): array {
+	private static function rest_row( array $row ): array {
+		$row['is_archived'] = buddynext_service( 'spaces' )->is_archived( (int) ( $row['id'] ?? 0 ) );
 		if ( isset( $row['name'] ) ) {
 			$row['name'] = FieldType::plain_text( (string) $row['name'] );
 		}
@@ -1718,7 +1720,7 @@ class SpaceController extends BaseRestController {
 
 		$space = ( new SpaceService() )->get( $result );
 
-		return new WP_REST_Response( self::name_as_typed( (array) $space ), 201 );
+		return new WP_REST_Response( self::rest_row( (array) $space ), 201 );
 	}
 
 	/**
@@ -1919,7 +1921,7 @@ class SpaceController extends BaseRestController {
 		// Same gate as GET /spaces/{id}/links: the list names objects (a private course)
 		// that a viewer of the space may not be allowed to see.
 		$space['linked_sources'] = SpaceLinksController::viewer_can_manage( $viewer_id, $bn_space_id ) ? SpaceLinksController::describe( $bn_space_id ) : array();
-		$space                   = (array) apply_filters( 'buddynext_rest_space_item', self::name_as_typed( $space ), $viewer_id );
+		$space                   = (array) apply_filters( 'buddynext_rest_space_item', self::rest_row( $space ), $viewer_id );
 
 		return new WP_REST_Response( $space, 200 );
 	}
@@ -2030,7 +2032,7 @@ class SpaceController extends BaseRestController {
 
 		return new WP_REST_Response(
 			array(
-				'subspaces' => array_map( array( self::class, 'name_as_typed' ), $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ) ),
+				'subspaces' => array_map( array( self::class, 'rest_row' ), $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ) ),
 				'total'     => $service->count_visible_subspaces( $parent_id, $viewer_id, current_user_can( 'manage_options' ) ),
 				'page'      => $page,
 				'per_page'  => $per_page,
@@ -2223,7 +2225,7 @@ class SpaceController extends BaseRestController {
 			return new WP_Error( $result->get_error_code(), $result->get_error_message(), array( 'status' => $status ) );
 		}
 
-		return new WP_REST_Response( self::name_as_typed( (array) $service->get( $space_id ) ), 200 );
+		return new WP_REST_Response( self::rest_row( (array) $service->get( $space_id ) ), 200 );
 	}
 
 	/**
@@ -2670,7 +2672,7 @@ class SpaceController extends BaseRestController {
 		if ( $members->is_banned_from_space( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'space_banned',
-				__( 'You have been banned from this space.', 'buddynext' ),
+				\BuddyNext\Core\PermissionService::space_ban_message(),
 				array( 'status' => 403 )
 			);
 		}

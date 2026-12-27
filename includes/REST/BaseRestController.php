@@ -514,7 +514,7 @@ abstract class BaseRestController {
 
 		return new WP_Error(
 			'space_banned',
-			__( 'You can no longer take part in this space.', 'buddynext' ),
+			\BuddyNext\Core\PermissionService::space_ban_message(),
 			array( 'status' => 403 )
 		);
 	}

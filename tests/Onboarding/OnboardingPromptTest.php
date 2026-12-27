@@ -205,4 +205,15 @@ class OnboardingPromptTest extends \WP_UnitTestCase {
 		$this->go_to( get_permalink( $page ) );
 		$this->assertStringNotContainsString( 'Finish setting up your profile', $this->footer() );
 	}
+
+	/**
+	 * The card can wait: it stays under every dialog, other plugins' included (the lowest sits at 100).
+	 *
+	 * @return void
+	 */
+	public function test_the_card_sits_under_dialogs(): void {
+		$css = (string) file_get_contents( BUDDYNEXT_DIR . 'assets/css/bn-onboarding-prompt.css' );
+		$this->assertSame( 1, preg_match( '/z-index:\s*(\d+);/', $css, $m ) );
+		$this->assertLessThan( 100, (int) $m[1] );
+	}
 }

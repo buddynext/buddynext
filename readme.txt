@@ -108,8 +108,11 @@ The mobile app shows your logo without extra setup.
 * Fix      - Space owners and moderators can delete a member's post in their Space; the action was missing.
 * Fix      - Reporting a message or a photo that does not exist on the site answers that it is gone, also without WPMediaVerse.
 * Fix      - Archiving a Space makes its sub-spaces read-only too, until you restore it. Deleting a Space says which sub-spaces become top-level Spaces.
+* Fix      - A waiting join request cannot be approved while the Space is archived; it stays waiting until the Space reopens.
 * Fix      - A member who was removed from a Space is told so when they post in it; the message blamed their role.
 * Fix      - An @name that belongs to nobody stays plain text instead of a link to a missing page.
+* Fix      - Without WPMediaVerse, the recommended settings and the Privacy page no longer mention messages, the notes link to its install page, and an old link to Messages offers the way back to the feed.
+* Fix      - The "Finish setting up your profile" card stays under open dialogs; on a phone it covered their buttons.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.

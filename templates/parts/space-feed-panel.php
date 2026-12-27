@@ -161,7 +161,7 @@ printf(
 if ( $bn_viewer_id > 0 && ! $bn_is_archived && 'banned' === buddynext_service( 'space_members' )->get_status( $bn_space_id, $bn_viewer_id ) ) :
 	?>
 	<div class="bn-notice bn-notice--error" role="status">
-		<span><?php esc_html_e( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' ); ?></span>
+		<span><?php echo esc_html( \BuddyNext\Core\PermissionService::space_ban_message() ); ?></span>
 	</div>
 <?php endif; ?>
 

@@ -2,13 +2,14 @@
  * "Finish setting up your profile" prompt: a small card pinned to the bottom of a
  * page that opted out of the onboarding redirect. It never covers the page's own
  * controls for long: Continue opens the wizard, Not now hides it for a day.
+ * It can wait, so it sits under every dialog, ours and other plugins' (the lowest is at 100).
  */
 
 .bn-ob-prompt {
 	position: fixed;
 	inset-block-end: var(--bn-s4);
 	inset-inline-end: var(--bn-s4);
-	z-index: var(--bn-z-menu);
+	z-index: 99;
 	box-sizing: border-box;
 	inline-size: min(360px, calc(100vw - 2 * var(--bn-s4)));
 	padding: var(--bn-s4);
@@ -70,4 +71,10 @@
 		display: flex;
 		flex: 1 1 0;
 	}
+}
+
+/* MediaVerse's upload and chat buttons float in the same corner, above this card: sit over them. Its own
+   height for them, plus the bottom bar they already stand on. */
+body:has(.mvs-fab-container, .mvs-chat-trigger) .bn-ob-prompt {
+	inset-block-end: calc(var(--mvs-fab-safe, 84px) + var(--mvs-chat-offset-bottom, 0px));
 }

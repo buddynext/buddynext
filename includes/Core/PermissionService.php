@@ -24,6 +24,17 @@ namespace BuddyNext\Core;
 class PermissionService {
 
 	/**
+	 * What a member banned from a space is told, on a page, in a form and over REST.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return string
+	 */
+	public static function space_ban_message(): string {
+		return __( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' );
+	}
+
+	/**
 	 * The refusal for a capability a member does not hold.
 	 *
 	 * One place for the REST permission error and for a template that offers the
@@ -41,7 +52,7 @@ class PermissionService {
 		if ( isset( $context['space_id'] ) && buddynext_service( 'permissions' )->is_space_banned( $user_id, (int) $context['space_id'] ) ) {
 			return new \WP_Error(
 				'space_banned',
-				__( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' ),
+				self::space_ban_message(),
 				array( 'status' => 403 )
 			);
 		}

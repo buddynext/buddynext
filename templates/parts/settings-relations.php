@@ -36,14 +36,25 @@ $bn_restricted_ids = (array) buddynext_service( 'blocks' )->restricted_users( $u
 // comments on your posts are hidden from everyone except you and them
 // (CommentService), their notifications to you are dropped, and their messages
 // still arrive, without a notification (WPMediaVerseBridge).
-$bn_relations_html = '<dl class="bn-ep-relations-legend">'
-	. '<div class="bn-ep-relations-legend__item"><dt>' . esc_html__( 'Blocked', 'buddynext' ) . '</dt>'
-	. '<dd>' . esc_html__( "They can't see your profile or posts, and can't follow, message or mention you.", 'buddynext' ) . '</dd></div>'
-	. '<div class="bn-ep-relations-legend__item"><dt>' . esc_html__( 'Restricted', 'buddynext' ) . '</dt>'
-	. '<dd>' . esc_html__( "They can still see and reply to your posts. Only you and they see their comments on your posts, and their messages arrive without a notification. They aren't told.", 'buddynext' ) . '</dd></div>'
-	. '<div class="bn-ep-relations-legend__item"><dt>' . esc_html__( 'Muted', 'buddynext' ) . '</dt>'
-	. '<dd>' . esc_html__( "You stop seeing their activity. They aren't told.", 'buddynext' ) . '</dd></div>'
-	. '</dl>';
+// Without messages on this site, neither line promises anything about them.
+$bn_has_messages   = \BuddyNext\Messages\MessagesData::entry_enabled();
+$bn_blocked_text   = $bn_has_messages
+	? __( "They can't see your profile or posts, and can't follow, message or mention you.", 'buddynext' )
+	: __( "They can't see your profile or posts, and can't follow or mention you.", 'buddynext' );
+$bn_limited_text   = $bn_has_messages
+	? __( "They can still see and reply to your posts. Only you and they see their comments on your posts, and their messages arrive without a notification. They aren't told.", 'buddynext' )
+	: __( "They can still see and reply to your posts. Only you and they see their comments on your posts. They aren't told.", 'buddynext' );
+$bn_relations_html = '<dl class="bn-ep-relations-legend">';
+foreach (
+	array(
+		array( __( 'Blocked', 'buddynext' ), $bn_blocked_text ),
+		array( __( 'Restricted', 'buddynext' ), $bn_limited_text ),
+		array( __( 'Muted', 'buddynext' ), __( "You stop seeing their activity. They aren't told.", 'buddynext' ) ),
+	) as list( $bn_state_name, $bn_state_text )
+) {
+	$bn_relations_html .= '<div class="bn-ep-relations-legend__item"><dt>' . esc_html( $bn_state_name ) . '</dt><dd>' . esc_html( $bn_state_text ) . '</dd></div>';
+}
+$bn_relations_html .= '</dl>';
 
 if ( ! empty( $bn_blocked_ids ) || ! empty( $bn_muted_ids ) || ! empty( $bn_restricted_ids ) ) {
 	$bn_render_row = static function ( int $target_id, string $action ): string {
