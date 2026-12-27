@@ -134,6 +134,9 @@ The mobile app shows your logo without extra setup.
 * Fix      - A new profile photo shows in the header at once.
 * Fix      - Deleting a post that shares another quotes your own words in the question, not the other member's.
 * Fix      - With white-label on, the admin header shows your brand without the BuddyNext version.
+* Fix      - The report that hides a photo for review also reaches the reports queue.
+* Fix      - The background check of file audiences works in short steps, so it finishes on large communities.
+* Fix      - A photo keeps following its post while the post is under review, in the trash with its photo, or shared in two Spaces.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.

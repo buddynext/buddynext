@@ -906,6 +906,7 @@ class SpaceController extends BaseRestController {
 			(string) $request->get_param( 'q' ),
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
+		buddynext_service( 'spaces' )->prime( array_column( $items, 'id' ) ); // rest_row() asks is_archived() per row.
 
 		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'rest_row' ), $items ) ), 200 );
 	}
@@ -2029,10 +2030,12 @@ class SpaceController extends BaseRestController {
 		$per_page       = max( 1, min( 50, absint( null !== $per_page_param ? $per_page_param : 24 ) ) );
 		$page           = max( 1, absint( null !== $page_param ? $page_param : 1 ) );
 		$offset         = ( $page - 1 ) * $per_page;
+		$subspaces      = $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) );
+		buddynext_service( 'spaces' )->prime( array_column( $subspaces, 'id' ) ); // rest_row() asks is_archived() per row.
 
 		return new WP_REST_Response(
 			array(
-				'subspaces' => array_map( array( self::class, 'rest_row' ), $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ) ),
+				'subspaces' => array_map( array( self::class, 'rest_row' ), $subspaces ),
 				'total'     => $service->count_visible_subspaces( $parent_id, $viewer_id, current_user_can( 'manage_options' ) ),
 				'page'      => $page,
 				'per_page'  => $per_page,

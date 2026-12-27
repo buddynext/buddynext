@@ -114,28 +114,58 @@ class MediaPrivacyRepairCommand {
 	}
 
 	/**
-	 * Tighten every attached media file that is wider than its post.
+	 * Tighten every attached media file that is wider than its post, in one go (WP-CLI, tests).
 	 *
-	 * The command's work without WP-CLI, so it can also run once in the
-	 * background after an update (Installer schedules HOOK): a site that already
-	 * holds files stored too widely is repaired without its owner opening a
-	 * terminal. It only ever narrows, so running it again changes nothing.
-	 *
-	 * ponytail: one pass that holds a small entry per attached media id in
-	 * memory. Fine for hundreds of thousands of files; a site far past that
-	 * should run the command from WP-CLI, where memory can be raised.
+	 * It only ever narrows, so running it again changes nothing.
 	 *
 	 * @param bool $dry_run Report without writing.
 	 * @return array{posts:int,changed:int,correct:int,skipped:int,changes:string[],skips:string[]}|null Null when MediaVerse is not active.
 	 */
 	public static function run( bool $dry_run = false ): ?array {
-		$repo = \BuddyNext\Media\MediaClient::available() ? \BuddyNext\Media\MediaClient::repo() : null;
-		$more = array( '\\WPMediaVerse\\Services\\PrivacyService', 'more_restrictive' );
-		if ( ! is_object( $repo ) || ! is_callable( $more ) ) {
+		if ( ! self::ready() ) {
 			return null;
 		}
+		$command = new self();
+		$next    = array( 'posts', 0 );
+		while ( $next ) {
+			$next = $command->step( $dry_run, ...$next );
+		}
 
-		return ( new self() )->reconcile( $dry_run, $repo, $more );
+		return $command->result;
+	}
+
+	/**
+	 * The same work for a while, so a site that already holds files stored too widely is repaired in the
+	 * background, however large it is, without its owner opening a terminal.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $seconds Stop after the step that passes this.
+	 * @param string $phase   Where to go on: posts, documents or spaces ('' to start).
+	 * @param int    $after   Last id that is done.
+	 * @return array{0:string,1:int}|array{}|null Where to go on, empty when all is done, null when MediaVerse is not active.
+	 */
+	public static function run_for( int $seconds, string $phase = '', int $after = 0 ): ?array {
+		if ( ! self::ready() ) {
+			return null;
+		}
+		$command = new self();
+		$next    = array( '' !== $phase ? $phase : 'posts', $after );
+		$until   = time() + $seconds;
+		do {
+			$next = $command->step( false, ...$next );
+		} while ( $next && time() < $until );
+
+		return $next;
+	}
+
+	/**
+	 * Whether MediaVerse is there with what the repair needs.
+	 *
+	 * @return bool
+	 */
+	private static function ready(): bool {
+		return \BuddyNext\Media\MediaClient::available() && is_object( \BuddyNext\Media\MediaClient::repo() ) && is_callable( self::MORE_RESTRICTIVE );
 	}
 
 	/**
@@ -144,217 +174,257 @@ class MediaPrivacyRepairCommand {
 	public const HOOK = 'buddynext_reconcile_media_privacy';
 
 	/**
-	 * Walk every non-public post carrying media and reconcile its files.
+	 * MediaVerse's ordering of the privacy levels.
+	 */
+	private const MORE_RESTRICTIVE = array( '\\WPMediaVerse\\Services\\PrivacyService', 'more_restrictive' );
+
+	/**
+	 * What was done so far.
+	 *
+	 * @var array{posts:int,changed:int,correct:int,skipped:int,changes:string[],skips:string[]}
+	 */
+	private array $result = array(
+		'posts'   => 0,
+		'changed' => 0,
+		'correct' => 0,
+		'skipped' => 0,
+		'changes' => array(),
+		'skips'   => array(),
+	);
+
+	/**
+	 * One batch of one phase.
+	 *
+	 * @param bool   $dry_run Report without writing.
+	 * @param string $phase   posts, documents or spaces.
+	 * @param int    $after   Last id that is done.
+	 * @return array{0:string,1:int}|array{} The next batch, empty when all is done.
+	 */
+	private function step( bool $dry_run, string $phase, int $after ): array {
+		if ( 'spaces' === $phase ) {
+			$last = $this->narrow_spaces( $dry_run, $after );
+
+			return $last ? array( 'spaces', $last ) : array();
+		}
+
+		list( $plan, $last ) = 'documents' === $phase ? $this->plan_documents( $after ) : $this->plan_photos( $after );
+		foreach ( $plan as $media_id => $decision ) {
+			$outcome = $this->reconcile_one( \BuddyNext\Media\MediaClient::repo(), (int) $media_id, $decision['target'], $decision['space_id'], $decision['author'], $dry_run );
+			if ( 'correct' === $outcome['state'] ) {
+				++$this->result['correct'];
+			} elseif ( 'skip' === $outcome['state'] ) {
+				++$this->result['skipped'];
+				$this->result['skips'][] = $outcome['message'];
+			} else {
+				$this->changed( $outcome['message'] );
+			}
+		}
+
+		return $last ? array( $phase, $last ) : array( 'documents' === $phase ? 'spaces' : 'documents', 0 );
+	}
+
+	/**
+	 * Count one change and keep the first 25 lines for the report.
+	 *
+	 * @param string $line What changed.
+	 * @return void
+	 */
+	private function changed( string $line ): void {
+		++$this->result['changed'];
+		if ( count( $this->result['changes'] ) < 25 ) {
+			$this->result['changes'][] = $line;
+		}
+	}
+
+	/**
+	 * What each attached file in the next batch of posts should be stored at.
 	 *
 	 * Only a post that is not open to everyone is examined. A public post's media is meant to be
 	 * public, so there is nothing to tighten and touching it could only loosen
 	 * something a member deliberately set narrower by hand.
 	 *
-	 * @param bool     $dry_run          Report without writing.
-	 * @param object   $repo             MediaVerse media repository (resolved by the caller,
-	 *                                   which owns the class_exists guard).
-	 * @param callable $more_restrictive MediaVerse's privacy ordering.
-	 * @return array{posts:int,changed:int,correct:int,skipped:int,changes:string[],skips:string[]}
+	 * One file can hang off several posts. Deciding it per post would let the last post walked
+	 * win, so every such post is read with the batch and the file is settled once, on the most
+	 * restrictive, in the batch that holds the first of them.
+	 *
+	 * @param int $after Last post id that is done.
+	 * @return array{0:array<int,array{target:string,space_id:int,author:int}>,1:int} Plan by media id, and the last post id (0 = no more).
 	 */
-	private function reconcile( bool $dry_run, $repo, callable $more_restrictive ): array {
+	private function plan_photos( int $after ): array {
 		global $wpdb;
 
-		$posts   = 0;
-		$changed = 0;
-		$correct = 0;
-		$skipped = 0;
-		$changes = array();
-		$skips   = array();
-		$plan    = array();
-		$offset  = 0;
+		$select = "SELECT id, user_id, status, privacy, members_only, space_id, media_ids, link_meta
+			   FROM {$wpdb->prefix}bn_posts
+			  WHERE ( privacy <> 'public' OR space_id > 0 OR members_only = 1 OR status IN ( 'draft', 'scheduled', 'pending' )
+			          OR user_id IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'bn_account_private' AND meta_value = '1' ) )
+			    AND media_ids IS NOT NULL AND media_ids <> '' AND media_ids <> '[]'";
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- $select and the placeholder list are built here; every value is bound.
+		$batch = (array) $wpdb->get_results( $wpdb->prepare( "{$select} AND id > %d ORDER BY id ASC LIMIT %d", $after, self::CHUNK ), ARRAY_A );
+		if ( ! $batch ) {
+			return array( array(), 0 );
+		}
+		$last  = (int) end( $batch )['id'];
+		$count = count( $batch );
+		$files = array();
+		foreach ( $batch as $post ) {
+			$files += array_flip( self::media_of( $post ) );
+		}
+		$posts = array_column( $batch, null, 'id' );
+		foreach ( array_chunk( array_keys( $files ), self::CHUNK ) as $ids ) {
+			$in     = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+			$posts += array_column( (array) $wpdb->get_results( $wpdb->prepare( "{$select} AND id IN ( SELECT post_id FROM {$wpdb->prefix}bn_post_media WHERE media_id IN ( {$in} ) )", ...$ids ), ARRAY_A ), null, 'id' );
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+		ksort( $posts );
+		$this->result['posts'] += $count;
 
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$batch = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT id, user_id, status, privacy, members_only, space_id, media_ids, link_meta
-					   FROM {$wpdb->prefix}bn_posts
-					  WHERE ( privacy <> 'public' OR space_id > 0 OR members_only = 1 OR status IN ( 'draft', 'scheduled', 'pending' )
-					          OR user_id IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'bn_account_private' AND meta_value = '1' ) )
-					    AND media_ids IS NOT NULL AND media_ids <> '' AND media_ids <> '[]'
-					  ORDER BY id ASC
-					  LIMIT %d OFFSET %d",
-					self::CHUNK,
-					$offset
-				),
-				ARRAY_A
-			);
-
-			$batch      = (array) $batch;
-			$batch_size = count( $batch );
-
-			foreach ( $batch as $post ) {
-				++$posts;
-				$media_ids = json_decode( (string) ( $post['media_ids'] ?? '' ), true );
-				if ( ! is_array( $media_ids ) ) {
+		$plan = array();
+		$done = array();
+		foreach ( $posts as $post_id => $post ) {
+			$author   = (int) $post['user_id'];
+			$space_id = (int) $post['space_id'];
+			$target   = WPMediaVerseBridge::media_privacy_for_post( (string) $post['privacy'], $space_id, $author, ! empty( $post['members_only'] ) );
+			// Not published yet, so only its author may open its files. A card its media source
+			// withdrew is a draft too, and comes back with the file.
+			$unpublished = in_array( $post['status'], array( 'draft', 'scheduled', 'pending' ), true )
+				&& ! str_contains( (string) $post['link_meta'], '"media_withdrawn"' );
+			if ( $unpublished ) {
+				$target = 'private';
+			}
+			foreach ( self::media_of( $post ) as $media_id ) {
+				if ( ! isset( $files[ $media_id ] ) || isset( $done[ $media_id ] ) ) {
 					continue;
 				}
-
-				$space_id = (int) ( $post['space_id'] ?? 0 );
-				$target   = WPMediaVerseBridge::media_privacy_for_post( (string) ( $post['privacy'] ?? '' ), $space_id, (int) ( $post['user_id'] ?? 0 ), ! empty( $post['members_only'] ) );
-				// Not published yet, so only its author may open its files. A card its media source
-				// withdrew is a draft too, and comes back with the file.
-				$unpublished = in_array( $post['status'], array( 'draft', 'scheduled', 'pending' ), true )
-					&& ! str_contains( (string) $post['link_meta'], '"media_withdrawn"' );
-				if ( $unpublished ) {
-					$target = 'private';
+				if ( $post_id <= $after ) {
+					$done[ $media_id ] = true; // Settled in an earlier batch.
+					continue;
 				}
-				if ( 'public' === $target ) {
-					continue; // Nothing can be wider than public, so there is nothing to tighten.
+				if ( 'public' === $target // Nothing can be wider than public.
+					|| WPMediaVerseBridge::owned_by_other( $media_id, $author )
+					|| ( $unpublished && WPMediaVerseBridge::shown_elsewhere( $media_id, $author ) ) ) {
+					continue;
 				}
-
-				foreach ( $media_ids as $media_id ) {
-					$media_id = (int) $media_id;
-					if ( $media_id <= 0 || WPMediaVerseBridge::owned_by_other( $media_id, (int) $post['user_id'] ) || ( $unpublished && WPMediaVerseBridge::shown_elsewhere( $media_id, (int) $post['user_id'] ) ) ) {
-						continue;
-					}
-
-					// One file can hang off several posts, and on this install one
-					// already did. Deciding it per post would let the last post walked
-					// win, so two runs could disagree and each would look like drift to
-					// the next. Collect every post's answer and settle it once, on the
-					// most restrictive - which is also the only direction this command
-					// is allowed to move.
-					if ( ! isset( $plan[ $media_id ] ) ) {
-						$plan[ $media_id ] = array(
-							'target'   => $target,
-							'space_id' => $space_id,
-							'author'   => (int) ( $post['user_id'] ?? 0 ),
-						);
-						continue;
-					}
-
-					$winner = (string) call_user_func( $more_restrictive, $plan[ $media_id ]['target'], $target );
-					if ( $winner !== $plan[ $media_id ]['target'] ) {
-						$plan[ $media_id ] = array(
-							'target'   => $target,
-							'space_id' => $space_id,
-							'author'   => (int) ( $post['user_id'] ?? 0 ),
-						);
-					}
+				if ( isset( $plan[ $media_id ] ) && (string) call_user_func( self::MORE_RESTRICTIVE, $plan[ $media_id ]['target'], $target ) === $plan[ $media_id ]['target'] ) {
+					continue;
 				}
-			}
-
-			$offset += self::CHUNK;
-		} while ( self::CHUNK === $batch_size );
-
-		$plan += $this->plan_documents( $posts );
-
-		foreach ( $plan as $media_id => $decision ) {
-			$outcome = $this->reconcile_one(
-				$repo,
-				(int) $media_id,
-				(string) $decision['target'],
-				(int) $decision['space_id'],
-				(int) $decision['author'],
-				$dry_run
-			);
-
-			if ( 'correct' === $outcome['state'] ) {
-				++$correct;
-				continue;
-			}
-			if ( 'skip' === $outcome['state'] ) {
-				++$skipped;
-				$skips[] = $outcome['message'];
-				continue;
-			}
-
-			++$changed;
-			if ( count( $changes ) < 25 ) {
-				$changes[] = $outcome['message'];
+				$plan[ $media_id ] = array(
+					'target'   => $target,
+					'space_id' => $space_id,
+					'author'   => $author,
+				);
 			}
 		}
 
-		// Files put straight into a members-only space have no post to follow.
-		$after = 0;
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$space_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id > %d ORDER BY id ASC LIMIT %d", $after, self::CHUNK ) ) );
-			foreach ( $space_ids as $id ) {
-				foreach ( WPMediaVerseBridge::narrow_space_drive( $id, $dry_run ) as $closed ) {
-					++$changed;
-					if ( count( $changes ) < 25 ) {
-						$changes[] = sprintf( 'media #%d: %s -> %s, in space %d', $closed['id'], $closed['from'], $closed['to'], $id );
-					}
-					if ( ! $dry_run ) {
-						$this->log_change( $closed['id'], $closed['from'], $closed['to'] );
-					}
-				}
-			}
-			$after = $space_ids ? (int) end( $space_ids ) : 0;
-			$found = count( $space_ids );
-		} while ( self::CHUNK === $found );
-
-		return array(
-			'posts'   => $posts,
-			'changed' => $changed,
-			'correct' => $correct,
-			'skipped' => $skipped,
-			'changes' => $changes,
-			'skips'   => $skips,
-		);
+		return array( $plan, $last );
 	}
 
 	/**
-	 * What each posted document should be stored at. A document post keeps its file in link_meta.
+	 * The media ids a post row carries.
+	 *
+	 * @param array<string,mixed> $post Row with media_ids.
+	 * @return int[]
+	 */
+	private static function media_of( array $post ): array {
+		$ids = json_decode( (string) $post['media_ids'], true );
+
+		return is_array( $ids ) ? array_filter( array_map( 'intval', $ids ), static fn( int $id ): bool => $id > 0 ) : array();
+	}
+
+	/**
+	 * What each posted document in the next batch should be stored at. A document post keeps its file in link_meta.
 	 *
 	 * A document in several posts takes the smallest audience among them, as photos do.
 	 *
-	 * @param int $posts Running count of posts looked at.
-	 * @return array<int,array{target:string,space_id:int,author:int}> Plan entries by document id.
+	 * @param int $after Last post id that is done.
+	 * @return array{0:array<int,array{target:string,space_id:int,author:int}>,1:int} Plan by document id, and the last post id (0 = no more).
 	 */
-	private function plan_documents( int &$posts ): array {
+	private function plan_documents( int $after ): array {
 		global $wpdb;
 
+		$select = "SELECT id, user_id, status, privacy, members_only, space_id, link_meta FROM {$wpdb->prefix}bn_posts
+			  WHERE type = 'document' AND status IN ( 'published', 'draft', 'scheduled', 'pending' )";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$batch = (array) $wpdb->get_results( $wpdb->prepare( "{$select} AND id > %d ORDER BY id ASC LIMIT %d", $after, self::CHUNK ), ARRAY_A );
 		$plan  = array();
-		$after = 0;
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$batch = (array) $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT id, user_id, status, privacy, members_only, space_id, link_meta FROM {$wpdb->prefix}bn_posts
-					  WHERE type = 'document' AND status IN ( 'published', 'draft', 'scheduled', 'pending' ) AND id > %d
-					  ORDER BY id ASC LIMIT %d",
-					$after,
-					self::CHUNK
-				),
-				ARRAY_A
-			);
-			foreach ( $batch as $post ) {
-				++$posts;
-				$after  = (int) $post['id'];
-				$author = (int) $post['user_id'];
-				$meta   = json_decode( (string) $post['link_meta'], true );
-				$doc_id = (int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 );
-				if ( $doc_id <= 0 || isset( $meta['media_withdrawn'] ) || WPMediaVerseBridge::owned_by_other( $doc_id, $author ) ) {
+		$seen  = array();
+		foreach ( $batch as $row ) {
+			++$this->result['posts'];
+			$author = (int) $row['user_id'];
+			$doc_id = self::document_of( $row );
+			if ( $doc_id <= 0 || isset( $seen[ $doc_id ] ) || WPMediaVerseBridge::owned_by_other( $doc_id, $author ) ) {
+				continue;
+			}
+			$seen[ $doc_id ] = true;
+			// One that is also in a space's Files answers to that space (see narrow_space_drive()).
+			if ( WPMediaVerseBridge::lives_in_space_files( $doc_id ) || WPMediaVerseBridge::linked_to_open_space( $doc_id ) ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$posts = (array) $wpdb->get_results( $wpdb->prepare( "{$select} AND user_id = %d AND JSON_VALID( link_meta ) AND JSON_EXTRACT( link_meta, '$.doc_id' ) = %d ORDER BY id ASC", $author, $doc_id ), ARRAY_A );
+			if ( $posts && (int) $posts[0]['id'] <= $after ) {
+				continue; // Settled in an earlier batch.
+			}
+			$target = '';
+			foreach ( $posts as $post ) {
+				if ( self::document_of( $post ) <= 0 ) {
 					continue;
 				}
-				$target = 'published' === $post['status']
-					? WPMediaVerseBridge::document_privacy_for_post( (string) $post['privacy'], (int) $post['space_id'], $author, ! empty( $post['members_only'] ) )
-					: 'private';
-				if ( 'published' !== $post['status'] && WPMediaVerseBridge::shown_elsewhere( $doc_id, $author ) ) {
+				$asks = 'private';
+				if ( 'published' === $post['status'] ) {
+					$asks = WPMediaVerseBridge::document_privacy_for_post( (string) $post['privacy'], (int) $post['space_id'], $author, ! empty( $post['members_only'] ) );
+				} elseif ( WPMediaVerseBridge::shown_elsewhere( $doc_id, $author ) ) {
 					continue;
 				}
-				if ( isset( $plan[ $doc_id ] ) && '' === WPMediaVerseBridge::settle_level( $plan[ $doc_id ]['target'], $target ) ) {
-					continue; // An earlier post already asks for this or less.
+				if ( '' === $target || '' !== WPMediaVerseBridge::settle_level( $target, $asks ) ) {
+					$target = $asks;
 				}
+			}
+			if ( '' !== $target ) {
 				$plan[ $doc_id ] = array(
 					'target'   => $target,
 					'space_id' => 0,
 					'author'   => $author,
 				);
 			}
-			$found = count( $batch );
-		} while ( self::CHUNK === $found );
+		}
 
-		// One that is also in a space's Files answers to that space (see narrow_space_drive()).
-		return array_filter( $plan, static fn( int $doc_id ): bool => ! WPMediaVerseBridge::lives_in_space_files( $doc_id ) && ! WPMediaVerseBridge::linked_to_open_space( $doc_id ), ARRAY_FILTER_USE_KEY );
+		return array( $plan, $batch ? (int) end( $batch )['id'] : 0 );
+	}
+
+	/**
+	 * The document a post carries, 0 for none or one withdrawn with its file.
+	 *
+	 * @param array<string,mixed> $post Row with link_meta.
+	 * @return int
+	 */
+	private static function document_of( array $post ): int {
+		$meta = json_decode( (string) $post['link_meta'], true );
+
+		return is_array( $meta ) && ! isset( $meta['media_withdrawn'] ) ? (int) ( $meta['doc_id'] ?? 0 ) : 0;
+	}
+
+	/**
+	 * Close the files put straight into the next members-only spaces: they have no post to follow.
+	 *
+	 * @param bool $dry_run Report without writing.
+	 * @param int  $after   Last space id that is done.
+	 * @return int Last space id of this batch, 0 when there are no more.
+	 */
+	private function narrow_spaces( bool $dry_run, int $after ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$space_ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id > %d ORDER BY id ASC LIMIT %d", $after, 20 ) ) );
+		foreach ( $space_ids as $id ) {
+			foreach ( WPMediaVerseBridge::narrow_space_drive( $id, $dry_run ) as $closed ) {
+				$this->changed( sprintf( 'media #%d: %s -> %s, in space %d', $closed['id'], $closed['from'], $closed['to'], $id ) );
+				if ( ! $dry_run ) {
+					$this->log_change( $closed['id'], $closed['from'], $closed['to'] );
+				}
+			}
+		}
+
+		return $space_ids ? (int) end( $space_ids ) : 0;
 	}
 
 	/**
@@ -465,6 +535,7 @@ class MediaPrivacyRepairCommand {
 					'message' => '',
 				);
 			}
+			$target = '' !== $stored ? $stored : $target; // What it holds now, not what was asked.
 			$this->log_change( $media_id, $current, $target );
 		}
 

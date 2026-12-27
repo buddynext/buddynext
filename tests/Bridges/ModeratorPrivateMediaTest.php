@@ -68,6 +68,7 @@ class ModeratorPrivateMediaTest extends \WP_UnitTestCase {
 				'status'      => 'pending',
 			)
 		);
+		do_action( 'buddynext_report_created', (int) $wpdb->insert_id, $type, $id, $by ? $by : $this->owner ); // As ModerationService::report() does.
 	}
 
 	public function test_private_media_stays_closed_until_it_is_reported(): void {

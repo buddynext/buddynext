@@ -230,4 +230,84 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$this->assertSame( 3, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_mod_log WHERE action = 'close_file'" ) ); // phpcs:ignore
 		$this->assertSame( 0, MediaPrivacyRepairCommand::run()['changed'], 'Running it again changes nothing.' );
 	}
+
+	public function test_the_report_that_hides_a_photo_still_reaches_the_queue(): void {
+		$photo = $this->file();
+		$this->repo->set( $photo, 'moderation_status', 'flagged' );
+		$reporter = self::factory()->user->create();
+		( new WPMediaVerseBridge() )->queue_media_report( 1, $reporter, 'media', $photo, 'spam' );
+		$this->assertGreaterThan( 0, buddynext_service( 'moderation' )->open_report_id_for( 'media', $photo ) );
+		$this->assertWPError( buddynext_service( 'moderation' )->report( self::factory()->user->create(), 'media', $photo, 'spam' ), 'Reported directly, a hidden photo still answers as missing.' );
+	}
+
+	public function test_a_card_withdrawn_with_its_photo_keeps_the_photo_following_the_space(): void {
+		$space = $this->space( 'private' );
+		$photo = $this->file();
+		$post  = $this->post( array( $photo ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		$this->assertSame( 'space', $this->level( $photo ) );
+		( new PostService() )->set_media_withdrawn( $post, true );
+		$this->assertTrue( buddynext_service( 'spaces' )->update( $space, $this->author, array( 'type' => 'secret' ) ) );
+		do_action( WPMediaVerseBridge::RESYNC_SPACE_HOOK, $space, 0 );
+		( new PostService() )->set_media_withdrawn( $post, false );
+		$this->assertSame( 'space', $this->level( $photo ), 'Restored, it opens for the space again.' );
+	}
+
+	public function test_a_post_under_review_keeps_its_photo_when_another_post_is_deleted(): void {
+		global $wpdb;
+		$photo = $this->file();
+		$first = $this->post( array( $photo ) );
+		$held  = $this->post( array( $photo ) );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'status' => 'under_review' ), array( 'id' => $held ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		PostService::flush_cache( $held );
+		( new PostService() )->delete( $first, $this->author );
+		$this->assertSame( 'public', $this->level( $photo ) );
+	}
+
+	public function test_a_space_change_leaves_another_spaces_photo_alone(): void {
+		$one   = $this->space( 'private' );
+		$two   = $this->space( 'secret' );
+		$photo = $this->file();
+		$this->post( array( $photo ), array( 'space_id' => $one, 'privacy' => 'space_members' ) );
+		$this->post( array( $photo ), array( 'space_id' => $two, 'privacy' => 'space_members' ) );
+		$this->assertSame( $two, (int) $this->repo->get( $photo, 'drive_id' ) );
+		foreach ( array( 'secret', 'open' ) as $type ) {
+			$this->assertTrue( buddynext_service( 'spaces' )->update( $one, $this->author, array( 'type' => $type ) ) );
+			do_action( WPMediaVerseBridge::RESYNC_SPACE_HOOK, $one, 0 );
+			$this->assertSame( array( 'space', $two ), array( $this->level( $photo ), (int) $this->repo->get( $photo, 'drive_id' ) ), $type );
+		}
+	}
+
+	public function test_a_library_document_linked_into_a_private_space_keeps_its_own_audience(): void {
+		$links = \BuddyNext\Media\MediaClient::space_links();
+		if ( ! is_object( $links ) || ! method_exists( $links, 'link' ) ) {
+			$this->markTestSkipped( 'Needs the space links of WPMediaVerse.' );
+		}
+		$space = $this->space( 'private' );
+		$doc   = $this->file( 'public', 'document' );
+		$links->link( $doc, $space, $this->author );
+		WPMediaVerseBridge::narrow_space_drive( $space );
+		$this->assertSame( 'public', $this->level( $doc ) );
+	}
+
+	public function test_the_background_repair_carries_on_where_it_stopped_and_agrees_with_one_pass(): void {
+		$space  = $this->space( 'private' );
+		$shared = $this->file();
+		$first  = $this->post( array( $shared ), array( 'privacy' => 'followers' ) );
+		$this->post( array( $shared ), array( 'privacy' => 'private' ) );
+		$this->repo->set( $shared, 'privacy', 'public' );
+		$tab = $this->file( 'public', 'image', array( 'drive_type' => 'space', 'drive_id' => $space ) );
+
+		$next  = array( 'posts', $first - 1 );
+		$steps = 0;
+		do {
+			$next = MediaPrivacyRepairCommand::run_for( 0, ...$next );
+			++$steps;
+		} while ( $next && $steps < 50 );
+
+		$this->assertSame( array(), $next, 'It ends.' );
+		$this->assertGreaterThan( 2, $steps, 'It ran in several goes.' );
+		$this->assertSame( 'private', $this->level( $shared ), 'The smallest audience of its posts.' );
+		$this->assertSame( 'space', $this->level( $tab ) );
+		$this->assertSame( 0, MediaPrivacyRepairCommand::run()['changed'] );
+	}
 }

@@ -59,6 +59,13 @@ class WPMediaVerseBridge {
 	private static array $moderation_answers = array();
 
 	/**
+	 * Open reports per kind and moderator, for the request (see open_reported()).
+	 *
+	 * @var array<string,array<int,int[]>>
+	 */
+	private array $open_reported = array();
+
+	/**
 	 * Re-entrancy guard for the two-way follow mirror: true while this bridge is
 	 * propagating a follow/unfollow into the other store, so the reciprocal
 	 * action it triggers there is ignored instead of looping back.
@@ -350,7 +357,7 @@ class WPMediaVerseBridge {
 		// as well as by the installer: a site that updates BuddyNext before
 		// MediaVerse cannot run it yet, and must still get it once it can.
 		add_action( 'init', array( self::class, 'maybe_queue_privacy_repair' ), 20, 0 );
-		add_action( MediaPrivacyRepairCommand::HOOK, array( self::class, 'run_privacy_repair' ), 10, 0 );
+		add_action( MediaPrivacyRepairCommand::HOOK, array( self::class, 'run_privacy_repair' ), 10, 2 );
 
 		// A member switching their account between public and private changes the
 		// audience of their public posts, so their attached media follows.
@@ -516,6 +523,16 @@ class WPMediaVerseBridge {
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_files_left', array( $this, 'close_files_left' ), 10, 2 );
+		foreach ( array( 'buddynext_report_created', 'buddynext_reports_actioned' ) as $reports_changed ) {
+			add_action(
+				$reports_changed,
+				function (): void {
+					$this->open_reported = array();
+				},
+				1,
+				0
+			);
+		}
 		// A file narrowed or widened after posting changes who may see its photo post.
 		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
@@ -862,14 +879,29 @@ class WPMediaVerseBridge {
 			return true;
 		}
 
-		$moderation = buddynext_service( 'moderation' );
-		if ( $moderation->open_report_id_for( 'media', $media_id, $moderator ) > 0 ) {
+		$reported = $this->open_reported( 'media', $moderator );
+		if ( in_array( $media_id, $reported, true )
+			|| ( count( $reported ) >= 500 && buddynext_service( 'moderation' )->open_report_id_for( 'media', $media_id, $moderator ) > 0 ) ) { // The list stops at 500.
 			return true;
 		}
-		$messaging = MediaClient::messaging();
+		$messages  = $this->open_reported( 'message', $moderator );
+		$messaging = $messages ? MediaClient::messaging() : null;
 		// Added in MediaVerse 2.8.3; an older one opens the photo only when the photo itself is reported.
 		return is_object( $messaging ) && method_exists( $messaging, 'messages_carry_media' )
-			&& $messaging->messages_carry_media( $moderation->open_reported_ids( 'message', $moderator ), $media_id );
+			&& $messaging->messages_carry_media( $messages, $media_id );
+	}
+
+	/**
+	 * What is reported and still open, asked once per request: a page of photos asks this for each one.
+	 *
+	 * @param string $type      Reported kind.
+	 * @param int    $moderator Moderator asking; their own reports do not count.
+	 * @return int[]
+	 */
+	private function open_reported( string $type, int $moderator ): array {
+		$this->open_reported[ $type ][ $moderator ] ??= buddynext_service( 'moderation' )->open_reported_ids( $type, $moderator );
+
+		return $this->open_reported[ $type ][ $moderator ];
 	}
 
 	/**
@@ -1714,8 +1746,9 @@ class WPMediaVerseBridge {
 		$doc_id = (int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 );
 
 		// Nobody but the author sees the post yet, so nobody else opens its files. Publishing
-		// fires buddynext_post_created, which gives them the post's audience.
-		if ( in_array( (string) $row['status'], array( 'draft', 'scheduled', 'pending' ), true ) ) {
+		// fires buddynext_post_created, which gives them the post's audience. A card withdrawn with its
+		// photo is a draft too, but comes back with the photo, so its files keep following the post.
+		if ( in_array( (string) $row['status'], array( 'draft', 'scheduled', 'pending' ), true ) && ! str_contains( (string) $row['link_meta'], '"media_withdrawn"' ) ) {
 			$files = array_map( 'intval', (array) json_decode( (string) $row['media_ids'], true ) );
 			$this->close_files_left( array_merge( $files, array( $doc_id ) ), (int) $row['user_id'] );
 			return;
@@ -1758,7 +1791,7 @@ class WPMediaVerseBridge {
 				$repo = MediaClient::repo();
 				$held = is_object( $repo ) ? (string) $repo->get( $media_id, 'privacy' ) : '';
 				// A file held by a different crowd goes private, never on to a new crowd.
-				$level = 'space' === $keep && 'space' === $held ? $target : self::settle_level( $held, $target );
+				$level = 'space' === $keep && 'space' === $held && self::only_in_space( $media_id, $space_id ) ? $target : self::settle_level( $held, $target );
 				if ( $level !== $target ) {
 					if ( '' !== $level ) {
 						self::apply_media_privacy( $media_id, $level );
@@ -1852,6 +1885,28 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Whether a file lives on this space's drive and no published post elsewhere carries it.
+	 *
+	 * @param int $media_id File.
+	 * @param int $space_id Space.
+	 * @return bool
+	 */
+	private static function only_in_space( int $media_id, int $space_id ): bool {
+		$repo = MediaClient::repo();
+		if ( ! is_object( $repo ) || 'space' !== (string) $repo->get( $media_id, 'drive_type' ) || (int) $repo->get( $media_id, 'drive_id' ) !== $space_id ) {
+			return false;
+		}
+		$posts = new PostService();
+		foreach ( $posts->ids_with_media( $media_id, 'published' ) as $post_id ) {
+			if ( (int) ( $posts->get( $post_id )['space_id'] ?? 0 ) !== $space_id ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Keep files no published post shows any more to their owner. Nothing is deleted.
 	 *
 	 * A file that is still in a space album or a space's Files keeps its level. One that other
@@ -1881,15 +1936,15 @@ class WPMediaVerseBridge {
 				continue;
 			}
 			// Several posts: the smallest audience among them, the same answer the repair gives.
-			foreach ( array_merge( $posts->ids_with_media( $media_id, 'published' ), array_column( $posts->document_posts( (int) $author_id, $media_id ), 'id' ) ) as $post_id ) {
+			foreach ( array_merge( $posts->ids_with_media( $media_id, 'published', 'under_review' ), array_column( $posts->document_posts( (int) $author_id, $media_id ), 'id' ) ) as $post_id ) {
 				$this->sync_post_files( (int) $post_id, 'narrower' );
 			}
 		}
 	}
 
 	/**
-	 * Whether a file is on show without the post in hand: in a published post, a space album, or as
-	 * a document uploaded to a space's own Files. A normal album is not asked here: MediaVerse keeps
+	 * Whether a file is on show without the post in hand: in a published post (or one under review, which
+	 * comes back when its reports are cleared), a space album, or as a document uploaded to a space's own Files. A normal album is not asked here: MediaVerse keeps
 	 * its photos at the album's level whatever is requested. A document that is only linked into a
 	 * space does not count, because sharing it in a post is what links it; the link stays, and lets
 	 * the space's members open it.
@@ -1904,7 +1959,7 @@ class WPMediaVerseBridge {
 	public static function shown_elsewhere( int $media_id, int $author_id ): bool {
 		$posts = new PostService();
 
-		return array() !== $posts->ids_with_media( $media_id, 'published' )
+		return array() !== $posts->ids_with_media( $media_id, 'published', 'under_review' )
 			|| array() !== $posts->document_posts( $author_id, $media_id )
 			|| array() !== \BuddyNext\Media\Galleries::space_albums_for_media( $media_id )
 			|| self::lives_in_space_files( $media_id );
@@ -2020,8 +2075,9 @@ class WPMediaVerseBridge {
 	/**
 	 * Close the files on a members-only space's drive to everyone outside the space.
 	 *
-	 * Narrowing only, and never a file another open space also holds. Opening a space does not
-	 * reopen these: BuddyNext cannot tell which ones the member had made narrower.
+	 * Narrowing only, and only files that live there: one linked from a member's own library keeps the
+	 * audience its owner or its post gives it. Opening a space does not reopen these: BuddyNext cannot
+	 * tell which ones the member had made narrower.
 	 *
 	 * shortcut: one run walks the whole drive (a few reads per file). Page it over background runs
 	 * if a single space passes tens of thousands of files.
@@ -2046,14 +2102,15 @@ class WPMediaVerseBridge {
 			if ( '' === $level ) {
 				return;
 			}
+			// A photo in a member's album stays at the album's level, so it did not change.
+			if ( ! $dry_run && self::apply_media_privacy( $media_id, $level, $space_id ) !== $level ) {
+				return;
+			}
 			$closed[] = array(
 				'id'   => $media_id,
 				'from' => $held,
 				'to'   => $level,
 			);
-			if ( ! $dry_run ) {
-				self::apply_media_privacy( $media_id, $level, $space_id );
-			}
 		};
 
 		if ( method_exists( $repo, 'space_drive_media_ids' ) ) {
@@ -2081,13 +2138,9 @@ class WPMediaVerseBridge {
 					)
 				);
 				foreach ( (array) ( $docs['items'] ?? array() ) as $doc ) {
-					$id   = (int) $doc['media_id'];
-					$home = 'space' === $doc['drive_type'] && (int) $doc['drive_id'] === $space_id;
-					if ( ! $home && self::linked_to_open_space( $id ) ) {
-						continue;
+					if ( 'space' === $doc['drive_type'] && (int) $doc['drive_id'] === $space_id ) {
+						$close( (int) $doc['media_id'], (string) $doc['privacy'], 'space' );
 					}
-					// A linked file stays on its owner's drive: the link lets the space's members in.
-					$close( $id, (string) $doc['privacy'], $home ? 'space' : 'private' );
 				}
 			} while ( $page++ < (int) ( $docs['pages'] ?? 0 ) );
 		}
@@ -2431,13 +2484,25 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * The queued repair: run it, and only when it finished record that it did.
+	 * One background run of the repair: about 20 seconds of work, then the next run is queued from
+	 * where this one stopped. Only when nothing is left does it record that it finished.
 	 *
+	 * @param string $phase What is being walked, '' to start.
+	 * @param int    $after Last id that is done.
 	 * @return void
 	 */
-	public static function run_privacy_repair(): void {
-		if ( null !== MediaPrivacyRepairCommand::run() ) {
+	public static function run_privacy_repair( $phase = '', $after = 0 ): void {
+		$next = MediaPrivacyRepairCommand::run_for( 20, (string) $phase, (int) $after );
+		if ( null === $next ) {
+			return;
+		}
+		if ( ! $next ) {
 			update_option( 'buddynext_media_privacy_repair_queued', 'done', true );
+			return;
+		}
+		update_option( 'buddynext_media_privacy_repair_queued', time(), true );
+		if ( ! \BuddyNext\Core\CronScheduler::enqueue_once( MediaPrivacyRepairCommand::HOOK, $next, 'buddynext' ) && ! wp_next_scheduled( MediaPrivacyRepairCommand::HOOK, $next ) ) {
+			wp_schedule_single_event( time(), MediaPrivacyRepairCommand::HOOK, $next );
 		}
 	}
 
@@ -3262,15 +3327,23 @@ class WPMediaVerseBridge {
 		// by its /media/ permalink (indexed type + link_url).
 		$ids     = ( new PostService() )->ids_with_media( $media_id, 'published' );
 		$post_id = empty( $ids ) ? 0 : max( $ids );
-		if ( 0 === $post_id ) {
-			$repo      = MediaClient::repo();
-			$media_url = ( is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ) ? (string) $repo->get_permalink( $media_id ) : '';
-			$post_id   = '' !== $media_url ? ( new PostService() )->get_id_by_link( 'media', $media_url ) : 0;
-		}
 
 		// Not cached: both lookups are indexed, and a cache would go stale when the
 		// card is created (two minutes after upload) or deleted.
-		return $post_id;
+		return $post_id > 0 ? $post_id : $this->card_linking_to( $media_id );
+	}
+
+	/**
+	 * The video or audio card that links to an item, 0 for none.
+	 *
+	 * @param int $media_id Media id.
+	 * @return int
+	 */
+	private function card_linking_to( int $media_id ): int {
+		$repo      = MediaClient::repo();
+		$media_url = is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $media_id ) : '';
+
+		return '' !== $media_url ? ( new PostService() )->get_id_by_link( 'media', $media_url ) : 0;
 	}
 
 	/**
@@ -3877,9 +3950,12 @@ class WPMediaVerseBridge {
 			? sprintf( __( 'Reported on a photo or video as: %s', 'buddynext' ), $reason )
 			: '';
 
-		// A duplicate or rate-limited copy is not an error for the member: the
-		// MediaVerse report already went through.
+		// MediaVerse already accepted this report, and may have hidden the item because of it, so whether
+		// the reporter can see it now is not asked again. A duplicate or rate-limited copy is not an error
+		// for the member: the MediaVerse report already went through.
+		add_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
 		buddynext_service( 'moderation' )->report( (int) $reporter_id, 'media', (int) $target_id, $mapped, 0, $note );
+		remove_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
 	}
 
 	/**
@@ -4098,7 +4174,7 @@ class WPMediaVerseBridge {
 			// A document post keeps its file in link_meta; a video or audio card, in its link.
 			$post_ids = 'document' === $type
 				? array_column( $posts->document_posts( (int) $repo->get( (int) $media_id, 'post_author' ), (int) $media_id ), 'id' )
-				: array_filter( array( $this->source_post_for_media( (int) $media_id ) ) );
+				: array_filter( array( $this->card_linking_to( (int) $media_id ) ) );
 		}
 
 		return $post_ids;

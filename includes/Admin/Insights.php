@@ -160,12 +160,12 @@ class Insights {
 		$m = $this->metrics();
 		?>
 		<ul class="bn-insights-widget">
-			<li><strong><?php echo esc_html( number_format_i18n( $m['members_total'] ) ); ?></strong> <?php esc_html_e( 'members', 'buddynext' ); ?>
+			<li><strong><?php echo esc_html( number_format_i18n( $m['members_total'] ) ); ?></strong> <?php echo esc_html( _n( 'member', 'members', $m['members_total'], 'buddynext' ) ); ?>
 				<span class="bn-insights-delta">+<?php echo esc_html( number_format_i18n( $m['members_new_7d'] ) ); ?> <?php esc_html_e( 'this week', 'buddynext' ); ?></span></li>
 			<li><strong><?php echo esc_html( number_format_i18n( $m['members_active_30d'] ) ); ?></strong> <?php esc_html_e( 'active in 30 days', 'buddynext' ); ?></li>
-			<li><strong><?php echo esc_html( number_format_i18n( $m['posts_total'] ) ); ?></strong> <?php esc_html_e( 'posts', 'buddynext' ); ?>
+			<li><strong><?php echo esc_html( number_format_i18n( $m['posts_total'] ) ); ?></strong> <?php echo esc_html( _n( 'post', 'posts', $m['posts_total'], 'buddynext' ) ); ?>
 				<span class="bn-insights-delta">+<?php echo esc_html( number_format_i18n( $m['posts_7d'] ) ); ?> <?php esc_html_e( 'this week', 'buddynext' ); ?></span></li>
-			<li><strong><?php echo esc_html( number_format_i18n( $m['spaces_total'] ) ); ?></strong> <?php esc_html_e( 'spaces', 'buddynext' ); ?></li>
+			<li><strong><?php echo esc_html( number_format_i18n( $m['spaces_total'] ) ); ?></strong> <?php echo esc_html( _n( 'space', 'spaces', $m['spaces_total'], 'buddynext' ) ); ?></li>
 		</ul>
 		<p>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=buddynext-engagement&tab=insights' ) ); ?>">
