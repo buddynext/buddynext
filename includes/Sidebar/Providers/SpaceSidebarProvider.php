@@ -544,6 +544,7 @@ class SpaceSidebarProvider {
 	 */
 	private function render_owners( array $mods ): void {
 		$msgs_on = MessagesData::available();
+		$viewer  = get_current_user_id();
 		?>
 		<ul class="bn-sh-side-members">
 			<?php foreach ( $mods as $mod ) : ?>
@@ -563,7 +564,8 @@ class SpaceSidebarProvider {
 							</span>
 						</span>
 					</a>
-					<?php if ( $msgs_on ) : ?>
+					<?php // Not on your own row, nor for someone the messages page would refuse; a visitor is asked to log in there. ?>
+					<?php if ( $msgs_on && ( 0 === $viewer || MessagesData::can_message_result( $viewer, $mod_uid )['allowed'] ) ) : ?>
 						<a
 							class="bn-btn bn-sh-side-mod__msg"
 							data-variant="ghost"

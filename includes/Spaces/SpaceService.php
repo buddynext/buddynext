@@ -1223,10 +1223,19 @@ class SpaceService {
 	 */
 	public function delete_note( int $space_id, int $viewer_id ): string {
 		$notes = array();
-		$total = $this->count_subspaces( $space_id );
-		if ( $total > 0 ) {
-			$names = array_column( $this->get_subspaces( $space_id, 5, 0, $viewer_id, SpaceVisibility::is_site_admin( $viewer_id ) ), 'name' );
-			$rest  = $total - count( $names );
+		$ids   = $this->subspace_ids( $space_id ); // Archived ones move up too.
+		if ( $ids ) {
+			$names = array();
+			$look  = array_slice( $ids, 0, 50 );
+			$this->prime( $look );
+			foreach ( $look as $id ) {
+				$sub = $this->get( $id );
+				if ( count( $names ) < 5 && SpaceVisibility::can_view_space( $sub, $viewer_id ) ) {
+					/* translators: %s: space name. */
+					$names[] = empty( $sub['is_archived'] ) ? (string) $sub['name'] : sprintf( __( '%s (archived)', 'buddynext' ), $sub['name'] );
+				}
+			}
+			$rest = count( $ids ) - count( $names );
 			if ( $rest > 0 ) {
 				/* translators: %s: number of sub-spaces. */
 				$names[] = sprintf( _n( '%s sub-space', '%s sub-spaces', $rest, 'buddynext' ), number_format_i18n( $rest ) );

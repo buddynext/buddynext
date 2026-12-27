@@ -749,6 +749,35 @@ async function doAutoSave( ctx ) {
 }
 
 /* Re-number visible repeater entries after add/remove. */
+/* Give a repeater row its place: the index in every name, and the ids built from those names
+   (FieldType::input_id()), with the labels and aria references that point at them. A control without a
+   name (a location's search box) carries such an id too, so ids follow the row's prefix, not el.name. */
+function reindexEntry( row, index ) {
+	var named = row.querySelector( '[name*="["]' );
+	var parts = named ? named.name.match( /^([^\[]+)\[(\d+)\]/ ) : null;
+	var base  = parts ? 'bn-field-' + parts[1].replace( /[^A-Za-z0-9_-]/g, '' ) : '';
+
+	row.querySelectorAll( '[name]' ).forEach( function ( el ) {
+		el.name = el.name.replace( /\[\d+\]/, '[' + index + ']' );
+	} );
+
+	var moved = {};
+	row.querySelectorAll( '[id]' ).forEach( function ( el ) {
+		var id = base && 0 === el.id.indexOf( base + parts[2] )
+			? base + index + el.id.slice( ( base + parts[2] ).length )
+			: el.id.replace( /-\d+$/, '-' + index );
+		if ( id !== el.id ) {
+			moved[ el.id ] = id;
+			el.id          = id;
+		}
+	} );
+	[ 'for', 'aria-controls', 'aria-describedby', 'aria-labelledby' ].forEach( function ( attr ) {
+		row.querySelectorAll( '[' + attr + ']' ).forEach( function ( el ) {
+			el.setAttribute( attr, el.getAttribute( attr ).split( ' ' ).map( function ( id ) { return moved[ id ] || id; } ).join( ' ' ) );
+		} );
+	} );
+}
+
 function renumberEntries( containerId ) {
 	var container = document.getElementById( containerId );
 	if ( ! container ) { return; }
@@ -757,9 +786,7 @@ function renumberEntries( containerId ) {
 		var numEl = row.querySelector( '.bn-ep-repeater-num' );
 		if ( numEl ) { numEl.textContent = String( i + 1 ); }
 		row.dataset.entryIndex = String( i );
-		row.querySelectorAll( '[name]' ).forEach( function ( el ) {
-			el.name = el.name.replace( /\[\d+\]/, '[' + i + ']' );
-		} );
+		reindexEntry( row, i );
 		var removeBtn = row.querySelector( '.bn-ep-repeater-remove' );
 		if ( removeBtn ) { removeBtn.dataset.entryIndex = String( i ); }
 	} );
@@ -816,10 +843,11 @@ function buildEntryNodeFromClone( group, index ) {
 	var num = clone.querySelector( '.bn-ep-repeater-num' );
 	if ( num ) { num.textContent = String( index + 1 ); }
 
-	// Reindex control names group[old][key] -> group[index][key] so each entry is
-	// an independent checkbox/radio group, and clear the cloned values.
-	clone.querySelectorAll( 'input[name], textarea[name], select[name]' ).forEach( function ( el ) {
-		el.name = el.name.replace( /\[\d+\]/, '[' + index + ']' );
+	// An own index first, so each entry is an independent checkbox/radio group and a
+	// label click focuses THIS entry's control; then clear the cloned values, a
+	// control without a name (a location's search box) included.
+	reindexEntry( clone, index );
+	clone.querySelectorAll( 'input, textarea, select' ).forEach( function ( el ) {
 		if ( 'checkbox' === el.type || 'radio' === el.type ) {
 			el.checked = false;
 		} else if ( 'SELECT' === el.tagName ) {
@@ -838,32 +866,6 @@ function buildEntryNodeFromClone( group, index ) {
 		if ( el.getAttribute( 'placeholder' ) === t( 'present', 'Present' ) ) {
 			el.removeAttribute( 'placeholder' );
 		}
-	} );
-
-	// Keep ids/labels unique so a label click focuses THIS entry's control.
-	//
-	// Two id shapes live in a repeater entry and only one of them ends in the
-	// entry index. A sub-field control is id'd from its NAME by
-	// FieldType::input_id() -- 'bn-field-' + the name with everything outside
-	// [A-Za-z0-9_-] stripped, so work_experience[1][work_company] becomes
-	// bn-field-work_experience1work_company. The old `-\d+$` rule never matched
-	// those, so a cloned entry kept entry 0's ids and every label in it focused
-	// the FIRST entry's control. Names are already reindexed above, so the id is
-	// re-derived from the new name here; the `-\d+$` path still covers the
-	// per-entry privacy select, whose id does end in the index.
-	clone.querySelectorAll( '[id]' ).forEach( function ( el ) {
-		var newId;
-
-		if ( 0 === el.id.indexOf( 'bn-field-' ) && el.name ) {
-			newId = 'bn-field-' + el.name.replace( /[^A-Za-z0-9_-]/g, '' );
-		} else {
-			newId = el.id.replace( /-\d+$/, '-' + index );
-		}
-
-		if ( newId === el.id ) { return; }
-		var lbl = clone.querySelector( 'label[for="' + el.id + '"]' );
-		el.id = newId;
-		if ( lbl ) { lbl.setAttribute( 'for', newId ); }
 	} );
 
 	// The server remove button binds via Interactivity (data-wp-on--click), which

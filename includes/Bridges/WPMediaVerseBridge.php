@@ -304,6 +304,7 @@ class WPMediaVerseBridge {
 		add_filter( 'buddynext_content_removal_handled', array( $this, 'remove_reported_media' ), 10, 3 );
 		add_filter( 'buddynext_removable_object_types', array( $this, 'removable_media' ) );
 		add_filter( 'buddynext_removed_content_author', array( $this, 'reported_media_author' ), 10, 3 );
+		add_filter( 'buddynext_report_space', array( $this, 'reported_media_space' ), 10, 3 );
 
 		// A document shared from the composer renders as a link-out card. The
 		// post stores only the document id; this seam resolves the card PER VIEWER
@@ -911,6 +912,25 @@ class WPMediaVerseBridge {
 		}
 
 		return $types;
+	}
+
+	/**
+	 * A photo or file shown in one space and nowhere else is that space's to moderate.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $space_id    Space resolved so far.
+	 * @param string $object_type Reported object type.
+	 * @param int    $object_id   Reported object id.
+	 * @return int
+	 */
+	public function reported_media_space( $space_id, $object_type, $object_id ): int {
+		if ( (int) $space_id > 0 || 'media' !== $object_type || ! MediaClient::available() ) {
+			return (int) $space_id;
+		}
+		$spaces = $this->spaces_showing( (int) $object_id );
+
+		return 1 === count( $spaces ) ? (int) reset( $spaces ) : 0;
 	}
 
 	/**
@@ -4022,8 +4042,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * The places a file is shown in, as space ids: the space it was filed in, and those of the posts that
-	 * carry it (0 = a post outside any space).
+	 * The places a file is shown in, as space ids: the space it was filed in, that of its album, and those
+	 * of the posts that carry it (0 = an album or post outside any space).
 	 *
 	 * @since 1.3.6
 	 *
@@ -4033,6 +4053,10 @@ class WPMediaVerseBridge {
 	private function spaces_showing( int $media_id ): array {
 		$repo   = MediaClient::repo();
 		$spaces = is_object( $repo ) && 'space' === (string) $repo->get( $media_id, 'drive_type' ) ? array( (int) $repo->get( $media_id, 'drive_id' ) ) : array();
+		$album  = is_object( $repo ) ? (int) $repo->get( $media_id, 'album_id' ) : 0;
+		if ( $album > 0 ) {
+			$spaces[] = \BuddyNext\Media\Galleries::album_space( $album );
+		}
 		foreach ( $this->posts_carrying( $media_id ) as $post_id ) {
 			$spaces[] = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
 		}

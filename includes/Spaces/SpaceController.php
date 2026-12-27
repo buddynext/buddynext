@@ -1383,6 +1383,7 @@ class SpaceController extends BaseRestController {
 			$membership               = $member_map[ $sid ] ?? null;
 			$row['membership_role']   = $membership['role'] ?? '';
 			$row['membership_status'] = $membership['status'] ?? '';
+			$row['viewer_role']       = 'active' === $row['membership_status'] ? $row['membership_role'] : null;
 
 			// Viewer-relative permission flags. Without these the app inferred
 			// rights from membership_role rank, which under-shows for a site admin
@@ -1396,7 +1397,7 @@ class SpaceController extends BaseRestController {
 			// rules fields then 403 on save.
 			$row['can_invite']     = $viewer_id > 0 && $member_svc->can_invite( $sid, $viewer_id );
 			$row['can_manage']     = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-spaces/manage-settings', array( 'space_id' => $sid ) );
-			$row['can_edit_space'] = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-manage-space', array( 'space_id' => $sid ) );
+			$row['can_edit_space'] = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-own-space', array( 'space_id' => $sid ) );
 			// Make / remove moderator: the owner or a site admin, the same check
 			// PUT /spaces/{id}/members/{user}/role enforces.
 			$row['can_change_roles'] = $viewer_id > 0 && $member_svc->can_change_roles( $sid, $viewer_id );
@@ -1845,6 +1846,7 @@ class SpaceController extends BaseRestController {
 		// kept), the viewer-scoped post count, the cover focal point, and the brand
 		// colour (the hero applies it for every visitor, though the field itself is
 		// members-only in `fields`).
+		unset( $space['viewer_role'] ); // Empty on a plain row; the directory row fills it.
 		$space                = $space + ( $this->enrich_directory_rows( array( $space ), $viewer_id )[0] ?? array() );
 		$space['post_count']  = (int) buddynext_service( 'feed' )->space_post_count( (int) $space['id'], $viewer_id );
 		$space['brand_color'] = (string) buddynext_get_space_field( (int) $space['id'], 'brand_color' );
@@ -1888,7 +1890,7 @@ class SpaceController extends BaseRestController {
 		$bn_space_id               = (int) $space['id'];
 		$space['can_invite']       = $viewer_id > 0 && ( new SpaceMemberService() )->can_invite( $bn_space_id, $viewer_id );
 		$space['can_manage']       = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-spaces/manage-settings', array( 'space_id' => $bn_space_id ) );
-		$space['can_edit_space']   = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-manage-space', array( 'space_id' => $bn_space_id ) );
+		$space['can_edit_space']   = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-own-space', array( 'space_id' => $bn_space_id ) );
 		$space['can_change_roles'] = $viewer_id > 0 && ( new SpaceMemberService() )->can_change_roles( $bn_space_id, $viewer_id );
 
 		/** This filter is documented in templates/partials/space-content-gate.php */

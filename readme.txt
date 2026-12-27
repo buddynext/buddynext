@@ -88,6 +88,16 @@ The mobile app shows your logo without extra setup.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
 * Improve  - Report queues can be narrowed to Messages and Media, and a reported photo shows its title and a link to it.
 * Improve  - A site moderator can read a reported post while its report is open.
+* Improve  - A photo or file reported in one Space reaches that Space's own moderators.
+* Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - A new entry in a repeating profile group starts blank, and its labels lead to its own fields.
+* Fix      - On a phone, Messages keeps a conversation unread until you open it, and the count in the bottom bar follows.
+* Fix      - On a phone, the notification count sits on the bell in every theme, and the Members filters in wp-admin are one line high.
+* Fix      - The warning before deleting a Space counts its archived sub-spaces.
+* Fix      - Removing a member from a report asks one question, and Space sidebars offer Message only where it works.
+* Fix      - The moderation log records a member being removed from a Space.
+* Fix      - The Spaces API fills in `viewer_role` for members.
+* Dev      - `can_edit_space` in the Spaces API is true only for those who may edit, and `buddynext_report_space` names the Space that handles a report.
 * Fix      - React, Reply, Save and Share are no longer offered where a block would refuse them.
 * Fix      - An archived Space no longer offers an invite form, and says why when an invite or invite link is refused.
 * Fix      - The Login page opens in the WordPress editor, and lists of pages load over REST, while you are logged in.

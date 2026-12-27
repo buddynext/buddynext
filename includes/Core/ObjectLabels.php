@@ -381,10 +381,13 @@ final class ObjectLabels {
 			$content = is_object( $repo ) ? (string) $repo->get( $object_id, 'title' ) : '';
 		}
 		if ( 'post' === $object_type ) {
-			$row = $wpdb->get_row( $wpdb->prepare( "SELECT content, JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.title' ) ) AS title FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
+			$row = $wpdb->get_row( $wpdb->prepare( "SELECT content, type, JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.title' ) ) AS title FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
 			// A bridged card (discussion, event, job ...) stores boilerplate content
 			// ("started a discussion") and its real title in link_meta.
 			$content = ! empty( $row['title'] ) && 'null' !== $row['title'] ? (string) $row['title'] : buddynext_member_text( 'post', $object_id, (string) ( $row['content'] ?? '' ) );
+			if ( '' === trim( $content ) && 'photo' === ( $row['type'] ?? '' ) ) {
+				$content = __( 'Photo post', 'buddynext' );
+			}
 		} elseif ( 'comment' === $object_type ) {
 			$content = buddynext_member_text( 'comment', $object_id, (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) ) );
 		}

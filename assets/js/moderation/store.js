@@ -770,7 +770,7 @@ const moderationStore = store( 'buddynext/moderation', {
 			if ( ! ctx.userId || ! ctx.spaceId || ! ctx.restNonce ) { return; }
 			const ok = yield bnConfirm( {
 				title: t( 'removeFromSpaceTitle', 'Remove this member from the space?' ),
-				body: t( 'removeFromSpaceBody', 'They will lose access to this space immediately.' ),
+				body: t( 'removeFromSpaceBody', 'They will lose access to this space immediately. This does not suspend their platform account.' ),
 				confirmLabel: t( 'removeLabel', 'Remove' ),
 				tone: 'danger',
 			} );

@@ -2754,7 +2754,10 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( log ) {
 				log.scrollTop = log.scrollHeight;
 			}
-			yield actions.markRead();
+			// On a phone the newest thread is prepared behind the list: it is read once it is on screen.
+			if ( getElement().ref?.getClientRects().length ) {
+				yield actions.markRead();
+			}
 
 			// A blocked thread is read-only and the poll is refused, so do not start it.
 			if ( ctx.threadBlocked ) {

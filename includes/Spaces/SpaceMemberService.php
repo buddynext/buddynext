@@ -1109,6 +1109,14 @@ class SpaceMemberService {
 
 		if ( $was_active ) {
 			$this->adjust_member_count( $space_id, -1 );
+			( new \BuddyNext\Moderation\ModerationLogService() )->log(
+				$acting_user_id,
+				'space_remove',
+				array(
+					'target_user_id' => $user_id,
+					'space_id'       => $space_id,
+				)
+			);
 		}
 
 		$this->invalidate_cache( $space_id, $user_id );

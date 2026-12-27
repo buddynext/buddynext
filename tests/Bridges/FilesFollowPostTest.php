@@ -310,4 +310,37 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$this->assertSame( 'space', $this->level( $tab ) );
 		$this->assertSame( 0, MediaPrivacyRepairCommand::run()['changed'] );
 	}
+
+	public function test_a_photo_of_one_space_is_reported_to_that_spaces_moderators(): void {
+		$space    = $this->space( 'private' );
+		$reporter = self::factory()->user->create();
+		$mod      = buddynext_service( 'moderation' );
+		list( $here, $both, $album ) = array( $this->file( 'public' ), $this->file( 'public' ), $this->file( 'public' ) );
+		$this->post( array( $here, $both, $album ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		$this->repo->set( $album, 'album_id', self::factory()->post->create( array( 'post_type' => 'mvs_album' ) ) );
+		$this->post( array( $both ) );
+		add_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
+		foreach ( array( $here => $space, $both => 0, $album => 0 ) as $file => $expected ) {
+			$id = $mod->report( $reporter, 'media', $file, 'spam' );
+			$this->assertIsInt( $id );
+			$this->assertSame( $expected, (int) $mod->get_report( $id )['space_id'] );
+		}
+	}
+
+	public function test_the_log_says_who_can_still_open_a_repaired_file(): void {
+		global $wpdb;
+		$space = $this->space( 'private' );
+		$name  = buddynext_service( 'spaces' )->get( $space )['name'];
+		$photo = $this->file();
+		$this->post( array( $photo ), array( 'space_id' => $space, 'privacy' => 'space_members' ) );
+		$alone = $this->file();
+		$this->post( array( $alone ), array( 'privacy' => 'private' ) );
+		foreach ( array( $photo, $alone ) as $id ) {
+			$this->repo->set( $id, 'privacy', 'public' );
+		}
+		( new MediaPrivacyRepairCommand() )->run();
+		$notes = $wpdb->get_results( "SELECT object_id, note FROM {$wpdb->prefix}bn_mod_log WHERE action = 'close_file'", OBJECT_K ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertSame( "Changed from Public to the members of {$name} to match its post or space.", $notes[ $photo ]->note );
+		$this->assertSame( 'Changed from Public to only its author to match its post or space.', $notes[ $alone ]->note );
+	}
 }

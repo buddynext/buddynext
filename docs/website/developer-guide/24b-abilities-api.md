@@ -325,7 +325,7 @@ Registered only while Onboarding is on.
 | `buddynext/update-navigation` | DELETE | `scope`*, `tabs`, `add`, `confirm`* | `tabs` | PUT `/admin/navigation` |
 
 - `update-navigation` changes only the tabs you send. The lowest `order` comes first, so to move a tab send a number for each tab that must move.
-- `run-tool` runs a button of Settings > Tools, or Run now on the moderation log. `recount` also needs `what`.
+- `run-tool` runs a button of Settings > Tools, or Run scheduled moderation jobs now on the moderation log. `recount` also needs `what`.
 
 ### Webhooks (Free)
 

@@ -461,9 +461,6 @@ $mod_privacy = array(
 														data-report-id="<?php echo esc_attr( (string) $r_id ); ?>"
 														data-user-id="<?php echo esc_attr( (string) $reported_uid ); ?>"
 														data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-														data-bn-confirm-title="<?php echo esc_attr( __( 'Remove this member from the space?', 'buddynext' ) ); ?>"
-														data-bn-confirm="<?php echo esc_attr( __( 'This does not suspend their platform account.', 'buddynext' ) ); ?>"
-														data-bn-confirm-ok="<?php echo esc_attr( __( 'Remove', 'buddynext' ) ); ?>"
 													><?php esc_html_e( 'Remove member from space', 'buddynext' ); ?></button>
 												<?php endif; ?>
 											</div>

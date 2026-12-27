@@ -2330,7 +2330,7 @@ class AssetService {
 					'appealDenied'          => __( 'Appeal denied', 'buddynext' ),
 					'denyAppealFailed'      => __( 'Could not deny the appeal. Try again.', 'buddynext' ),
 					'removeFromSpaceTitle'  => __( 'Remove this member from the space?', 'buddynext' ),
-					'removeFromSpaceBody'   => __( 'They will lose access to this space immediately.', 'buddynext' ),
+					'removeFromSpaceBody'   => __( 'They will lose access to this space immediately. This does not suspend their platform account.', 'buddynext' ),
 					// Space moderation panel. These actions suppress the shared
 					// error toast because they own their feedback, so every
 					// outcome needs a string here or a failure (a 403, say) is

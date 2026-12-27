@@ -419,7 +419,7 @@ class MediaPrivacyRepairCommand {
 			foreach ( WPMediaVerseBridge::narrow_space_drive( $id, $dry_run ) as $closed ) {
 				$this->changed( sprintf( 'media #%d: %s -> %s, in space %d', $closed['id'], $closed['from'], $closed['to'], $id ) );
 				if ( ! $dry_run ) {
-					$this->log_change( $closed['id'], $closed['from'], $closed['to'] );
+					$this->log_change( $closed['id'], $closed['from'], $closed['to'], $id );
 				}
 			}
 		}
@@ -433,14 +433,29 @@ class MediaPrivacyRepairCommand {
 	 * @param int    $media_id File.
 	 * @param string $from     Level it had.
 	 * @param string $to       Level it has now.
+	 * @param int    $space_id Space whose members can still open it, when the caller knows.
 	 * @return void
 	 */
-	private function log_change( int $media_id, string $from, string $to ): void {
-		$names = array( '\\WPMediaVerse\\Core\\TemplateHelpers', 'privacy_label' );
-		if ( is_callable( $names ) ) {
-			$from = (string) call_user_func( $names, $from );
-			$to   = (string) call_user_func( $names, $to );
+	private function log_change( int $media_id, string $from, string $to, int $space_id = 0 ): void {
+		$repo = \BuddyNext\Media\MediaClient::repo();
+		if ( 0 === $space_id && 'space' === $to ) {
+			$space_id = (int) $repo->get( $media_id, 'drive_id' );
+		} elseif ( 0 === $space_id && 'private' === $to && 'document' === (string) $repo->get( $media_id, 'media_type' ) ) {
+			// A private document in a space post is open to that space's members through its link.
+			$spaces   = array_unique( array_map( 'intval', array_column( buddynext_service( 'post_service' )->document_posts( (int) $repo->get( $media_id, 'post_author' ), $media_id ), 'space_id' ) ) );
+			$space_id = 1 === count( $spaces ) ? (int) reset( $spaces ) : 0;
 		}
+		$space = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
+
+		// "Public", not the picker's "Public: anyone can see".
+		$short = static function ( string $level ): string {
+			$name = array( '\\WPMediaVerse\\Core\\TemplateHelpers', 'privacy_label' );
+
+			return 'private' === $level ? __( 'only its author', 'buddynext' ) : trim( explode( ':', is_callable( $name ) ? (string) call_user_func( $name, $level ) : $level )[0] );
+		};
+		$from  = $short( $from );
+		/* translators: %s: space name. */
+		$to = null !== $space ? sprintf( __( 'the members of %s', 'buddynext' ), $space['name'] ) : $short( $to );
 		( new \BuddyNext\Moderation\ModerationLogService() )->log(
 			0,
 			'close_file',

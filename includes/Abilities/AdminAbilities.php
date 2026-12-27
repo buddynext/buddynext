@@ -448,7 +448,7 @@ final class AdminAbilities {
 		$registry->add_route(
 			'buddynext/run-tool',
 			__( 'Run a maintenance tool', 'buddynext' ),
-			__( 'The buttons of Settings > Tools. recount puts counters right (say which in what), repair-database adds missing tables, restore-emails gives emails nobody edited the current wording, reindex-search rebuilds search in the background, run-queue runs waiting jobs now and flush-cache empties the cache. run-moderation-jobs is Run now on the moderation log.', 'buddynext' ),
+			__( 'The buttons of Settings > Tools. recount puts counters right (say which in what), repair-database adds missing tables, restore-emails gives emails nobody edited the current wording, reindex-search rebuilds search in the background, run-queue runs waiting jobs now and flush-cache empties the cache. run-moderation-jobs is Run scheduled moderation jobs now on the moderation log.', 'buddynext' ),
 			array( 'POST', '/buddynext/v1/admin/tools/{tool}' ),
 			array( false, false, true, true ),
 			array(

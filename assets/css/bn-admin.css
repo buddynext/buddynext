@@ -703,6 +703,11 @@
 	white-space: nowrap;
 }
 
+/* A sentence; without a floor a phone squeezes it to a word a line. */
+.bn-modlog-note {
+	min-width: 14rem;
+}
+
 .bn-modlog-field {
 	display: flex;
 	flex-direction: column;

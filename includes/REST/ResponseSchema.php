@@ -1135,7 +1135,7 @@ final class ResponseSchema {
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
-				'viewer_role'       => array( 'type' => 'string' ),
+				'viewer_role'       => array( 'type' => array( 'string', 'null' ) ),
 				'fields'            => array( 'type' => array( 'object', 'array' ) ),
 				'parent'            => array( 'type' => array( 'object', 'null' ) ),
 				'landing_tab'       => array( 'type' => 'string' ),
@@ -1251,7 +1251,7 @@ final class ResponseSchema {
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
-				'viewer_role'        => array( 'type' => 'string' ),
+				'viewer_role'        => array( 'type' => array( 'string', 'null' ) ),
 				'last_active_at'     => array( 'type' => array( 'string', 'null' ) ),
 				'last_active_at_gmt' => array(
 					'type'   => array( 'string', 'null' ),

@@ -920,8 +920,18 @@ class ModerationQueue {
 								<span class="bn-badge" data-tone="neutral" title="<?php echo esc_attr( $bn_action_slug ); ?>"><?php echo esc_html( \BuddyNext\Moderation\ModerationLogService::action_label( $bn_action_slug ) ); ?></span>
 							</td>
 								<td><?php echo esc_html( buddynext_member_label( (int) ( $row['target_user_id'] ?? 0 ) ) ); ?></td>
-								<td><?php echo esc_html( $object ); ?></td>
-								<td><?php echo esc_html( (string) ( $row['note'] ?? '' ) ); ?></td>
+								<td>
+								<?php
+								$bn_media_url = 'media' === ( $row['object_type'] ?? '' ) ? \BuddyNext\Core\ObjectLabels::view_url( 'media', (int) $row['object_id'] ) : '';
+								if ( '' !== $bn_media_url ) {
+									$bn_media_title = \BuddyNext\Core\ObjectLabels::excerpt( 'media', (int) $row['object_id'] );
+									printf( '<a href="%s">%s</a>', esc_url( $bn_media_url ), esc_html( '' !== $bn_media_title ? $bn_media_title : $object ) );
+								} else {
+									echo esc_html( $object );
+								}
+								?>
+								</td>
+								<td class="bn-modlog-note"><?php echo esc_html( (string) ( $row['note'] ?? '' ) ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
@@ -1189,17 +1199,19 @@ class ModerationQueue {
 				<button type="submit" class="bn-btn" data-variant="secondary"><?php esc_html_e( 'Filter', 'buddynext' ); ?></button>
 			</form>
 			<?php
-			// Export (member data) and Run now (site background jobs) stay with
+			// Export (member data) and running the site background jobs stay with
 			// site admins; a community moderator reads the log only.
 			if ( current_user_can( 'manage_options' ) ) :
 				?>
 			<div class="bn-modlog-actions">
 				<a class="bn-btn" data-variant="ghost" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export CSV', 'buddynext' ); ?></a>
+				<?php if ( has_action( 'buddynext_run_moderation_jobs' ) ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bn-modlog-runnow">
 					<input type="hidden" name="action" value="bn_mod_run_now">
 					<?php wp_nonce_field( 'bn_mod_run_now' ); ?>
-					<button type="submit" class="bn-btn" data-variant="secondary"><?php esc_html_e( 'Run now', 'buddynext' ); ?></button>
+					<button type="submit" class="bn-btn" data-variant="secondary"><?php esc_html_e( 'Run scheduled moderation jobs now', 'buddynext' ); ?></button>
 				</form>
+				<?php endif; ?>
 			</div>
 			<?php endif; ?>
 		</div>

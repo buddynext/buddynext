@@ -371,7 +371,8 @@ class ModerationService {
 	/**
 	 * The space a reported object belongs to, or 0.
 	 *
-	 * A post is in its own space; a comment is in its post's space. Anything else
+	 * A post is in its own space; a comment is in its post's space; an integration names
+	 * its own (a photo shown only in one space). Anything else
 	 * (a member, a message, a space itself) belongs to no space queue - a report
 	 * about a space goes to the community's moderators, not to its own owners.
 	 *
@@ -394,7 +395,17 @@ class ModerationService {
 			);
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return 0;
+
+		/**
+		 * The space whose moderators handle a report on something an integration owns.
+		 *
+		 * @since 1.3.6
+		 *
+		 * @param int    $space_id    Space id, 0 for the site's moderators only.
+		 * @param string $object_type Object type.
+		 * @param int    $object_id   Object ID.
+		 */
+		return (int) apply_filters( 'buddynext_report_space', 0, $object_type, $object_id );
 	}
 
 	/**

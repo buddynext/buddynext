@@ -90,6 +90,21 @@
 				badge.hidden = count <= 0;
 			}
 		} );
+		// Messages in the phone bar's More sheet: its row, and the sum More shows.
+		document.querySelectorAll( 'a.bn-mobile-more__link' ).forEach( function ( link ) {
+			if ( ! isMessagesLink( link ) ) {
+				return;
+			}
+			var more = document.querySelector( '[data-bn-more-toggle]' );
+			var sum = Math.max( 0, ( parseInt( more && more.dataset.bnBadge, 10 ) || 0 ) - ( parseInt( link.dataset.bnBadge, 10 ) || 0 ) + count );
+			link.dataset.bnBadge = String( count );
+			setBadge( link, '.bn-mobile-more__badge', 'bn-badge bn-mobile-more__badge', label, count );
+			link.querySelector( '.bn-mobile-more__badge' )?.setAttribute( 'data-tone', 'danger' );
+			if ( more ) {
+				more.dataset.bnBadge = String( sum );
+				setBadge( more, '.bn-mobile-nav__badge', 'bn-mobile-nav__badge', sum > 99 ? '99+' : String( sum ), sum );
+			}
+		} );
 	}
 
 	document.addEventListener( 'mvs:unread-changed', function ( e ) {

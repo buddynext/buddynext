@@ -138,6 +138,39 @@ class ArchivedParentTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'top-level', $this->spaces->delete_note( $this->child, $this->owner ) );
 	}
 
+	public function test_the_delete_warning_counts_archived_sub_spaces(): void {
+		$this->space( 'Hidden bed', $this->parent, 'secret' );
+		$old = $this->space( 'Old bed', $this->parent );
+		$this->assertTrue( $this->spaces->archive( $old, $this->owner ) );
+		$note = $this->spaces->delete_note( $this->parent, $this->owner );
+		foreach ( array( 'Roses', 'Hidden bed', 'Old bed (archived)' ) as $name ) {
+			$this->assertStringContainsString( $name, $note );
+		}
+		$this->assertStringContainsString( 'and 1 sub-space.', $this->spaces->delete_note( $this->parent, $this->member ) );
+	}
+
+	public function test_removing_a_member_is_written_in_the_log(): void {
+		$members = new SpaceMemberService();
+		$members->join( $this->parent, $this->member );
+		$this->assertTrue( $members->remove( $this->parent, $this->member, $this->owner ) );
+		$log = ( new \BuddyNext\Moderation\ModerationLogService() )->get_log( array( 'action' => 'space_remove' ) )['items'];
+		$this->assertSame( array( 1, $this->owner, $this->member, $this->parent ), array( count( $log ), (int) $log[0]['actor_id'], (int) $log[0]['target_user_id'], (int) $log[0]['space_id'] ) );
+	}
+
+	public function test_the_edit_flag_and_the_write_give_a_moderator_one_answer(): void {
+		( new SpaceMemberService() )->join( $this->parent, $this->member );
+		$this->assertTrue( ( new SpaceMemberService() )->change_role( $this->parent, $this->member, 'moderator', $this->owner ) );
+		do_action( 'rest_api_init' );
+		foreach ( array( $this->owner => true, $this->member => false ) as $user => $may ) {
+			wp_set_current_user( $user );
+			$one  = rest_do_request( new \WP_REST_Request( 'GET', "/buddynext/v1/spaces/{$this->parent}" ) )->get_data();
+			$list = rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/spaces' ) )->get_data();
+			$row  = array_values( array_filter( $list['items'] ?? $list, fn( $s ): bool => (int) $s['id'] === $this->parent ) )[0];
+			$this->assertSame( array( $may, $may, true, $may ? 'owner' : 'moderator' ), array( $one['can_edit_space'], $row['can_edit_space'], $one['can_manage'], $one['viewer_role'] ) );
+			$this->assertSame( $may, true === $this->spaces->update( $this->parent, $user, array( 'description' => 'New words' ) ) );
+		}
+	}
+
 	public function test_a_banned_member_is_told_they_were_removed(): void {
 		$members = new SpaceMemberService();
 		$members->join( $this->child, $this->member );

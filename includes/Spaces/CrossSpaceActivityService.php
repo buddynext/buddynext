@@ -348,6 +348,7 @@ class CrossSpaceActivityService {
 			'unsuspend_user' => __( 'lifted a suspension', 'buddynext' ),
 			'shadow_ban'     => __( 'shadow-banned a member', 'buddynext' ),
 			'space_ban'      => __( 'banned a member from a space', 'buddynext' ),
+			'space_remove'   => __( 'removed a member from a space', 'buddynext' ),
 			'warn'           => __( 'warned a member', 'buddynext' ),
 			'issue_strike'   => __( 'issued a strike', 'buddynext' ),
 		);
