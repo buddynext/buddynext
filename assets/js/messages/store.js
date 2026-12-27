@@ -123,11 +123,13 @@ let lastTypingPing = 0;
 /**
  * Re-read the conversation list from the server-rendered page, so the Pinned and
  * Recent sections, their order and their headers match what the server now has.
- * The rail rows carry no directives, so swapping their markup is safe.
+ * The rail rows carry no directives, so swapping their markup is safe. The counts beside the title and
+ * on the tabs come along; the open conversation, the search filter and the keyboard focus stay.
  *
+ * @param {number} activeConvId Open conversation ID.
  * @return {Promise<void>}
  */
-async function refreshRailList() {
+async function refreshRailList( activeConvId ) {
 	const list = document.querySelector( '.bn-dm-rail__list' );
 	if ( ! list ) {
 		return;
@@ -139,11 +141,26 @@ async function refreshRailList() {
 		}
 		const doc   = new DOMParser().parseFromString( await res.text(), 'text/html' );
 		const fresh = doc.querySelector( '.bn-dm-rail__list' );
-		if ( fresh ) {
-			list.innerHTML = fresh.innerHTML;
+		if ( ! fresh ) {
+			return;
 		}
+		const focused = list.contains( document.activeElement ) ? document.activeElement.dataset.convId : 0;
+		list.innerHTML = fresh.innerHTML;
+		[ '.bn-dm-rail__head', '.bn-dm-rail__tabs [data-tab="unread"]', '.bn-dm-rail__tabs [data-tab="requests"]' ].forEach( ( part ) => {
+			const now = doc.querySelector( part );
+			const old = document.querySelector( part );
+			if ( now && old ) {
+				old.innerHTML = now.innerHTML;
+			}
+		} );
+		list.querySelector( '[aria-current]' )?.removeAttribute( 'aria-current' );
+		list.querySelector( '[data-conv-id="' + activeConvId + '"]' )?.setAttribute( 'aria-current', 'true' );
+		if ( focused ) {
+			list.querySelector( '[data-conv-id="' + focused + '"]' )?.focus();
+		}
+		document.getElementById( 'bn-dm-search' )?.dispatchEvent( new Event( 'input' ) );
 	} catch ( e ) {
-		// The pin is saved; the list catches up on the next page load.
+		// The list catches up on the next page load.
 	}
 }
 
@@ -993,6 +1010,46 @@ function clearRailUnread( convId ) {
 			badge.setAttribute( 'aria-label', t( 'unreadCount', '%d unread' ).replace( '%d', String( left ) ) );
 		}
 	} );
+}
+
+/**
+ * Tell the Messages badges (assets/js/shell/mediaverse-chat.js) the member's unread count, and any chat
+ * panel a site keeps on this page to re-count (mvs:unread-refresh).
+ *
+ * @param {Object} ctx Page context (mvsRest, nonce).
+ * @return {Promise<void>}
+ */
+async function announceUnread( ctx ) {
+	const count = await restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
+	if ( count.ok && count.data ) {
+		document.dispatchEvent( new CustomEvent( 'mvs:unread-changed', {
+			detail: { unread: parseInt( count.data.unread, 10 ) || 0, requests: parseInt( count.data.requests, 10 ) || 0 },
+		} ) );
+	}
+	document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) );
+}
+
+/**
+ * Mark the open conversation read, and take it off every unread count on the page.
+ *
+ * @param {Object} ctx Page context (activeConvId, mvsRest, nonce).
+ * @return {Promise<void>}
+ */
+async function markThreadRead( ctx ) {
+	const convId = parseInt( ctx.activeConvId, 10 ) || 0;
+	if ( ! convId ) {
+		return;
+	}
+	const read = await restFetch( '/conversations/' + convId + '/read', {
+		base: ctx.mvsRest,
+		nonce: ctx.nonce,
+		method: 'POST',
+		toastOnError: false,
+	} );
+	if ( read.ok ) {
+		clearRailUnread( convId );
+		await announceUnread( ctx );
+	}
 }
 
 /**
@@ -1926,7 +1983,7 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( res && res.ok ) {
 				ctx.isPinned = next;
 				bnToast( next ? t( 'conversationPinned', 'Conversation pinned' ) : t( 'conversationUnpinned', 'Conversation unpinned' ), { tone: 'success' } );
-				yield refreshRailList();
+				yield refreshRailList( convId );
 			} else if ( next && res && 400 === res.status ) {
 				// The only way a valid pin is refused is the per-member cap.
 				bnToast( t( 'conversationPinLimit', 'You have pinned as many conversations as you can. Unpin one first.' ), { tone: 'info' } );
@@ -2592,30 +2649,7 @@ const messagesStore = store( 'buddynext/messages', {
 
 		// ── Read receipts ─────────────────────────────────────────────────────────
 		*markRead() {
-			const ctx    = getContext();
-			const convId = parseInt( ctx.activeConvId, 10 ) || 0;
-			if ( ! convId ) {
-				return;
-			}
-			const read = yield restFetch( '/conversations/' + convId + '/read', {
-				base: ctx.mvsRest,
-				nonce: ctx.nonce,
-				method: 'POST',
-				toastOnError: false,
-			} );
-			if ( ! read.ok ) {
-				return;
-			}
-			clearRailUnread( convId );
-			// The Messages badges (assets/js/shell/mediaverse-chat.js) show the new count, and a
-			// chat panel a site keeps on this page re-counts (mvs:unread-refresh).
-			const count = yield restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
-			if ( count.ok && count.data ) {
-				document.dispatchEvent( new CustomEvent( 'mvs:unread-changed', {
-					detail: { unread: parseInt( count.data.unread, 10 ) || 0, requests: parseInt( count.data.requests, 10 ) || 0 },
-				} ) );
-			}
-			document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) );
+			yield markThreadRead( getContext() );
 		},
 
 		// Load an older page of messages and prepend them, keeping the reader's
@@ -2769,7 +2803,8 @@ const messagesStore = store( 'buddynext/messages', {
 			// disconnected, which is our cue to stop polling a closed thread.
 			const { ref: threadEl } = getElement();
 
-			let since = new Date().toISOString();
+			let since  = new Date().toISOString();
+			let lastId = 0; // The poll sends the last seconds again: act on a message once.
 			const poll = async () => {
 				try {
 					const res = await restFetch(
@@ -2783,8 +2818,22 @@ const messagesStore = store( 'buddynext/messages', {
 								appendMessage( m, ctx.userId );
 							}
 						} );
-						if ( ( data.messages || [] ).some( ( m ) => parseInt( m.conversation_id, 10 ) === convId ) ) {
-							refreshRailRow( ctx, convId );
+						// The poll carries every conversation of the member. One that is on screen is
+						// read as it arrives; any other raises the list and the counts. On a phone
+						// the newest thread is prepared behind the list, so it is not on screen.
+						const onScreen = !! threadEl?.getClientRects().length;
+						const isOpen   = ( m ) => onScreen && parseInt( m.conversation_id, 10 ) === convId;
+						const news     = ( data.messages || [] ).filter( ( m ) => parseInt( m.id, 10 ) > lastId );
+						lastId         = Math.max( lastId, ...news.map( ( m ) => parseInt( m.id, 10 ) ) );
+						if ( ( data.messages || [] ).some( isOpen ) ) {
+							await refreshRailRow( ctx, convId );
+						}
+						if ( news.some( ( m ) => isOpen( m ) && parseInt( m.sender_id, 10 ) !== parseInt( ctx.userId, 10 ) ) ) {
+							await markThreadRead( ctx );
+						}
+						if ( news.some( ( m ) => ! isOpen( m ) ) ) {
+							await refreshRailList( convId );
+							await announceUnread( ctx );
 						}
 						// A reaction on an already-delivered message does not arrive as
 						// a new message (it never moves created_at), so the server sends

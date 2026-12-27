@@ -157,6 +157,30 @@ class ArchivedParentTest extends WP_UnitTestCase {
 		$this->assertSame( array( 1, $this->owner, $this->member, $this->parent ), array( count( $log ), (int) $log[0]['actor_id'], (int) $log[0]['target_user_id'], (int) $log[0]['space_id'] ) );
 	}
 
+	public function test_every_space_reply_names_the_callers_role(): void {
+		$members = new SpaceMemberService();
+		$child   = $this->child;
+		$banned  = self::factory()->user->create();
+		$members->join( $child, $this->member );
+		$members->change_role( $child, $this->member, 'moderator', $this->owner );
+		$this->assertTrue( $members->ban_from_space( $child, $banned, $this->owner ) );
+		do_action( 'rest_api_init' );
+
+		foreach ( array( $this->owner => 'owner', $this->member => 'moderator', $banned => null, 0 => null ) as $user => $role ) {
+			wp_set_current_user( $user );
+			foreach ( array( "spaces/{$this->parent}/subspaces", "users/{$this->owner}/spaces", 'spaces', "spaces/{$child}" ) as $path ) {
+				$request = new \WP_REST_Request( 'GET', '/buddynext/v1/' . $path );
+				$request->set_query_params( array( 'include_subspaces' => '1' ) );
+				$data = rest_do_request( $request )->get_data();
+				$rows = isset( $data['id'] ) ? array( $data ) : ( $data['subspaces'] ?? $data );
+				$row  = array_values( array_filter( $rows, fn( $s ): bool => (int) $s['id'] === $child ) )[0] ?? null;
+				$this->assertNotNull( $row, "$path has the sub-space" );
+				$this->assertArrayHasKey( 'viewer_role', $row, $path );
+				$this->assertSame( $role, $row['viewer_role'], "$path for " . ( $role ?? 'nobody' ) );
+			}
+		}
+	}
+
 	public function test_the_edit_flag_and_the_write_give_a_moderator_one_answer(): void {
 		( new SpaceMemberService() )->join( $this->parent, $this->member );
 		$this->assertTrue( ( new SpaceMemberService() )->change_role( $this->parent, $this->member, 'moderator', $this->owner ) );

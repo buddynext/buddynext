@@ -5234,6 +5234,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	gap: var(--bn-s2);
 }
 .bn-split__rail-title {
+	margin: 0; /* A theme's heading margin pushed the count beside it off centre. */
 	font-size: var(--bn-text-xs);
 	font-weight: 600;
 	line-height: 1.25;

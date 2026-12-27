@@ -906,7 +906,7 @@ class SpaceController extends BaseRestController {
 			(string) $request->get_param( 'q' ),
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
-		buddynext_service( 'spaces' )->prime( array_column( $items, 'id' ) ); // rest_row() asks is_archived() per row.
+		self::prime_rest_rows( array_column( $items, 'id' ) );
 
 		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'rest_row' ), $items ) ), 200 );
 	}
@@ -1383,7 +1383,6 @@ class SpaceController extends BaseRestController {
 			$membership               = $member_map[ $sid ] ?? null;
 			$row['membership_role']   = $membership['role'] ?? '';
 			$row['membership_status'] = $membership['status'] ?? '';
-			$row['viewer_role']       = 'active' === $row['membership_status'] ? $row['membership_role'] : null;
 
 			// Viewer-relative permission flags. Without these the app inferred
 			// rights from membership_role rank, which under-shows for a site admin
@@ -1415,7 +1414,8 @@ class SpaceController extends BaseRestController {
 
 	/**
 	 * A space row as every REST answer sends it: its name (and its parent's) as typed, because a client
-	 * shows a name as plain text, and `is_archived` true when its parent is archived too, as the page shows it.
+	 * shows a name as plain text, `is_archived` true when its parent is archived too, as the page shows it,
+	 * and `viewer_role` the caller's own active role (null for everyone else). A list primes both first.
 	 *
 	 * The description and rules stay as stored, which is HTML-safe text ("&lt;" for "<").
 	 *
@@ -1424,6 +1424,7 @@ class SpaceController extends BaseRestController {
 	 */
 	private static function rest_row( array $row ): array {
 		$row['is_archived'] = buddynext_service( 'spaces' )->is_archived( (int) ( $row['id'] ?? 0 ) );
+		$row['viewer_role'] = buddynext_service( 'space_members' )->get_role( (int) ( $row['id'] ?? 0 ), get_current_user_id() );
 		if ( isset( $row['name'] ) ) {
 			$row['name'] = FieldType::plain_text( (string) $row['name'] );
 		}
@@ -1431,6 +1432,24 @@ class SpaceController extends BaseRestController {
 			$row['parent']['name'] = FieldType::plain_text( (string) $row['parent']['name'] );
 		}
 		return $row;
+	}
+
+	/**
+	 * Load what rest_row() asks per space for a whole list: archived state and the caller's role.
+	 *
+	 * @param array<int, int|string> $space_ids Space ids of the page.
+	 * @return void
+	 */
+	private static function prime_rest_rows( array $space_ids ): void {
+		$space_ids = array_map( 'intval', $space_ids );
+		$viewer    = get_current_user_id();
+		$members   = buddynext_service( 'space_members' );
+		$roles     = array_fill_keys( $space_ids, '' );
+		foreach ( $members->membership_map( $viewer, $space_ids ) as $space_id => $membership ) {
+			$roles[ $space_id ] = 'active' === $membership['status'] ? $membership['role'] : '';
+		}
+		buddynext_service( 'spaces' )->prime( $space_ids );
+		$members->prime_viewer_roles( $viewer, $roles );
 	}
 
 	/**
@@ -1846,7 +1865,6 @@ class SpaceController extends BaseRestController {
 		// kept), the viewer-scoped post count, the cover focal point, and the brand
 		// colour (the hero applies it for every visitor, though the field itself is
 		// members-only in `fields`).
-		unset( $space['viewer_role'] ); // Empty on a plain row; the directory row fills it.
 		$space                = $space + ( $this->enrich_directory_rows( array( $space ), $viewer_id )[0] ?? array() );
 		$space['post_count']  = (int) buddynext_service( 'feed' )->space_post_count( (int) $space['id'], $viewer_id );
 		$space['brand_color'] = (string) buddynext_get_space_field( (int) $space['id'], 'brand_color' );
@@ -1964,19 +1982,21 @@ class SpaceController extends BaseRestController {
 			$rows = $members->membership_rows( $user_id, $per_page, $viewer );
 		}
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer );
+		self::prime_rest_rows( array_column( $rows, 'id' ) );
 
 		return new WP_REST_Response(
 			array_map(
 				static fn( $row ): array => array(
-					'id'     => (int) $row->id,
-					'name'   => FieldType::plain_text( (string) $row->name ),
-					'slug'   => (string) $row->slug,
-					'type'   => (string) $row->type,
-					'role'   => (string) $row->role,
-					'url'    => \BuddyNext\Core\PageRouter::space_url( (int) $row->id ),
+					'id'          => (int) $row->id,
+					'name'        => FieldType::plain_text( (string) $row->name ),
+					'slug'        => (string) $row->slug,
+					'type'        => (string) $row->type,
+					'role'        => (string) $row->role, // The listed member's role; viewer_role is the caller's.
+					'viewer_role' => $members->get_role( (int) $row->id, $viewer ),
+					'url'         => \BuddyNext\Core\PageRouter::space_url( (int) $row->id ),
 					// The space a sub-space belongs to ({id, name, url}), or null: top
 					// level, or a hidden parent this viewer may not know about.
-					'parent' => $parents[ (int) ( $row->parent_id ?? 0 ) ] ?? null,
+					'parent'      => $parents[ (int) ( $row->parent_id ?? 0 ) ] ?? null,
 				),
 				$rows
 			),
@@ -2033,7 +2053,7 @@ class SpaceController extends BaseRestController {
 		$page           = max( 1, absint( null !== $page_param ? $page_param : 1 ) );
 		$offset         = ( $page - 1 ) * $per_page;
 		$subspaces      = $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) );
-		buddynext_service( 'spaces' )->prime( array_column( $subspaces, 'id' ) ); // rest_row() asks is_archived() per row.
+		self::prime_rest_rows( array_column( $subspaces, 'id' ) );
 
 		return new WP_REST_Response(
 			array(
