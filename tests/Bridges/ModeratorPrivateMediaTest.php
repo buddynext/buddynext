@@ -56,12 +56,12 @@ class ModeratorPrivateMediaTest extends \WP_UnitTestCase {
 		return $privacy->can_view( $media_id, $this->moderator );
 	}
 
-	private function report( string $type, int $id ): void {
+	private function report( string $type, int $id, int $by = 0 ): void {
 		global $wpdb;
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prefix . 'bn_reports',
 			array(
-				'reporter_id' => $this->owner,
+				'reporter_id' => $by ? $by : $this->owner,
 				'object_type' => $type,
 				'object_id'   => $id,
 				'reason'      => 'other',
@@ -77,6 +77,31 @@ class ModeratorPrivateMediaTest extends \WP_UnitTestCase {
 			$this->report( 'media', $id );
 			$this->assertTrue( $this->opens( $id ), "Reported {$privacy} media must open for the moderator." );
 		}
+	}
+
+	public function test_a_moderators_own_report_opens_nothing(): void {
+		$id = $this->photo( 'private' );
+		$this->report( 'media', $id, $this->moderator );
+		$this->assertFalse( $this->opens( $id ) );
+	}
+
+	/** The real report door: only what the member can see, and the same answer as a missing item (card 10638332304). */
+	public function test_a_member_reports_only_what_they_can_see(): void {
+		global $wpdb;
+		$service  = buddynext_service( 'moderation' );
+		$outsider = self::factory()->user->create();
+		foreach ( array( $this->moderator, $outsider ) as $member ) {
+			$refused = $service->report( $member, 'media', $this->photo( 'private' ), 'spam' );
+			$this->assertWPError( $refused );
+			$this->assertSame( 'object_not_found', $refused->get_error_code() );
+		}
+		$this->assertIsInt( $service->report( $outsider, 'media', $this->photo( 'public' ), 'spam' ) );
+
+		$wpdb->insert( $wpdb->prefix . 'mvs_conversation_participants', array( 'conversation_id' => 77, 'user_id' => $outsider, 'role' => 'member', 'status' => 'active', 'joined_at' => current_time( 'mysql', true ) ) ); // phpcs:ignore
+		$wpdb->insert( $wpdb->prefix . 'mvs_messages', array( 'conversation_id' => 77, 'sender_id' => $this->owner, 'content' => 'Hi', 'message_type' => 'text', 'created_at' => current_time( 'mysql', true ) ) ); // phpcs:ignore
+		$message = (int) $wpdb->insert_id;
+		$this->assertWPError( $service->report( $this->moderator, 'message', $message, 'spam' ), 'Not in the conversation.' );
+		$this->assertIsInt( $service->report( $outsider, 'message', $message, 'spam' ), 'In the conversation.' );
 	}
 
 	public function test_open_and_held_media_is_reachable(): void {

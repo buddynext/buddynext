@@ -100,6 +100,8 @@ The mobile app shows your logo without extra setup.
 * Improve  - Editing a photo that is in an album says the album sets who can see it, with a link to the album.
 * Fix      - Suspending or hiding a member, and undoing it, refreshes the cached pages visitors see.
 * Fix      - Site moderators open a member's private media when it is reported or held for review.
+* Fix      - Reporting a message or a photo that does not exist on the site answers that it is gone, also without WPMediaVerse.
+* Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
 
 = 1.3.5 - December 2026 =
 

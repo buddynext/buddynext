@@ -150,6 +150,7 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	 * kinds of report are left to MediaVerse.
 	 */
 	public function test_media_report_lands_in_the_buddynext_queue(): void {
+		add_filter( 'buddynext_report_target_hidden', '__return_false', 20 ); // The stand-in MediaVerse cannot say who sees what.
 		global $wpdb;
 		$reporter = self::factory()->user->create();
 		$exists   = static fn( $found, $type, $id ) => 'media' === $type && 9002 === $id ? true : $found;
@@ -173,6 +174,7 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 	 * media, and an unrelated target is left alone.
 	 */
 	public function test_closing_a_media_report_in_mediaverse_closes_the_buddynext_row(): void {
+		add_filter( 'buddynext_report_target_hidden', '__return_false', 20 ); // The stand-in MediaVerse cannot say who sees what.
 		global $wpdb;
 		$reporter = self::factory()->user->create();
 		$mod      = self::factory()->user->create( array( 'role' => 'administrator' ) );

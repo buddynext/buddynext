@@ -234,6 +234,7 @@ class WPMediaVerseBridge {
 		// Answer for the two object types WPMediaVerse owns, so a report, reaction
 		// or comment on a message or media id that does not exist is refused.
 		add_filter( 'buddynext_object_exists', array( $this, 'object_exists' ), 10, 3 );
+		add_filter( 'buddynext_report_target_hidden', array( $this, 'report_target_hidden' ), 10, 4 );
 
 		// Media reactions and mentions reach the bell through WPMediaVerse's own
 		// notification contract (IntegrationNotificationListener), not from here.
@@ -824,7 +825,7 @@ class WPMediaVerseBridge {
 			self::$moderation_answers[ $uid ] = buddynext_service( 'roles' )->can_moderate_site( $uid );
 		}
 		$allcaps['moderate_mvs_media'] = self::$moderation_answers[ $uid ]
-			&& ( ! isset( $args[2] ) || $this->media_needs_moderator( (int) $args[2] ) );
+			&& ( ! isset( $args[2] ) || $this->media_needs_moderator( (int) $args[2], $uid ) );
 
 		return $allcaps;
 	}
@@ -834,14 +835,16 @@ class WPMediaVerseBridge {
 	 *
 	 * Yes for media open to every member anyway, and for media that is held,
 	 * flagged or rejected, or that has an open report on it or on a message that
-	 * carries it. Everything else a member kept narrower stays closed.
+	 * carries it. Everything else a member kept narrower stays closed. The
+	 * moderator's own report does not count: it would open whatever they report.
 	 *
 	 * @since 1.3.6
 	 *
-	 * @param int $media_id Media ID, 0 for every item.
+	 * @param int $media_id  Media ID, 0 for every item.
+	 * @param int $moderator Moderator asking.
 	 * @return bool
 	 */
-	private function media_needs_moderator( int $media_id ): bool {
+	private function media_needs_moderator( int $media_id, int $moderator ): bool {
 		$repo = $media_id > 0 ? MediaClient::repo() : null;
 		if ( ! is_object( $repo ) ) {
 			return false;
@@ -852,13 +855,13 @@ class WPMediaVerseBridge {
 		}
 
 		$moderation = buddynext_service( 'moderation' );
-		if ( $moderation->open_report_id_for( 'media', $media_id ) > 0 ) {
+		if ( $moderation->open_report_id_for( 'media', $media_id, $moderator ) > 0 ) {
 			return true;
 		}
 		$messaging = MediaClient::messaging();
 		// Added in MediaVerse 2.8.3; an older one opens the photo only when the photo itself is reported.
 		return is_object( $messaging ) && method_exists( $messaging, 'messages_carry_media' )
-			&& $messaging->messages_carry_media( $moderation->open_reported_ids( 'message' ), $media_id );
+			&& $messaging->messages_carry_media( $moderation->open_reported_ids( 'message', $moderator ), $media_id );
 	}
 
 	/**
@@ -1410,6 +1413,31 @@ class WPMediaVerseBridge {
 		$repo = MediaClient::repo();
 
 		return is_object( $repo ) ? (int) $repo->get( $object_id, 'post_author' ) > 0 : $exists;
+	}
+
+	/**
+	 * A member reports a photo they can open, or a message in a conversation they are in.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool   $hidden      Earlier answer (true for a message or media).
+	 * @param string $object_type Object type slug.
+	 * @param int    $object_id   Object id.
+	 * @param int    $reporter_id Reporting member.
+	 * @return bool
+	 */
+	public function report_target_hidden( $hidden, string $object_type, int $object_id, int $reporter_id ): bool {
+		if ( 'media' === $object_type ) {
+			$privacy = MediaClient::privacy();
+			return ! is_object( $privacy ) || ! $privacy->can_view( $object_id, $reporter_id, 'media' );
+		}
+		if ( 'message' === $object_type ) {
+			$messaging = MediaClient::messaging();
+			$chat      = is_object( $messaging ) ? (int) $messaging->get_message_conversation_id( $object_id ) : 0;
+			return $chat <= 0 || '' === $messaging->get_participant_role( $chat, $reporter_id );
+		}
+
+		return (bool) $hidden;
 	}
 
 	/**

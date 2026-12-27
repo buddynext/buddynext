@@ -421,7 +421,21 @@ class ModerationService {
 			return ! $this->sees_hidden_authors( $reporter_id ) && $this->hides_author_from( $object_id, $reporter_id );
 		}
 		if ( 'comment' !== $object_type ) {
-			return false;
+			/**
+			 * Whether a member may not see the partner-owned thing they report.
+			 *
+			 * The plugin that owns the type answers. Messages and media belong to
+			 * WPMediaVerse, so with nobody to answer they do not exist here and the
+			 * report is refused like one on content that is gone.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param bool   $hidden      Default true for a message or media, false for any other type.
+			 * @param string $object_type Object type.
+			 * @param int    $object_id   Object id.
+			 * @param int    $reporter_id Reporting member.
+			 */
+			return (bool) apply_filters( 'buddynext_report_target_hidden', in_array( $object_type, array( 'message', 'media' ), true ), $object_type, $object_id, $reporter_id );
 		}
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -1000,17 +1014,20 @@ class ModerationService {
 	 *
 	 * @param string $object_type Reported object type.
 	 * @param int    $object_id   Reported object id.
+	 * @param int    $not_by      Leave out reports this member filed (0 = count every report).
 	 * @return int
 	 */
-	public function open_report_id_for( string $object_type, int $object_id ): int {
+	public function open_report_id_for( string $object_type, int $object_id, int $not_by = 0 ): int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND object_id = %d AND status IN ('pending','escalated') ORDER BY id ASC LIMIT 1",
+				"SELECT id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND object_id = %d AND status IN ('pending','escalated') AND ( %d = 0 OR reporter_id <> %d ) ORDER BY id ASC LIMIT 1",
 				sanitize_key( $object_type ),
-				$object_id
+				$object_id,
+				$not_by,
+				$not_by
 			)
 		);
 	}
@@ -1021,14 +1038,15 @@ class ModerationService {
 	 * @since 1.3.6
 	 *
 	 * @param string $object_type Reported object type.
+	 * @param int    $not_by      Leave out reports this member filed (0 = count every report).
 	 * @return int[] Object ids, at most 500.
 	 */
-	public function open_reported_ids( string $object_type ): array {
+	public function open_reported_ids( string $object_type, int $not_by = 0 ): array {
 		global $wpdb;
 
 		// shortcut: the newest 500 open reports of a type; a queue longer than that is worked from the top anyway.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND status IN ('pending','escalated') ORDER BY object_id DESC LIMIT 500", sanitize_key( $object_type ) ) ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND status IN ('pending','escalated') AND ( %d = 0 OR reporter_id <> %d ) ORDER BY object_id DESC LIMIT 500", sanitize_key( $object_type ), $not_by, $not_by ) ) );
 	}
 
 	/**
