@@ -2901,6 +2901,11 @@ class ModerationService {
 			return $refusal;
 		}
 
+		// Already in place: it stays whoever's it was, so repeating it cannot take it over.
+		if ( $this->is_shadow_banned( $user_id ) ) {
+			return true;
+		}
+
 		update_user_meta( $user_id, 'bn_shadow_banned', '1' );
 
 		/**

@@ -60,6 +60,7 @@ class ShadowBanScreensTest extends \WP_UnitTestCase {
 		$this->assertTrue( $mod->unshadow_ban( $one, $two ) );
 
 		$this->assertTrue( $mod->shadow_ban( $this->member, $this->admin ) );
+		$this->assertTrue( $mod->shadow_ban( $this->member, $one ), 'Repeating a ban changes nothing.' );
 		$this->assertFalse( $mod->can_lift_shadow_ban( $one, $this->member ) );
 		$this->assertWPError( $mod->unshadow_ban( $this->member, $one ), 'Not one an administrator set.' );
 		$this->assertTrue( $mod->is_shadow_banned( $this->member ) );
