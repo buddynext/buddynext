@@ -95,6 +95,46 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$this->assertSame( 'private', $this->level( $doc ) );
 	}
 
+	public function test_what_is_left_comes_in_to_the_smallest_audience(): void {
+		$photo = $this->file();
+		$open  = $this->post( array( $photo ) );
+		$this->post( array( $photo ), array( 'privacy' => 'followers' ) );
+		$this->repo->set( $photo, 'privacy', 'public' );
+		$this->assertTrue( ( new PostService() )->delete( $open, $this->author ) );
+		$this->assertSame( 'followers', $this->level( $photo ) );
+	}
+
+	public function test_a_photo_taken_off_a_post_closes(): void {
+		$keep = $this->file();
+		$gone = $this->file();
+		$post = $this->post( array( $keep, $gone ) );
+		$this->assertTrue( ( new PostService() )->update( $post, $this->author, array( 'media_ids' => array( $keep ) ) ) );
+		$this->assertSame( 'public', $this->level( $keep ) );
+		$this->assertSame( 'private', $this->level( $gone ) );
+	}
+
+	public function test_posting_someone_elses_file_never_changes_who_sees_it(): void {
+		$doc     = $this->file( 'public', 'document' );
+		$photo   = $this->file( 'public' );
+		$closed  = $this->file( 'private' );
+		$sharer  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$service = new PostService();
+		$owner   = $this->author;
+
+		$this->author = $sharer;
+		wp_set_current_user( $sharer );
+		$with_doc   = $this->document_post( $doc );
+		$with_photo = $this->post( array( $photo, $closed ), array( 'privacy' => 'private' ) );
+		$this->assertSame( 0, MediaPrivacyRepairCommand::run()['changed'] );
+		$this->assertTrue( $service->update( $with_photo, $sharer, array( 'privacy' => 'public' ) ) );
+		$this->assertSame( 'private', $this->level( $closed ), 'An admin repost does not open a private photo.' );
+		$this->assertTrue( $service->delete( $with_doc, $sharer ) );
+		$this->assertTrue( $service->delete( $with_photo, $sharer ) );
+		$this->assertSame( 'public', $this->level( $doc ) );
+		$this->assertSame( 'public', $this->level( $photo ) );
+		$this->author = $owner;
+	}
+
 	public function test_an_unpublished_post_keeps_its_photo_closed_through_an_edit(): void {
 		$photo = $this->file();
 		$post  = $this->post( array( $photo ), array( 'scheduled_at' => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ) ) );

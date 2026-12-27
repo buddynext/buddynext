@@ -210,7 +210,7 @@ class MediaPrivacyRepairCommand {
 
 				foreach ( $media_ids as $media_id ) {
 					$media_id = (int) $media_id;
-					if ( $media_id <= 0 || ( $unpublished && WPMediaVerseBridge::shown_elsewhere( $media_id, (int) $post['user_id'] ) ) ) {
+					if ( $media_id <= 0 || WPMediaVerseBridge::owned_by_other( $media_id, (int) $post['user_id'] ) || ( $unpublished && WPMediaVerseBridge::shown_elsewhere( $media_id, (int) $post['user_id'] ) ) ) {
 						continue;
 					}
 
@@ -304,7 +304,7 @@ class MediaPrivacyRepairCommand {
 	/**
 	 * What each posted document should be stored at. A document post keeps its file in link_meta.
 	 *
-	 * A document in several posts takes the widest of them: each post's readers were given it.
+	 * A document in several posts takes the smallest audience among them, as photos do.
 	 *
 	 * @param int $posts Running count of posts looked at.
 	 * @return array<int,array{target:string,space_id:int,author:int}> Plan entries by document id.
@@ -332,14 +332,17 @@ class MediaPrivacyRepairCommand {
 				$author = (int) $post['user_id'];
 				$meta   = json_decode( (string) $post['link_meta'], true );
 				$doc_id = (int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 );
-				if ( $doc_id <= 0 || isset( $meta['media_withdrawn'] ) ) {
+				if ( $doc_id <= 0 || isset( $meta['media_withdrawn'] ) || WPMediaVerseBridge::owned_by_other( $doc_id, $author ) ) {
 					continue;
 				}
 				$target = 'published' === $post['status']
 					? WPMediaVerseBridge::document_privacy_for_post( (string) $post['privacy'], (int) $post['space_id'], $author, ! empty( $post['members_only'] ) )
 					: 'private';
-				if ( isset( $plan[ $doc_id ] ) && '' !== WPMediaVerseBridge::settle_level( $plan[ $doc_id ]['target'], $target ) ) {
-					continue; // An earlier post shows it to more people.
+				if ( 'published' !== $post['status'] && WPMediaVerseBridge::shown_elsewhere( $doc_id, $author ) ) {
+					continue;
+				}
+				if ( isset( $plan[ $doc_id ] ) && '' === WPMediaVerseBridge::settle_level( $plan[ $doc_id ]['target'], $target ) ) {
+					continue; // An earlier post already asks for this or less.
 				}
 				$plan[ $doc_id ] = array(
 					'target'   => $target,

@@ -101,10 +101,10 @@ The mobile app shows your logo without extra setup.
 * Fix      - Suspending or hiding a member, and undoing it, refreshes the cached pages visitors see.
 * Fix      - Site moderators open a member's private media when it is reported or held for review.
 * Fix      - A sub-space can no longer be more open than its parent space; making a parent more private changes its sub-spaces too. Existing sub-spaces are updated once in the background, with an entry in the moderation log for each.
-* Fix      - Photos and documents follow their post and Space: when a Space changes type or a post is deleted, who can open the files changes too. Files stay in the member's library. Existing files are updated once in the background, with an entry in the moderation log for each.
+* Fix      - Photos and documents follow their post and Space: when a Space changes type, a post is deleted or a photo is taken off a post, who can open the files changes too. Files stay in the member's library. Existing files are updated once in the background, with an entry in the moderation log for each.
 * Fix      - A file waiting for a draft or scheduled post stays private until the post is published.
 * Fix      - Reporting a message or a photo that does not exist on the site answers that it is gone, also without WPMediaVerse.
-* Dev      - New action `buddynext_post_files_left`: a deleted post carried files.
+* Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
 

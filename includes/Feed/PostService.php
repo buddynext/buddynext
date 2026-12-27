@@ -3020,6 +3020,11 @@ class PostService {
 		 */
 		do_action( 'buddynext_post_updated', $post_id, $user_id, $fields );
 
+		if ( ! empty( $media_change['removed'] ) ) {
+			/** This action is documented in delete(). */
+			do_action( 'buddynext_post_files_left', $media_change['removed'], (int) ( $row['user_id'] ?? 0 ) );
+		}
+
 		return true;
 	}
 
@@ -3136,12 +3141,12 @@ class PostService {
 		$bn_files = array_values( array_unique( array_filter( $bn_files ) ) );
 		if ( $bn_files ) {
 			/**
-			 * Fires after a post that carried photos, videos, audio or a document was deleted.
+			 * Fires after a post stopped carrying files: it was deleted, or an edit removed them.
 			 *
 			 * @since 1.3.6
 			 *
 			 * @param int[] $media_ids Files the post carried. They still exist.
-			 * @param int   $author_id Author of the deleted post.
+			 * @param int   $author_id Author of the post.
 			 */
 			do_action( 'buddynext_post_files_left', $bn_files, (int) $bn_deleted_row['user_id'] );
 		}

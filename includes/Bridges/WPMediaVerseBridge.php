@@ -1675,12 +1675,16 @@ class WPMediaVerseBridge {
 	/**
 	 * Bring one post's files to the level the post implies (see on_post_privacy_changed()).
 	 *
-	 * @param int  $post_id       Post.
-	 * @param bool $space_changed The space changed, not the post: a file its member made narrower by
-	 *                            hand stays as it is.
+	 * Only the author's own files: an admin may post a member's photo, and anyone may post a document
+	 * they can open, but neither decides who else sees it.
+	 *
+	 * @param int    $post_id Post.
+	 * @param string $keep    '' puts each file at the post's level. 'narrower' only closes files that
+	 *                        are wider than the post. 'space' does that too, and opens again what a
+	 *                        private space had closed.
 	 * @return void
 	 */
-	private function sync_post_files( int $post_id, bool $space_changed = false ): void {
+	private function sync_post_files( int $post_id, string $keep = '' ): void {
 		// Same bootstrap-symbol guard the rest of this bridge uses — never an MVS
 		// option read across the boundary.
 		if ( $post_id <= 0 || ! class_exists( '\\WPMediaVerse\\Core\\Plugin' ) ) {
@@ -1712,7 +1716,9 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		if ( $doc_id > 0 ) {
+		if ( $doc_id > 0 && '' !== $keep ) {
+			$this->sync_posted_document( $doc_id, $row, $keep );
+		} elseif ( $doc_id > 0 ) {
 			self::share_document_with_post_audience(
 				$doc_id,
 				(int) $row['user_id'],
@@ -1736,14 +1742,14 @@ class WPMediaVerseBridge {
 
 		foreach ( $media_ids as $media_id ) {
 			$media_id = (int) $media_id;
-			if ( $media_id <= 0 ) {
+			if ( $media_id <= 0 || self::owned_by_other( $media_id, (int) $row['user_id'] ) ) {
 				continue;
 			}
 
-			if ( $space_changed ) {
+			if ( '' !== $keep ) {
 				$repo = MediaClient::repo();
 				$held = is_object( $repo ) ? (string) $repo->get( $media_id, 'privacy' ) : '';
-				if ( 'space' !== $held && '' === self::settle_level( $held, $target ) ) {
+				if ( ! ( 'space' === $keep && 'space' === $held ) && '' === self::settle_level( $held, $target ) ) {
 					continue;
 				}
 			}
@@ -1785,9 +1791,58 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Bring a posted document in line without linking it anywhere (see sync_post_files()).
+	 *
+	 * A document in a private space is stored private and opened by its link to the space, so one its
+	 * owner closed by hand while the space was open cannot be told apart, and opens with the space
+	 * again. One the owner took out of the space's Files stays closed.
+	 *
+	 * @param int                 $doc_id Document.
+	 * @param array<string,mixed> $row    Post row.
+	 * @param string              $keep   'narrower' or 'space'.
+	 * @return void
+	 */
+	private function sync_posted_document( int $doc_id, array $row, string $keep ): void {
+		$repo = MediaClient::repo();
+		if ( ! is_object( $repo ) || self::owned_by_other( $doc_id, (int) $row['user_id'] ) ) {
+			return;
+		}
+		$space_id = (int) $row['space_id'];
+		$held     = (string) $repo->get( $doc_id, 'privacy' );
+		$target   = self::document_privacy_for_post( (string) ( $row['privacy'] ?? 'public' ), $space_id, (int) $row['user_id'], ! empty( $row['members_only'] ) );
+		$level    = self::settle_level( $held, $target );
+		if ( '' === $level && 'space' === $keep && 'private' === $held && $target !== $held ) {
+			$links = MediaClient::space_links();
+			$in    = is_object( $links ) && method_exists( $links, 'spaces_for_media' ) ? array_map( 'intval', (array) $links->spaces_for_media( $doc_id ) ) : array();
+			$level = in_array( $space_id, $in, true ) ? $target : '';
+		}
+		if ( '' !== $level ) {
+			self::apply_media_privacy( $doc_id, $level );
+		}
+	}
+
+	/**
+	 * Whether a file exists and belongs to someone else.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $media_id File.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	public static function owned_by_other( int $media_id, int $user_id ): bool {
+		$repo  = MediaClient::repo();
+		$owner = is_object( $repo ) && method_exists( $repo, 'get_author' ) ? (int) $repo->get_author( $media_id ) : 0;
+
+		return $owner > 0 && $owner !== $user_id;
+	}
+
+	/**
 	 * Keep files no published post shows any more to their owner. Nothing is deleted.
 	 *
-	 * A file that another published post carries, or that is in an album, keeps its level.
+	 * A file that is still in a space album or a space's Files keeps its level. One that other
+	 * published posts carry comes in to the smallest audience among those posts.
 	 *
 	 * @since 1.3.6
 	 *
@@ -1800,9 +1855,21 @@ class WPMediaVerseBridge {
 		if ( ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
 			return;
 		}
+		$posts = new PostService();
 		foreach ( array_filter( array_map( 'intval', (array) $media_ids ) ) as $media_id ) {
-			if ( ! in_array( (string) $repo->get( $media_id, 'privacy' ), array( '', 'private', 'dm' ), true ) && ! self::shown_elsewhere( $media_id, (int) $author_id ) ) {
+			if ( in_array( (string) $repo->get( $media_id, 'privacy' ), array( '', 'private', 'dm' ), true ) || self::owned_by_other( $media_id, (int) $author_id ) ) {
+				continue;
+			}
+			if ( ! self::shown_elsewhere( $media_id, (int) $author_id ) ) {
 				self::apply_media_privacy( $media_id, 'private' );
+				continue;
+			}
+			if ( \BuddyNext\Media\Galleries::space_albums_for_media( $media_id ) || self::lives_in_space_files( $media_id ) ) {
+				continue;
+			}
+			// Several posts: the smallest audience among them, the same answer the repair gives.
+			foreach ( array_merge( $posts->ids_with_media( $media_id, 'published' ), array_column( $posts->document_posts( (int) $author_id, $media_id ), 'id' ) ) as $post_id ) {
+				$this->sync_post_files( (int) $post_id, 'narrower' );
 			}
 		}
 	}
@@ -1926,7 +1993,7 @@ class WPMediaVerseBridge {
 			)
 		);
 		foreach ( $post_ids as $post_id ) {
-			$this->sync_post_files( $post_id, true );
+			$this->sync_post_files( $post_id, 'space' );
 		}
 
 		if ( count( $post_ids ) === $batch ) {
