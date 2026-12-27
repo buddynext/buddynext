@@ -298,7 +298,9 @@ final class CommentThread {
 	 * @return string
 	 */
 	public static function render( array $comments, int $post_id, int $viewer_id, int $depth = 0 ): string {
-		$reactions = self::reaction_set( $viewer_id );
+		// The write's rule: a post the viewer cannot react to (suspended, banned, archived space) offers none on its comments either.
+		$post      = (array) buddynext_service( 'post_service' )->get( $post_id );
+		$reactions = \BuddyNext\Feed\PostService::viewer_can_react( $post, $viewer_id ) ? self::reaction_set( $viewer_id ) : array();
 		ob_start();
 		foreach ( $comments as $comment ) {
 			buddynext_get_template(

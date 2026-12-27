@@ -54,6 +54,7 @@ class Members extends AdminPageBase {
 	public function register(): void {
 		add_action( 'admin_post_bn_suspend_member', array( $this, 'handle_suspend' ) );
 		add_action( 'admin_post_bn_unsuspend_member', array( $this, 'handle_unsuspend' ) );
+		add_action( 'admin_post_bn_shadow_ban_member', array( $this, 'handle_shadow_ban' ) );
 		add_action( 'admin_post_bn_verify_member', array( $this, 'handle_verify_member' ) );
 		add_action( 'admin_post_bn_send_member_reset', array( $this, 'handle_send_password_reset' ) );
 		add_action( 'admin_post_bn_bulk_members', array( $this, 'handle_bulk' ) );
@@ -184,7 +185,7 @@ class Members extends AdminPageBase {
 	 *   'page'     int    Current page number (1-based). Default 1.
 	 *   'per_page' int    Items per page. Default 20.
 	 *   'search'   string Optional search string matched against login/email.
-	 *   'status'   string 'active' | 'suspended' | 'all'. Default 'all'.
+	 *   'status'   string 'active' | 'suspended' | 'shadow_banned' | 'all'. Default 'all'.
 	 *   'orderby'  string User field to order by. Default 'registered'.
 	 *   'order'    string 'ASC' | 'DESC'. Default 'DESC'.
 	 *   'role'     string WP role slug to filter by. Default '' (all roles).
@@ -254,7 +255,7 @@ class Members extends AdminPageBase {
 			add_action( 'pre_user_query', $presence_sort );
 		}
 
-		// The Active and Suspended tabs filter in SQL through the moderation service, the same seam the CSV export uses.
+		// The Active, Suspended and Shadow-banned tabs filter in SQL through the moderation service, the same seam the CSV export uses.
 		$type_slug  = sanitize_key( (string) ( $args['member_type'] ?? '' ) );
 		$user_query = ( new \BuddyNext\Moderation\ModerationService() )->within_suspension_status(
 			$status,
@@ -321,6 +322,7 @@ class Members extends AdminPageBase {
 				'display'          => $user->display_name,
 				'registered'       => $user->user_registered,
 				'suspended'        => isset( $suspended_set[ $user->ID ] ),
+				'shadow_banned'    => buddynext_service( 'moderation' )->is_shadow_banned( $user->ID ),
 				'suspended_by'     => (int) ( $suspended_set[ $user->ID ] ?? 0 ),
 				'pending_approval' => (bool) get_user_meta( $user->ID, 'bn_pending_approval', true ),
 				'role'             => ( (array) $user->roles )[0] ?? 'subscriber',
@@ -750,6 +752,37 @@ class Members extends AdminPageBase {
 					'page'    => 'buddynext-members',
 					'action'  => $lifted ? 'unsuspended' : 'unsuspend_failed',
 					'user_id' => $user_id,
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Handle admin_post_bn_shadow_ban_member: shadow-ban a member, or lift it when `lift` is posted.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return void
+	 */
+	public function handle_shadow_ban(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'buddynext' ), 403 );
+		}
+
+		check_admin_referer( 'bn_shadow_ban_member' );
+
+		$user_id = absint( wp_unslash( $_POST['user_id'] ?? 0 ) );
+		$lift    = ! empty( $_POST['lift'] );
+		$service = buddynext_service( 'moderation' );
+		$done    = $user_id > 0 && true === ( $lift ? $service->unshadow_ban( $user_id, get_current_user_id() ) : $service->shadow_ban( $user_id, get_current_user_id() ) );
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'   => 'buddynext-members',
+					'action' => $done ? ( $lift ? 'shadow_ban_lifted' : 'shadow_banned' ) : 'shadow_ban_failed',
 				),
 				admin_url( 'admin.php' )
 			)
@@ -1781,7 +1814,7 @@ class Members extends AdminPageBase {
 		$search = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$status = sanitize_key( wp_unslash( $_GET['status'] ?? 'all' ) );
-		if ( ! in_array( $status, array( 'all', 'active', 'suspended' ), true ) ) {
+		if ( ! in_array( $status, array( 'all', 'active', 'suspended', 'shadow_banned' ), true ) ) {
 			$status = 'all';
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -1865,6 +1898,12 @@ class Members extends AdminPageBase {
 			AdminPageBase::render_notice( __( 'Member unsuspended.', 'buddynext' ), 'success', false, array( 'data-bn-clear-param' => 'action' ) );
 		} elseif ( 'unsuspend_failed' === $action ) {
 			AdminPageBase::render_notice( __( 'The member was not unsuspended: they are not currently suspended, or you do not have permission.', 'buddynext' ), 'error', false, array( 'data-bn-clear-param' => 'action' ) );
+		} elseif ( 'shadow_banned' === $action ) {
+			AdminPageBase::render_notice( __( 'Member shadow-banned. They are not told.', 'buddynext' ), 'success', false, array( 'data-bn-clear-param' => 'action' ) );
+		} elseif ( 'shadow_ban_lifted' === $action ) {
+			AdminPageBase::render_notice( __( 'Shadow ban lifted.', 'buddynext' ), 'success', false, array( 'data-bn-clear-param' => 'action' ) );
+		} elseif ( 'shadow_ban_failed' === $action ) {
+			AdminPageBase::render_notice( __( 'The shadow ban was not changed: this member has more authority than you, or you do not have permission.', 'buddynext' ), 'error', false, array( 'data-bn-clear-param' => 'action' ) );
 		} elseif ( 'suspend_failed' === $action ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only notice flag.
 			$bn_err = sanitize_key( wp_unslash( $_GET['bn_error'] ?? '' ) );
@@ -1897,17 +1936,21 @@ class Members extends AdminPageBase {
 		$s_role    = '' !== $role_filter ? add_query_arg( 'role', $role_filter, $s_all ) : $s_all;
 		$s_role    = '' !== $type_filter ? add_query_arg( 'member_type', $type_filter, $s_role ) : $s_role;
 		$tab_links = array(
-			'all'       => array(
+			'all'           => array(
 				'url'   => $s_role,
 				'label' => __( 'All', 'buddynext' ),
 			),
-			'active'    => array(
+			'active'        => array(
 				'url'   => add_query_arg( 'status', 'active', $s_role ),
 				'label' => __( 'Active', 'buddynext' ),
 			),
-			'suspended' => array(
+			'suspended'     => array(
 				'url'   => add_query_arg( 'status', 'suspended', $s_role ),
 				'label' => __( 'Suspended', 'buddynext' ),
+			),
+			'shadow_banned' => array(
+				'url'   => add_query_arg( 'status', 'shadow_banned', $s_role ),
+				'label' => __( 'Shadow-banned', 'buddynext' ),
 			),
 		);
 		?>
@@ -2197,6 +2240,9 @@ class Members extends AdminPageBase {
 									<?php else : ?>
 										<span class="bn-badge" data-tone="success"><?php esc_html_e( 'Active', 'buddynext' ); ?></span>
 									<?php endif; ?>
+									<?php if ( $member['shadow_banned'] ) : ?>
+										<span class="bn-badge" data-tone="warn"><?php esc_html_e( 'Shadow-banned', 'buddynext' ); ?></span>
+									<?php endif; ?>
 								</td>
 								<td class="bn-col-muted bn-col-secondary" data-colname="<?php esc_attr_e( 'Joined', 'buddynext' ); ?>">
 									<time datetime="<?php echo esc_attr( \BuddyNext\Core\Dates::iso8601( $member['registered'] ) ); ?>">
@@ -2233,7 +2279,8 @@ class Members extends AdminPageBase {
 										// Offer Suspend only when the service would accept it: not on your own
 										// account, nor on someone who outranks you. With nothing to offer, no menu.
 										$bn_can_suspend = null === buddynext_service( 'moderation' )->suspend_refusal( absint( $member['id'] ), get_current_user_id() );
-										if ( $member['suspended'] || $bn_can_suspend ) :
+										$bn_can_shadow  = null === buddynext_service( 'moderation' )->shadow_ban_refusal( absint( $member['id'] ), get_current_user_id() );
+										if ( $member['suspended'] || $member['shadow_banned'] || $bn_can_suspend || $bn_can_shadow ) :
 											?>
 										<div class="bn-more-menu" data-uid="<?php echo absint( $member['id'] ); ?>">
 											<button type="button" class="bn-more-btn" aria-label="
@@ -2268,6 +2315,27 @@ class Members extends AdminPageBase {
 														<button type="submit" class="bn-dropdown-item bn-dropdown-danger">
 															<?php esc_html_e( 'Suspend', 'buddynext' ); ?>
 														</button>
+													</form>
+												<?php endif; ?>
+												<?php if ( $member['shadow_banned'] ) : ?>
+													<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+														<input type="hidden" name="action" value="bn_shadow_ban_member">
+														<input type="hidden" name="user_id" value="<?php echo absint( $member['id'] ); ?>">
+														<input type="hidden" name="lift" value="1">
+														<?php wp_nonce_field( 'bn_shadow_ban_member' ); ?>
+														<button type="submit" class="bn-dropdown-item"><?php esc_html_e( 'Lift shadow ban', 'buddynext' ); ?></button>
+													</form>
+												<?php elseif ( $bn_can_shadow ) : ?>
+													<form method="post"
+														action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
+														data-bn-confirm="1"
+														data-bn-confirm-title="<?php esc_attr_e( 'Shadow-ban this member?', 'buddynext' ); ?>"
+														data-bn-confirm-body="<?php /* translators: %s: member display name. */ echo esc_attr( sprintf( __( '%s can keep posting, but nobody else sees what they post and they are not told. Site moderators still see it.', 'buddynext' ), $member['display'] ) ); ?>"
+														data-bn-confirm-label="<?php esc_attr_e( 'Shadow-ban member', 'buddynext' ); ?>">
+														<input type="hidden" name="action" value="bn_shadow_ban_member">
+														<input type="hidden" name="user_id" value="<?php echo absint( $member['id'] ); ?>">
+														<?php wp_nonce_field( 'bn_shadow_ban_member' ); ?>
+														<button type="submit" class="bn-dropdown-item bn-dropdown-danger"><?php esc_html_e( 'Shadow-ban', 'buddynext' ); ?></button>
 													</form>
 												<?php endif; ?>
 											</div>

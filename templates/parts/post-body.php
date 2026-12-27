@@ -428,13 +428,17 @@ do_action( 'buddynext_part_post_body_before', $args );
 				<?php endforeach; ?>
 				<p
 					class="bn-post-card__poll-total"
+					<?php if ( $bn_poll_votable || $bn_poll_total > 0 ) : ?>
 					data-wp-text="state.pollTotalVotesText"
+					<?php endif; ?>
 				>
 					<?php
 					// No zeros: a poll nobody has voted on invites the first vote.
 					if ( $bn_poll_total > 0 ) {
 						/* translators: %d: number of votes. */
 						echo esc_html( sprintf( _n( '%d vote', '%d votes', $bn_poll_total, 'buddynext' ), $bn_poll_total ) );
+					} elseif ( ! $bn_poll_votable ) {
+						echo esc_html__( 'No votes yet', 'buddynext' );
 					} else {
 						echo esc_html__( 'Be the first to vote', 'buddynext' );
 					}
@@ -580,6 +584,10 @@ do_action( 'buddynext_part_post_body_before', $args );
 						<?php if ( '' !== $orig_thumb ) : ?>
 							<span class="bn-post-card__shared-thumb">
 								<img src="<?php echo esc_url( $orig_thumb ); ?>" alt="" loading="lazy" decoding="async">
+								<?php if ( is_array( $orig_media_ids ) && count( $orig_media_ids ) > 1 ) : ?>
+									<?php /* translators: %s: how many more photos the post has. */ ?>
+									<span class="bn-post-card__shared-more"><?php echo esc_html( sprintf( __( '+%s', 'buddynext' ), number_format_i18n( count( $orig_media_ids ) - 1 ) ) ); ?></span>
+								<?php endif; ?>
 								<?php if ( 'link' === $orig_type ) : ?>
 									<span class="bn-post-card__shared-play" aria-hidden="true"><?php buddynext_icon( 'play' ); ?></span>
 								<?php endif; ?>

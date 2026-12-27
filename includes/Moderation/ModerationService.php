@@ -2858,6 +2858,35 @@ class ModerationService {
 	}
 
 	/**
+	 * Why this member may not be shadow-banned by this moderator, or null when they may.
+	 *
+	 * The suspension rule (suspend_refusal()) in its own words. The write asks it, and so does every
+	 * screen that offers the action.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $user_id  Member to shadow-ban.
+	 * @param int $actor_id Moderator.
+	 * @return WP_Error|null
+	 */
+	public function shadow_ban_refusal( int $user_id, int $actor_id ): ?WP_Error {
+		$said = array(
+			'site_owner' => __( 'The site owner\'s account cannot be shadow-banned.', 'buddynext' ),
+			'permission' => __( 'You do not have permission to shadow-ban members.', 'buddynext' ),
+			'self'       => __( 'You cannot shadow-ban your own account.', 'buddynext' ),
+		);
+		// A person always acts here: the automated rules use set_shadow_ban().
+		if ( $actor_id <= 0 ) {
+			return new WP_Error( 'forbidden', $said['permission'], array( 'status' => 403 ) );
+		}
+
+		$refusal = $this->suspend_refusal( $user_id, $actor_id );
+		$reason  = null === $refusal ? '' : (string) ( $refusal->get_error_data()['reason'] ?? '' );
+
+		return isset( $said[ $reason ] ) ? new WP_Error( 'forbidden', $said[ $reason ], $refusal->get_error_data() ) : $refusal;
+	}
+
+	/**
 	 * Shadow-ban a user so their posts are hidden from feeds and search.
 	 *
 	 * @param int    $user_id  User to shadow-ban.
@@ -2866,17 +2895,10 @@ class ModerationService {
 	 * @return true|WP_Error
 	 */
 	public function shadow_ban( int $user_id, int $actor_id, string $reason = '' ): bool|WP_Error {
-		// Authorise the declared actor, not whoever happens to be the current
-		// user — the method takes an explicit $actor_id and must check that. A
-		// site-wide community moderator qualifies, not just a WP admin (card
-		// 10264294189).
-		if ( ! $this->is_site_moderator( $actor_id, 'buddynext-moderation/suspend-user' ) ) {
-			return new WP_Error( 'buddynext_forbidden', __( 'Insufficient permissions.', 'buddynext' ), array( 'status' => 403 ) );
-		}
-
-		$outranked = ( new \BuddyNext\Core\RoleService() )->outranked_error( $user_id, $actor_id );
-		if ( null !== $outranked ) {
-			return $outranked;
+		// Authorise the declared actor, not whoever happens to be the current user.
+		$refusal = $this->shadow_ban_refusal( $user_id, $actor_id );
+		if ( null !== $refusal ) {
+			return $refusal;
 		}
 
 		update_user_meta( $user_id, 'bn_shadow_banned', '1' );
@@ -3165,26 +3187,33 @@ class ModerationService {
 	}
 
 	/**
-	 * Run a WP_User_Query for the suspended members only, or for everyone else.
+	 * Run a WP_User_Query for the suspended members only, the shadow-banned ones only, or
+	 * everyone who is not suspended.
 	 *
 	 * The admin Members tabs and the member export both page through here, so the
-	 * Active tab, the Suspended tab and their CSVs always agree. One subquery on the
+	 * tabs and their CSVs always agree. One subquery on the
 	 * active_check index is added to that single query and removed straight after;
 	 * no id list is loaded into PHP, so it holds at any number of suspensions.
 	 * Predicate mirrors is_suspended() exactly.
 	 *
-	 * @param string   $status 'suspended', 'active' (not suspended), anything else = no filter.
+	 * @param string   $status 'suspended', 'active' (not suspended), 'shadow_banned', anything else = no filter.
 	 * @param callable $run    Runs the query; its return value is passed back.
 	 * @return mixed
 	 */
 	public function within_suspension_status( string $status, callable $run ) {
-		if ( 'suspended' !== $status && 'active' !== $status ) {
+		if ( ! in_array( $status, array( 'suspended', 'active', 'shadow_banned' ), true ) ) {
 			return $run();
 		}
 
-		$operator = 'suspended' === $status ? 'IN' : 'NOT IN';
-		$restrict = static function ( \WP_User_Query $query ) use ( $operator ): void {
+		$restrict = static function ( \WP_User_Query $query ) use ( $status ): void {
 			global $wpdb;
+			if ( 'shadow_banned' === $status ) {
+				$query->query_where .= " AND {$wpdb->users}.ID IN (
+					SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'
+				)";
+				return;
+			}
+			$operator            = 'suspended' === $status ? 'IN' : 'NOT IN';
 			$query->query_where .= " AND {$wpdb->users}.ID {$operator} (
 				SELECT user_id FROM {$wpdb->prefix}bn_user_suspensions
 				WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())

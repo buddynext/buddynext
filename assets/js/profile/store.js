@@ -550,6 +550,15 @@ function profileResourcePath( segment ) {
 var _pendingAvatar = null; // { blob }
 var _pendingCover  = null; // { file, x, y, zoom }
 
+/* The member's own photo in the site header and the WordPress toolbar. */
+function setHeaderAvatar( url ) {
+	if ( ! url ) { return; }
+	document.querySelectorAll( '.bn-header-user__img, #wpadminbar .avatar' ).forEach( function ( img ) {
+		img.removeAttribute( 'srcset' );
+		img.src = url;
+	} );
+}
+
 /* Persist any staged avatar/cover after a successful profile save. Each upload
    reuses the captured REST nonce (ctx.restNonce); failures surface a toast but
    don't fail the overall save (the field data is already persisted). */
@@ -576,6 +585,7 @@ async function flushStagedMedia( ctx ) {
 				ctx.avatarUrl = avData.avatar_url;
 				setAvatarPreview( avData.avatar_url );
 				toggleAvatarRemove( true );
+				setHeaderAvatar( avData.avatar_url );
 			} else {
 				allOk = false;
 				bnToast( ( avData && avData.message ) || t( 'avatarSaveFailed', 'Avatar could not be saved' ), { tone: 'danger' } );
@@ -691,6 +701,10 @@ async function doSave( ctx ) {
 			// the unsaved-changes prompt after a fully successful save.
 			syncDirtyAttr( false );
 			bnToast( t( 'profileSaved', 'Profile saved' ), { tone: 'success' } );
+			var previewName = document.querySelector( '.bn-ep-preview-name' );
+			if ( previewName && payload.display_name ) {
+				previewName.textContent = payload.display_name;
+			}
 			setTimeout( function () { ctx.saved = false; }, 3000 );
 		} else if ( res.status === 422 && json && json.errors ) {
 			ctx.errors = json.errors;
@@ -1828,6 +1842,7 @@ const profileStore = store( 'buddynext/profile', {
 				if ( res.ok ) {
 					ctx.avatarUrl = '';
 					setAvatarPreview( '' ); // revert to initials
+					setHeaderAvatar( ( res.data || {} ).avatar_url );
 					toggleAvatarRemove( false );
 					bnToast( t( 'photoRemoved', 'Profile photo removed' ), { tone: 'success' } );
 				} else {

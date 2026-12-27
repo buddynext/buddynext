@@ -698,6 +698,8 @@ class FeedController extends BaseRestController {
 				// The web post card's own two rules: no React, Share, Save or Vote, and no comment
 				// box, for a member who is suspended or banned from the post's space.
 				'can_interact' => PostService::viewer_can_interact( $item, $viewer ),
+				// React and Vote: also false in an archived space, where sharing and saving stay open.
+				'can_react'    => PostService::viewer_can_react( $item, $viewer ),
 				'can_comment'  => \BuddyNext\Comments\CommentService::viewer_can_comment( $item, $viewer ),
 			);
 

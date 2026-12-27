@@ -943,7 +943,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			try {
 				const ctx = getContext();
 				if ( ctx.submitting ) { return true; }
-				if ( ctx.scheduleOpen && ( ! ctx.scheduledAt || state.scheduleError ) ) { return true; }
+				if ( ctx.scheduleOpen && state.scheduleError ) { return true; }
 				if ( 'announcement' === ctx.composerType && state.announceError ) { return true; }
 				return 'poll' === ctx.composerType && ( ! ( ctx.content || '' ).trim() || ctx.pollFilled < 2 );
 			} catch ( _e ) { return false; }
@@ -994,7 +994,9 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		},
 		get scheduleError() {
 			try {
-				const ms = utcMs( getContext().scheduledAt );
+				const ctx = getContext();
+				if ( ctx.scheduleOpen && ctx.scheduleTried && ! ctx.scheduledAt ) { return t( 'schedulePickTime', 'Pick a date and time.' ); }
+				const ms = utcMs( ctx.scheduledAt );
 				return ms && ms < Date.now() - 60000 ? t( 'schedulePickFuture', 'Pick a time in the future.' ) : '';
 			} catch ( _e ) { return ''; }
 		},
@@ -1760,6 +1762,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			const ctx          = getContext();
 			ctx.composerOpen   = true;
 			ctx.scheduleOpen   = ! ctx.scheduleOpen;
+			ctx.scheduleTried  = false;
 			if ( ctx.scheduleOpen ) {
 				const when = document.querySelector( '#bn-composer-schedule-at' );
 				if ( when ) { when.min = siteNowInputValue(); }
@@ -1887,6 +1890,12 @@ const { state, actions } = store( 'buddynext/post-composer', {
 					? t( 'pollNeedsQuestion', 'Add a question for your poll.' )
 					: t( 'composerEmpty', 'Write something to share.' );
 				ctx.errorRetryable = false;
+				return;
+			}
+			// Scheduling with no time picked: say so by the field, which clears itself once one is picked.
+			if ( ctx.scheduleOpen && ! ctx.scheduledAt ) {
+				ctx.scheduleTried = true;
+				root.querySelector( '.bn-composer__schedule-input' )?.focus();
 				return;
 			}
 			ctx.errorMessage = '';

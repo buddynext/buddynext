@@ -208,7 +208,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 	<?php if ( ! $args['is_space_owner'] ) : ?>
 		<p class="bn-space-settings__hint bn-space-settings__hint--locked">
 			<?php // Kept in step with the disabled() calls below — category and parent space are owner-only too, and the old copy did not say so. ?>
-			<?php esc_html_e( 'Only the space owner can change the name, description, house rules, category and parent space. You can still manage everything else here.', 'buddynext' ); ?>
+			<?php esc_html_e( 'Only the space owner can change the details on this tab. You can change the pictures, and manage members, requests and reports.', 'buddynext' ); ?>
 		</p>
 	<?php endif; ?>
 

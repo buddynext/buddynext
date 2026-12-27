@@ -122,7 +122,7 @@ do_action( 'buddynext_part_dm_rail_before', $args );
 	<div class="bn-split__rail-head bn-dm-rail__head">
 		<h1 class="bn-split__rail-title"><?php esc_html_e( 'Messages', 'buddynext' ); ?></h1>
 		<?php if ( $unread > 0 ) : ?>
-			<span class="bn-badge" data-tone="accent" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of unread notifications. */ _n( '%d unread', '%d unread', $unread, 'buddynext' ), $unread ) ); ?>">
+			<span class="bn-badge" data-tone="accent" data-bn-dm-unread="<?php echo esc_attr( (string) $unread ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of unread notifications. */ _n( '%d unread', '%d unread', $unread, 'buddynext' ), $unread ) ); ?>">
 				<?php echo esc_html( (string) min( $unread, 99 ) ); ?>
 			</span>
 		<?php endif; ?>
@@ -182,7 +182,7 @@ do_action( 'buddynext_part_dm_rail_before', $args );
 			>
 				<span><?php echo esc_html( (string) $tab_label ); ?></span>
 				<?php if ( 'unread' === $tab_key && $unread > 0 ) : ?>
-					<span class="bn-badge" data-tone="accent"><?php echo esc_html( (string) min( $unread, 99 ) ); ?></span>
+					<span class="bn-badge" data-tone="accent" data-bn-dm-unread="<?php echo esc_attr( (string) $unread ); ?>"><?php echo esc_html( (string) min( $unread, 99 ) ); ?></span>
 				<?php endif; ?>
 				<?php if ( 'requests' === $tab_key && $req_count > 0 ) : ?>
 					<span class="bn-badge" data-tone="danger"><?php echo esc_html( (string) min( $req_count, 99 ) ); ?></span>

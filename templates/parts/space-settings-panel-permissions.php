@@ -112,6 +112,8 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 	action=""
 	class="bn-space-settings__form"
 	data-bn-settings-permissions-form
+	<?php // Join approval is the one control here a moderator can save; without it there is nothing to save. ?>
+	<?php echo ( $bn_is_space_owner || $bn_approval_is_live ) ? '' : 'data-bn-readonly'; ?>
 	data-space-id="<?php echo esc_attr( (string) $bn_space_id ); ?>"
 	data-wp-on--input="actions.savebarMarkDirty"
 	data-wp-on--change="actions.savebarMarkDirty"

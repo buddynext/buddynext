@@ -219,7 +219,7 @@ class SpacePostGuard {
 		$status  = $user_id > 0 ? (string) $members->get_status( $space_id, $user_id ) : '';
 
 		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
-			return __( 'This space is archived. You can still read past activity, but new posts, comments, and joins are disabled.', 'buddynext' );
+			return __( 'This space is archived. You can still read past activity, but new posts, comments, reactions, votes and joins are off.', 'buddynext' );
 		}
 		if ( 'banned' === $status ) {
 			return \BuddyNext\Core\PermissionService::space_ban_message();

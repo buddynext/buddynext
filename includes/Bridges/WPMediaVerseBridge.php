@@ -390,6 +390,9 @@ class WPMediaVerseBridge {
 		add_filter( 'mvs_blocked_either_way_ids', array( $this, 'bn_blocked_ids' ), 10, 2 );
 		// The files of a members-only post are part of what is locked.
 		add_filter( 'mvs_safety_refuses', array( $this, 'members_only_refuses_media' ), 10, 4 );
+		// A space's own files close to new comments and reactions with the space.
+		add_filter( 'mvs_can_comment', array( $this, 'space_takes_activity' ), 20, 3 );
+		add_filter( 'mvs_can_react', array( $this, 'space_takes_activity' ), 20, 3 );
 
 		// A media report lands in the one BuddyNext moderation queue, where the
 		// moderator's Remove, Warn, Strike and Suspend already work. MediaVerse
@@ -3960,7 +3963,7 @@ class WPMediaVerseBridge {
 		}
 
 		// In a space the viewer runs, a block hides nothing its members put there.
-		foreach ( (int) $user_id > 0 && false !== ( $args['is_media'] ?? true ) ? $this->spaces_showing( (int) $media_id ) : array() as $space_id ) {
+		foreach ( (int) $user_id > 0 && false !== ( $args['is_media'] ?? true ) ? array_filter( $this->spaces_showing( (int) $media_id ) ) : array() as $space_id ) {
 			if ( ! $privacy->is_hidden_from( $author, (int) $user_id, $space_id ) ) {
 				return false;
 			}
@@ -3970,7 +3973,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * The spaces a file is shown in: the one it was filed in, and those of the posts that carry it.
+	 * The places a file is shown in, as space ids: the space it was filed in, and those of the posts that
+	 * carry it (0 = a post outside any space).
 	 *
 	 * @since 1.3.6
 	 *
@@ -3984,7 +3988,30 @@ class WPMediaVerseBridge {
 			$spaces[] = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
 		}
 
-		return array_unique( array_filter( $spaces ) );
+		return array_unique( $spaces );
+	}
+
+	/**
+	 * Close a file to new comments and reactions when every place that shows it is a space that is archived
+	 * or has banned the member. A file also shown outside those spaces stays open.
+	 *
+	 * MediaVerse asks this for one item: at the write, and for the controls on its page and in the lightbox.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool $can      Earlier answer.
+	 * @param int  $media_id File.
+	 * @param int  $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public function space_takes_activity( $can, $media_id, $user_id ): bool {
+		$places = $can ? $this->spaces_showing( (int) $media_id ) : array();
+		foreach ( $places as $space_id ) {
+			if ( $space_id <= 0 || ( ! buddynext_service( 'spaces' )->is_archived( $space_id ) && ! buddynext_service( 'permissions' )->is_space_banned( (int) $user_id, $space_id ) ) ) {
+				return true;
+			}
+		}
+		return $can && array() === $places;
 	}
 
 	/**

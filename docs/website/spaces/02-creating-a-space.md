@@ -66,7 +66,7 @@ The **Integrations** panel lists the Discussion, Media, Files, album, Events and
 
 ### Archiving and restoring
 
-Archiving freezes a space without destroying it. An archived space stays viewable to its members but is closed to new posts and other write actions. Its sub-spaces are frozen with it and open again when you restore it; a sub-space you archived yourself stays archived. This is the safe option for a community that has gone quiet but whose history you want to keep. The owner or a site admin can restore an archived space back to active at any time, which reopens it for posting. After you archive or restore a space, BuddyNext shows a short confirmation message so you know the change took effect.
+Archiving freezes a space without destroying it. An archived space stays viewable to its members but is closed to new posts, comments, reactions, poll votes and joins. Its photos take no new comments or reactions either; sharing and saving still work. Its sub-spaces are frozen with it and open again when you restore it; a sub-space you archived yourself stays archived. This is the safe option for a community that has gone quiet but whose history you want to keep. The owner or a site admin can restore an archived space back to active at any time, which reopens it for posting. After you archive or restore a space, BuddyNext shows a short confirmation message so you know the change took effect.
 
 > **Tip:** Archive before you delete. Archiving is reversible and keeps every post and member; deletion is permanent.
 

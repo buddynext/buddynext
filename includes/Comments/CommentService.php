@@ -226,13 +226,6 @@ class CommentService {
 			}
 
 			$bn_post_space = (int) $bn_post_row['space_id'];
-			if ( $bn_post_space > 0 && buddynext_service( 'spaces' )->is_archived( $bn_post_space ) ) {
-				return new WP_Error(
-					'space_archived',
-					__( 'This space is archived and no longer accepts new comments.', 'buddynext' ),
-					array( 'status' => 403 )
-				);
-			}
 		}
 
 		// Scan the comment body for banned words (and Pro keyword/ML blocklists via

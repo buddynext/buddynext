@@ -87,6 +87,11 @@ class PollService {
 			);
 		}
 
+		$refused = \BuddyNext\Moderation\InteractionGuard::check( $user_id, 'post', $post_id );
+		if ( is_wp_error( $refused ) ) {
+			return $refused;
+		}
+
 		if ( self::is_closed( $post_id ) ) {
 			return new WP_Error(
 				'poll_closed',

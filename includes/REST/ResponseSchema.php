@@ -1398,6 +1398,7 @@ final class ResponseSchema {
 						'can_delete'         => array( 'type' => 'boolean' ),
 						'can_pin'            => array( 'type' => 'boolean' ),
 						'can_interact'       => array( 'type' => 'boolean' ),
+						'can_react'          => array( 'type' => 'boolean' ),
 						'can_comment'        => array( 'type' => 'boolean' ),
 						'has_reported'       => array( 'type' => 'boolean' ),
 					),

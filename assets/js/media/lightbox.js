@@ -1611,14 +1611,16 @@
 	}
 
 	/**
-	 * MediaVerse owns whether an item takes comments (its per-item switch and the
-	 * mvs_can_comment filter) and says so as `allow_comments` on the media. When it
-	 * is false the composer goes and MediaVerse's note shows. null = not known yet.
+	 * MediaVerse owns whether an item takes comments and reactions and says so on the
+	 * media: `allow_comments` (its switch), `can_comment` and `can_react` (this viewer).
+	 * Closed, the composer goes and MediaVerse's note shows, and the reaction buttons
+	 * stay as counts. null = not known yet.
 	 *
 	 * @param {Object|null} m Media REST response.
 	 */
 	function applyCommentsAllowed( m ) {
-		var off = !! m && false === m.allow_comments;
+		var off = !! m && ( false === m.allow_comments || false === m.can_comment );
+		overlay.querySelectorAll( '.bn-lightbox__reaction' ).forEach( function ( btn ) { btn.disabled = !! m && false === m.can_react; } );
 		if ( panel.form ) { panel.form.hidden = off; }
 		if ( panel.commentsOff ) { panel.commentsOff.hidden = ! off; }
 	}

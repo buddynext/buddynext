@@ -4764,6 +4764,22 @@ class PostService {
 	}
 
 	/**
+	 * Whether a member may react to a post or vote in its poll: viewer_can_interact(), and the
+	 * post's Space is not archived. Sharing and saving an archived post stay open.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post   Post row (`status`, `space_id`).
+	 * @param int                 $viewer Member (0 = guest).
+	 * @return bool
+	 */
+	public static function viewer_can_react( array $post, int $viewer ): bool {
+		$space_id = (int) ( $post['space_id'] ?? 0 );
+		return self::viewer_can_interact( $post, $viewer )
+			&& ( $space_id <= 0 || ! buddynext_service( 'spaces' )->is_archived( $space_id ) );
+	}
+
+	/**
 	 * Why a member may not pin this post, or null when they may.
 	 *
 	 * The one rule for "may this member pin this post": pin() refuses with it and

@@ -2022,9 +2022,15 @@ class AdminHub {
 		$logo_url   = ( null !== $brand_logo )
 			? $brand_logo
 			: ( defined( 'BUDDYNEXT_URL' ) ? (string) constant( 'BUDDYNEXT_URL' ) : '' ) . 'assets/images/buddynext-logo.svg';
+		// A site that renamed the product or set its own logo shows neither the BuddyNext mark nor its version.
+		$rebranded = 'BuddyNext' !== $brand_name || null !== $brand_logo;
 		echo '<div class="bn-admin-hub__brand">';
-		echo '<img class="bn-admin-hub__brand-logo" src="' . esc_url( $logo_url ) . '" alt="' . esc_attr( $brand_name ) . '" />';
-		if ( '' !== $version ) {
+		if ( $rebranded && null === $brand_logo ) {
+			echo '<strong class="bn-admin-hub__brand-name">' . esc_html( $brand_name ) . '</strong>';
+		} else {
+			echo '<img class="bn-admin-hub__brand-logo" src="' . esc_url( $logo_url ) . '" alt="' . esc_attr( $brand_name ) . '" />';
+		}
+		if ( '' !== $version && ! $rebranded ) {
 			echo '<span class="bn-admin-hub__brand-ver">v' . esc_html( $version ) . '</span>';
 		}
 		echo '<span class="bn-admin-hub__brand-spacer"></span>';

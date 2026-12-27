@@ -271,6 +271,7 @@ $can_pin = 'profile' === $context && null === \BuddyNext\Feed\PostService::pin_r
 // post's space, still reads but sees no write control. Report stays: a banned
 // member can still flag harmful content.
 $bn_can_interact = \BuddyNext\Feed\PostService::viewer_can_interact( (array) $bn_post, $current_user_id );
+$bn_can_react    = \BuddyNext\Feed\PostService::viewer_can_react( (array) $bn_post, $current_user_id );
 
 // Commenting and reporting each have their own ability on Roles & Capabilities
 // (and their own server gate), so each control follows its own: an owner who
@@ -289,7 +290,7 @@ $can_report = ( ! $is_own_post && $bn_holds( 'buddynext-moderation/report' ) );
 $bn_reactions_enabled = ! function_exists( 'buddynext_service' )
 	|| ! is_object( buddynext_service( 'features' ) )
 	|| buddynext_service( 'features' )->is_enabled( 'reactions' );
-$can_react            = ( $current_user_id > 0 && $bn_reactions_enabled && $bn_can_interact );
+$can_react            = ( $current_user_id > 0 && $bn_reactions_enabled && $bn_can_react );
 
 // Comments are a site-owner-toggleable feature (Settings → Features, default on).
 // When the owner disables it the Comment button, the comment composer, and the
@@ -847,7 +848,7 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 				// A suspended member reads results but cannot vote. Carried as a
 				// distinct flag (not folded into 'closed') so the option buttons
 				// disable without the misleading "Poll closed" label.
-				'can_vote'           => $bn_can_interact,
+				'can_vote'           => $bn_can_react,
 			),
 			'media_attachments' => $media_ids,
 			'is_pinned'         => $is_pinned,

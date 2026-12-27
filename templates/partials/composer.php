@@ -277,6 +277,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'errorMessage'          => '',
 				'scheduleOpen'          => false,
 				'scheduledAt'           => '',
+				'scheduleTried'         => false,
 				'hasPro'                => $composer_has_pro,
 				'userId'                => get_current_user_id(),
 				'isAdmin'               => $composer_can_announce,

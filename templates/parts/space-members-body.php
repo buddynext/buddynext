@@ -254,6 +254,17 @@ $bn_filter_base = remove_query_arg( array( 'bn_sm_role', 'bn_sm_q', 'paged', 'bn
 		</div>
 	<?php else : ?>
 
+		<?php
+		buddynext_get_template(
+			'parts/space-requests-link.php',
+			array(
+				'space_id'   => (int) $space_id,
+				'space_slug' => (string) ( $space['slug'] ?? '' ),
+				'viewer_id'  => $current_user_id,
+			)
+		);
+		?>
+
 	<!-- Filter bar -->
 	<div class="bn-card bn-space-members__filter">
 		<form method="get" action="" class="bn-space-members__filter-form" role="search">

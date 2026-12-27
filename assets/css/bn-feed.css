@@ -2886,6 +2886,17 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	height: 100%;
 	object-fit: cover;
 }
+.bn-post-card__shared-more {
+	position: absolute;
+	inset-block-end: var(--bn-s2);
+	inset-inline-end: var(--bn-s2);
+	padding: 2px var(--bn-s2);
+	border-radius: var(--bn-r-sm);
+	font-size: var(--bn-text-sm);
+	font-weight: var(--fw-semibold);
+	color: #fff;
+	background: rgba(0, 0, 0, 0.6);
+}
 .bn-post-card__shared-play {
 	position: absolute;
 	inset: 0;

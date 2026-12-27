@@ -84,6 +84,7 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 
 The mobile app shows your logo without extra setup.
 
+* New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
 * Fix      - The Login page opens in the WordPress editor, and lists of pages load over REST, while you are logged in.
 * Improve  - A page that asks a visitor to log in shows a Log in button instead of a plain text link.
@@ -123,6 +124,16 @@ The mobile app shows your logo without extra setup.
 * Fix      - Activity feed block: the Follow button on a post shows its label and works.
 * Fix      - The installed app's name under its icon ends at a whole word.
 * Fix      - The offline page uses your brand color, and is renewed when you change it.
+* Improve  - Album photos can be moved with buttons, by keyboard and on a phone, not only by dragging.
+* Improve  - Reports in a Space quote what was reported and link to it.
+* Improve  - The Members screens of a Space lead to waiting join requests, and settings a Space moderator cannot change show as read-only with the reason.
+* Improve  - A shared post says how many more photos the original has.
+* Fix      - An archived Space takes no new reactions or poll votes, on its posts and its photos, and only its owner is offered to restore it.
+* Fix      - Scheduling a post without a date asks for one; the button did nothing.
+* Fix      - The message list shows the latest message and clears the unread mark while a conversation is open.
+* Fix      - A new profile photo shows in the header at once.
+* Fix      - Deleting a post that shares another quotes your own words in the question, not the other member's.
+* Fix      - With white-label on, the admin header shows your brand without the BuddyNext version.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.

@@ -1041,6 +1041,7 @@
 	color: var(--bn-ink-3);
 }
 .bn-admin-hub__brand-logo { height: 28px; width: auto; display: block; flex: none; }
+.bn-admin-hub__brand-name { font-size: 16px; line-height: 28px; }
 
 /* ── Bulk-select for admin list tables (Members, Spaces) ─────────────── */
 .bn-bulk-bar {

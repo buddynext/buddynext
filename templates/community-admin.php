@@ -63,8 +63,9 @@ $bn_ca_can_grant_admin = current_user_can( 'manage_options' );
 if ( 'members' === $admin_section ) {
 	$bn_ca_m_page   = isset( $_GET['mpage'] ) ? max( 1, (int) $_GET['mpage'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$bn_ca_m_search = isset( $_GET['ms'] ) ? sanitize_text_field( wp_unslash( $_GET['ms'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	// All members, or only those under an active suspension (filtered in SQL by list_members()).
-	$bn_ca_m_status      = ( isset( $_GET['mstatus'] ) && 'suspended' === $_GET['mstatus'] ) ? 'suspended' : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	// All members, or only the suspended or shadow-banned ones (filtered in SQL by list_members()).
+	$bn_ca_m_status      = isset( $_GET['mstatus'] ) ? sanitize_key( wp_unslash( $_GET['mstatus'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$bn_ca_m_status      = in_array( $bn_ca_m_status, array( 'suspended', 'shadow_banned' ), true ) ? $bn_ca_m_status : '';
 	$bn_ca_admin_members = buddynext_service( 'admin_members' );
 	$bn_ca_members       = ( is_object( $bn_ca_admin_members ) && method_exists( $bn_ca_admin_members, 'list_members' ) )
 		? $bn_ca_admin_members->list_members(
@@ -452,6 +453,7 @@ $posts_pct_abs = abs( $posts_pct );
 					<select name="mstatus" class="bn-input bn-ca-members-status" aria-label="<?php esc_attr_e( 'Show members', 'buddynext' ); ?>">
 						<option value="" <?php selected( $bn_ca_m_status, '' ); ?>><?php esc_html_e( 'All members', 'buddynext' ); ?></option>
 						<option value="suspended" <?php selected( $bn_ca_m_status, 'suspended' ); ?>><?php esc_html_e( 'Suspended', 'buddynext' ); ?></option>
+						<option value="shadow_banned" <?php selected( $bn_ca_m_status, 'shadow_banned' ); ?>><?php esc_html_e( 'Shadow-banned', 'buddynext' ); ?></option>
 					</select>
 					<button type="submit" class="bn-btn" data-variant="secondary" data-size="sm"><?php esc_html_e( 'Search', 'buddynext' ); ?></button>
 				</form>
@@ -462,6 +464,8 @@ $posts_pct_abs = abs( $posts_pct );
 							<?php
 							if ( 'suspended' === $bn_ca_m_status && '' === $bn_ca_m_search ) {
 								esc_html_e( 'No members are suspended right now.', 'buddynext' );
+							} elseif ( 'shadow_banned' === $bn_ca_m_status && '' === $bn_ca_m_search ) {
+								esc_html_e( 'No members are shadow-banned right now.', 'buddynext' );
 							} else {
 								esc_html_e( 'No members match your search.', 'buddynext' );
 							}
@@ -479,6 +483,9 @@ $posts_pct_abs = abs( $posts_pct );
 							// Moderator controls, each shown only where the server would allow it.
 							$bn_ca_m_susp  = ! empty( $bn_ca_m['suspended'] );
 							$bn_ca_m_lift  = $bn_ca_m_susp && $bn_ca_mod_svc->can_lift_suspension( $current_user_id, $bn_ca_m_id, (int) ( $bn_ca_m['suspended_by'] ?? 0 ) );
+							$bn_ca_m_hid   = ! empty( $bn_ca_m['shadow_banned'] );
+							$bn_ca_m_unhid = $bn_ca_m_hid && buddynext_can( $current_user_id, 'buddynext-moderation/suspend-user' );
+							$bn_ca_m_hide  = ! $bn_ca_m_hid && null === $bn_ca_mod_svc->shadow_ban_refusal( $bn_ca_m_id, $current_user_id );
 							$bn_ca_m_siteb = $bn_ca_space_members->site_ban_allowed( $current_user_id, $bn_ca_m_id );
 							$bn_ca_m_ban   = $bn_ca_m_siteb && in_array( $bn_ca_m_id, $bn_ca_ban_reach['member'], true );
 							$bn_ca_m_unban = $bn_ca_m_siteb && in_array( $bn_ca_m_id, $bn_ca_ban_reach['banned'], true );
@@ -490,6 +497,9 @@ $posts_pct_abs = abs( $posts_pct );
 										<a href="<?php echo esc_url( \BuddyNext\Core\PageRouter::profile_url( $bn_ca_m_id ) ); ?>"><?php echo esc_html( $bn_ca_m_name ); ?></a>
 										<?php if ( $bn_ca_m_susp ) : ?>
 											<span class="bn-badge" data-tone="warn"><?php esc_html_e( 'Suspended', 'buddynext' ); ?></span>
+										<?php endif; ?>
+										<?php if ( $bn_ca_m_hid ) : ?>
+											<span class="bn-badge" data-tone="warn"><?php esc_html_e( 'Shadow-banned', 'buddynext' ); ?></span>
 										<?php endif; ?>
 									</span>
 									<span class="bn-ca-row__sub">
@@ -504,7 +514,7 @@ $posts_pct_abs = abs( $posts_pct );
 									</span>
 								</div>
 								<div class="bn-ca-row__actions">
-									<?php if ( $bn_ca_m_lift || $bn_ca_m_ban || $bn_ca_m_unban ) : ?>
+									<?php if ( $bn_ca_m_lift || $bn_ca_m_hide || $bn_ca_m_unhid || $bn_ca_m_ban || $bn_ca_m_unban ) : ?>
 										<span
 											class="bn-ca-member-row__mod"
 											data-wp-interactive="buddynext/moderation"
@@ -525,6 +535,11 @@ $posts_pct_abs = abs( $posts_pct );
 										>
 											<?php if ( $bn_ca_m_lift ) : ?>
 												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.unsuspendUser"><?php esc_html_e( 'Unsuspend', 'buddynext' ); ?></button>
+											<?php endif; ?>
+											<?php if ( $bn_ca_m_unhid ) : ?>
+												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.liftShadowBan"><?php esc_html_e( 'Lift shadow ban', 'buddynext' ); ?></button>
+											<?php elseif ( $bn_ca_m_hide ) : ?>
+												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.shadowBan"><?php esc_html_e( 'Shadow-ban', 'buddynext' ); ?></button>
 											<?php endif; ?>
 											<?php if ( $bn_ca_m_ban ) : ?>
 												<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.banFromSpace"><?php esc_html_e( 'Ban from a Space', 'buddynext' ); ?></button>

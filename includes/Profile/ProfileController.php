@@ -2469,7 +2469,13 @@ class ProfileController extends BaseRestController {
 	public function delete_avatar(): WP_REST_Response {
 		buddynext_service( 'profiles' )->delete_avatar( get_current_user_id() );
 
-		return new WP_REST_Response( array( 'deleted' => true ), 200 );
+		return new WP_REST_Response(
+			array(
+				'deleted'    => true,
+				'avatar_url' => (string) get_avatar_url( get_current_user_id(), array( 'size' => 64 ) ),
+			),
+			200
+		);
 	}
 
 	/**

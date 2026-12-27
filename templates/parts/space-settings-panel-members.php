@@ -100,6 +100,17 @@ $bn_sspm_ctx = (string) wp_json_encode(
 			</p>
 		</header>
 
+		<?php
+		buddynext_get_template(
+			'parts/space-requests-link.php',
+			array(
+				'space_id'   => $bn_space_id,
+				'space_slug' => (string) ( buddynext_service( 'spaces' )->get( $bn_space_id )['slug'] ?? '' ),
+				'viewer_id'  => get_current_user_id(),
+			)
+		);
+		?>
+
 		<?php if ( empty( $bn_space_members ) ) : ?>
 			<p class="bn-space-settings__empty">
 				<?php esc_html_e( 'No active members yet.', 'buddynext' ); ?>

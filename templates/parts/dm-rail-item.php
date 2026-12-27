@@ -114,6 +114,7 @@ do_action( 'buddynext_part_dm_rail_item_before', $args );
 		aria-current="true"
 	<?php endif; ?>
 	data-conv-id="<?php echo esc_attr( (string) $c_id ); ?>"
+	data-unread="<?php echo esc_attr( (string) $c_unread ); ?>"
 >
 	<span class="bn-avatar bn-dm-avatar<?php echo $c_is_group ? ' bn-dm-avatar--group' : ''; ?>" data-size="md"<?php echo $c_is_group ? '' : ' data-presence="' . esc_attr( $presence ) . '"'; ?> aria-hidden="true">
 		<?php if ( $c_is_group ) : ?>

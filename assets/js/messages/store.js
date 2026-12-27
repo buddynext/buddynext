@@ -947,6 +947,55 @@ function showDeleted( msgId ) {
 }
 
 /**
+ * Bring the list row of a conversation up to date after a message in it: MediaVerse's own preview text, the
+ * time, and its place at the top of the recent ones.
+ *
+ * @param {Object} ctx    Page context (mvsRest, nonce).
+ * @param {number} convId Conversation ID.
+ * @return {Promise<void>}
+ */
+async function refreshRailRow( ctx, convId ) {
+	const row = document.querySelector( '.bn-dm-rail__item[data-conv-id="' + convId + '"]' );
+	const res = row ? await restFetch( '/conversations/' + convId, { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } ) : null;
+	if ( ! res || ! res.ok || ! res.data ) {
+		return;
+	}
+	row.querySelector( '.bn-dm-rail__item-preview' ).textContent = messageText( res.data.last_message_preview );
+	const time = row.querySelector( '.bn-dm-rail__item-time' );
+	time.dateTime    = new Date().toISOString();
+	time.textContent = t( 'justNow', 'Just now' );
+	row.parentElement.prepend( row );
+}
+
+/**
+ * The open conversation was read: its row loses its unread mark, and the page's unread totals drop by as many.
+ *
+ * @param {number} convId Conversation ID.
+ * @return {void}
+ */
+function clearRailUnread( convId ) {
+	const row  = document.querySelector( '.bn-dm-rail__item.is-unread[data-conv-id="' + convId + '"]' );
+	const read = row ? parseInt( row.dataset.unread, 10 ) || 0 : 0;
+	if ( ! read ) {
+		return;
+	}
+	row.classList.remove( 'is-unread' );
+	row.querySelector( '.bn-dm-rail__item-meta .bn-badge' )?.remove();
+	document.querySelectorAll( '[data-bn-dm-unread]' ).forEach( ( badge ) => {
+		const left = ( parseInt( badge.dataset.bnDmUnread, 10 ) || 0 ) - read;
+		if ( left <= 0 ) {
+			badge.remove();
+			return;
+		}
+		badge.dataset.bnDmUnread = String( left );
+		badge.textContent = String( Math.min( left, 99 ) );
+		if ( badge.hasAttribute( 'aria-label' ) ) {
+			badge.setAttribute( 'aria-label', t( 'unreadCount', '%d unread' ).replace( '%d', String( left ) ) );
+		}
+	} );
+}
+
+/**
  * Append a message node (skipping duplicates), keeping the reader's place.
  *
  * Auto-scroll to the bottom only when forced (the reader's own send) or when
@@ -1393,6 +1442,7 @@ const messagesStore = store( 'buddynext/messages', {
 				}
 				// Force scroll: the reader just sent this, so jump them to it.
 					appendMessage( msg, ctx.userId, true );
+					refreshRailRow( ctx, convId );
 				// First message of a brand-new conversation: reload into the
 				// fully-initialised thread (polling, read receipts, rail entry) —
 				// the compose-only pane was never wired for live updates.
@@ -2556,6 +2606,7 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! read.ok ) {
 				return;
 			}
+			clearRailUnread( convId );
 			// The Messages badges (assets/js/shell/mediaverse-chat.js) show the new count, and a
 			// chat panel a site keeps on this page re-counts (mvs:unread-refresh).
 			const count = yield restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
@@ -2729,6 +2780,9 @@ const messagesStore = store( 'buddynext/messages', {
 								appendMessage( m, ctx.userId );
 							}
 						} );
+						if ( ( data.messages || [] ).some( ( m ) => parseInt( m.conversation_id, 10 ) === convId ) ) {
+							refreshRailRow( ctx, convId );
+						}
 						// A reaction on an already-delivered message does not arrive as
 						// a new message (it never moves created_at), so the server sends
 						// it separately. Re-render just that message's chips — this is

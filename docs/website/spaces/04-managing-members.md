@@ -57,7 +57,7 @@ To bring in many people at once rather than one at a time, share the space's inv
 
 ### Approving and declining join requests
 
-In a private space, every Join click becomes a request that needs a decision. Owners and moderators see these in the pending-requests queue:
+In a private space, every Join click becomes a request that needs a decision. Owners and moderators see these in the pending-requests queue. While anyone is waiting, the space's Members screens show a button with the number of join requests that opens it:
 
 - **Approve** turns the request into an active membership. The person becomes a full member and can take part.
 - **Decline** removes the request. The person is not added, and the request leaves the queue.

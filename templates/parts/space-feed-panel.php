@@ -170,16 +170,17 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && 'banned' === buddynext_service( '
 	/*
 	 * Someone who can reopen the space should be told so here, at the point they
 	 * notice it is frozen — not left to hunt for it. Archive is reversible, and
-	 * the notice used to read like a dead end.
+	 * the notice used to read like a dead end. Restoring is the owner's, as
+	 * SpaceService::unarchive() rules.
 	 */
 	$bn_can_restore = $bn_viewer_id > 0 && buddynext_can(
 		$bn_viewer_id,
-		'buddynext-spaces/manage-settings',
+		'buddynext-own-space',
 		array( 'space_id' => $bn_space_id )
 	);
 	?>
 	<div class="bn-notice" role="status">
-		<?php esc_html_e( 'This space is archived. You can still read past activity, but new posts, comments, and joins are disabled.', 'buddynext' ); ?>
+		<?php esc_html_e( 'This space is archived. You can still read past activity, but new posts, comments, reactions, votes and joins are off.', 'buddynext' ); ?>
 		<?php if ( $bn_can_restore ) : ?>
 			<?php
 			$bn_space_slug = is_array( $args['space'] )

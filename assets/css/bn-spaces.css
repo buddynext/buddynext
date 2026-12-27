@@ -2626,6 +2626,13 @@ a.bn-sh-statpill:focus-visible {
 	margin: 0;
 }
 
+.bn-space-mod__report-quote a {
+	display: block;
+	margin-block-start: var(--bn-s1);
+	font-style: normal;
+	text-decoration: underline;
+}
+
 .bn-space-mod__report-summary {
 	font-size: var(--bn-text-xs);
 	color: var(--bn-ink-2);

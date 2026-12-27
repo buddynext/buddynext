@@ -1434,6 +1434,7 @@ class AssetService {
 					/* translators: %s: file name */
 					'removeFailedFile'          => __( 'Remove %s', 'buddynext' ),
 					'failedFileBlocksPost'      => __( 'A file did not attach. Remove it, or add it again, before you post.', 'buddynext' ),
+					'schedulePickTime'          => __( 'Pick a date and time.', 'buddynext' ),
 					'schedulePickFuture'        => __( 'Pick a time in the future.', 'buddynext' ),
 					'announceAfterPublish'      => __( 'Choose a time after the publish time.', 'buddynext' ),
 					'toolPoll'                  => __( 'poll', 'buddynext' ),
@@ -1861,6 +1862,9 @@ class AssetService {
 					'sendFailed'                => __( 'Could not send. Try again.', 'buddynext' ),
 					'today'                     => __( 'Today', 'buddynext' ),
 					'yesterday'                 => __( 'Yesterday', 'buddynext' ),
+					/* translators: %d: number of unread messages. */
+					'unreadCount'               => __( '%d unread', 'buddynext' ),
+					'justNow'                   => buddynext_time_ago( gmdate( 'Y-m-d H:i:s' ) ),
 					'composeNewGroup'           => __( 'New group', 'buddynext' ),
 					'composeNewMessage'         => __( 'New message', 'buddynext' ),
 					'composeHint'               => __( 'Search for a person to message.', 'buddynext' ),
@@ -1989,6 +1993,8 @@ class AssetService {
 					'removedFromAlbum'        => __( 'Removed from album', 'buddynext' ),
 					'removeFailed'            => __( 'Could not remove.', 'buddynext' ),
 					'setCover'                => __( 'Set as cover', 'buddynext' ),
+					'moveEarlier'             => __( 'Move earlier', 'buddynext' ),
+					'moveLater'               => __( 'Move later', 'buddynext' ),
 					'coverSet'                => __( 'Cover updated', 'buddynext' ),
 					'coverFailed'             => __( 'Could not set the cover.', 'buddynext' ),
 					'uploadFailed'            => __( 'Could not upload that file.', 'buddynext' ),
@@ -2283,6 +2289,13 @@ class AssetService {
 					'userUnsuspended'       => __( 'Suspension lifted.', 'buddynext' ),
 					'alreadyUnsuspended'    => __( 'This suspension was already lifted.', 'buddynext' ),
 					'unsuspendFailed'       => __( 'Could not lift the suspension. Try again.', 'buddynext' ),
+					/* translators: %s: member display name. */
+					'shadowBanTitle'        => __( 'Shadow-ban %s?', 'buddynext' ),
+					'shadowBanBody'         => __( 'They can keep posting, but nobody else sees what they post and they are not told. Site moderators still see it.', 'buddynext' ),
+					'shadowBanLabel'        => __( 'Shadow-ban', 'buddynext' ),
+					'shadowBanned'          => __( 'Member shadow-banned. They are not told.', 'buddynext' ),
+					'shadowBanLifted'       => __( 'Shadow ban lifted.', 'buddynext' ),
+					'shadowBanFailed'       => __( 'Could not change the shadow ban. Try again.', 'buddynext' ),
 					'spacesLoadFailed'      => __( 'Could not load this member\'s Spaces. Try again.', 'buddynext' ),
 					'noSpacesToBan'         => __( 'This member is no longer in a Space you can ban them from.', 'buddynext' ),
 					/* translators: %s: member display name. */
