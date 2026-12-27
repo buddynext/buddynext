@@ -2659,6 +2659,16 @@ function buddynext_format_content( string $content ): string {
 	$escaped        = preg_replace_callback(
 		\BuddyNext\Profile\Handle::mention_regex(),
 		static function ( array $m ) use ( $bn_people_base ): string {
+			// A name nobody has stays plain text; a link would open a 404 page.
+			$key  = 'mention_' . strtolower( $m[1] );
+			$real = wp_cache_get( $key, 'buddynext' );
+			if ( false === $real ) {
+				$real = \BuddyNext\Profile\Handle::resolve( $m[1] ) ? 1 : 0;
+				wp_cache_set( $key, $real, 'buddynext', 5 * MINUTE_IN_SECONDS );
+			}
+			if ( ! $real ) {
+				return $m[0];
+			}
 			$url = $bn_people_base . rawurlencode( $m[1] ) . '/';
 			return '<a href="' . esc_url( $url ) . '" class="bn-mention">@' . esc_html( $m[1] ) . '</a>';
 		},

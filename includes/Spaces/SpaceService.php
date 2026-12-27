@@ -711,9 +711,12 @@ class SpaceService {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders from array_fill( %d ), every id bound; cached below.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bn_spaces WHERE id IN ( {$placeholders} )", ...$missing ), ARRAY_A );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		foreach ( $this->hydrate_all( $rows ) as $space ) {
+		$spaces = $this->hydrate_all( $rows );
+		foreach ( $spaces as $space ) {
 			wp_cache_set( 'space_' . (int) $space['id'], $space, self::CACHE_GROUP, self::CACHE_TTL );
 		}
+		// is_archived() reads the parent too.
+		$this->prime( array_column( $spaces, 'parent_id' ) );
 	}
 
 	/**
@@ -1128,6 +1131,15 @@ class SpaceService {
 					return $cap_error;
 				}
 			}
+			$parent = $parent_id > 0 ? $this->get( $parent_id ) : null;
+			if ( null !== $parent && ! empty( $parent['is_archived'] ) ) {
+				return new WP_Error(
+					'parent_archived',
+					/* translators: %s: name of the parent space. */
+					sprintf( __( 'Its parent space %s is archived. Restore that one first.', 'buddynext' ), (string) $parent['name'] ),
+					array( 'status' => 409 )
+				);
+			}
 			if ( $parent_id > 0 && $this->parent_id_of( $parent_id ) > 0 ) {
 				return new WP_Error(
 					'max_depth_exceeded',
@@ -1168,9 +1180,11 @@ class SpaceService {
 	}
 
 	/**
-	 * Whether a space is archived. Reads the wp_cache-backed space row, so the
-	 * read-only guards on the post/comment/join paths add no extra query when
-	 * the space is already loaded.
+	 * Whether a space is archived, itself or through its parent: archiving a
+	 * space makes its sub-spaces read-only too. Reads the wp_cache-backed space
+	 * rows, so the read-only guards on the post/comment/join paths add no extra
+	 * query when they are already loaded. `is_archived` on the row is the space's
+	 * own switch, which only the Archive/Restore control reads.
 	 *
 	 * @param int $space_id Space ID (0 = not in a space → never archived).
 	 * @return bool
@@ -1181,7 +1195,53 @@ class SpaceService {
 			return false;
 		}
 		$space = $this->get( $space_id );
-		return null !== $space && ! empty( $space['is_archived'] );
+		if ( null === $space || ! empty( $space['is_archived'] ) ) {
+			return null !== $space;
+		}
+		$parent = (int) ( $space['parent_id'] ?? 0 ) > 0 ? $this->get( (int) $space['parent_id'] ) : null;
+		return null !== $parent && ! empty( $parent['is_archived'] );
+	}
+
+	/**
+	 * What deleting a space does to the things around it, for every delete confirmation:
+	 * which sub-spaces become top-level spaces, then what happens to its Discussions.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id  Space about to be deleted.
+	 * @param int $viewer_id Who is asked; a sub-space they cannot see is counted, not named.
+	 * @return string Plain text, '' when there is nothing to say.
+	 */
+	public function delete_note( int $space_id, int $viewer_id ): string {
+		$notes = array();
+		$total = $this->count_subspaces( $space_id );
+		if ( $total > 0 ) {
+			$names = array_column( $this->get_subspaces( $space_id, 5, 0, $viewer_id, SpaceVisibility::is_site_admin( $viewer_id ) ), 'name' );
+			$rest  = $total - count( $names );
+			if ( $rest > 0 ) {
+				/* translators: %s: number of sub-spaces. */
+				$names[] = sprintf( _n( '%s sub-space', '%s sub-spaces', $rest, 'buddynext' ), number_format_i18n( $rest ) );
+			}
+			/* translators: %s: list of sub-space names. */
+			$notes[] = sprintf( __( 'Its sub-spaces are kept and become top-level spaces: %s.', 'buddynext' ), wp_sprintf( '%l', $names ) );
+		}
+		$notes[] = \BuddyNext\Bridges\JetonomyBridge::space_delete_note( $space_id );
+
+		return implode( ' ', array_filter( $notes ) );
+	}
+
+	/**
+	 * IDs of a space's direct sub-spaces.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id Parent space ID.
+	 * @return int[]
+	 */
+	public function subspace_ids( int $space_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d", $space_id ) ) );
 	}
 
 	/**
@@ -3419,7 +3479,8 @@ class SpaceService {
 	 * space only by URL.
 	 *
 	 * One definition, used by list_query_scope() (directory list + total) and
-	 * search(), so the grid, its count, and search can never drift apart. Returns
+	 * search(), so the grid, its count, and search can never drift apart. A
+	 * sub-space of an archived space is archived with it, as in is_archived(). Returns
 	 * SQL fragments carrying %d placeholders; callers append the params in order.
 	 *
 	 * @param int  $viewer_id Viewer ID (0 = logged out).
@@ -3431,11 +3492,13 @@ class SpaceService {
 			return array( array(), array() );
 		}
 
+		global $wpdb;
+		$parent_open = "( parent_id IS NULL OR parent_id NOT IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 ) )";
 		if ( $viewer_id > 0 ) {
-			return array( array( '( is_archived = 0 OR owner_id = %d )' ), array( $viewer_id ) );
+			return array( array( "( ( is_archived = 0 AND {$parent_open} ) OR owner_id = %d )" ), array( $viewer_id ) );
 		}
 
-		return array( array( 'is_archived = 0' ), array() );
+		return array( array( 'is_archived = 0', $parent_open ), array() );
 	}
 
 	/**

@@ -125,7 +125,7 @@ class SpaceMemberService {
 		}
 
 		// An archived space is read-only — it accepts no new members or requests.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
@@ -279,7 +279,7 @@ class SpaceMemberService {
 		}
 
 		// An archived space is read-only — it accepts no new members or requests.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
@@ -433,7 +433,7 @@ class SpaceMemberService {
 
 		// Same rule as join() and request_join(): an archived space takes no new
 		// members, so an invitation would be one nobody can accept.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
@@ -2178,7 +2178,7 @@ class SpaceMemberService {
 					array_map(
 						'intval',
 						(array) $wpdb->get_col(
-							$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 AND id IN ({$placeholders})", ...$ids )
+							$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$placeholders}) AND ( is_archived = 1 OR parent_id IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 ) )", ...$ids )
 						)
 					)
 				);
@@ -3138,12 +3138,9 @@ class SpaceMemberService {
 
 		// An archived space takes no new members (join()/request_join()/invite()
 		// refuse it), so no surface may offer Join, Request or "Log in to join" -
-		// for anyone, guests included (card 10343780329). Rows that do not carry
-		// the column fall back to the cached lookup.
-		$archived = array_key_exists( 'is_archived', $space_row )
-			? ! empty( $space_row['is_archived'] )
-			: ( $space_id > 0 && buddynext_service( 'spaces' )->is_archived( $space_id ) );
-		if ( $archived ) {
+		// for anyone, guests included (card 10343780329). The row alone cannot say
+		// it: a sub-space is archived with its parent.
+		if ( ! empty( $space_row['is_archived'] ) || buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return false;
 		}
 
@@ -3179,7 +3176,7 @@ class SpaceMemberService {
 	 */
 	public function join_state( array $space, int $viewer_id, ?array $membership = null ): string {
 		if ( $viewer_id <= 0 ) {
-			return empty( $space['is_archived'] ) ? 'login' : 'none';
+			return ! empty( $space['is_archived'] ) || buddynext_service( 'spaces' )->is_archived( (int) ( $space['id'] ?? 0 ) ) ? 'none' : 'login';
 		}
 		$status = (string) ( $membership['status'] ?? '' );
 		if ( 'active' === $status ) {

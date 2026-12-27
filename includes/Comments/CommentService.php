@@ -1366,7 +1366,8 @@ class CommentService {
 	/**
 	 * Whether a member may add a comment to a post: the rule the post card's Comment control follows.
 	 *
-	 * Comments switched on, the "Comment on posts" ability, not banned from the post's Space, the
+	 * Comments switched on, the "Comment on posts" ability, the post's Space
+	 * not archived and the member not banned from it, the
 	 * post published, and no MediaVerse item on it with comments turned off. The template and the congratulate state both ask here, so they cannot drift.
 	 * Blocks and the like are the write's own gate (InteractionGuard); this is the offer, not the write.
 	 *
@@ -1384,7 +1385,7 @@ class CommentService {
 			return false;
 		}
 		$space_id = (int) ( $post['space_id'] ?? 0 );
-		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+		if ( $space_id > 0 && ( buddynext_service( 'spaces' )->is_archived( $space_id ) || buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) ) {
 			return false;
 		}
 		// Whoever runs the space sees this post past a block, but the block still refuses a comment.

@@ -308,8 +308,8 @@ class JetonomyBridge {
 		add_action( 'buddynext_space_updated', array( $this, 'sync_discussion_visibility' ), 10, 3 );
 
 		// The forum follows the space's lifecycle, not only its type: archived, being deleted.
-		add_action( 'buddynext_space_archived', array( $this, 'sync_discussion_visibility' ), 10, 1 );
-		add_action( 'buddynext_space_unarchived', array( $this, 'sync_discussion_visibility' ), 10, 1 );
+		add_action( 'buddynext_space_archived', array( $this, 'sync_archived_forums' ), 10, 1 );
+		add_action( 'buddynext_space_unarchived', array( $this, 'sync_archived_forums' ), 10, 1 );
 		add_action( 'buddynext_space_delete_queued', array( $this, 'retire_space_forum' ), 10, 1 );
 		add_action( 'buddynext_space_deleting', array( $this, 'retire_space_forum' ), 10, 1 );
 		add_action( 'buddynext_async_withdraw_forum_surfaces', array( $this, 'withdraw_forum_surfaces' ), 10, 2 );
@@ -3456,6 +3456,22 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * A space was archived or restored: its forum follows, and so do the forums of its
+	 * sub-spaces, which are read-only with it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id BuddyNext space ID.
+	 * @return void
+	 */
+	public function sync_archived_forums( $space_id ): void {
+		$space_id = (int) $space_id;
+		foreach ( array_merge( array( $space_id ), buddynext_service( 'spaces' )->subspace_ids( $space_id ) ) as $id ) {
+			$this->sync_discussion_visibility( $id );
+		}
+	}
+
+	/**
 	 * Keep a linked discussion's visibility in step with its space's type.
 	 *
 	 * Creation-time correctness is not enough: an owner who opens a space to
@@ -3512,7 +3528,7 @@ class JetonomyBridge {
 		// Visibility and join policy move together: the forum is only as open as the space.
 		$want = array(
 			'visibility'  => self::discussion_visibility_for( $type ),
-			'status'      => ! empty( $space['is_archived'] ) ? 'archived' : 'active',
+			'status'      => buddynext_service( 'spaces' )->is_archived( $space_id ) ? 'archived' : 'active',
 			'join_policy' => self::discussion_join_policy_for( $type ),
 		);
 		// The space decides the forum's state: open, read-only while archived, closed while

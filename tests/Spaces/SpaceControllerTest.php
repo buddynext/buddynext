@@ -394,6 +394,8 @@ class SpaceControllerTest extends \WP_Test_REST_TestCase {
 			return rest_do_request( $request );
 		};
 		wp_set_current_user( $owner );
+		$this->assertSame( '4', (string) $get( array() )->get_headers()['X-WP-Total'], 'Whoever runs the space sees every member, to remove or ban them.' );
+		wp_set_current_user( $benny );
 
 		$all = $get( array() );
 		$this->assertSame( '3', (string) $all->get_headers()['X-WP-Total'], 'Owner + two active members; the hidden-by-suspension one is left out, as on the web.' );

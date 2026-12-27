@@ -3322,7 +3322,7 @@ class SpaceController extends BaseRestController {
 		$members = new SpaceMemberService();
 
 		// Checked here for every address: only the account path below would otherwise refuse it.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( (int) $space['id'] ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),

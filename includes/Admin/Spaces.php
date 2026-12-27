@@ -752,7 +752,7 @@ class Spaces extends AdminPageBase {
 																class="bn-dropdown-item bn-dropdown-danger"
 																data-bn-delete-space-trigger
 																data-space-name="<?php echo esc_attr( (string) $space['name'] ); ?>"
-																data-forum-note="<?php echo esc_attr( \BuddyNext\Bridges\JetonomyBridge::space_delete_note( (int) $space['id'] ) ); ?>">
+																data-forum-note="<?php echo esc_attr( buddynext_service( 'spaces' )->delete_note( (int) $space['id'], get_current_user_id() ) ); ?>">
 															<?php $bn_is_deleting ? esc_html_e( 'Finish deleting', 'buddynext' ) : esc_html_e( 'Delete', 'buddynext' ); ?>
 														</button>
 													</form>

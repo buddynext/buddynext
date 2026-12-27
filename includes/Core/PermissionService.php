@@ -38,6 +38,14 @@ class PermissionService {
 	 * @return \WP_Error
 	 */
 	public static function denied_error( int $user_id, string $capability, array $context = array() ): \WP_Error {
+		if ( isset( $context['space_id'] ) && buddynext_service( 'permissions' )->is_space_banned( $user_id, (int) $context['space_id'] ) ) {
+			return new \WP_Error(
+				'space_banned',
+				__( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
+		}
+
 		$error = new \WP_Error(
 			'rest_forbidden',
 			__( 'Your role does not permit this action.', 'buddynext' ),

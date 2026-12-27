@@ -438,7 +438,7 @@ final class SpaceNav {
 		$is_member  = 'active' === $status;
 		$is_pending = 'pending' === $status;
 		$is_guest   = 0 === $viewer_id;
-		$archived   = ! empty( $space->is_archived );
+		$archived   = buddynext_service( 'spaces' )->is_archived( $space_id );
 		// The rule POST /posts applies (ban, suspension, archived, who can post), the
 		// same answer REST gives as can_post.
 		$can_post = $is_member && SpacePostGuard::can_create_post( $space_id, $viewer_id );

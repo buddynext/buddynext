@@ -100,7 +100,7 @@ $bn_is_guest      = (bool) $args['is_guest'];
 $bn_privacy_label = (string) $args['privacy_label'];
 $bn_privacy_tone  = (string) $args['privacy_tone'];
 $bn_notif_pref    = (string) $args['notif_pref'];
-$bn_is_archived   = ! empty( $bn_space->is_archived );
+$bn_is_archived   = buddynext_service( 'spaces' )->is_archived( $bn_space_id );
 
 // Asked per viewer rather than passed in: who_can_invite can let plain members
 // invite and keep moderators out, so it is not implied by can-manage. An archived
