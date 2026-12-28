@@ -306,6 +306,15 @@ class TemplateLoaderTest extends \WP_UnitTestCase {
 		$this->assertSame( 1, substr_count( $output, 'type="password"' ), 'Only the template\'s own field asks for a password.' );
 		$this->assertMatchesRegularExpression( '/<input(?=[^>]*type="password")(?=[^>]*name="pwd")[^>]*placeholder="Hi"/', $output );
 		$this->assertStringNotContainsString( 'evil.example', $output );
+
+		// A copy placed before the template's field: another name never gets the type, an exact copy leaves both hidden.
+		foreach ( array( 'copy' => 1, 'pwd' => 0 ) as $name => $boxes ) { // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+			remove_all_filters( 'buddynext_template_html' );
+			add_filter( 'buddynext_template_html', static fn( string $html ): string => '<input type="password" id="own" name="' . $name . '">' . $html );
+			$output = $loader->capture( 'login.php' );
+			$this->assertSame( $boxes, substr_count( $output, 'type="password"' ) );
+			$this->assertDoesNotMatchRegularExpression( '/<input(?=[^>]*type="password")(?=[^>]*name="copy")/', $output );
+		}
 	}
 
 	/**

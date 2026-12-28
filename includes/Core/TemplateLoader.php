@@ -161,7 +161,8 @@ class TemplateLoader {
 	 * Give a template's own password fields back their type after the filtered markup was sanitized.
 	 *
 	 * The sanitizer hides every password field, so an add-on cannot ask for one. A field
-	 * the template drew itself (matched by id, once) is not the add-on's.
+	 * the template drew itself is not the add-on's: it must match by id and name, and a
+	 * copy of it anywhere in the markup leaves them all hidden.
 	 *
 	 * @since 1.3.6
 	 *
@@ -171,11 +172,11 @@ class TemplateLoader {
 	 */
 	private static function keep_password_fields( string $original, string $html ): string {
 		$own = array();
+		$key = static fn( \WP_HTML_Tag_Processor $input ): string => $input->get_attribute( 'id' ) . '|' . $input->get_attribute( 'name' );
 		$tag = new \WP_HTML_Tag_Processor( $original );
 		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
-			$id = $tag->get_attribute( 'id' );
-			if ( is_string( $id ) && 'password' === $tag->get_attribute( 'type' ) ) {
-				$own[ $id ] = true;
+			if ( is_string( $tag->get_attribute( 'id' ) ) && 'password' === $tag->get_attribute( 'type' ) ) {
+				$own[ $key( $tag ) ] = 0;
 			}
 		}
 		if ( ! $own ) {
@@ -183,10 +184,14 @@ class TemplateLoader {
 		}
 		$tag = new \WP_HTML_Tag_Processor( $html );
 		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
-			$id = $tag->get_attribute( 'id' );
-			if ( is_string( $id ) && isset( $own[ $id ] ) && 'hidden' === $tag->get_attribute( 'type' ) ) {
+			if ( isset( $own[ $key( $tag ) ] ) ) {
+				++$own[ $key( $tag ) ];
+			}
+		}
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
+			if ( 1 === ( $own[ $key( $tag ) ] ?? 0 ) && 'hidden' === $tag->get_attribute( 'type' ) ) {
 				$tag->set_attribute( 'type', 'password' );
-				unset( $own[ $id ] );
 			}
 		}
 		return $tag->get_updated_html();
