@@ -448,7 +448,7 @@ body.bn-lightbox-open { overflow: hidden; }
    Save / Download / More) instead of the old stretched icon+label buttons. The
    labels moved to aria-label + title; the secondary + moderation actions moved
    behind the ⋯ overflow. Fewer controls, no wrapping on a phone. */
-.bn-lightbox__actions { display: flex; gap: var( --bn-s1, 4px ); align-items: center; }
+.bn-lightbox__actions { position: relative; display: flex; gap: var( --bn-s1, 4px ); align-items: center; }
 .bn-lightbox__action {
 	display: inline-flex;
 	align-items: center;
@@ -466,11 +466,12 @@ body.bn-lightbox-open { overflow: hidden; }
 }
 
 /* ── ⋯ overflow menu ───────────────────────────────────────────────────────── */
-.bn-lightbox__more { position: relative; display: inline-flex; }
+/* The menu hangs from the start of the row, so it stays inside the panel however many buttons stand before it. */
+.bn-lightbox__more { display: inline-flex; }
 .bn-lightbox__menu {
 	position: absolute;
 	inset-block-start: calc( 100% + 4px );
-	inset-inline-end: 0;
+	inset-inline-start: 0;
 	inline-size: max-content;
 	min-inline-size: 11rem;
 	max-inline-size: 16rem;

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T04:49:36+00:00\n"
+"POT-Creation-Date: 2026-12-28T04:58:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -4322,8 +4322,8 @@ msgstr ""
 #: includes/Admin/EmailLog.php:534
 #: includes/Admin/EmailLog.php:550
 #: includes/Moderation/ModerationService.php:215
-#: includes/Moderation/ModerationService.php:2570
-#: includes/Moderation/ModerationService.php:2584
+#: includes/Moderation/ModerationService.php:2575
+#: includes/Moderation/ModerationService.php:2589
 msgid "Other"
 msgstr ""
 
@@ -13606,7 +13606,7 @@ msgstr ""
 
 #: includes/Bridges/MemberBlogBridge.php:845
 #: includes/Core/AssetService.php:1431
-#: includes/Moderation/ModerationService.php:3196
+#: includes/Moderation/ModerationService.php:3201
 #: templates/partials/composer.php:106
 #: templates/partials/composer.php:357
 #: templates/profile/edit.php:66
@@ -14420,7 +14420,7 @@ msgid "Could not delete this post. Try again."
 msgstr ""
 
 #: includes/Core/AssetService.php:1363
-#: includes/Feed/PostService.php:2719
+#: includes/Feed/PostService.php:2729
 msgid "This post cannot be edited."
 msgstr ""
 
@@ -14764,12 +14764,12 @@ msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr ""
 
 #: includes/Core/AssetService.php:1463
-#: includes/Feed/PostService.php:6306
+#: includes/Feed/PostService.php:6316
 msgid "Pick a poll end time in the future."
 msgstr ""
 
 #: includes/Core/AssetService.php:1464
-#: includes/Feed/PostService.php:6361
+#: includes/Feed/PostService.php:6371
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr ""
 
@@ -14816,7 +14816,7 @@ msgstr ""
 #. translators: %d: maximum number of files
 #. translators: %d: maximum number of files on one post.
 #: includes/Core/AssetService.php:1482
-#: includes/Feed/PostService.php:1226
+#: includes/Feed/PostService.php:1227
 #, php-format
 msgid "You can attach at most %d files per post."
 msgstr ""
@@ -16782,7 +16782,7 @@ msgid "Strike reversed"
 msgstr ""
 
 #: includes/Core/AssetService.php:2270
-#: includes/Moderation/ModerationService.php:1836
+#: includes/Moderation/ModerationService.php:1841
 msgid "Could not reverse the strike. Try again."
 msgstr ""
 
@@ -18291,7 +18291,7 @@ msgstr ""
 #: includes/Core/PageRouter.php:2158
 #: includes/Moderation/ModerationService.php:131
 #: includes/Moderation/ModerationService.php:214
-#: includes/Moderation/ModerationService.php:2568
+#: includes/Moderation/ModerationService.php:2573
 msgid "Impersonation"
 msgstr ""
 
@@ -18409,8 +18409,8 @@ msgid "This community is private. Please log in to view it."
 msgstr ""
 
 #: includes/Core/RoleService.php:167
-#: includes/Moderation/ModerationService.php:2699
-#: includes/Moderation/ModerationService.php:2898
+#: includes/Moderation/ModerationService.php:2704
+#: includes/Moderation/ModerationService.php:2903
 #: includes/Spaces/SpaceMemberService.php:2794
 msgid "You cannot take moderation action against someone with more authority than you."
 msgstr ""
@@ -18876,17 +18876,17 @@ msgid "A valid URL is required."
 msgstr ""
 
 #: includes/Feed/PostController.php:540
-#: includes/Feed/PostService.php:2219
-#: includes/Feed/PostService.php:2233
-#: includes/Feed/PostService.php:2257
-#: includes/Feed/PostService.php:2307
-#: includes/Feed/PostService.php:2348
+#: includes/Feed/PostService.php:2229
+#: includes/Feed/PostService.php:2243
+#: includes/Feed/PostService.php:2267
+#: includes/Feed/PostService.php:2317
 #: includes/Feed/PostService.php:2358
-#: includes/Feed/PostService.php:2709
-#: includes/Feed/PostService.php:2920
-#: includes/Feed/PostService.php:4919
-#: includes/Feed/PostService.php:5038
-#: includes/Feed/PostService.php:6104
+#: includes/Feed/PostService.php:2368
+#: includes/Feed/PostService.php:2719
+#: includes/Feed/PostService.php:2930
+#: includes/Feed/PostService.php:4929
+#: includes/Feed/PostService.php:5048
+#: includes/Feed/PostService.php:6114
 #: includes/Feed/ShareService.php:75
 #: includes/Moderation/ModerationController.php:1456
 #: includes/Moderation/ModerationController.php:2072
@@ -18927,7 +18927,7 @@ msgid "Invalid post type: %s."
 msgstr ""
 
 #: includes/Feed/PostService.php:540
-#: includes/Feed/PostService.php:2963
+#: includes/Feed/PostService.php:2973
 msgid "Add something to your post before sharing it."
 msgstr ""
 
@@ -18963,100 +18963,104 @@ msgstr ""
 msgid "Your post could not be saved. Try again."
 msgstr ""
 
-#: includes/Feed/PostService.php:1253
+#: includes/Feed/PostService.php:1254
 msgid "One or more attachments could not be found."
 msgstr ""
 
-#: includes/Feed/PostService.php:1261
+#: includes/Feed/PostService.php:1262
 msgid "You can only attach media you uploaded."
 msgstr ""
 
-#: includes/Feed/PostService.php:2054
+#: includes/Feed/PostService.php:1271
+msgid "This file is already shared in another space. Upload it again to post it here."
+msgstr ""
+
+#: includes/Feed/PostService.php:2064
 msgid "Log in to view"
 msgstr ""
 
-#: includes/Feed/PostService.php:2278
-#: includes/Feed/PostService.php:2295
-#: includes/Feed/PostService.php:2316
+#: includes/Feed/PostService.php:2288
+#: includes/Feed/PostService.php:2305
+#: includes/Feed/PostService.php:2326
 msgid "You do not have permission to view this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:2677
+#: includes/Feed/PostService.php:2687
 msgid "Your account is suspended and cannot edit posts."
 msgstr ""
 
-#: includes/Feed/PostService.php:2736
+#: includes/Feed/PostService.php:2746
 msgid "The time window for editing this post has passed."
 msgstr ""
 
-#: includes/Feed/PostService.php:2869
+#: includes/Feed/PostService.php:2879
 msgid "Only a scheduled post can be rescheduled."
 msgstr ""
 
-#: includes/Feed/PostService.php:2880
-#: includes/Feed/PostService.php:6331
+#: includes/Feed/PostService.php:2890
+#: includes/Feed/PostService.php:6341
 msgid "That is not a valid date and time."
 msgstr ""
 
-#: includes/Feed/PostService.php:3018
+#: includes/Feed/PostService.php:3028
 msgid "Only a site admin or a space owner or moderator can change members-only on a post."
 msgstr ""
 
-#: includes/Feed/PostService.php:3186
+#: includes/Feed/PostService.php:3196
 msgid "The post could not be deleted. Try again."
 msgstr ""
 
-#: includes/Feed/PostService.php:4884
+#: includes/Feed/PostService.php:4894
 msgid "Posts in a space cannot be pinned. Use an announcement to feature a post."
 msgstr ""
 
-#: includes/Feed/PostService.php:4894
-#: includes/Feed/PostService.php:5045
-#: includes/Feed/PostService.php:6113
+#: includes/Feed/PostService.php:4904
+#: includes/Feed/PostService.php:5055
+#: includes/Feed/PostService.php:6123
 msgid "You are not the owner of this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:4900
+#: includes/Feed/PostService.php:4910
 msgid "Only a published post can be pinned."
 msgstr ""
 
 #. translators: %d: the maximum number of pinned posts allowed in this scope.
-#: includes/Feed/PostService.php:4971
+#: includes/Feed/PostService.php:4981
 #, php-format
 msgid "You have reached the maximum of %d pinned post."
 msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Feed/PostService.php:5978
+#: includes/Feed/PostService.php:5988
 msgid "Announcements are turned off for this community."
 msgstr ""
 
-#: includes/Feed/PostService.php:5997
+#: includes/Feed/PostService.php:6007
 msgid "You do not have permission to create this announcement."
 msgstr ""
 
-#: includes/Feed/PostService.php:6218
+#: includes/Feed/PostService.php:6228
 msgid "You do not have permission to moderate this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:6298
+#: includes/Feed/PostService.php:6308
 msgid "That poll end time is not a valid date and time."
 msgstr ""
 
-#: includes/Feed/PostService.php:6334
+#: includes/Feed/PostService.php:6344
 msgid "Choose a publish time in the future."
 msgstr ""
 
-#: includes/Feed/PostService.php:6340
+#: includes/Feed/PostService.php:6350
 msgid "The announcement must end after it is published."
 msgstr ""
 
-#: includes/Feed/PostService.php:7126
+#: includes/Feed/PostService.php:7136
 msgid "The link redirected somewhere we will not follow."
 msgstr ""
 
-#: includes/Feed/PostService.php:7133
+#: includes/Feed/PostService.php:7143
 msgid "The link redirected too many times."
 msgstr ""
 
@@ -19711,7 +19715,7 @@ msgid "Your account is suspended and cannot interact with content."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:288
-#: includes/Moderation/ModerationService.php:4287
+#: includes/Moderation/ModerationService.php:4292
 msgid "You do not have permission to action reports."
 msgstr ""
 
@@ -19721,12 +19725,12 @@ msgid "You do not have permission to remove content."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:381
-#: includes/Moderation/ModerationService.php:2673
+#: includes/Moderation/ModerationService.php:2678
 msgid "You do not have permission to suspend members."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:555
-#: includes/Moderation/ModerationService.php:2887
+#: includes/Moderation/ModerationService.php:2892
 msgid "You do not have permission to lift suspensions."
 msgstr ""
 
@@ -19777,8 +19781,8 @@ msgstr ""
 
 #: includes/Moderation/ModerationController.php:1709
 #: includes/Moderation/ModerationController.php:1743
-#: includes/Moderation/ModerationService.php:4752
-#: includes/Moderation/ModerationService.php:5104
+#: includes/Moderation/ModerationService.php:4757
+#: includes/Moderation/ModerationService.php:5109
 msgid "Invalid user ID."
 msgstr ""
 
@@ -19943,7 +19947,7 @@ msgid "Unhandled automated moderation action \"%s\": it was configured, and noth
 msgstr ""
 
 #: includes/Moderation/ModerationService.php:1338
-#: includes/Moderation/ModerationService.php:4317
+#: includes/Moderation/ModerationService.php:4322
 msgid "Report not found."
 msgstr ""
 
@@ -19951,182 +19955,183 @@ msgstr ""
 msgid "The reported content no longer exists."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1351
+#: includes/Moderation/ModerationService.php:1350
+#: includes/Moderation/ModerationService.php:4389
+msgid "This report was already actioned by another moderator."
+msgstr ""
+
+#: includes/Moderation/ModerationService.php:1356
 msgid "This content could not be removed automatically. Resolve the report manually after taking it down."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1630
+#: includes/Moderation/ModerationService.php:1635
 msgid "You do not have permission to issue strikes."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1637
+#: includes/Moderation/ModerationService.php:1642
 msgid "You cannot give yourself a strike."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1645
+#: includes/Moderation/ModerationService.php:1650
 msgid "The site owner's account cannot be given a strike."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1655
+#: includes/Moderation/ModerationService.php:1660
 msgid "Add a reason for the strike. The member sees it on their account page."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1729
+#: includes/Moderation/ModerationService.php:1734
 msgid "You do not have permission to issue warnings."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1746
+#: includes/Moderation/ModerationService.php:1751
 msgid "You can only warn members of a space you moderate."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1751
+#: includes/Moderation/ModerationService.php:1756
 msgid "Add a message for the warning. The member sees it in their notice."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1795
+#: includes/Moderation/ModerationService.php:1800
 msgid "You do not have permission to reverse strikes."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1815
+#: includes/Moderation/ModerationService.php:1820
 msgid "That strike does not exist or has already been reversed."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2565
+#: includes/Moderation/ModerationService.php:2570
 msgid "Spam or scams"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2566
+#: includes/Moderation/ModerationService.php:2571
 msgid "Harassment or abuse"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2567
+#: includes/Moderation/ModerationService.php:2572
 msgid "Hate speech"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2569
+#: includes/Moderation/ModerationService.php:2574
 msgid "Off-topic or disruptive"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2602
+#: includes/Moderation/ModerationService.php:2607
 msgid "Suspended from the moderation queue."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2629
+#: includes/Moderation/ModerationService.php:2634
 msgid "Choose a reason from the list."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2634
+#: includes/Moderation/ModerationService.php:2639
 msgid "Describe the reason when you choose Other."
 msgstr ""
 
 #. translators: 1: a label or name, 2: its value or detail.
-#: includes/Moderation/ModerationService.php:2639
+#: includes/Moderation/ModerationService.php:2644
 #: includes/Spaces/CrossSpaceActivityService.php:173
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2661
-#: includes/Moderation/ModerationService.php:4757
+#: includes/Moderation/ModerationService.php:2666
+#: includes/Moderation/ModerationService.php:4762
 msgid "The site owner's account cannot be suspended."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2686
+#: includes/Moderation/ModerationService.php:2691
 msgid "You cannot suspend your own account."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2769
-#: includes/Moderation/ModerationService.php:4766
+#: includes/Moderation/ModerationService.php:2774
+#: includes/Moderation/ModerationService.php:4771
 msgid "Choose a reason for the suspension. The member will see it."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2782
+#: includes/Moderation/ModerationService.php:2787
 msgid "Only a community or site admin can suspend a member indefinitely. Set a duration to suspend as a moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2930
-#: includes/Moderation/ModerationService.php:4157
+#: includes/Moderation/ModerationService.php:2935
+#: includes/Moderation/ModerationService.php:4162
 msgid "That member is not currently suspended."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2965
+#: includes/Moderation/ModerationService.php:2970
 msgid "The site owner's account cannot be shadow-banned."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2966
+#: includes/Moderation/ModerationService.php:2971
 msgid "You do not have permission to shadow-ban members."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2967
+#: includes/Moderation/ModerationService.php:2972
 msgid "You cannot shadow-ban your own account."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:3030
+#: includes/Moderation/ModerationService.php:3035
 msgid "You do not have permission to lift this shadow ban."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:3520
+#: includes/Moderation/ModerationService.php:3525
 msgid "Pass a table-qualified column for the NOT EXISTS form."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:3868
+#: includes/Moderation/ModerationService.php:3873
 #: templates/parts/profile-account-status.php:63
 msgid "Suspended (no end date)."
 msgstr ""
 
 #. translators: %s: suspension expiry date.
-#: includes/Moderation/ModerationService.php:3870
+#: includes/Moderation/ModerationService.php:3875
 #: templates/parts/profile-account-status.php:59
 #, php-format
 msgid "Suspended until %s."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4018
+#: includes/Moderation/ModerationService.php:4023
 msgid "No matching suspension found."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4038
-#: includes/Moderation/ModerationService.php:5141
+#: includes/Moderation/ModerationService.php:4043
+#: includes/Moderation/ModerationService.php:5146
 msgid "You have already appealed this. A moderator will review it."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4112
+#: includes/Moderation/ModerationService.php:4117
 msgid "You do not have permission to resolve appeals."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4116
+#: includes/Moderation/ModerationService.php:4121
 msgid "Decision must be \"approved\" or \"denied\"."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4140
+#: includes/Moderation/ModerationService.php:4145
 msgid "That appeal no longer exists."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4149
+#: includes/Moderation/ModerationService.php:4154
 msgid "That appeal has already been resolved."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4371
+#: includes/Moderation/ModerationService.php:4376
 msgid "Database error updating report status."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4383
+#: includes/Moderation/ModerationService.php:4388
 msgid "This report was already escalated or actioned by another moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4384
-msgid "This report was already actioned by another moderator."
-msgstr ""
-
-#: includes/Moderation/ModerationService.php:4842
+#: includes/Moderation/ModerationService.php:4847
 msgid "Could not save the suspension. Please try again."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:5114
+#: includes/Moderation/ModerationService.php:5119
 msgid "You do not have an active suspension to appeal."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:5161
+#: includes/Moderation/ModerationService.php:5166
 msgid "Could not send your appeal. Please try again."
 msgstr ""
 

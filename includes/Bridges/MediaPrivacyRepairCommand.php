@@ -539,7 +539,7 @@ class MediaPrivacyRepairCommand {
 		// private, unless it is on its way into the post's space, which MediaVerse
 		// moves and levels itself.
 		$settle = WPMediaVerseBridge::settle_level( $current, $target );
-		if ( '' === $settle && $current !== $target ) {
+		if ( '' === $settle && ( $current !== $target || ! $move_to_space ) ) {
 			return array(
 				'state'   => 'correct',
 				'message' => '',

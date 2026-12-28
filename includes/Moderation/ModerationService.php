@@ -1345,6 +1345,11 @@ class ModerationService {
 			return new WP_Error( 'not_found', __( 'The reported content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
+		// Asked before the takedown: a report somebody else closed meanwhile removes nothing.
+		if ( ! $this->open_report_id_for( $object_type, $object_id ) ) {
+			return new WP_Error( 'already_resolved', __( 'This report was already actioned by another moderator.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
 		if ( ! $this->remove_object( $object_type, $object_id, $actor_id ) ) {
 			return new WP_Error(
 				'bn_removal_unsupported',

@@ -93,6 +93,9 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - Remove on a report another moderator already closed no longer removes the content.
+* Fix      - The photo viewer's More menu stays inside the screen when Save and Share are not shown.
+* Fix      - A photo that belongs to one Space cannot be attached to a post in another Space through the API, where its members could not open it.
 * Fix      - An edit that trips a flagging rule goes back to the reports queue, also when the first report was already closed. Reports on messages, comments and profiles name the rule and word that matched.
 * Fix      - On a phone, labels in a file list no longer run under the download and remove buttons.
 * Fix      - Search results inside a conversation show a space between the member's name and the message.

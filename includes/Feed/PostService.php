@@ -759,7 +759,7 @@ class PostService {
 		// media-index ids supplied by the client; without an ownership check a
 		// member could attach another member's (possibly private) media to their
 		// own post. Reject the post if any id is not theirs.
-		$owned_media = $this->authorize_media_ids( (array) ( $data['media_ids'] ?? array() ), $user_id, array(), ! empty( $data['uncapped_media'] ) );
+		$owned_media = $this->authorize_media_ids( (array) ( $data['media_ids'] ?? array() ), $user_id, array(), ! empty( $data['uncapped_media'] ), $target_space_id );
 		if ( is_wp_error( $owned_media ) ) {
 			return $owned_media;
 		}
@@ -1203,9 +1203,10 @@ class PostService {
 	 *                         over the cap stays editable and loses nothing.
 	 * @param bool  $uncapped  An album share carries the whole album. Set only by the album
 	 *                         route: the posts route builds its data from named parameters.
+	 * @param int   $space_id  Space the post is in (0 = none).
 	 * @return int[]|WP_Error Sanitised owned ids, or WP_Error if one is not owned or there are too many.
 	 */
-	private function authorize_media_ids( array $media_ids, int $user_id, array $existing = array(), bool $uncapped = false ): array|WP_Error {
+	private function authorize_media_ids( array $media_ids, int $user_id, array $existing = array(), bool $uncapped = false, int $space_id = 0 ): array|WP_Error {
 		$ids = array_values( array_unique( array_filter( array_map( 'absint', $media_ids ) ) ) );
 		if ( empty( $ids ) ) {
 			return array();
@@ -1260,6 +1261,15 @@ class PostService {
 					'media_forbidden',
 					__( 'You can only attach media you uploaded.', 'buddynext' ),
 					array( 'status' => 403 )
+				);
+			}
+
+			// A file belongs to one Space, whose members may open it. Uploading it again gives the other Space its own.
+			if ( $space_id > 0 && ! in_array( $mid, $existing, true ) && 'space' === (string) $repo->get( $mid, 'drive_type' ) && $space_id !== (int) $repo->get( $mid, 'drive_id' ) ) {
+				return new WP_Error(
+					'media_in_other_space',
+					__( 'This file is already shared in another space. Upload it again to post it here.', 'buddynext' ),
+					array( 'status' => 409 )
 				);
 			}
 		}
@@ -2921,7 +2931,7 @@ class PostService {
 			}
 			$media_owner = user_can( $user_id, 'manage_options' ) ? $user_id : (int) $media_post['user_id'];
 			$old_media   = array_values( array_map( 'intval', (array) ( $media_post['media_ids'] ?? array() ) ) );
-			$new_media   = $this->authorize_media_ids( (array) $data['media_ids'], $media_owner, $old_media );
+			$new_media   = $this->authorize_media_ids( (array) $data['media_ids'], $media_owner, $old_media, false, (int) ( $media_post['space_id'] ?? 0 ) );
 			if ( is_wp_error( $new_media ) ) {
 				return $new_media;
 			}
