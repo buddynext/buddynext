@@ -548,6 +548,9 @@ if ( $bn_sf_is_space ) {
 						<?php if ( '' !== $bn_sf_owner ) : ?>
 							<span class="bn-files__owner"><?php echo esc_html( $bn_sf_owner ); ?></span>
 						<?php endif; ?>
+						<?php if ( 'pending' === ( $bn_sf_d['moderation_status'] ?? '' ) ) : ?>
+							<span class="bn-files__badge"><?php esc_html_e( 'Pending review', 'buddynext' ); ?></span>
+						<?php endif; ?>
 						<?php if ( $bn_sf_dlinked ) : ?>
 							<span class="bn-files__badge" title="<?php esc_attr_e( 'Linked from another location', 'buddynext' ); ?>"><?php esc_html_e( 'Linked', 'buddynext' ); ?></span>
 						<?php endif; ?>

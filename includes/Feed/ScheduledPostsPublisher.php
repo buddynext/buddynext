@@ -178,6 +178,12 @@ final class ScheduledPostsPublisher {
 				continue;
 			}
 
+			// A photo in it still waits for approval: the post waits with it and goes live with the approval.
+			if ( $post_service->hold_for_files( $post_id ) ) {
+				self::clear_attempts( $post_id );
+				continue;
+			}
+
 			if ( $post_service->mark_published( $post_id ) ) {
 				++$published;
 				self::clear_attempts( $post_id );

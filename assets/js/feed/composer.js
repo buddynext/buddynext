@@ -1077,12 +1077,17 @@ const { state, actions } = store( 'buddynext/post-composer', {
 		},
 		// "Also add to my story": home feed, stories on, an image or video
 		// attached, and a Public audience (a story is public; a narrower post
-		// must not widen who sees it).
+		// must not widen who sees it). Not while the files wait for approval: a
+		// held post never reaches the story.
 		get canAddToStory() {
 			try {
 				const ctx = getContext();
-				return !! ctx.storiesUrl && ! ctx.spaceId && 'public' === ctx.privacy && ( ctx.mediaCount || 0 ) > 0;
+				return !! ctx.storiesUrl && ! ctx.spaceId && 'public' === ctx.privacy && ! ctx.mediaHeld && ( ctx.mediaCount || 0 ) > 0;
 			} catch ( _e ) { return false; }
+		},
+		// A file attached now waits for approval, so the post will wait too.
+		get showsApprovalNote() {
+			try { return !! getContext().mediaHeld && ( getContext().mediaCount || 0 ) > 0; } catch ( _e ) { return false; }
 		},
 		get mediaPreviews() {
 			try { return getContext().mediaPreviews || []; } catch ( _e ) { return []; }
@@ -1513,6 +1518,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 
 							_mediaState.ids.push( mediaId );
 							_mediaState.previews.push( { id: mediaId, url: preview, name: file.name } );
+							composerCtx.mediaHeld = composerCtx.mediaHeld || out.held;
 							// _mediaState is not reactive; this count is what the
 							// "Also add to my story" row reads.
 							composerCtx.mediaCount = _mediaState.ids.length;
@@ -2091,6 +2097,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 					_mediaState.ids      = [];
 					_mediaState.previews = [];
 					ctx.mediaCount       = 0;
+					ctx.mediaHeld        = false;
 					document.querySelectorAll( '.bn-composer__media-preview' ).forEach( function ( area ) {
 						area.hidden = true;
 						area.querySelectorAll( '.bn-composer__media-thumb, .bn-composer__media-failed' ).forEach( dropThumb );
@@ -2321,6 +2328,7 @@ const { state, actions } = store( 'buddynext/post-composer', {
 			_mediaState.ids      = [];
 			_mediaState.previews = [];
 			ctx.mediaCount       = 0;
+			ctx.mediaHeld        = false;
 			const previewArea = root.querySelector( '.bn-composer__media-preview' );
 			if ( previewArea ) {
 				previewArea.hidden = true;

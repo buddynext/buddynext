@@ -240,7 +240,7 @@ class CommentService {
 		// the comment outright — pre-approval by another name, and inconsistent with
 		// posts, which published the same content and filed a report.
 		if ( SafeguardService::is_flag_verdict( $bn_comment_scan ) ) {
-			$bn_flag_reason = (string) $bn_comment_scan->get_error_message();
+			$bn_flag_reason = SafeguardService::flag_reason( $bn_comment_scan );
 		} elseif ( is_wp_error( $bn_comment_scan ) ) {
 			return $bn_comment_scan;
 		}

@@ -1045,7 +1045,7 @@ class ProfileService {
 					// outcomes, so a severity=flag rule locked the member out of editing
 					// their own profile with no way to see why.
 					if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
-						$bn_flag_reason = (string) $verdict->get_error_message();
+						$bn_flag_reason = \BuddyNext\Moderation\SafeguardService::flag_reason( $verdict );
 					} elseif ( is_wp_error( $verdict ) ) {
 						return $verdict;
 					}

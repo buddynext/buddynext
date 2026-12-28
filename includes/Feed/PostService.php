@@ -814,7 +814,10 @@ class PostService {
 		// filter status='published') with no live side-effects until a moderator
 		// approves. Off by default; only fires when an owner opts in.
 		if ( 'published' === $status
-			&& ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( $user_id, $data )
+			&& ( ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( $user_id, $data )
+				// A file MediaVerse holds for approval holds its post, so nobody meets a post with a missing photo.
+				// WPMediaVerseBridge::settle_waiting_posts() publishes it with the last approval.
+				|| \BuddyNext\Media\MediaClient::awaiting_approval( self::file_ids( array( 'type' => $type ) + $data ) ) )
 		) {
 			$status = 'pending';
 		}
@@ -1380,6 +1383,23 @@ class PostService {
 	}
 
 	/**
+	 * The files a post carries: its attached media, or the document of a document post.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post Post row or create() data: type, media_ids, link_meta.
+	 * @return int[]
+	 */
+	public static function file_ids( array $post ): array {
+		$files = array_map( 'intval', (array) self::decode_json_field( $post['media_ids'] ?? null ) );
+		if ( 'document' === ( $post['type'] ?? '' ) ) {
+			$files[] = (int) ( ( (array) self::decode_json_field( $post['link_meta'] ?? null ) )['doc_id'] ?? 0 );
+		}
+
+		return array_values( array_unique( array_filter( $files ) ) );
+	}
+
+	/**
 	 * Tell listeners which files a post that is gone carried.
 	 *
 	 * @since 1.3.6
@@ -1388,11 +1408,7 @@ class PostService {
 	 * @return void
 	 */
 	public static function announce_files_left( array $post ): void {
-		$files = array_map( 'intval', (array) self::decode_json_field( $post['media_ids'] ?? null ) );
-		if ( 'document' === ( $post['type'] ?? '' ) ) {
-			$files[] = (int) ( ( (array) self::decode_json_field( $post['link_meta'] ?? null ) )['doc_id'] ?? 0 );
-		}
-		$files = array_values( array_unique( array_filter( $files ) ) );
+		$files = self::file_ids( $post );
 		if ( $files ) {
 			/**
 			 * Fires after a post stopped carrying files: it was deleted, a moderator took it down, or an edit removed them.
@@ -5400,6 +5416,9 @@ class PostService {
 	 * @return bool True when the row was updated.
 	 */
 	public function publish_scheduled_now( int $post_id ): bool {
+		if ( ! $this->approve_files( $post_id ) ) {
+			return false;
+		}
 		if ( ! $this->mark_published( $post_id ) ) {
 			return false;
 		}
@@ -5422,6 +5441,64 @@ class PostService {
 	}
 
 	/**
+	 * Hold a scheduled post whose time has come while a file in it still waits for approval.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post id.
+	 * @return bool True when the post is now held.
+	 */
+	public function hold_for_files( int $post_id ): bool {
+		$post = $this->get( $post_id );
+		if ( ! is_array( $post ) || ! \BuddyNext\Media\MediaClient::awaiting_approval( self::file_ids( $post ) ) ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$held = $wpdb->update(
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'status'       => 'pending',
+				'scheduled_at' => null,
+			),
+			array( 'id' => $post_id )
+		);
+		wp_cache_delete( "post_{$post_id}", self::CACHE_GROUP );
+
+		return (bool) $held;
+	}
+
+	/**
+	 * Approve the files of a post that is being published: approving the post approves what it shows.
+	 *
+	 * Only for whoever may approve files in MediaVerse. Any member can own a Space, so a Space's owner or moderator
+	 * may approve its posts but not the uploads the site checks first.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post id.
+	 * @phpstan-impure Approving the last file publishes the post.
+	 *
+	 * @return bool False while a file of the post still waits for somebody who may approve it.
+	 */
+	private function approve_files( int $post_id ): bool {
+		$waiting = \BuddyNext\Media\MediaClient::awaiting_approval( self::file_ids( (array) $this->get( $post_id ) ) );
+		if ( ! $waiting ) {
+			return true;
+		}
+		$service = \BuddyNext\Media\MediaClient::moderation();
+		if ( ! is_object( $service ) || ! method_exists( $service, 'approve' ) || ! current_user_can( 'moderate_mvs_media' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The engine registers it.
+			return false;
+		}
+		foreach ( $waiting as $media_id ) {
+			$service->approve( $media_id, get_current_user_id() );
+		}
+
+		return true;
+	}
+
+	/**
 	 * Approve a held ('pending') post: publish it now and run the live
 	 * side-effects (feed fan-out, notifications, indexing, mentions) that were
 	 * deferred at creation. The post is timestamped to the approval moment so it
@@ -5433,6 +5510,16 @@ class PostService {
 	public function approve_pending( int $post_id ): bool {
 		if ( $post_id <= 0 ) {
 			return false;
+		}
+
+		// The last file's approval publishes the post through this same method, so there may be nothing left to do.
+		if ( 'pending' === (string) ( $this->get( $post_id )['status'] ?? '' ) ) {
+			if ( ! $this->approve_files( $post_id ) ) {
+				return false;
+			}
+			if ( 'published' === (string) ( $this->get( $post_id )['status'] ?? '' ) ) {
+				return true;
+			}
 		}
 
 		global $wpdb;
@@ -5652,7 +5739,7 @@ class PostService {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.id, p.user_id, p.space_id, p.type, p.content, p.link_url, p.created_at,
+				"SELECT p.id, p.user_id, p.space_id, p.type, p.content, p.link_url, p.media_ids, p.link_meta, p.created_at,
 				        u.display_name AS author_name, s.name AS space_name
 				 FROM {$wpdb->prefix}bn_posts p
 				 LEFT JOIN {$wpdb->users} u ON u.ID = p.user_id

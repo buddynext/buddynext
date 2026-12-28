@@ -485,6 +485,10 @@ class WPMediaVerseBridge {
 		// via the same WPMediaVerse path and then creates its OWN feed post — is
 		// never duplicated.
 		add_action( 'mvs_media_uploaded', array( $this, 'on_media_uploaded' ), 10, 4 );
+		// MediaVerse holds an upload for approval: the post that carries it waits too, and its own notice covers both.
+		add_action( 'mvs_moderation_changed', array( $this, 'settle_waiting_posts' ), 20, 3 );
+		add_action( 'mvs_held_upload_published', array( $this, 'on_held_upload_published' ) );
+		add_filter( 'mvs_should_send_notification', array( $this, 'post_notice_covers_upload' ), 10, 5 );
 		// A public album is one card of its own (and its photos are not posted one by one).
 		( new MediaVerseAlbumCards() )->register();
 		add_action( 'buddynext_feed_home_before', array( $this, 'render_stories_bar' ) );
@@ -618,7 +622,7 @@ class WPMediaVerseBridge {
 
 		// BuddyNext-owned surfaces own their own posting decision — never
 		// auto-publish on their behalf.
-		if ( self::$suppress_upload_activity ) {
+		if ( self::$suppress_upload_activity || MediaClient::awaiting_approval( array( $media_id ) ) ) {
 			return;
 		}
 
@@ -648,6 +652,114 @@ class WPMediaVerseBridge {
 		// No Action Scheduler (rare): publish inline, accepting the small
 		// composer-duplicate risk over losing the activity entirely.
 		$this->publish_media_activity( $media_id, $user_id, (string) $media_type );
+	}
+
+	/**
+	 * Announce an upload that waited for approval, as on_media_uploaded() does for one that did not.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id Media id.
+	 * @return void
+	 */
+	public function on_held_upload_published( $media_id ): void {
+		$repo = MediaClient::repo();
+		// A file a post carries, or one still private because its post was never written, is not announced on its own.
+		if ( is_object( $repo ) && array() === $this->posts_carrying( (int) $media_id ) ) {
+			$this->on_media_uploaded( $media_id, array( 'privacy' => (string) $repo->get( (int) $media_id, 'privacy' ) ), (int) $repo->get_author( (int) $media_id ), (string) $repo->get( (int) $media_id, 'media_type' ) );
+		}
+	}
+
+	/**
+	 * The posts waiting for this file's approval.
+	 *
+	 * @param int $media_id Media id.
+	 * @return int[]
+	 */
+	private function posts_waiting_for( int $media_id ): array {
+		$posts = buddynext_service( 'post_service' );
+		$repo  = MediaClient::repo();
+
+		return array_values(
+			array_unique(
+				array_merge(
+					$posts->ids_with_media( $media_id, 'pending' ),
+					is_object( $repo ) ? array_column( $posts->document_posts( (int) $repo->get_author( $media_id ), $media_id, 'pending' ), 'id' ) : array()
+				)
+			)
+		);
+	}
+
+	/**
+	 * Publish the posts that waited for a file, once every file in them is decided.
+	 *
+	 * A rejected file stays hidden from everybody else, so a post with words or another file goes live without it; a
+	 * post with nothing else to show is rejected with it. A post the community's own approval rule holds still waits.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $media_id   Media id.
+	 * @param string $status     New moderation status.
+	 * @param string $old_status Previous status.
+	 * @return void
+	 */
+	public function settle_waiting_posts( $media_id, $status, $old_status = '' ): void {
+		if ( 'pending' !== $old_status || ! in_array( $status, array( 'approved', 'rejected' ), true ) ) {
+			return;
+		}
+		$posts = buddynext_service( 'post_service' );
+		foreach ( $this->posts_waiting_for( (int) $media_id ) as $post_id ) {
+			$post  = (array) $posts->get( $post_id );
+			$files = PostService::file_ids( $post );
+			if ( MediaClient::awaiting_approval( $files ) ) {
+				continue;
+			}
+			if ( self::nothing_to_show( $post ) ) {
+				$posts->reject_pending( $post_id );
+			} elseif ( ! ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( (int) ( $post['user_id'] ?? 0 ), $post ) ) {
+				$posts->approve_pending( $post_id );
+			}
+		}
+	}
+
+	/**
+	 * Whether a post is left with no words and no approved file. A document post is its document.
+	 *
+	 * @param array<string,mixed> $post Post.
+	 * @return bool
+	 */
+	private static function nothing_to_show( array $post ): bool {
+		$repo = MediaClient::repo();
+
+		return ( 'document' === ( $post['type'] ?? '' ) || '' === trim( (string) ( $post['content'] ?? '' ) ) )
+			&& ! array_filter( PostService::file_ids( $post ), static fn( int $id ): bool => 'approved' === (string) $repo->get( $id, 'moderation_status' ) );
+	}
+
+	/**
+	 * Drop MediaVerse's own notice for a file in a waiting post when the post's notice says it: the post is live, or it
+	 * was rejected because this was all it had. A file rejected out of a post that still goes live keeps its notice.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool   $send     Whether to send.
+	 * @param int    $user_id  Recipient.
+	 * @param string $type     MediaVerse notification type.
+	 * @param int    $actor_id Actor.
+	 * @param int    $media_id Media id.
+	 * @return bool
+	 */
+	public function post_notice_covers_upload( $send, $user_id, $type, $actor_id = 0, $media_id = 0 ): bool {
+		if ( ! $send || ! in_array( $type, array( 'upload_approved', 'upload_rejected' ), true ) ) {
+			return (bool) $send;
+		}
+		foreach ( $this->posts_waiting_for( (int) $media_id ) as $post_id ) {
+			$post = (array) buddynext_service( 'post_service' )->get( $post_id );
+			if ( 'upload_approved' === $type || ( ! MediaClient::awaiting_approval( PostService::file_ids( $post ) ) && self::nothing_to_show( $post ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -1957,12 +2069,9 @@ class WPMediaVerseBridge {
 		if ( ! is_array( $post ) ) {
 			return;
 		}
-		$ids  = is_array( $post['media_ids'] ?? null ) ? $post['media_ids'] : (array) json_decode( (string) ( $post['media_ids'] ?? '' ), true );
-		$meta = is_array( $post['link_meta'] ?? null ) ? $post['link_meta'] : (array) json_decode( (string) ( $post['link_meta'] ?? '' ), true );
-		$ids  = array_map( 'intval', array_merge( $ids, array( $meta['doc_id'] ?? 0 ) ) );
 
 		// Only the author's own: nobody else's file closes because of this post.
-		$this->settle_review_hold( array_filter( $ids, static fn( int $id ): bool => $id > 0 && ! self::owned_by_other( $id, (int) $post['user_id'] ) ) );
+		$this->settle_review_hold( array_filter( PostService::file_ids( $post ), static fn( int $id ): bool => $id > 0 && ! self::owned_by_other( $id, (int) $post['user_id'] ) ) );
 	}
 
 	/**
@@ -3846,7 +3955,7 @@ class WPMediaVerseBridge {
 			// a hard block stops the send. This used to reject on both, so a
 			// severity=flag rule silently refused the DM.
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
-				$this->pending_dm_flag = (string) $verdict->get_error_message();
+				$this->pending_dm_flag = SafeguardService::flag_reason( $verdict );
 			} elseif ( is_wp_error( $verdict ) ) {
 				return $verdict;
 			}
@@ -6166,7 +6275,7 @@ class WPMediaVerseBridge {
 			$bn_space = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $bn_post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$verdict  = $guard->check_content( (string) $comment->comment_content, '', $user_id, $bn_space, 'create', 'comment' );
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
-				$scan_flag = (string) $verdict->get_error_message();
+				$scan_flag = SafeguardService::flag_reason( $verdict );
 			} elseif ( is_wp_error( $verdict ) ) {
 				return;
 			}

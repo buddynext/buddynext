@@ -281,6 +281,24 @@ class MediaClient {
 	}
 
 	/**
+	 * Which of these files wait for a moderator before anybody else may see them.
+	 *
+	 * MediaVerse decides that and keeps the state; BuddyNext only reads it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[] $media_ids Files.
+	 * @return int[]
+	 */
+	public static function awaiting_approval( array $media_ids ): array {
+		$repo = $media_ids ? self::repo() : null;
+
+		return is_object( $repo ) && method_exists( $repo, 'get' )
+			? array_values( array_filter( $media_ids, static fn( int $id ): bool => 'pending' === (string) $repo->get( $id, 'moderation_status' ) ) )
+			: array();
+	}
+
+	/**
 	 * The privacy service (per-viewer can_view checks on media/albums).
 	 *
 	 * @return object|null

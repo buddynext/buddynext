@@ -85,6 +85,7 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 The mobile app shows your logo without extra setup.
 
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
+* Improve  - A post waits for its photos and files when WPMediaVerse Pro checks uploads first, and the Pending queue shows them.
 * Improve  - Attach a file in Messages names the types and size it takes, and a file in a message shows its type and size. Documents need WPMediaVerse Pro 2.8.3.
 * Improve  - Messages and Space chat offer Edit and Remove for me on a message. Both need WPMediaVerse Pro 2.8.3.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
@@ -92,6 +93,8 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - An edit that trips a flagging rule goes back to the reports queue, also when the first report was already closed. Reports on messages, comments and profiles name the rule and word that matched.
+* Fix      - On a phone, labels in a file list no longer run under the download and remove buttons.
 * Fix      - Search results inside a conversation show a space between the member's name and the message.
 * Dev      - New filter `buddynext_space_delete_notes`: an add-on can say in the delete dialog what it deletes with a Space.
 * Fix      - A new entry in a repeating profile group starts blank, and its labels lead to its own fields.

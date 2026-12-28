@@ -383,11 +383,9 @@ class ModerationQueue {
 					// at. Pre-moderation is developer-only (see PreModerationService), so
 					// telling an owner to go looking for a switch would send them nowhere.
 					AdminPageBase::render_empty_state(
+						__( 'Nothing waiting', 'buddynext' ),
 						'off' === $mode
-							? __( 'Posts are not held for approval', 'buddynext' )
-							: __( 'Nothing waiting', 'buddynext' ),
-						'off' === $mode
-							? __( 'Posts go live as soon as they are written. Reported content is handled under Reports.', 'buddynext' )
+							? __( 'Posts go live as soon as they are written, unless a photo or file in them waits for approval. Reported content is handled under Reports.', 'buddynext' )
 							: __( 'All held posts have been reviewed.', 'buddynext' )
 					);
 					?>
@@ -456,6 +454,7 @@ class ModerationQueue {
 				<?php else : ?>
 					<?php echo buddynext_text_to_html( $bn_label ); ?>
 				<?php endif; ?>
+				<?php $this->render_pending_files( \BuddyNext\Feed\PostService::file_ids( $row ) ); ?>
 			</td>
 			<td><?php echo esc_html( '' !== $author ? $author : __( 'Unknown', 'buddynext' ) ); ?></td>
 			<td><?php echo esc_html( '' !== $space ? $space : __( 'Main feed', 'buddynext' ) ); ?></td>
@@ -488,6 +487,34 @@ class ModerationQueue {
 			</td>
 		</tr>
 		<?php
+	}
+
+	/**
+	 * The files of a waiting post, so nobody approves a photo without seeing it.
+	 *
+	 * @param int[] $file_ids Files.
+	 * @return void
+	 */
+	private function render_pending_files( array $file_ids ): void {
+		$repo = $file_ids ? \BuddyNext\Media\MediaClient::repo() : null;
+		if ( ! is_object( $repo ) ) {
+			return;
+		}
+		echo '<div class="bn-mod-pending-files">';
+		foreach ( $file_ids as $file_id ) {
+			$file  = (array) \BuddyNext\Media\MediaUrlResolver::descriptor( $file_id );
+			$title = (string) $repo->get( $file_id, 'title' );
+			$title = '' !== $title ? $title : __( 'Untitled file', 'buddynext' );
+			$thumb = (string) ( $file['thumb'] ?? '' );
+			$url   = (string) ( $file['url'] ?? '' );
+			$url   = '' !== $url ? $url : (string) $repo->get_permalink( $file_id );
+			printf(
+				'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+				esc_url( $url ),
+				'' !== $thumb ? '<img src="' . esc_url( $thumb ) . '" alt="' . esc_attr( $title ) . '" width="64" height="64" loading="lazy">' : esc_html( $title )
+			);
+		}
+		echo '</div>';
 	}
 
 	/**

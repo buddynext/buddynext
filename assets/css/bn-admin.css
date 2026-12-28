@@ -5267,3 +5267,19 @@ code.bn-ep-code {
 .bn-admin-hub__content table.bn-pages-table:not(.form-table) td {
 	vertical-align: top;
 }
+
+/* Files of a post waiting for approval (Moderation > Pending). */
+.bn-mod-pending-files {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.bn-mod-pending-files img {
+	display: block;
+	inline-size: 64px;
+	block-size: 64px;
+	margin-block-start: 8px;
+	border-radius: 6px;
+	object-fit: cover;
+}
