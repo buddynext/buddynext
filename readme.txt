@@ -119,6 +119,8 @@ The mobile app shows your logo without extra setup.
 * Fix      - The photo viewer's More menu stays inside the screen when Save and Share are not shown.
 * Fix      - A photo that belongs to one Space cannot be attached to a post in another Space through the API, where its members could not open it.
 * Fix      - An edit that trips a flagging rule goes back to the reports queue, also when the first report was already closed. Reports on messages, comments and profiles name the rule and word that matched.
+* Fix      - Word rules cover edited captions and photo comments, and album, collection, document and folder names. A flagged one, or a flagged Space name, Space field or forum post, now files a report.
+* Fix      - Editing a photo comment in the viewer updates its copy in the activity feed.
 * Fix      - On a phone, labels in a file list no longer run under the download and remove buttons.
 * Fix      - Search results inside a conversation show a space between the member's name and the message.
 * Fix      - A feed left open after the login ended opens the login page or the public page on the next scroll, not an empty screen.
@@ -158,8 +160,17 @@ The mobile app shows your logo without extra setup.
 * Fix      - Reporting a message or a photo that does not exist on the site answers that it is gone, also without WPMediaVerse.
 * Fix      - Archiving a Space makes its sub-spaces read-only too, until you restore it. Deleting a Space says which sub-spaces become top-level Spaces.
 * Fix      - A waiting join request cannot be approved while the Space is archived; it stays waiting until the Space reopens.
-* Fix      - A member who was removed from a Space is told so when they post in it; the message blamed their role.
+* Fix      - A member who was removed from a Space is told so when they post in it.
 * Fix      - An @name that belongs to nobody stays plain text instead of a link to a missing page.
+* Fix      - A flagged word added by editing a post or comment, or used in a member's name or username, files a report; a blocked word in a name is refused with a message on that field.
+* Fix      - A member who has not joined a Space is told to join it when they try to post there.
+* Fix      - Messages: the list shows the message before one that was deleted, and the row stays in its place.
+* Fix      - On a tablet, the buttons on a message stay inside the conversation.
+* Fix      - A photo waiting for approval follows its Space when the Space changes who can see it or is deleted, and a post says when an added photo is waiting.
+* Fix      - The Message button on a profile and in a Space's member list shows only when the message can be sent.
+* Fix      - Members showcase block: a grid in a narrow column stays inside it.
+* Fix      - The Moderation Log pages no longer repeat an old notice.
+* Dev      - New filter `buddynext_profile_field_upgrade_url`: the plan link of a locked profile field; empty leaves the field out.
 * Fix      - Without WPMediaVerse, the recommended settings and the Privacy page no longer mention messages, the notes link to its install page, and an old link to Messages offers the way back to the feed.
 * Fix      - Notifications, the new posts count and live updates in a Space follow each post's audience, the same as the feed.
 * Fix      - Space owners and moderators can delete a member's comment in their Space, and see every reaction there.

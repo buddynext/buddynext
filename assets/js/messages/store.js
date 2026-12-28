@@ -108,7 +108,11 @@ let composeSearchTimer = 0;
 // forever. Held at module scope because data-wp-init gives no teardown hook.
 let threadPollTimer          = null; // window.setInterval id for the open thread.
 let threadPollFn             = null; // The current thread's poll function (for refocus catch-up).
-let threadPollVisibilityBound = false; // visibilitychange listener bound once.
+let threadPollVisibilityBound = false; // visibilitychange and realtime listeners bound once.
+
+const POLL_INTERVAL      = 5000;
+// With Pro realtime connected a change is announced (bn:realtime:message-*), so the timer is only a safety net.
+const LIVE_POLL_INTERVAL = 30000;
 
 // Throttle outbound typing pings. The engine stores typing in wp_cache with a 5s
 // TTL, so one ping per few seconds while the composer is active keeps the pip
@@ -2994,7 +2998,10 @@ const messagesStore = store( 'buddynext/messages', {
 
 			let since  = new Date().toISOString();
 			let lastId = 0; // The poll sends the last seconds again: act on a message once.
+			let lastPoll = Date.now();
+			const seenChanges = new Set();
 			const poll = async () => {
+				lastPoll = Date.now();
 				try {
 					const res = await restFetch(
 						'/messages/poll?since=' + encodeURIComponent( since ) + '&conversation_id=' + convId,
@@ -3014,7 +3021,7 @@ const messagesStore = store( 'buddynext/messages', {
 						const isOpen   = ( m ) => onScreen && parseInt( m.conversation_id, 10 ) === convId;
 						const news     = ( data.messages || [] ).filter( ( m ) => parseInt( m.id, 10 ) > lastId );
 						lastId         = Math.max( lastId, ...news.map( ( m ) => parseInt( m.id, 10 ) ) );
-						if ( ( data.messages || [] ).some( isOpen ) ) {
+						if ( news.some( isOpen ) ) {
 							await refreshRailRow( ctx, convId );
 						}
 						if ( news.some( ( m ) => isOpen( m ) && parseInt( m.sender_id, 10 ) !== parseInt( ctx.userId, 10 ) ) ) {
@@ -3023,6 +3030,19 @@ const messagesStore = store( 'buddynext/messages', {
 						if ( news.some( ( m ) => ! isOpen( m ) ) ) {
 							await refreshRailList( convId );
 							await announceUnread( ctx );
+						}
+						// A deleted or edited message changes its conversation's row, open or not. One changed
+						// within seconds of being sent comes back among the messages. Act on a change once.
+						const changed = [ ...( data.messages || [] ), ...( data.reaction_updates || [] ) ].filter( ( u ) => {
+							const gone = u.deleted || isGone( u );
+							const key  = u.id + ':' + ( gone ? 'deleted' : u.edited_at_gmt || '' );
+							return ( gone || u.edited_at_gmt ) && ! seenChanges.has( key ) && seenChanges.add( key );
+						} );
+						if ( changed.some( ( u ) => parseInt( u.conversation_id, 10 ) !== convId ) ) {
+							await refreshRailList( convId );
+							await announceUnread( ctx );
+						} else if ( changed.length ) {
+							await refreshRailRow( ctx, convId, false );
 						}
 						// A reaction on an already-delivered message does not arrive as
 						// a new message (it never moves created_at), so the server sends
@@ -3088,8 +3108,11 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( document.hidden ) {
 					return;
 				}
+				if ( 'connected' === document.documentElement.dataset.bnRealtime && Date.now() - lastPoll < LIVE_POLL_INTERVAL ) {
+					return;
+				}
 				poll();
-			}, 5000 );
+			}, POLL_INTERVAL );
 
 			// Bind once: on refocus, poll straight away so the thread is current
 			// without waiting for the next 5s tick.
@@ -3098,6 +3121,25 @@ const messagesStore = store( 'buddynext/messages', {
 					if ( ! document.hidden && threadPollFn ) {
 						threadPollFn();
 					}
+				} );
+				// Pro realtime seam. One message can reach a tab on two channels: ask the server once.
+				let liveTimer   = 0;
+				let typingTimer = 0;
+				const catchUp   = () => {
+					if ( ! document.hidden && threadPollFn ) {
+						threadPollFn();
+					}
+				};
+				const onLive = () => {
+					window.clearTimeout( liveTimer );
+					liveTimer = window.setTimeout( catchUp, 150 );
+				};
+				document.addEventListener( 'bn:realtime:message-new', onLive );
+				document.addEventListener( 'bn:realtime:message-changed', onLive );
+				document.addEventListener( 'bn:realtime:message-typing', () => {
+					onLive();
+					window.clearTimeout( typingTimer );
+					typingTimer = window.setTimeout( catchUp, 7000 ); // The typing note lasts 6 seconds: take it down.
 				} );
 				threadPollVisibilityBound = true;
 			}

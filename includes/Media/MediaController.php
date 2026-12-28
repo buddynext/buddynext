@@ -346,7 +346,7 @@ class MediaController extends BaseRestController {
 		$bn_space_id = absint( $request->get_param( 'space_id' ) );
 
 		$bn_media_text = trim( $args['title'] . ' ' . $args['description'] );
-		if ( '' !== $bn_media_text ) {
+		if ( '' !== $bn_media_text && ! MediaClient::checks_text() ) {
 			$bn_media_scan = buddynext_service( 'safeguard' )->check_content( $bn_media_text, '', $user_id, $bn_space_id, 'create', 'caption' );
 			if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_media_scan ) && is_wp_error( $bn_media_scan ) ) {
 				return $bn_media_scan;
@@ -686,6 +686,9 @@ class MediaController extends BaseRestController {
 	 * @return WP_Error|null WP_Error on a hard block, null when clean or flagged.
 	 */
 	private function scan_album_text( string $title, string $description, int $user_id, int $space_id, string $context ): ?WP_Error {
+		if ( MediaClient::checks_text() ) {
+			return null; // AlbumService asks, through the bridge.
+		}
 		$safeguard = buddynext_service( 'safeguard' );
 		$fields    = array(
 			'album name'        => trim( $title ),
@@ -760,6 +763,7 @@ class MediaController extends BaseRestController {
 				// is the space's audience, and a per-album setting on top of that
 				// is a second privacy system to leak through.
 				'privacy'     => 'private',
+				'space_id'    => $space_id, // For the word check: this Space's own list applies.
 			)
 		);
 		if ( is_wp_error( $album_id ) ) {

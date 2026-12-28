@@ -250,6 +250,10 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 				}
 				return $out;
 			}
+			public function get( int $id, string $field ): string {
+				unset( $field );
+				return $this->status[ $id ];
+			}
 			public function trash( int $id ): bool {
 				if ( $id <= 250 ) {
 					return false;
@@ -308,6 +312,9 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 			public function __construct( private object $real, private array $blocked ) {}
 			public function space_drive_media_ids( int $space_id, int $limit = 100, int $after_id = 0 ): array {
 				return $this->real->space_drive_media_ids( $space_id, $limit, $after_id );
+			}
+			public function get( int $id, string $field ): string {
+				return (string) $this->real->get( $id, $field );
 			}
 			public function trash( int $id ): bool {
 				return isset( $this->blocked[ $id ] ) ? false : (bool) $this->real->trash( $id );

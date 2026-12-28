@@ -742,7 +742,7 @@ if ( 'post-media' === $bn_kind ) {
 			'words' => '' !== $bn_plain ? array( ...$bn_words( $bn_plain ) ) : null,
 			// No poster: a play row that links to the post, never a plain-text card or an empty box.
 			'pre'   => $bn_munavailable
-				? \BuddyNext\Media\MediaRenderer::unavailable()
+				? \BuddyNext\Media\MediaRenderer::unavailable( $bn_mids )
 				: ( '' === $bn_cover && in_array( $bn_mtype, array( 'video', 'audio' ), true )
 					? $bn_playrow( $bn_mtype ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper; the icon is kses-sanitized SVG.
 					: '' ),

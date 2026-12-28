@@ -1911,6 +1911,14 @@ class ProfileController extends BaseRestController {
 			}
 		}
 
+		// Last, because a flagged name reports the member: a save refused for another field must report nobody.
+		if ( isset( $data['display_name'] ) && empty( $errors ) ) {
+			$allowed = ProfileService::check_name( $target_user_id, sanitize_text_field( (string) $data['display_name'] ), (string) get_the_author_meta( 'display_name', $target_user_id ) );
+			if ( is_wp_error( $allowed ) ) {
+				$errors['display_name'] = $allowed->get_error_message();
+			}
+		}
+
 		return $errors;
 	}
 
@@ -2104,7 +2112,10 @@ class ProfileController extends BaseRestController {
 
 		// One writer for the handle: it also keeps user_nicename in step and
 		// records the handle being left behind.
-		$saved = \BuddyNext\Profile\Handle::set( $user_id, $requested_slug );
+		$saved = ProfileService::check_name( $user_id, $requested_slug, \BuddyNext\Profile\Handle::current( $user_id ) );
+		if ( true === $saved ) {
+			$saved = \BuddyNext\Profile\Handle::set( $user_id, $requested_slug );
+		}
 		if ( is_wp_error( $saved ) ) {
 			return $saved;
 		}

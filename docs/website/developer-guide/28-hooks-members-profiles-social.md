@@ -256,7 +256,8 @@ Narrower hooks that did not fit the sections above. Same table shape.
 | `buddynext_profile_about_before` / `buddynext_profile_about_after` | action | Before and after the About tab's field-group cards. | `int $profile_user_id, int $viewer_id, array $profile` |
 | `buddynext_profile_about_group_before` / `buddynext_profile_about_group_after` | action | Before and after one About group card. | `string $group_key, array $group, int $profile_user_id` |
 | `buddynext_profile_about_groups` | filter | The About tab's group list is about to render. Reorder, add, or drop groups. | `array $groups, int $profile_user_id, int $viewer_id` |
-| `buddynext_profile_group_upgrade_url` | filter | The profile editor shows a locked field group to its owner. Return the upgrade link for the plan that unlocks it; empty hides the link. | `string $url, string $group_key, int $user_id` |
+| `buddynext_profile_group_upgrade_url` | filter | The profile editor shows a locked field group to its owner. Return the upgrade link for the plan that unlocks it; empty leaves the group out of the form. | `string $url, string $group_key, int $user_id` |
+| `buddynext_profile_field_upgrade_url` | filter | The profile editor reaches a field the member cannot fill in. Return the upgrade link for the plan that unlocks it; empty leaves the field out of the form. | `string $url, array $field, int $user_id` |
 | `buddynext_profile_articles_per_page` | filter | The Member Blog profile tab sets its page size (default `10`). | `int $per_page` |
 | `buddynext_members_before` / `buddynext_members_after` | action | Before and after the members directory content. | `int $current_user_id` |
 | `buddynext_messages_list_before` / `buddynext_messages_list_after` | action | Before and after the messages list. | none |

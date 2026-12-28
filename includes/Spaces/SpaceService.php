@@ -409,33 +409,41 @@ class SpaceService {
 	 * Name and description are scanned as separate calls so the rejection copy
 	 * names the field the offending word is actually in - a word typed into the
 	 * description is reported as "space description", not "space name" (card
-	 * 10264294340). A hard block returns the WP_Error; a flag verdict is allowed
-	 * through (reactive moderation reports it). Empty fields are skipped.
+	 * 10264294340). A hard block is returned first; otherwise the flag verdict, if any, for the
+	 * caller to report once the space is saved. Empty and unchanged fields are skipped.
 	 *
 	 * @param array  $data     Space data carrying optional 'name' and 'description'.
 	 * @param int    $user_id  Author whose content is being scanned.
 	 * @param int    $space_id Space id for the per-space banned list (0 on create).
 	 * @param string $context  Scan context, 'create' or 'edit'.
-	 * @return null|WP_Error WP_Error on a hard block, null when clean or flagged.
+	 * @param array  $before   The stored space on an edit.
+	 * @return null|WP_Error A block or a flag verdict (see SafeguardService::is_flag_verdict()), null when clean.
 	 */
-	private function scan_space_text( array $data, int $user_id, int $space_id, string $context ): ?WP_Error {
+	private function scan_space_text( array $data, int $user_id, int $space_id, string $context, array $before = array() ): ?WP_Error {
 		$safeguard = buddynext_service( 'safeguard' );
+		$flag      = null;
 		$fields    = array(
 			'space name'        => trim( (string) ( $data['name'] ?? '' ) ),
 			'space description' => trim( (string) ( $data['description'] ?? '' ) ),
 		);
+		$stored    = array(
+			'space name'        => trim( (string) ( $before['name'] ?? '' ) ),
+			'space description' => trim( (string) ( $before['description'] ?? '' ) ),
+		);
 
 		foreach ( $fields as $label => $text ) {
-			if ( '' === $text ) {
+			if ( '' === $text || $text === $stored[ $label ] ) {
 				continue;
 			}
 			$scan = $safeguard->check_content( $text, '', $user_id, $space_id, $context, $label );
-			if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $scan ) && is_wp_error( $scan ) ) {
+			if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $scan ) ) {
+				$flag = $scan;
+			} elseif ( is_wp_error( $scan ) ) {
 				return $scan;
 			}
 		}
 
-		return null;
+		return $flag;
 	}
 
 	/**
@@ -586,7 +594,7 @@ class SpaceService {
 		// description", not "space name") - card 10264294340. Hard block rejects;
 		// a flag verdict is allowed through (reactive moderation).
 		$bn_space_scan = $this->scan_space_text( $data, $owner_id, 0, 'create' );
-		if ( is_wp_error( $bn_space_scan ) ) {
+		if ( is_wp_error( $bn_space_scan ) && ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_space_scan ) ) {
 			return $bn_space_scan;
 		}
 
@@ -644,6 +652,7 @@ class SpaceService {
 
 		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
 		do_action( 'buddynext_space_created', $space_id, $owner_id );
+		\BuddyNext\Moderation\ModerationService::report_if_flagged( $bn_space_scan, 'space', $space_id );
 
 		return $space_id;
 	}
@@ -814,8 +823,8 @@ class SpaceService {
 		// creation. Name and description are scanned separately so the rejection
 		// copy names the correct field (card 10264294340). Hard block rejects; a
 		// flag verdict is allowed through.
-		$bn_space_scan = $this->scan_space_text( $data, $user_id, $space_id, 'edit' );
-		if ( is_wp_error( $bn_space_scan ) ) {
+		$bn_space_scan = $this->scan_space_text( $data, $user_id, $space_id, 'edit', (array) $space );
+		if ( is_wp_error( $bn_space_scan ) && ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_space_scan ) ) {
 			return $bn_space_scan;
 		}
 
@@ -956,6 +965,7 @@ class SpaceService {
 		 */
 		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
 		do_action( 'buddynext_space_updated', $space_id, $user_id, $fields, (string) ( $space['type'] ?? '' ) );
+		\BuddyNext\Moderation\ModerationService::report_if_flagged( $bn_space_scan, 'space', $space_id );
 
 		// A space that became more closed takes its sub-spaces with it.
 		if ( isset( $fields['type'] ) && ( $space['type'] ?? '' ) !== $fields['type'] ) {

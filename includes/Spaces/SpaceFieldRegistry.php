@@ -593,7 +593,12 @@ final class SpaceFieldRegistry {
 				&& '' !== (string) $clean
 				&& function_exists( 'buddynext_service' ) ) {
 				$bn_field_scan = buddynext_service( 'safeguard' )->check_content( (string) $clean, '', (int) $actor_id, $space_id, 'edit', 'space field' );
-				if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_field_scan ) && is_wp_error( $bn_field_scan ) ) {
+				if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_field_scan ) ) {
+					// The settings form sends every field: only new wording is reported.
+					if ( (string) get_space_meta( $space_id, $field['key'], true ) !== (string) $clean ) {
+						$bn_flagged = array( $bn_field_scan, (string) $clean );
+					}
+				} elseif ( is_wp_error( $bn_field_scan ) ) {
 					$errors[ $field['key'] ] = $bn_field_scan->get_error_message();
 					continue;
 				}
@@ -622,6 +627,10 @@ final class SpaceFieldRegistry {
 				'field' => $bn_toggle,
 				'value' => '0',
 			);
+		}
+
+		if ( isset( $bn_flagged ) ) {
+			\BuddyNext\Moderation\ModerationService::report_if_flagged( $bn_flagged[0], 'space', $space_id, $bn_flagged[1] );
 		}
 
 		$saved   = array();

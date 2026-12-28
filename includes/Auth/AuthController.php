@@ -1509,6 +1509,18 @@ class AuthController {
 			}
 		}
 
+		// Refused here, while it can still be corrected. RegistrationService reports a flagged one once the account exists.
+		$typed_names = array(
+			'name'       => sanitize_text_field( (string) $request->get_param( 'name' ) ),
+			'user_login' => $user_login,
+		);
+		foreach ( $typed_names as $name_field => $typed_name ) {
+			$allowed = \BuddyNext\Profile\ProfileService::check_name( 0, $typed_name );
+			if ( is_wp_error( $allowed ) && ! isset( $errors[ $name_field ] ) ) {
+				$errors[ $name_field ] = $allowed->get_error_message();
+			}
+		}
+
 		$password_error = PasswordPolicy::error( $password, array( $email, $user_login, (string) $request->get_param( 'name' ) ) );
 		if ( '' !== $password_error ) {
 			$errors['password'] = $password_error;

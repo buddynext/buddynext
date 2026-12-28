@@ -57,9 +57,15 @@ class PermissionService {
 			);
 		}
 
+		// Whoever is not in the Space is missing a membership, not a role.
+		$message = __( 'Your role does not permit this action.', 'buddynext' );
+		if ( 'buddynext-spaces/post' === $capability && $user_id > 0 && isset( $context['space_id'] ) && ! buddynext_service( 'space_members' )->is_member( (int) $context['space_id'], $user_id ) ) {
+			$message = __( 'Join this Space to post in it.', 'buddynext' );
+		}
+
 		$error = new \WP_Error(
 			'rest_forbidden',
-			__( 'Your role does not permit this action.', 'buddynext' ),
+			$message,
 			array( 'status' => user_can( $user_id, 'read' ) ? 403 : 401 )
 		);
 

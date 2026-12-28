@@ -436,12 +436,16 @@ if ( 'invite' === $bn_reg_mode ) {
 								name="name"
 								autocomplete="name"
 								placeholder="<?php esc_attr_e( 'Jane Doe', 'buddynext' ); ?>"
-								aria-describedby="bn-signup-name-hint"
+								aria-describedby="bn-signup-name-hint bn-signup-name-error"
+								data-wp-bind--aria-invalid="state.nameInvalid"
 								data-wp-on--input="actions.setName"
 								data-wp-bind--disabled="state.submitting" />
 							<span class="bn-auth-hint" id="bn-signup-name-hint">
 								<?php esc_html_e( 'This is how other members will see you.', 'buddynext' ); ?>
 							</span>
+							<span class="bn-auth-field__msg" id="bn-signup-name-error"
+								data-wp-bind--hidden="!state.nameError"
+								data-wp-text="state.nameError"></span>
 						</div>
 					<?php endif; ?>
 

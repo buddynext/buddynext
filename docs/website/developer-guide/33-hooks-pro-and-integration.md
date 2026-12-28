@@ -168,7 +168,7 @@ do_action( 'mvs_favorite_toggled', int $media_id, int $user_id, string $action )
 do_action( 'mvs_mentions_created', int $media_id, array $mentioned_user_ids, string $context, int $comment_id )
 ```
 
-Pro's `RealtimeDispatcher` consumes `mvs_message_sent` to push a `message.new` event to the `private-conv-{N}` channel.
+Pro's `RealtimeDispatcher` consumes `mvs_message_sent` to push a `message.new` event to the `private-conv-{N}` channel and to each recipient's `private-user-{N}` channel. `mvs_message_changed( $message_id, $conversation_id )` (an edit, delete, unsend or reaction) sends `message.changed`, and `mvs_message_typing( $conversation_id, $user_id, $type )` sends `message.typing`, both to `private-conv-{N}`.
 
 Two browser events connect BuddyNext's pages to the floating chat (`assets/js/shell/mediaverse-chat.js`, loaded for signed-in members):
 

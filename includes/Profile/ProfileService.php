@@ -918,6 +918,35 @@ class ProfileService {
 	}
 
 	/**
+	 * Run a member's name or username through the content rules, as every other profile text is.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $user_id Member; 0 before the account exists, when nobody can be reported yet.
+	 * @param string $name    New name or username.
+	 * @param string $current The one they have now: keeping it is not checked again.
+	 * @return true|\WP_Error The refusal to show; a flagged name is allowed and the member reported for review.
+	 */
+	public static function check_name( int $user_id, string $name, string $current = '' ): bool|\WP_Error {
+		if ( '' === trim( $name ) || $name === $current ) {
+			return true;
+		}
+		$verdict = buddynext_service( 'safeguard' )->check_content( $name, '', $user_id, 0, 'create', 'profile' );
+		if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+			return is_wp_error( $verdict ) ? $verdict : true;
+		}
+		\BuddyNext\Moderation\ModerationService::auto_flag(
+			'user',
+			$user_id,
+			\BuddyNext\Moderation\SafeguardService::flag_reason( $verdict ),
+			0,
+			\BuddyNext\Moderation\SafeguardService::report_reason( $verdict )
+		);
+
+		return true;
+	}
+
+	/**
 	 * Turn a save_profile() rejection into a field => message map a form can paint
 	 * as inline errors.
 	 *

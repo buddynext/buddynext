@@ -565,6 +565,16 @@ class OnboardingService {
 	public function save_profile( int $user_id, array $data ): bool|\WP_Error {
 		$display_name = isset( $data['display_name'] ) ? sanitize_text_field( (string) $data['display_name'] ) : '';
 		if ( '' !== $display_name ) {
+			$allowed = \BuddyNext\Profile\ProfileService::check_name( $user_id, $display_name, (string) get_the_author_meta( 'display_name', $user_id ) );
+			if ( is_wp_error( $allowed ) ) {
+				$allowed->add_data(
+					array(
+						'status' => 422,
+						'fields' => array( 'display_name' => $allowed->get_error_message() ),
+					)
+				);
+				return $allowed;
+			}
 			wp_update_user(
 				array(
 					'ID'           => $user_id,
@@ -611,7 +621,12 @@ class OnboardingService {
 			return '';
 		}
 
-		return is_wp_error( \BuddyNext\Profile\Handle::set( $user_id, $slug ) ) ? '' : $slug;
+		if ( is_wp_error( \BuddyNext\Profile\Handle::set( $user_id, $slug ) ) ) {
+			return '';
+		}
+		\BuddyNext\Profile\ProfileService::check_name( $user_id, $slug ); // slug_refusal() refused a blocked one; this reports a flagged one.
+
+		return $slug;
 	}
 
 	/**
@@ -632,7 +647,9 @@ class OnboardingService {
 			return null;
 		}
 
-		return \BuddyNext\Core\PageRouter::slug_refusal( $slug, $user_id );
+		$allowed = \BuddyNext\Profile\ProfileService::check_name( 0, $slug );
+
+		return is_wp_error( $allowed ) ? $allowed : \BuddyNext\Core\PageRouter::slug_refusal( $slug, $user_id );
 	}
 
 	/**

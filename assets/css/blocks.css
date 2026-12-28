@@ -1013,7 +1013,7 @@
    Columns setting) is the most columns; fewer show when a card would get narrower than --bn-ms-min. */
 .bn-block-members-showcase--grid .bn-ms-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(max(var(--bn-ms-min, 240px), calc((100% - (var(--bn-ms-cols, 99) - 1) * var(--bn-s2)) / var(--bn-ms-cols, 99))), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--bn-ms-min, 240px), calc((100% - (var(--bn-ms-cols, 99) - 1) * var(--bn-s2)) / var(--bn-ms-cols, 99)))), 1fr));
 	gap: var(--bn-s2);
 }
 

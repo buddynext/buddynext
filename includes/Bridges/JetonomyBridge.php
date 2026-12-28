@@ -62,6 +62,13 @@ class JetonomyBridge {
 	private static bool $copying_flag = false;
 
 	/**
+	 * Flag verdict on the forum text being written, until it is saved.
+	 *
+	 * @var \WP_Error|null
+	 */
+	private ?\WP_Error $flagged_text = null;
+
+	/**
 	 * Echo guard for closing a report on both sides. Raised around every write
 	 * that fires the other side's close hook, so the close never bounces back.
 	 * Separate from self::$syncing on purpose: the comment and card sync must
@@ -236,6 +243,10 @@ class JetonomyBridge {
 		// Banned words and the Pro rules apply to forum topics, titles and replies like any other post.
 		add_filter( 'jetonomy_before_create_post', array( $this, 'check_new_topic' ), 10, 1 );
 		add_filter( 'jetonomy_before_create_reply', array( $this, 'check_new_reply' ), 10, 1 );
+		add_action( 'jetonomy_after_create_post', array( $this, 'report_flagged_topic' ), 20, 1 );
+		add_action( 'jetonomy_post_updated', array( $this, 'report_flagged_topic' ), 20, 1 );
+		add_action( 'jetonomy_after_create_reply', array( $this, 'report_flagged_reply' ), 20, 1 );
+		add_action( 'jetonomy_reply_updated', array( $this, 'report_flagged_reply' ), 20, 1 );
 		// Jetonomy runs no check when a topic or reply is edited, so the edit routes are checked here.
 		add_filter( 'rest_request_before_callbacks', array( $this, 'check_forum_edit' ), 10, 3 );
 		// A forum linked to a Space is as open as the Space: no writer of the forum (REST, wp-admin, access rules, WP-CLI,
@@ -3371,6 +3382,7 @@ class JetonomyBridge {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	private function scan_forum_text( array $data, string $text, int $bn_space_id = 0 ) {
+		$this->flagged_text = null;
 		if ( '' === trim( $text ) || ! function_exists( 'buddynext_service' ) ) {
 			return $data;
 		}
@@ -3380,7 +3392,11 @@ class JetonomyBridge {
 		preg_match_all( '/href\s*=\s*["\']([^"\']+)/i', $text, $links );
 		$scan    = trim( wp_strip_all_tags( $text ) . "\n" . implode( "\n", $links[1] ) );
 		$verdict = buddynext_service( 'safeguard' )->check_content( $scan, '', (int) ( $data['author_id'] ?? 0 ), $bn_space_id, 'edit', 'post' );
-		if ( ! is_wp_error( $verdict ) || \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+		if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+			$this->flagged_text = $verdict;
+			return $data;
+		}
+		if ( ! is_wp_error( $verdict ) ) {
 			return $data;
 		}
 		return new \WP_Error( 'bn_forum_content_blocked', __( 'This cannot be posted because it contains content that is not allowed in this community.', 'buddynext' ), array( 'status' => 422 ) );
@@ -4601,6 +4617,51 @@ class JetonomyBridge {
 		self::$copying_flag = true;
 		try {
 			buddynext_service( 'moderation' )->report( $reporter, $bn_type, $item_id, $map[ $reason ] ?? $reason, 0, $note );
+		} finally {
+			self::$copying_flag = false;
+		}
+	}
+
+	/**
+	 * Report a topic whose words were flagged, now that it is saved.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $topic_id Topic.
+	 * @return void
+	 */
+	public function report_flagged_topic( $topic_id ): void {
+		$this->report_flagged_text( 'post', (int) $topic_id );
+	}
+
+	/**
+	 * Report a reply whose words were flagged, now that it is saved.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $reply_id Reply.
+	 * @return void
+	 */
+	public function report_flagged_reply( $reply_id ): void {
+		$this->report_flagged_text( 'reply', (int) $reply_id );
+	}
+
+	/**
+	 * File the automatic report on forum text.
+	 *
+	 * @param string $jt_type Jetonomy object type.
+	 * @param int    $item_id Topic or reply id.
+	 * @return void
+	 */
+	private function report_flagged_text( string $jt_type, int $item_id ): void {
+		if ( null === $this->flagged_text ) {
+			return;
+		}
+		$verdict            = $this->flagged_text;
+		$this->flagged_text = null;
+		self::$copying_flag = true;
+		try {
+			\BuddyNext\Moderation\ModerationService::report_if_flagged( $verdict, self::BN_FORUM_TYPES[ $jt_type ], $item_id );
 		} finally {
 			self::$copying_flag = false;
 		}

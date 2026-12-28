@@ -1087,22 +1087,41 @@ class FieldType {
 	}
 
 	/**
-	 * Render a PROFILE field's control, or the locked explanation when the
-	 * field is inactive for this member.
+	 * Render a PROFILE field's control, the way to unlock it, or nothing.
 	 *
-	 * The inactive branch renders a short plain paragraph instead of an input,
-	 * so nothing is posted for the field and an omitted key stays a legal
-	 * partial update.
+	 * An inactive field never gets an input, so nothing is posted for it and an
+	 * omitted key stays a legal partial update. When a plan on sale includes it
+	 * the member gets the link to that plan; otherwise '' and the caller leaves
+	 * the whole field out, because there is nothing the member could do about it.
 	 *
 	 * @param array  $field   Field definition.
 	 * @param mixed  $value   Current stored value.
 	 * @param string $name    Form field `name` attribute.
 	 * @param int    $user_id Member the form is for.
-	 * @return string Escaped HTML control or locked message.
+	 * @return string Escaped HTML control, upgrade link, or '' to leave the field out.
 	 */
 	public static function render_profile_input( array $field, $value, string $name, int $user_id ): string {
 		if ( ! self::is_profile_field_active( $field, $user_id ) ) {
-			return '<p class="bn-ep-field-locked">' . esc_html__( 'Not available on your current plan.', 'buddynext' ) . '</p>';
+			/**
+			 * Filter where a member goes to unlock a profile field their plan withholds.
+			 *
+			 * Return a URL only when a plan the member can get includes the field. An empty
+			 * answer leaves the field out of the form.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param string $url     Upgrade URL. Default ''.
+			 * @param array  $field   Field definition.
+			 * @param int    $user_id Member the form is for.
+			 */
+			$upgrade_url = (string) apply_filters( 'buddynext_profile_field_upgrade_url', '', $field, $user_id );
+
+			return '' === $upgrade_url ? '' : '<p class="bn-ep-field-locked">' . sprintf(
+				/* translators: 1: opening link tag to the membership plans. 2: closing link tag. */
+				esc_html__( 'Not included in your plan. %1$sUpgrade%2$s', 'buddynext' ),
+				'<a href="' . esc_url( $upgrade_url ) . '">',
+				'</a>'
+			) . '</p>';
 		}
 
 		return self::render_input( $field, $value, $name );

@@ -271,7 +271,7 @@ class CommentService {
 		// Auto-moderation flag: the comment is live, and a system report puts it in
 		// the moderation queue for review after the fact.
 		if ( '' !== $bn_flag_reason ) {
-			ModerationService::auto_flag( 'comment', $comment_id, $bn_flag_reason );
+			ModerationService::auto_flag( 'comment', $comment_id, $bn_flag_reason, $bn_post_space, SafeguardService::report_reason( $bn_comment_scan ) );
 		}
 
 		$this->bust_cache( $object_type, $object_id );
@@ -521,6 +521,10 @@ class CommentService {
 		);
 
 		$this->bust_cache( $comment['object_type'], (int) $comment['object_id'] );
+
+		if ( SafeguardService::is_flag_verdict( $bn_edit_scan ) ) {
+			ModerationService::auto_flag( 'comment', $comment_id, SafeguardService::flag_reason( $bn_edit_scan ), $bn_edit_space, SafeguardService::report_reason( $bn_edit_scan ) );
+		}
 
 		// An edit that adds an @mention tells that member, as create() would have.
 		// Author edits only: a moderator's redaction must not notify in their name.
@@ -780,6 +784,47 @@ class CommentService {
 		if ( 'post' === $comment['object_type'] ) {
 			buddynext_service( 'post_service' )->increment_counter( (int) $comment['object_id'], 'comment_count' );
 		}
+
+		return true;
+	}
+
+	/**
+	 * Follow an edit made on the comment this one mirrors (a photo comment edited in the viewer).
+	 *
+	 * The writer's edit was allowed and checked where it was made, so nothing is asked again here.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $comment_id     The mirror.
+	 * @param string $content        New text.
+	 * @param string $content_format 'html' when it comes as markup.
+	 * @return bool True when the text changed.
+	 */
+	public function mirror_edit( int $comment_id, string $content, string $content_format = '' ): bool {
+		$comment = $this->get( $comment_id );
+		$content = buddynext_incoming_member_text( $content, $content_format );
+		if ( null === $comment || ! empty( $comment['is_deleted'] ) || '' === $content
+			|| buddynext_member_text( 'comment', $comment_id, (string) $comment['content'] ) === $content ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update(
+			$wpdb->prefix . 'bn_comments',
+			array(
+				'content'    => buddynext_member_text_for_storage( 'comment', $comment_id, $content ),
+				'is_edited'  => 1,
+				'updated_at' => current_time( 'mysql', true ),
+			),
+			array( 'id' => $comment_id ),
+			array( '%s', '%d', '%s' ),
+			array( '%d' )
+		);
+		$this->bust_cache( $comment['object_type'], (int) $comment['object_id'] );
+
+		/** This action is documented in update(). */
+		do_action( 'buddynext_comment_updated', $comment_id, (int) $comment['user_id'] );
 
 		return true;
 	}

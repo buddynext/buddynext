@@ -930,6 +930,25 @@
 }
 
 /*
+ * A narrow pane (a tablet beside the list) has no gutter wide enough for the bar, and even
+ * hidden it widened the log into a sideways scroll. There it sits on the bubble's top edge.
+ */
+@container bn-dm-thread (max-width: 680px) {
+	.bn-dm-msg:not(.is-mine) .bn-dm-msg__actions,
+	.bn-dm-msg.is-mine .bn-dm-msg__actions {
+		top: 0;
+		transform: translateY(-80%);
+		padding: 0;
+	}
+	.bn-dm-msg:not(.is-mine) .bn-dm-msg__actions {
+		inset-inline-start: 0;
+	}
+	.bn-dm-msg.is-mine .bn-dm-msg__actions {
+		inset-inline-end: 0;
+	}
+}
+
+/*
  * Touch devices never fire :hover, so the gutter hover-bar would be unreachable.
  * Make it permanently visible AND drop it back into normal flow (a row directly
  * under its own bubble). The old touch rule kept it position:absolute at

@@ -97,6 +97,14 @@ class WPMediaVerseBridge {
 	private string $pending_dm_flag = '';
 
 	/**
+	 * What the word check answered about words MediaVerse is saving, by kind, until they are saved:
+	 * the flag verdict (or null) and the text it was about.
+	 *
+	 * @var array<string, array{0: \WP_Error|null, 1: string}>
+	 */
+	private array $checked_text = array();
+
+	/**
 	 * True while a media comment is being mirrored onto its feed card.
 	 *
 	 * @var bool
@@ -141,6 +149,9 @@ class WPMediaVerseBridge {
 		// can't plant blocked content in a direct message — posts/comments/profile
 		// are guarded; DMs were not.
 		add_filter( 'mvs_message_content_check', array( $this, 'moderate_dm_content' ), 10, 3 );
+		// Captions, album, collection, document and folder names, and photo comments (WPMediaVerse 2.8.3).
+		add_filter( 'mvs_member_text_check', array( $this, 'check_media_text' ), 10, 6 );
+		add_action( 'mvs_member_text_saved', array( $this, 'on_media_text_saved' ), 10, 2 );
 
 		// A suspended member cannot start a group conversation either. The filter
 		// exists from WPMediaVerse 2.7.1; on older versions it is never fired.
@@ -2292,7 +2303,8 @@ class WPMediaVerseBridge {
 	 * Close the files on a members-only space's drive to everyone outside the space.
 	 *
 	 * Narrowing only, and only files that live there: one linked from a member's own library keeps the
-	 * audience its owner or its post gives it. Opening a space does not reopen these: BuddyNext cannot
+	 * audience its owner or its post gives it. Files waiting for approval, rejected or in the trash are closed too,
+	 * because they can be published again later. Opening a space does not reopen these: BuddyNext cannot
 	 * tell which ones the member had made narrower.
 	 *
 	 * shortcut: one run walks the whole drive (a few reads per file). Page it over background runs
@@ -2334,7 +2346,7 @@ class WPMediaVerseBridge {
 		if ( method_exists( $repo, 'space_drive_media_ids' ) ) {
 			$after = 0;
 			do {
-				$ids = array_filter( array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, 200, $after ) ), static fn( int $id ): bool => $id > $after );
+				$ids = array_filter( array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, 200, $after, true ) ), static fn( int $id ): bool => $id > $after );
 				foreach ( $ids as $id ) {
 					$close( $id, (string) $repo->get( $id, 'privacy' ), 'space' );
 				}
@@ -2348,11 +2360,12 @@ class WPMediaVerseBridge {
 			do {
 				$docs = (array) $repo->drive_documents(
 					array(
-						'drive_type' => 'space',
-						'drive_id'   => $space_id,
-						'any_folder' => true,
-						'per_page'   => 100,
-						'page'       => $page,
+						'drive_type'  => 'space',
+						'drive_id'    => $space_id,
+						'any_folder'  => true,
+						'unpublished' => true,
+						'per_page'    => 100,
+						'page'        => $page,
 					)
 				);
 				foreach ( (array) ( $docs['items'] ?? array() ) as $doc ) {
@@ -3978,6 +3991,147 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Run what a member writes about their media through the same check as a post.
+	 *
+	 * A block refuses it. A flag lets it through and is reported once it is saved.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param true|\WP_Error        $result    Running result.
+	 * @param array<string, string> $asked     Field name => new or changed text.
+	 * @param string                $kind      media, document, album, collection, folder or comment.
+	 * @param int                   $object_id Item being edited, 0 for a new one.
+	 * @param int                   $user_id   Member writing.
+	 * @param array<string, mixed>  $context   Where it goes.
+	 * @return true|\WP_Error
+	 */
+	public function check_media_text( $result, $asked, $kind, $object_id, $user_id, $context = array() ) {
+		// Someone else's content being written (an import) is not a member typing.
+		if ( is_wp_error( $result ) || get_current_user_id() !== (int) $user_id || ! buddynext_is_community_site() ) {
+			return $result;
+		}
+
+		$guard  = buddynext_service( 'safeguard' );
+		$space  = $this->media_text_space( (string) $kind, (int) $object_id, (array) $context );
+		$labels = array(
+			'media'    => 'caption',
+			'document' => 'document',
+		);
+		$flag   = null;
+		$about  = '';
+		foreach ( (array) $asked as $field => $text ) {
+			$label   = 'album' === $kind ? ( 'description' === $field ? 'album description' : 'album name' ) : ( $labels[ $kind ] ?? (string) $kind );
+			$verdict = $guard->check_content( (string) $text, '', (int) $user_id, $space, $object_id ? 'edit' : 'create', $label );
+			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
+				$flag  = $verdict;
+				$about = (string) $text;
+			} elseif ( is_wp_error( $verdict ) ) {
+				return $verdict;
+			}
+		}
+		$this->checked_text[ (string) $kind ] = array( $flag, $about );
+
+		return $result;
+	}
+
+	/**
+	 * The Space whose own banned words apply to words about media, 0 for none.
+	 *
+	 * @param string               $kind      Kind of item.
+	 * @param int                  $object_id Item being edited, 0 for a new one.
+	 * @param array<string, mixed> $context   Where it goes.
+	 * @return int
+	 */
+	private function media_text_space( string $kind, int $object_id, array $context ): int {
+		if ( ! empty( $context['space_id'] ) ) {
+			return absint( $context['space_id'] );
+		}
+		if ( 'space' === ( $context['drive_type'] ?? '' ) ) {
+			return absint( $context['drive_id'] ?? 0 );
+		}
+		if ( 'comment' === $kind ) {
+			$post = buddynext_service( 'post_service' )->get( $this->source_post_for_media( absint( $context['media_id'] ?? 0 ) ) );
+			return absint( $post['space_id'] ?? 0 );
+		}
+		if ( 'album' === $kind ) {
+			return $object_id ? \BuddyNext\Media\Galleries::album_space( $object_id ) : 0;
+		}
+		if ( ! empty( $context['folder_id'] ) && class_exists( '\\WPMediaVersePro\\Documents\\FolderService' ) ) {
+			$folder = ( new \WPMediaVersePro\Documents\FolderService() )->get( absint( $context['folder_id'] ) );
+			return $folder && 'space' === $folder->drive_type ? (int) $folder->drive_id : 0;
+		}
+		$repo = MediaClient::repo();
+		return $object_id && in_array( $kind, array( 'media', 'document' ), true ) && is_object( $repo ) && 'space' === (string) $repo->get( $object_id, 'drive_type' )
+			? (int) $repo->get( $object_id, 'drive_id' )
+			: 0;
+	}
+
+	/**
+	 * After MediaVerse saved a member's words: update the feed's copy of an edited photo comment,
+	 * and report what the check flagged.
+	 *
+	 * An album, collection or folder has no report of its own, and nor has a photo comment without a
+	 * feed copy: its member is reported, with the words in the note.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $kind      Kind of item.
+	 * @param int    $object_id Saved item.
+	 * @return void
+	 */
+	public function on_media_text_saved( $kind, $object_id ): void {
+		if ( ! buddynext_is_community_site() ) {
+			return;
+		}
+		$kind                 = (string) $kind;
+		$object_id            = (int) $object_id;
+		list( $flag, $about ) = $this->checked_text[ $kind ] ?? array( null, '' );
+		$copy                 = 0;
+		unset( $this->checked_text[ $kind ] );
+
+		if ( 'comment' === $kind ) {
+			$comment = get_comment( $object_id );
+			$copy    = $comment ? self::comment_copy_id( $comment, false ) : 0;
+			if ( $copy > 0 ) {
+				buddynext_service( 'comments' )->mirror_edit( $copy, (string) $comment->comment_content, 'html' );
+			}
+		}
+
+		if ( in_array( $kind, array( 'media', 'document' ), true ) ) {
+			ModerationService::report_if_flagged( $flag, 'media', $object_id );
+		} elseif ( $copy > 0 ) {
+			ModerationService::report_if_flagged( $flag, 'comment', $copy );
+		} else {
+			ModerationService::report_if_flagged( $flag, 'user', get_current_user_id(), $about );
+		}
+	}
+
+	/**
+	 * The feed's copy of a photo comment, found by who wrote it, on which photo and when: a copy
+	 * keeps the comment's own date, and its text may have changed since.
+	 *
+	 * @param \WP_Comment $comment The photo comment.
+	 * @param bool        $deleted Look for a withdrawn copy instead of a live one.
+	 * @return int bn_comments id, or 0.
+	 */
+	private static function comment_copy_id( \WP_Comment $comment, bool $deleted ): int {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$wpdb->prefix}bn_comments
+				 WHERE object_type = 'post' AND user_id = %d AND media_id = %d AND is_deleted = %d AND created_at = %s
+				 ORDER BY id DESC LIMIT 1",
+				(int) $comment->user_id,
+				(int) get_comment_meta( (int) $comment->comment_ID, 'mvs_media_id', true ),
+				(int) $deleted,
+				(string) $comment->comment_date_gmt
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	}
+
+	/**
 	 * Keep the engine's album-privacy inheritance away from space albums.
 	 *
 	 * Hooked on: mvs_album_inherit_privacy ($inherit, $album_id).
@@ -4141,10 +4295,11 @@ class WPMediaVerseBridge {
 		// MediaVerse lists the drive oldest first, starting after $after_id. A
 		// MediaVerse without that argument ignores it and starts from the oldest;
 		// ids already seen are dropped here, so the chain still ends.
-		$page = array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, self::DRIVE_MEDIA_PER_RUN, $after_id ) );
+		// The ones waiting for approval go too: approved later, they would be published in a space that is gone.
+		$page = array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, self::DRIVE_MEDIA_PER_RUN, $after_id, true ) );
 		$ids  = array_values( array_filter( $page, static fn( int $id ): bool => $id > $after_id ) );
 		foreach ( $ids as $media_id ) {
-			$blocked += $repo->trash( $media_id ) ? 0 : 1;
+			$blocked += 'trash' === (string) $repo->get( $media_id, 'status' ) || $repo->trash( $media_id ) ? 0 : 1;
 		}
 
 		if ( array() !== $ids && count( $page ) >= self::DRIVE_MEDIA_PER_RUN && function_exists( 'as_enqueue_async_action' ) ) {
@@ -6203,19 +6358,7 @@ class WPMediaVerseBridge {
 		if ( ! $comment || $media_id <= 0 ) {
 			return;
 		}
-		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$copy = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}bn_comments
-				 WHERE object_type = 'post' AND user_id = %d AND media_id = %d AND is_deleted = 1 AND created_at = %s
-				 ORDER BY id DESC LIMIT 1",
-				(int) $comment->user_id,
-				$media_id,
-				(string) $comment->comment_date_gmt
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$copy = self::comment_copy_id( $comment, true );
 		if ( $copy > 0 ) {
 			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
@@ -6283,7 +6426,9 @@ class WPMediaVerseBridge {
 		// not own); a flag lets it through and files a report below.
 		$scan_flag = '';
 		$guard     = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : null;
-		if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) && '' !== trim( (string) $comment->comment_content ) ) {
+		// Already asked when it was written, unless it is an older comment carried onto a new card.
+		$asked = ! self::$carrying_comments && isset( $this->checked_text['comment'] );
+		if ( ! $asked && is_object( $guard ) && method_exists( $guard, 'check_content' ) && '' !== trim( (string) $comment->comment_content ) ) {
 			// The card's Space, so that Space's own banned words apply as they do to a feed comment.
 			$bn_space = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $bn_post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$verdict  = $guard->check_content( (string) $comment->comment_content, '', $user_id, $bn_space, 'create', 'comment' );

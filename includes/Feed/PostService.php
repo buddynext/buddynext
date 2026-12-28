@@ -2974,6 +2974,18 @@ class PostService {
 					array( 'status' => 400 )
 				);
 			}
+			// A file added to a published post waits for approval on its own, and the post stays up. With nothing else in
+			// the post, everybody else would see an empty one.
+			if ( ! empty( $media_change['added'] ) && ! empty( self::STATUSES[ $row_status ]['readable'] )
+				&& in_array( (string) ( $next['type'] ?? '' ), array( 'text', 'photo' ), true )
+				&& '' === trim( (string) ( $next['content'] ?? '' ) )
+				&& ! array_diff( $media_change['all'], \BuddyNext\Media\MediaClient::awaiting_approval( $media_change['all'] ) ) ) {
+				return new WP_Error(
+					'media_awaiting_approval',
+					__( 'Your new photo or video is waiting for approval. Keep some words or an approved photo in the post until then.', 'buddynext' ),
+					array( 'status' => 409 )
+				);
+			}
 		}
 
 		// The audience is the author's choice: an edit by anyone else never

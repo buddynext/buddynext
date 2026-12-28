@@ -153,6 +153,18 @@ class MediaClient {
 	}
 
 	/**
+	 * Whether MediaVerse asks for the word check itself (mvs_member_text_check, 2.8.3), which the
+	 * bridge answers on every door. An older one does not, and the caller checks.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return bool
+	 */
+	public static function checks_text(): bool {
+		return class_exists( '\\WPMediaVerse\\Services\\MemberText' );
+	}
+
+	/**
 	 * The upload service (write API: ingest a file → media_id). This is the same
 	 * engine path the media REST endpoint uses, so server-side callers (e.g. the
 	 * demo seeder) attach media exactly like a real upload. Null when absent.

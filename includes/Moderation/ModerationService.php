@@ -277,6 +277,29 @@ class ModerationService {
 	}
 
 	/**
+	 * File the automatic report when a content check let the words through but flagged them.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param mixed  $verdict     What SafeguardService::check_content() answered.
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Saved object.
+	 * @param string $text        The words, when the reported object does not show them (an album name reported on its member).
+	 * @return void
+	 */
+	public static function report_if_flagged( $verdict, string $object_type, int $object_id, string $text = '' ): void {
+		if ( ! SafeguardService::is_flag_verdict( $verdict ) ) {
+			return;
+		}
+		$note = SafeguardService::flag_reason( $verdict );
+		if ( '' !== $text ) {
+			/* translators: 1: which rule fired and the word it matched. 2: what the member wrote. */
+			$note = sprintf( __( '%1$s. Text: "%2$s"', 'buddynext' ), $note, wp_html_excerpt( $text, 200, '…' ) );
+		}
+		self::auto_flag( $object_type, $object_id, $note, 0, SafeguardService::report_reason( $verdict ) );
+	}
+
+	/**
 	 * File a system-generated report against auto-flagged content.
 	 *
 	 * This is what a severity=flag rule DOES: the content publishes, and a report
@@ -538,8 +561,8 @@ class ModerationService {
 		}
 
 		// A hidden (secret) space must not confirm it exists to someone who cannot
-		// see it: the same 404 as a missing one, from the one visibility rule.
-		if ( 'space' === $object_type
+		// see it: the same 404 as a missing one, from the one visibility rule. The system (reporter 0) may file on it.
+		if ( 'space' === $object_type && $reporter_id > 0
 			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( ( new \BuddyNext\Spaces\SpaceService() )->get( $object_id ), $reporter_id ) ) {
 			return new WP_Error( 'object_not_found', __( 'That content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
 		}
