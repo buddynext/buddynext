@@ -212,4 +212,30 @@ class PresenceServiceTest extends WP_UnitTestCase {
 		wp_set_current_user( $admin );
 		$this->assertTrue( PresenceService::is_online( $member ), 'Staff still see a hidden status.' );
 	}
+
+	/**
+	 * A member who hides their status still sees their own dot (the member card, feed and
+	 * profile all ask can_see()); everyone else's stays hidden from them, and they stay
+	 * hidden from other members.
+	 *
+	 * @return void
+	 */
+	public function test_hidden_member_sees_own_status_only(): void {
+		$member = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		PresenceService::write( $member, time() - 30 );
+		PresenceService::write( $other, time() - 30 );
+		PresenceService::set_hidden( $member, true );
+
+		wp_set_current_user( $member );
+		$this->assertTrue( PresenceService::can_see( $member, $member ), 'A hidden member sees their own status.' );
+		$this->assertTrue( buddynext_service( 'blocks' )->is_user_online( $member, $member ), 'Their own dot is on.' );
+		$this->assertFalse( PresenceService::can_see( $member, $other ), 'They still see no one else (reciprocal).' );
+
+		wp_set_current_user( $other );
+		$this->assertFalse( PresenceService::can_see( $other, $member ), 'Other members still see them offline.' );
+
+		update_option( 'mvs_show_online_status', 'nobody' );
+		$this->assertFalse( PresenceService::can_see( $member, $member ), 'Site audience Nobody turns every dot off.' );
+	}
 }
