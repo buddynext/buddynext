@@ -775,6 +775,15 @@ class PostService {
 			$privacy = \BuddyNext\Bridges\WPMediaVerseBridge::media_post_audience( $privacy, $user_id );
 		}
 
+		// An album share keeps its photos at the album's level, so it takes nothing away.
+		if ( empty( $data['uncapped_media'] ) && ! IntegrationActivity::is_system_publish() ) {
+			$bn_doc_id = 'document' === $type && is_array( $data['link_meta'] ?? null ) ? (int) ( $data['link_meta']['doc_id'] ?? 0 ) : 0;
+			$bn_taken  = $this->taken_from_a_post( $owned_media, $bn_doc_id, $user_id, $privacy, $target_space_id, ! empty( $data['members_only'] ) );
+			if ( is_wp_error( $bn_taken ) ) {
+				return $bn_taken;
+			}
+		}
+
 		global $wpdb;
 
 		$media_ids = ! empty( $owned_media ) ? wp_json_encode( $owned_media ) : null;
@@ -1275,6 +1284,51 @@ class PostService {
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Refuse a file that an earlier post still shows when this post would close it to that post's readers.
+	 *
+	 * A file has one audience, and it follows the last post it is put in.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[]  $media_ids    Files being added.
+	 * @param int    $doc_id       Document being posted, or 0.
+	 * @param int    $author_id    Post author.
+	 * @param string $privacy      Post audience.
+	 * @param int    $space_id     Space the post is in (0 = none).
+	 * @param bool   $members_only Whether the post is behind the members-only paywall.
+	 * @return WP_Error|null
+	 */
+	private function taken_from_a_post( array $media_ids, int $doc_id, int $author_id, string $privacy, int $space_id, bool $members_only ): ?WP_Error {
+		if ( ( ! $media_ids && $doc_id <= 0 ) || ! self::media_engine_ready() ) {
+			return null;
+		}
+		$bridge = \BuddyNext\Bridges\WPMediaVerseBridge::class;
+		$repo   = \BuddyNext\Media\MediaClient::repo();
+		$levels = array_fill_keys( $media_ids, $bridge::media_privacy_for_post( $privacy, $space_id, $author_id, $members_only ) );
+		if ( $doc_id > 0 ) {
+			$levels[ $doc_id ] = $bridge::document_privacy_for_post( $privacy, $space_id, $author_id, $members_only );
+		}
+		foreach ( $levels as $file_id => $level ) {
+			// Another member's file never follows this post (sync_post_files()).
+			if ( $bridge::owned_by_other( $file_id, $author_id ) || '' === $bridge::settle_level( (string) $repo->get( $file_id, 'privacy' ), $level ) ) {
+				continue;
+			}
+			$shown = $file_id === $doc_id
+				? array_merge( $this->document_posts( $author_id, $file_id ), $this->document_posts( $author_id, $file_id, 'under_review' ) )
+				: $this->ids_with_media( $file_id, 'published', 'under_review' );
+			if ( $shown ) {
+				return new WP_Error(
+					'media_in_other_post',
+					__( 'This file is already in another post, for different people. Upload it again to post it here.', 'buddynext' ),
+					array( 'status' => 409 )
+				);
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -3014,6 +3068,12 @@ class PostService {
 					$formats[] = '%s';
 				}
 				$fields['privacy'] = $capped;
+			}
+		}
+		if ( ! empty( $media_change['added'] ) ) {
+			$taken = $this->taken_from_a_post( $media_change['added'], 0, (int) ( $row['user_id'] ?? 0 ), (string) ( $fields['privacy'] ?? $row['privacy'] ?? 'public' ), (int) ( $row['space_id'] ?? 0 ), ! empty( $row['members_only'] ) );
+			if ( is_wp_error( $taken ) ) {
+				return $taken;
 			}
 		}
 		if ( array_key_exists( 'content_warning', $data ) ) {

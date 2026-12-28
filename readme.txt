@@ -205,6 +205,8 @@ The mobile app shows your logo without extra setup.
 * Fix      - A member who can see a photo only to review it, or in a block with its author, can look but not react, comment, save or share.
 * Fix      - The preview of the file audience check lists the same files as the check itself.
 * Fix      - A moderator who opens a reported photo by its link reaches the photo, not a missing page.
+* Fix      - View reported media opens the photo for a Space's own moderators, and when the Media tab is hidden or switched off.
+* Fix      - A photo or document can no longer be moved out of an earlier post by posting it again for different people (API).
 * Fix      - A Space feed loads older posts as you scroll, instead of stopping after 20.
 * Fix      - The new posts button on Activity comes back for each new post, and no longer announces a post already shown.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.

@@ -1093,6 +1093,19 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Whether this member moderates the one space that shows a file.
+	 *
+	 * @param int $media_id File.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	private function moderates_media_space( int $media_id, int $user_id ): bool {
+		$space_id = $user_id > 0 ? $this->reported_media_space( 0, 'media', $media_id ) : 0;
+
+		return $space_id > 0 && buddynext_service( 'permissions' )->can( $user_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) );
+	}
+
+	/**
 	 * Name the author of a removed media item, so the takedown notice reaches them.
 	 *
 	 * @param int    $author_id   Author resolved so far.
@@ -2160,7 +2173,8 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Let a space's own moderators see the photo of a post they are reviewing.
+	 * Let a space's own moderators see the photo they are reviewing: one held with its post, or one flagged by
+	 * reports that only their space shows (the reports their queue lists).
 	 *
 	 * @since 1.3.6
 	 *
@@ -2171,7 +2185,14 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public function space_moderator_sees_held_media( $refuses, $media_id, $user_id, $args = array() ): bool {
-		$holds = $refuses && (int) $user_id > 0 && false !== ( $args['is_media'] ?? true ) ? MediaClient::moderation() : null;
+		if ( ! $refuses || (int) $user_id <= 0 || false === ( $args['is_media'] ?? true ) ) {
+			return (bool) $refuses;
+		}
+		$repo = MediaClient::repo();
+		if ( is_object( $repo ) && 'flagged' === (string) $repo->get( (int) $media_id, 'moderation_status' ) ) {
+			return ! $this->moderates_media_space( (int) $media_id, (int) $user_id );
+		}
+		$holds = MediaClient::moderation();
 		if ( ! is_object( $holds ) || ! method_exists( $holds, 'is_held_by' ) || ! $holds->is_held_by( (int) $media_id, 'buddynext' ) ) {
 			return (bool) $refuses;
 		}
@@ -3382,8 +3403,8 @@ class WPMediaVerseBridge {
 	 * ('activity'), /media/{slug}/ resolves to the source activity (photo post or
 	 * media card), so media lives in the community feed and is not exposed as a
 	 * separate public page. When there is no source activity, it falls back to the
-	 * owner's Media tab with the item open (when that tab is on), then the Explore
-	 * feed — never a dead page. When the owner
+	 * owner's Media tab with the item open (when that tab is on), then the item's own page
+	 * for whoever moderates it, then the Explore feed — never a dead page. When the owner
 	 * chose 'dedicated', or when
 	 * an earlier filter already set a target, this leaves the decision untouched.
 	 *
@@ -3410,7 +3431,7 @@ class WPMediaVerseBridge {
 
 	/**
 	 * Where a media item opens inside the community: the activity it was posted in,
-	 * else the owner's Media tab with the item open, else the Explore feed, else ''.
+	 * else the owner's Media tab with the item open, else its own page for a moderator, else the Explore feed, else ''.
 	 * One rule for the /media/ redirect and the notification link.
 	 *
 	 * @param int      $media_id Media id.
@@ -3435,11 +3456,16 @@ class WPMediaVerseBridge {
 		// feed, then to '' (render the native page) — never a 404.
 		$repo  = MediaClient::repo();
 		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
-		if ( $owner > 0 && buddynext_integration_enabled( 'media', 'nav' ) ) {
+		if ( $owner > 0 && buddynext_integration_enabled( 'media', 'nav' ) && ! ( new \BuddyNext\Nav\NavOverrides() )->is_hidden( 'media', 'profile' ) ) {
 			$profile = \BuddyNext\Core\PageRouter::profile_url( $owner );
 			if ( '' !== $profile ) {
 				return add_query_arg( 'bn_media', $media_id, trailingslashit( $profile ) . 'media/' );
 			}
+		}
+
+		// A moderator came to see this very item, so it opens on its own page.
+		if ( null !== $viewer && ( buddynext_service( 'roles' )->can_moderate_site( $viewer ) || $this->moderates_media_space( $media_id, $viewer ) ) ) {
+			return '';
 		}
 
 		// Fallback: the Explore feed (never a standalone media page, never a 404).
