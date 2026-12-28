@@ -501,10 +501,14 @@ class PresenceService {
 	 * @return bool
 	 */
 	public static function can_see( int $viewer_id, int $target_id ): bool {
+		// A member always sees their own status, hidden or not; only the site audience "Nobody" turns it off.
+		if ( $viewer_id > 0 && $viewer_id === $target_id ) {
+			return 'nobody' !== self::audience();
+		}
 		if ( ! self::visible_to_viewer( $viewer_id ) ) {
 			return false;
 		}
-		if ( $viewer_id === $target_id || self::is_staff( $viewer_id ) ) {
+		if ( self::is_staff( $viewer_id ) ) {
 			return true;
 		}
 		return ! self::is_hidden( $target_id ) && ( 'followers' !== self::audience() || buddynext_service( 'follows' )->is_following( $viewer_id, $target_id ) );
