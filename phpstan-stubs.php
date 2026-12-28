@@ -152,6 +152,17 @@ namespace Jetonomy\Moderation {
 }
 
 namespace WPMediaVerse\Services {
+	if ( ! class_exists( 'WPMediaVerse\\Services\\UploadService' ) ) {
+		/**
+		 * Stub for WPMediaVerse's upload types (accept_attribute()), called behind is_callable().
+		 */
+		class UploadService { // phpcs:ignore
+			/** @param string[] $mimes */
+			public static function accept_attribute( array $mimes ): string { // phpcs:ignore
+				return '';
+			}
+		}
+	}
 	if ( ! class_exists( 'WPMediaVerse\\Services\\ProfileService' ) ) {
 		/**
 		 * Stub for WPMediaVerse's profile service ("who can message you", 2.6.0).
@@ -234,6 +245,20 @@ namespace WPMediaVerse\Core {
 }
 
 namespace WPMediaVerse\Messaging {
+	if ( ! class_exists( 'WPMediaVerse\\Messaging\\MessagingController' ) ) {
+		/**
+		 * Stub for WPMediaVerse's chat upload limits (2.8.3), called behind is_callable().
+		 */
+		class MessagingController { // phpcs:ignore
+			public static function attachment_limits_text(): string { // phpcs:ignore
+				return '';
+			}
+			/** @return string[] */
+			public static function allowed_attachment_types(): array { // phpcs:ignore
+				return array();
+			}
+		}
+	}
 	if ( ! class_exists( 'WPMediaVerse\\Messaging\\Channels' ) ) {
 		/**
 		 * Stub for WPMediaVerse's channels (2.8.3), called behind is_callable()/class_exists().

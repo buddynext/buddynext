@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T03:40:57+00:00\n"
+"POT-Creation-Date: 2026-12-28T03:54:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -11702,7 +11702,7 @@ msgstr ""
 #. translators: %s: human-readable time difference, e.g. "3 hours".
 #: includes/Admin/ToolsTab.php:288
 #: includes/Core/Dates.php:168
-#: includes/Messages/MessagesData.php:855
+#: includes/Messages/MessagesData.php:856
 #, php-format
 msgid "%s ago"
 msgstr ""
@@ -15799,12 +15799,12 @@ msgid "You will stop receiving messages from this conversation."
 msgstr ""
 
 #: includes/Core/AssetService.php:1889
-#: templates/parts/dm-message.php:208
+#: templates/parts/dm-message.php:214
 msgid "Attachment"
 msgstr ""
 
 #: includes/Core/AssetService.php:1890
-#: templates/parts/dm-message.php:213
+#: templates/parts/dm-message.php:223
 msgid "This attachment is no longer available."
 msgstr ""
 
@@ -15977,7 +15977,7 @@ msgid "This removes the message for everyone and leaves a \"message deleted\" no
 msgstr ""
 
 #: includes/Core/AssetService.php:1942
-#: includes/Messages/MessagesData.php:630
+#: includes/Messages/MessagesData.php:631
 msgid "This message was deleted"
 msgstr ""
 
@@ -19663,11 +19663,11 @@ msgstr ""
 msgid "%1$s +%2$d"
 msgstr ""
 
-#: includes/Messages/MessagesData.php:670
+#: includes/Messages/MessagesData.php:671
 msgid "Conversation"
 msgstr ""
 
-#: includes/Messages/MessagesData.php:726
+#: includes/Messages/MessagesData.php:727
 msgid "No photos yet: upload one to share."
 msgstr ""
 
@@ -22057,8 +22057,8 @@ msgid "%s Notifications"
 msgstr ""
 
 #: includes/Privacy/PrivacyTools.php:1219
-#: templates/parts/dm-message.php:239
-#: templates/parts/dm-message.php:241
+#: templates/parts/dm-message.php:249
+#: templates/parts/dm-message.php:251
 msgid "Read"
 msgstr ""
 
@@ -27115,11 +27115,9 @@ msgid "Remove attachment"
 msgstr ""
 
 #: templates/parts/dm-composer.php:115
-msgid "Attach a photo, video or audio file"
-msgstr ""
-
 #: templates/parts/dm-composer.php:134
-msgid "Attach photo"
+#: templates/parts/dm-media-modal.php:32
+msgid "Attach a file"
 msgstr ""
 
 #: templates/parts/dm-composer.php:137
@@ -27201,23 +27199,19 @@ msgstr ""
 msgid "Delete conversation"
 msgstr ""
 
-#: templates/parts/dm-media-modal.php:32
-msgid "Share a photo"
-msgstr ""
-
 #: templates/parts/dm-media-modal.php:40
-msgid "Upload new"
+msgid "Choose from your device"
 msgstr ""
 
-#: templates/parts/dm-media-modal.php:42
+#: templates/parts/dm-media-modal.php:46
 msgid "Your photos"
 msgstr ""
 
-#: templates/parts/dm-media-modal.php:43
+#: templates/parts/dm-media-modal.php:47
 msgid "Your media"
 msgstr ""
 
-#: templates/parts/dm-media-modal.php:44
+#: templates/parts/dm-media-modal.php:48
 msgid "Loading your media…"
 msgstr ""
 

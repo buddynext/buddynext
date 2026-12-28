@@ -36,9 +36,11 @@ Inside a conversation, the member types in the composer and sends. The message a
 
 Opening a conversation marks its messages as read for that member, which clears the unread state on that thread. The inbox reflects which conversations still have unread messages so a member can see at a glance what they have not yet looked at.
 
-### Share media in a message
+### Share a photo or file in a message
 
-The composer accepts more than text. A member can attach media to a message so the conversation can carry a photo or file alongside the written reply, not just plain text.
+Choose **Attach a file** in the composer. Pick a photo you already uploaded, or **Choose from your device**. The line under the button names the file types and the largest size.
+
+Photos, video and audio work with MediaVerse. Documents (PDF, Word, Excel, PowerPoint, text, CSV and similar) need **MediaVerse Pro** with Documents turned on. A document shows its name, type and size. A PDF opens in the browser and other files download. Only the people in the conversation can open it, and it does not appear in your Files.
 
 
 ## Setting it up (for owners)

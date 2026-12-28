@@ -411,6 +411,7 @@ function normalizeMedia( msg ) {
 			url: s.url || s.permalink || '',
 			downloadUrl: s.download_url || s.url || s.permalink || '',
 			title: s.title || '',
+			detail: s.detail || '',
 			duration: parseInt( s.duration, 10 ) || 0,
 			// The item's own answer when the engine sends one; a just-sent item
 			// otherwise follows the site switch, as its per-item flag is fresh.
@@ -557,23 +558,71 @@ function dayMessageNode( msg, viewer ) {
  * @return {HTMLElement} The bubble node.
  */
 /**
- * The play overlay on a video tile, as MediaRenderer prints it (assets/icons/play.svg).
+ * A file in a message: icon, name and an optional second line. Mirrors templates/parts/dm-message.php;
+ * a plain name when the viewer may not open it.
  *
- * @return {HTMLElement} Overlay span.
+ * @param {Object} media Normalised media.
+ * @return {HTMLElement} Link or span.
  */
-function buildPlayOverlay() {
+function buildFileRow( media ) {
+	const link = 'document' === media.type ? media.url : ( media.downloadUrl || media.url );
+	const row  = document.createElement( link ? 'a' : 'span' );
+	row.className = 'bn-dm-msg__file';
+	if ( link ) {
+		row.href   = link;
+		row.target = '_blank';
+		row.rel    = 'noopener';
+	}
+	row.appendChild( strokeIcon( 'bn-icon', [ 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4', 'M10 9H8', 'M16 13H8', 'M16 17H8' ] ) );
+	const text = document.createElement( 'span' );
+	text.className = 'bn-dm-msg__file-text';
+	const name = document.createElement( 'span' );
+	name.className = 'bn-dm-msg__file-name';
+	name.textContent = media.title || t( 'attachment', 'Attachment' );
+	text.appendChild( name );
+	if ( media.detail ) {
+		const detail = document.createElement( 'span' );
+		detail.className = 'bn-dm-msg__file-detail';
+		detail.textContent = media.detail;
+		text.appendChild( detail );
+	}
+	row.appendChild( text );
+	return row;
+}
+
+/**
+ * A line icon as DOM nodes, for bubbles drawn in the browser.
+ *
+ * @param {string}   className Class list.
+ * @param {string[]} paths     Path data on a 24x24 grid.
+ * @return {SVGElement} The icon.
+ */
+function strokeIcon( className, paths ) {
 	const svgNs = 'http://www.w3.org/2000/svg';
 	const svg = document.createElementNS( svgNs, 'svg' );
-	svg.setAttribute( 'class', 'bn-icon bn-media-tile__play-icon' );
+	svg.setAttribute( 'class', className );
 	svg.setAttribute( 'viewBox', '0 0 24 24' );
 	svg.setAttribute( 'fill', 'none' );
 	svg.setAttribute( 'stroke', 'currentColor' );
 	svg.setAttribute( 'stroke-width', '2' );
 	svg.setAttribute( 'stroke-linecap', 'round' );
 	svg.setAttribute( 'stroke-linejoin', 'round' );
-	const path = document.createElementNS( svgNs, 'path' );
-	path.setAttribute( 'd', 'M6 3 L20 12 L6 21 Z' );
-	svg.appendChild( path );
+	svg.setAttribute( 'aria-hidden', 'true' );
+	paths.forEach( ( d ) => {
+		const path = document.createElementNS( svgNs, 'path' );
+		path.setAttribute( 'd', d );
+		svg.appendChild( path );
+	} );
+	return svg;
+}
+
+/**
+ * The play overlay on a video tile, as MediaRenderer prints it (assets/icons/play.svg).
+ *
+ * @return {HTMLElement} Overlay span.
+ */
+function buildPlayOverlay() {
+	const svg = strokeIcon( 'bn-icon bn-media-tile__play-icon', [ 'M6 3 L20 12 L6 21 Z' ] );
 	const span = document.createElement( 'span' );
 	span.className = 'bn-media-tile__play';
 	span.setAttribute( 'aria-hidden', 'true' );
@@ -849,16 +898,8 @@ function buildMessageNode( msg, viewer ) {
 			wrapM.appendChild( link );
 		} else if ( 'audio' === media.type && media.url ) {
 			wrapM.appendChild( buildAudioRow( media ) );
-		} else if ( media.url ) {
-			const a = document.createElement( 'a' );
-			a.className = 'bn-dm-msg__file';
-			a.href = media.downloadUrl || media.url;
-			a.target = '_blank';
-			a.rel = 'noopener';
-			const span = document.createElement( 'span' );
-			span.textContent = media.title || t( 'attachment', 'Attachment' );
-			a.appendChild( span );
-			wrapM.appendChild( a );
+		} else if ( media.url || 'document' === media.type ) {
+			wrapM.appendChild( buildFileRow( media ) );
 		}
 		if ( wrapM.firstChild ) {
 			content.appendChild( wrapM );

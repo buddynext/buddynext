@@ -367,18 +367,23 @@ class MediaClient {
 	}
 
 	/**
-	 * The file types a chat attachment may be, as the engine's upload route
-	 * enforces them (WPMediaVerse 2.6.2+, filterable there). Empty when the engine
-	 * is absent; the route still validates every upload either way.
+	 * What a chat attachment may be, as the engine's upload route enforces it: the file picker's `accept`
+	 * value and the line members read ("JPG, PNG, PDF up to 10 MB"). Empty when the engine is absent.
 	 *
-	 * @return string[] MIME types.
+	 * @return array{accept: string, text: string}
 	 */
-	public static function dm_attachment_types(): array {
-		$types = array( '\WPMediaVerse\Messaging\MessagingController', 'allowed_attachment_types' );
-		if ( ! is_callable( $types ) ) {
-			return array();
+	public static function dm_attachment_limits(): array {
+		if ( ! is_callable( array( '\WPMediaVerse\Messaging\MessagingController', 'attachment_limits_text' ) )
+			|| ! is_callable( array( '\WPMediaVerse\Services\UploadService', 'accept_attribute' ) ) ) {
+			return array(
+				'accept' => '',
+				'text'   => '',
+			);
 		}
-		return array_values( array_filter( array_map( 'strval', (array) call_user_func( $types ) ) ) );
+		return array(
+			'accept' => (string) \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
+			'text'   => (string) \WPMediaVerse\Messaging\MessagingController::attachment_limits_text(),
+		);
 	}
 
 	/**

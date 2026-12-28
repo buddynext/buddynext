@@ -203,10 +203,20 @@ endif;
 				<?php elseif ( 'audio' === $bn_m_type && '' !== $bn_m_url ) : ?>
 					<?php echo \BuddyNext\Media\MediaRenderer::chat_audio( $bn_m_url, (int) ( $media['duration'] ?? 0 ), ! \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- MediaRenderer escapes every attribute. ?>
 				<?php else : ?>
-					<a class="bn-dm-msg__file" href="<?php echo esc_url( '' !== $bn_m_dl ? $bn_m_dl : $bn_m_url ); ?>" target="_blank" rel="noopener">
-						<?php buddynext_icon( 'paperclip' ); ?>
-						<span><?php echo esc_html( '' !== $bn_m_title ? $bn_m_title : __( 'Attachment', 'buddynext' ) ); ?></span>
-					</a>
+					<?php
+					// A document opens where its engine says (a PDF in the browser), and is a plain name when it may not be opened.
+					$bn_m_link = 'document' === $bn_m_type || '' === $bn_m_dl ? $bn_m_url : $bn_m_dl;
+					$bn_m_tag  = '' !== $bn_m_link ? 'a' : 'span';
+					?>
+					<<?php echo esc_html( $bn_m_tag ); ?> class="bn-dm-msg__file"<?php echo '' !== $bn_m_link ? ' href="' . esc_url( $bn_m_link ) . '" target="_blank" rel="noopener"' : ''; ?>>
+						<?php buddynext_icon( 'file-text' ); ?>
+						<span class="bn-dm-msg__file-text">
+							<span class="bn-dm-msg__file-name"><?php echo esc_html( '' !== $bn_m_title ? $bn_m_title : __( 'Attachment', 'buddynext' ) ); ?></span>
+							<?php if ( ! empty( $media['detail'] ) ) : ?>
+								<span class="bn-dm-msg__file-detail"><?php echo esc_html( (string) $media['detail'] ); ?></span>
+							<?php endif; ?>
+						</span>
+					</<?php echo esc_html( $bn_m_tag ); ?>>
 				<?php endif; ?>
 			</div>
 		<?php elseif ( ! empty( $msg['media_missing'] ) ) : ?>

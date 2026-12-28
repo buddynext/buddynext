@@ -1224,7 +1224,8 @@
 	color: var(--bn-ink-2);
 }
 
-.bn-dm-media__grid {
+/* Two classes: a theme's list indent on `ul` must not shift the grid. */
+.bn-dm-media .bn-dm-media__grid {
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1430,9 +1431,34 @@
 	background: var(--bn-sunken);
 	color: inherit;
 	text-decoration: none;
+	max-width: 100%;
 }
 
-.bn-dm-msg__file:hover {
+.bn-dm-msg__file .bn-icon {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+}
+
+.bn-dm-msg__file-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.bn-dm-msg__file-name {
+	font-size: var(--bn-text-sm);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.bn-dm-msg__file-detail,
+.bn-dm-media__limits {
+	font-size: var(--bn-text-xs);
+	color: var(--bn-ink-2);
+}
+
+a.bn-dm-msg__file:hover {
 	border-color: var(--bn-accent);
 }
 

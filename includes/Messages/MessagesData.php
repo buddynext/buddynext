@@ -598,6 +598,7 @@ class MessagesData {
 					'url'       => $share_url,
 					'download'  => (string) self::val( $share, 'download_url', $share_url ),
 					'title'     => (string) self::val( $share, 'title', '' ),
+					'detail'    => (string) self::val( $share, 'detail', '' ),
 				);
 				// MediaVerse's held-for-review state; its row is already in the engine's
 				// per-request cache from building media_share, so this is no extra query.
