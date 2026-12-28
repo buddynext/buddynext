@@ -899,3 +899,5 @@ wcb_application_submitted( $app_id, $job_id, $candidate_id )
 ```
 
 Full REST route and hook reference: `docs/website/developer-guide/`.
+
+Handoff and resume point: in the private Pro repo, docs/plans/HANDOFF.md (app: docs/plans/app/HANDOFF.md).
