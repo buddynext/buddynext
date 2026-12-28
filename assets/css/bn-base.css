@@ -2550,6 +2550,8 @@ button.bn-toast__action:hover {
 	border-bottom: 1px solid var(--bn-line-faint);
 }
 
+.bn-sidebar-card__header > svg { align-self: center; }
+
 .bn-sidebar-card__body {
 	padding: var(--bn-s3) var(--bn-s4);
 }
@@ -2616,6 +2618,11 @@ button.bn-toast__action:hover {
 	--bn-btn-px: var(--bn-s3);
 	font-size: var(--text-xs);
 }
+/* A row with "Not now" has two actions: Follow goes under the name, so the
+   name keeps the width (it was cut to one word in a 280px column). */
+.bn-member-row:has(> .bn-member-row__dismiss) { flex-wrap: wrap; row-gap: var(--bn-s1); }
+.bn-member-row:has(> .bn-member-row__dismiss) .bn-member-row__link { flex-basis: calc(100% - 48px); }
+.bn-member-row:has(> .bn-member-row__dismiss) > .bn-follow-btn-wrap { order: 1; margin-inline-start: calc(28px + var(--bn-s2)); }
 /* "Not now" on a who-to-follow row: a quiet icon button, 40px tap floor, after the Follow action. */
 .bn-member-row__dismiss {
 	flex: 0 0 auto;
@@ -2797,6 +2804,7 @@ button.bn-toast__action:hover {
 	wherever they appear. */
 
 /* Greeting + activity streak (Pattern D-1) */
+.bn-sidebar-card.bn-greeting-streak { padding: var(--bn-s4); }
 .bn-greeting-streak__heading {
 	margin: 0;
 	font-family: var(--bn-font-display);

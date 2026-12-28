@@ -966,7 +966,7 @@ body.bn-hub-auth .bn-auth-page {
 
 /* Inline field error message + check row */
 .bn-auth-field--check {
-	display: flex;
+	flex-direction: row; /* .bn-auth-field stacks: these two share one line. */
 	justify-content: space-between;
 	align-items: center;
 	gap: var(--bn-s3);

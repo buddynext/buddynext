@@ -979,14 +979,15 @@
 				return;
 			}
 			var bar    = document.getElementById( 'wpadminbar' );
-			var topGap = ( bar ? bar.offsetHeight : 0 ) + 16;
+			var topGap = ( bar ? bar.offsetHeight : 0 );
 			var vh     = window.innerHeight;
 			var railH  = rail.offsetHeight;
 			// Short rail → pin at topGap below a host theme's sticky header
-			// (--bn-topbar-h). Tall rail → negative top so its bottom lands ~16px
-			// above the viewport bottom (bottom-stick), keeping the last card
+			// (--bn-topbar-h), where it starts: any extra gap pushes its first card
+			// below the content's. Tall rail → negative top so its bottom (it has
+			// its own padding) meets the viewport bottom, keeping the last card
 			// reachable. min() in CSS: the header height is a calc() there.
-			rail.style.top = 'min(calc(var(--bn-topbar-h, 0px) + ' + topGap + 'px), ' + ( vh - railH - 16 ) + 'px)';
+			rail.style.top = 'min(calc(var(--bn-topbar-h, 0px) + ' + topGap + 'px), ' + ( vh - railH ) + 'px)';
 		}
 
 		var scheduled = false;

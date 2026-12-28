@@ -96,6 +96,8 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - Login, Explore and the activity sidebar line up: Remember me and Forgot password share a row, the right column starts level with the content, and suggested members show their full name.
+* Fix      - A post on Explore whose photo cannot be shown is labelled Post, not Photo.
 * Fix      - The note on an automatic report names the rule and the word, and page links in admin lists no longer repeat an old message.
 * Improve  - Close on an announcement, the reaction count and Clear recent searches are easier to tap.
 * Fix      - Saving a profile without changing its text no longer reopens an automatic report that a moderator dismissed.

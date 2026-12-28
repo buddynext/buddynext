@@ -267,11 +267,13 @@ body.admin-bar .bn-app.bn-app--embedded {
 	   Requires the theme-overflow override below, or a clipping ancestor defeats
 	   position:sticky entirely. */
 	position: sticky;
-	top: calc(var(--bn-topbar-h) + 16px);
+	top: var(--bn-topbar-h);
 	align-self: start;
+	/* The divider runs the full height, as the left rail's does. */
+	min-height: calc(100dvh - var(--bn-topbar-h) - var(--wp-admin--admin-bar--height, 0px));
 }
 body.admin-bar .bn-app__right {
-	top: calc(var(--bn-topbar-h) + 48px);
+	top: calc(var(--bn-topbar-h) + 32px);
 }
 
 /* ── BN owns the hub surface: no theme wrapper may clip it ────────────────────
@@ -580,14 +582,15 @@ body.admin-bar .bn-app__rail {
 	.bn-app__right {
 		grid-column: -2;
 		position: static;
+		min-height: 0;
 		align-self: stretch;
 		/* Keep the same inline gutter the content column has, so the reflowed rail's
 		   cards line up with the post cards instead of running edge-to-edge — the
 		   desktop rail padding was doing double duty (rail separation + card gutter),
-		   and dropping it to 0 stranded the sidebar cards at the screen edge while
-		   content cards kept their 12px (card 10296670080). Vertical separation from
+		   and dropping it to 0 stranded the sidebar cards at the screen edge (card
+		   10296670080). Phones narrow both together, below. Vertical separation from
 		   content is now the border-block-start below. */
-		padding-inline: var(--bn-s3);
+		padding-inline: var(--bn-s6);
 		border-inline-start: 0;
 		border-block-start: 1px solid var(--bn-line);
 	}
@@ -671,6 +674,7 @@ body.admin-bar .bn-app__rail {
 		padding-inline: 0 !important;
 	}
 
+	.bn-app__right,
 	.bn-app__main {
 		/*
 		 * ONE gutter on mobile, and it is ours.
