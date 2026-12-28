@@ -99,6 +99,8 @@ The mobile app shows your logo without extra setup.
 * Fix      - The note on an automatic report names the rule and the word, and page links in admin lists no longer repeat an old message.
 * Improve  - Close on an announcement, the reaction count and Clear recent searches are easier to tap.
 * Fix      - Saving a profile without changing its text no longer reopens an automatic report that a moderator dismissed.
+* Fix      - Running setup again shows the current bio instead of an older one, and says why a bio is refused.
+* Fix      - A blocked word or link in a sign-up field is refused on the form, with a message on that field.
 * Fix      - Messages has no back arrow while the list is on screen, and the message box is full width on a tablet.
 * Fix      - Long names on a Space page shorten with dots and keep the Mod label beside them.
 * Fix      - A site admin who is an ordinary member of a Space sees its Moderation tab.

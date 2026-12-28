@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T06:01:37+00:00\n"
+"POT-Creation-Date: 2026-12-28T06:20:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -102,14 +102,14 @@ msgid "Deleted member (#%d)"
 msgstr ""
 
 #: bootstrap.php:604
-#: includes/Moderation/ModerationService.php:1255
+#: includes/Moderation/ModerationService.php:1260
 msgid "That is not something you can act on."
 msgstr ""
 
 #: bootstrap.php:612
 #: includes/Moderation/InteractionGuard.php:379
-#: includes/Moderation/ModerationService.php:532
-#: includes/Moderation/ModerationService.php:539
+#: includes/Moderation/ModerationService.php:537
+#: includes/Moderation/ModerationService.php:544
 msgid "That content no longer exists."
 msgstr ""
 
@@ -2530,7 +2530,7 @@ msgstr ""
 
 #: includes/Admin/AdminActionsController.php:572
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2462
+#: includes/Auth/AuthController.php:2447
 #: includes/Bridges/JetonomyBridge.php:5113
 #: includes/Bridges/JetonomyBridge.php:5129
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -4327,8 +4327,8 @@ msgstr ""
 #: includes/Admin/EmailLog.php:534
 #: includes/Admin/EmailLog.php:550
 #: includes/Moderation/ModerationService.php:215
-#: includes/Moderation/ModerationService.php:2570
-#: includes/Moderation/ModerationService.php:2584
+#: includes/Moderation/ModerationService.php:2575
+#: includes/Moderation/ModerationService.php:2589
 msgid "Other"
 msgstr ""
 
@@ -6745,7 +6745,7 @@ msgid "Not saved: please check the field name and try again."
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1538
-#: includes/Profile/ProfileService.php:3666
+#: includes/Profile/ProfileService.php:3685
 msgid "This is a core field used by search and member cards - it cannot be deleted."
 msgstr ""
 
@@ -12201,8 +12201,8 @@ msgstr ""
 #: includes/Core/AssetService.php:2116
 #: includes/Profile/ProfileController.php:1864
 #: includes/Profile/ProfileController.php:1886
-#: includes/Profile/ProfileService.php:1192
-#: includes/Profile/ProfileService.php:1406
+#: includes/Profile/ProfileService.php:1211
+#: includes/Profile/ProfileService.php:1425
 #, php-format
 msgid "%s is required."
 msgstr ""
@@ -12285,20 +12285,20 @@ msgstr ""
 msgid "This verification link is no longer valid. Request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2425
+#: includes/Auth/AuthController.php:2410
 #: includes/Bridges/JetonomyBridge.php:4982
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1593
 #: includes/Moderation/ModerationController.php:1619
 #: includes/Moderation/ModerationController.php:1648
 #: includes/Onboarding/InviteController.php:102
-#: includes/Onboarding/OnboardingController.php:525
+#: includes/Onboarding/OnboardingController.php:549
 #: includes/Realtime/RealtimeController.php:108
 #: includes/REST/BaseRestController.php:173
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2442
+#: includes/Auth/AuthController.php:2427
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -12706,21 +12706,21 @@ msgstr ""
 msgid "nine"
 msgstr ""
 
-#: includes/Auth/RegistrationPolicy.php:82
+#: includes/Auth/RegistrationPolicy.php:83
 #: includes/Auth/SocialLogin.php:1449
 msgid "Registration is closed on this community."
 msgstr ""
 
-#: includes/Auth/RegistrationPolicy.php:95
+#: includes/Auth/RegistrationPolicy.php:96
 #: includes/Auth/SocialLogin.php:1450
 msgid "This community is invite-only. You need an invitation to join."
 msgstr ""
 
-#: includes/Auth/RegistrationPolicy.php:107
+#: includes/Auth/RegistrationPolicy.php:108
 msgid "This invitation was sent to a different email address. Sign up with the address it was sent to, or ask for a new invitation."
 msgstr ""
 
-#: includes/Auth/RegistrationPolicy.php:423
+#: includes/Auth/RegistrationPolicy.php:439
 msgid "Please correct the highlighted fields."
 msgstr ""
 
@@ -13613,7 +13613,7 @@ msgstr ""
 
 #: includes/Bridges/MemberBlogBridge.php:845
 #: includes/Core/AssetService.php:1431
-#: includes/Moderation/ModerationService.php:3196
+#: includes/Moderation/ModerationService.php:3201
 #: templates/partials/composer.php:106
 #: templates/partials/composer.php:357
 #: templates/profile/edit.php:66
@@ -16765,7 +16765,7 @@ msgid "Strike reversed"
 msgstr ""
 
 #: includes/Core/AssetService.php:2264
-#: includes/Moderation/ModerationService.php:1836
+#: includes/Moderation/ModerationService.php:1841
 msgid "Could not reverse the strike. Try again."
 msgstr ""
 
@@ -18274,7 +18274,7 @@ msgstr ""
 #: includes/Core/PageRouter.php:2158
 #: includes/Moderation/ModerationService.php:131
 #: includes/Moderation/ModerationService.php:214
-#: includes/Moderation/ModerationService.php:2568
+#: includes/Moderation/ModerationService.php:2573
 msgid "Impersonation"
 msgstr ""
 
@@ -18392,8 +18392,8 @@ msgid "This community is private. Please log in to view it."
 msgstr ""
 
 #: includes/Core/RoleService.php:167
-#: includes/Moderation/ModerationService.php:2699
-#: includes/Moderation/ModerationService.php:2898
+#: includes/Moderation/ModerationService.php:2704
+#: includes/Moderation/ModerationService.php:2903
 #: includes/Spaces/SpaceMemberService.php:2813
 msgid "You cannot take moderation action against someone with more authority than you."
 msgstr ""
@@ -19698,22 +19698,22 @@ msgid "Your account is suspended and cannot interact with content."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:288
-#: includes/Moderation/ModerationService.php:4287
+#: includes/Moderation/ModerationService.php:4292
 msgid "You do not have permission to action reports."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:321
-#: includes/Moderation/ModerationService.php:1321
+#: includes/Moderation/ModerationService.php:1326
 msgid "You do not have permission to remove content."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:381
-#: includes/Moderation/ModerationService.php:2673
+#: includes/Moderation/ModerationService.php:2678
 msgid "You do not have permission to suspend members."
 msgstr ""
 
 #: includes/Moderation/ModerationController.php:555
-#: includes/Moderation/ModerationService.php:2887
+#: includes/Moderation/ModerationService.php:2892
 msgid "You do not have permission to lift suspensions."
 msgstr ""
 
@@ -19764,8 +19764,8 @@ msgstr ""
 
 #: includes/Moderation/ModerationController.php:1709
 #: includes/Moderation/ModerationController.php:1743
-#: includes/Moderation/ModerationService.php:4752
-#: includes/Moderation/ModerationService.php:5104
+#: includes/Moderation/ModerationService.php:4757
+#: includes/Moderation/ModerationService.php:5109
 msgid "Invalid user ID."
 msgstr ""
 
@@ -19907,214 +19907,214 @@ msgstr ""
 msgid "Fake / scam"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:548
+#: includes/Moderation/ModerationService.php:553
 msgid "You cannot report your own content."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:563
+#: includes/Moderation/ModerationService.php:568
 msgid "You are reporting too quickly. Please wait a moment."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:586
+#: includes/Moderation/ModerationService.php:591
 msgid "You have already reported this member."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:587
+#: includes/Moderation/ModerationService.php:592
 msgid "You have already reported this content."
 msgstr ""
 
 #. translators: %s: the unhandled moderation action slug.
-#: includes/Moderation/ModerationService.php:825
+#: includes/Moderation/ModerationService.php:830
 #, php-format
 msgid "Unhandled automated moderation action \"%s\": it was configured, and nothing ran."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1333
-#: includes/Moderation/ModerationService.php:4317
+#: includes/Moderation/ModerationService.php:1338
+#: includes/Moderation/ModerationService.php:4322
 msgid "Report not found."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1340
+#: includes/Moderation/ModerationService.php:1345
 msgid "The reported content no longer exists."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1345
-#: includes/Moderation/ModerationService.php:4384
+#: includes/Moderation/ModerationService.php:1350
+#: includes/Moderation/ModerationService.php:4389
 msgid "This report was already actioned by another moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1351
+#: includes/Moderation/ModerationService.php:1356
 msgid "This content could not be removed automatically. Resolve the report manually after taking it down."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1630
+#: includes/Moderation/ModerationService.php:1635
 msgid "You do not have permission to issue strikes."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1637
+#: includes/Moderation/ModerationService.php:1642
 msgid "You cannot give yourself a strike."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1645
+#: includes/Moderation/ModerationService.php:1650
 msgid "The site owner's account cannot be given a strike."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1655
+#: includes/Moderation/ModerationService.php:1660
 msgid "Add a reason for the strike. The member sees it on their account page."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1729
+#: includes/Moderation/ModerationService.php:1734
 msgid "You do not have permission to issue warnings."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1746
+#: includes/Moderation/ModerationService.php:1751
 msgid "You can only warn members of a space you moderate."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1751
+#: includes/Moderation/ModerationService.php:1756
 msgid "Add a message for the warning. The member sees it in their notice."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1795
+#: includes/Moderation/ModerationService.php:1800
 msgid "You do not have permission to reverse strikes."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:1815
+#: includes/Moderation/ModerationService.php:1820
 msgid "That strike does not exist or has already been reversed."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2565
+#: includes/Moderation/ModerationService.php:2570
 msgid "Spam or scams"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2566
+#: includes/Moderation/ModerationService.php:2571
 msgid "Harassment or abuse"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2567
+#: includes/Moderation/ModerationService.php:2572
 msgid "Hate speech"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2569
+#: includes/Moderation/ModerationService.php:2574
 msgid "Off-topic or disruptive"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2602
+#: includes/Moderation/ModerationService.php:2607
 msgid "Suspended from the moderation queue."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2629
+#: includes/Moderation/ModerationService.php:2634
 msgid "Choose a reason from the list."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2634
+#: includes/Moderation/ModerationService.php:2639
 msgid "Describe the reason when you choose Other."
 msgstr ""
 
 #. translators: 1: a label or name, 2: its value or detail.
-#: includes/Moderation/ModerationService.php:2639
+#: includes/Moderation/ModerationService.php:2644
 #: includes/Spaces/CrossSpaceActivityService.php:173
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2661
-#: includes/Moderation/ModerationService.php:4757
+#: includes/Moderation/ModerationService.php:2666
+#: includes/Moderation/ModerationService.php:4762
 msgid "The site owner's account cannot be suspended."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2686
+#: includes/Moderation/ModerationService.php:2691
 msgid "You cannot suspend your own account."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2769
-#: includes/Moderation/ModerationService.php:4766
+#: includes/Moderation/ModerationService.php:2774
+#: includes/Moderation/ModerationService.php:4771
 msgid "Choose a reason for the suspension. The member will see it."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2782
+#: includes/Moderation/ModerationService.php:2787
 msgid "Only a community or site admin can suspend a member indefinitely. Set a duration to suspend as a moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2930
-#: includes/Moderation/ModerationService.php:4157
+#: includes/Moderation/ModerationService.php:2935
+#: includes/Moderation/ModerationService.php:4162
 msgid "That member is not currently suspended."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2965
+#: includes/Moderation/ModerationService.php:2970
 msgid "The site owner's account cannot be shadow-banned."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2966
+#: includes/Moderation/ModerationService.php:2971
 msgid "You do not have permission to shadow-ban members."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:2967
+#: includes/Moderation/ModerationService.php:2972
 msgid "You cannot shadow-ban your own account."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:3030
+#: includes/Moderation/ModerationService.php:3035
 msgid "You do not have permission to lift this shadow ban."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:3520
+#: includes/Moderation/ModerationService.php:3525
 msgid "Pass a table-qualified column for the NOT EXISTS form."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:3868
+#: includes/Moderation/ModerationService.php:3873
 #: templates/parts/profile-account-status.php:63
 msgid "Suspended (no end date)."
 msgstr ""
 
 #. translators: %s: suspension expiry date.
-#: includes/Moderation/ModerationService.php:3870
+#: includes/Moderation/ModerationService.php:3875
 #: templates/parts/profile-account-status.php:59
 #, php-format
 msgid "Suspended until %s."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4018
+#: includes/Moderation/ModerationService.php:4023
 msgid "No matching suspension found."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4038
-#: includes/Moderation/ModerationService.php:5141
+#: includes/Moderation/ModerationService.php:4043
+#: includes/Moderation/ModerationService.php:5146
 msgid "You have already appealed this. A moderator will review it."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4112
+#: includes/Moderation/ModerationService.php:4117
 msgid "You do not have permission to resolve appeals."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4116
+#: includes/Moderation/ModerationService.php:4121
 msgid "Decision must be \"approved\" or \"denied\"."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4140
+#: includes/Moderation/ModerationService.php:4145
 msgid "That appeal no longer exists."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4149
+#: includes/Moderation/ModerationService.php:4154
 msgid "That appeal has already been resolved."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4371
+#: includes/Moderation/ModerationService.php:4376
 msgid "Database error updating report status."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4383
+#: includes/Moderation/ModerationService.php:4388
 msgid "This report was already escalated or actioned by another moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:4842
+#: includes/Moderation/ModerationService.php:4847
 msgid "Could not save the suspension. Please try again."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:5114
+#: includes/Moderation/ModerationService.php:5119
 msgid "You do not have an active suspension to appeal."
 msgstr ""
 
-#: includes/Moderation/ModerationService.php:5161
+#: includes/Moderation/ModerationService.php:5166
 msgid "Could not send your appeal. Please try again."
 msgstr ""
 
@@ -21312,7 +21312,7 @@ msgstr ""
 msgid "there"
 msgstr ""
 
-#: includes/Onboarding/OnboardingController.php:518
+#: includes/Onboarding/OnboardingController.php:542
 msgid "Onboarding is turned off for this community."
 msgstr ""
 
@@ -22541,53 +22541,53 @@ msgid "Only JPEG, PNG, GIF, or WebP images are accepted."
 msgstr ""
 
 #. translators: 1: field label, 2: maximum number of characters.
-#: includes/Profile/ProfileService.php:1013
+#: includes/Profile/ProfileService.php:1029
 #, php-format
 msgid "%1$s can be at most %2$s characters."
 msgstr ""
 
-#: includes/Profile/ProfileService.php:1536
+#: includes/Profile/ProfileService.php:1555
 msgid "Some fields could not be saved."
 msgstr ""
 
 #. translators: %s: profile section name (owner-defined, e.g. "Work Experience").
-#: includes/Profile/ProfileService.php:2848
-#: includes/Profile/ProfileService.php:2883
+#: includes/Profile/ProfileService.php:2867
+#: includes/Profile/ProfileService.php:2902
 #, php-format
 msgid "Add %s"
 msgstr ""
 
-#: includes/Profile/ProfileService.php:2911
+#: includes/Profile/ProfileService.php:2930
 #: templates/onboarding/index.php:297
 msgid "Add a profile photo"
 msgstr ""
 
-#: includes/Profile/ProfileService.php:2915
+#: includes/Profile/ProfileService.php:2934
 msgid "Add a cover image"
 msgstr ""
 
-#: includes/Profile/ProfileService.php:3214
+#: includes/Profile/ProfileService.php:3233
 msgid "This is a built-in profile group and cannot be deleted."
 msgstr ""
 
-#: includes/Profile/ProfileService.php:3361
+#: includes/Profile/ProfileService.php:3380
 msgid "That profile field group does not exist."
 msgstr ""
 
 #. translators: %d: number of members who have more than one entry for this field.
-#: includes/Profile/ProfileService.php:3391
+#: includes/Profile/ProfileService.php:3410
 #, php-format
 msgid "This field cannot move to a non-repeating group: %d member has more than one entry, and only the first would still be shown. Move it to another repeating group, or remove the extra entries first."
 msgid_plural "This field cannot move to a non-repeating group: %d members have more than one entry, and only the first would still be shown. Move it to another repeating group, or remove the extra entries first."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Profile/ProfileService.php:3443
+#: includes/Profile/ProfileService.php:3462
 msgid "Profile field not found."
 msgstr ""
 
 #. translators: %s: the rejected field type slug.
-#: includes/Profile/ProfileService.php:3458
+#: includes/Profile/ProfileService.php:3477
 #, php-format
 msgid "Unknown field type: %s."
 msgstr ""

@@ -281,7 +281,10 @@ class OnboardingController {
 			}
 		}
 
-		$this->service->save_step( $user_id, $step, $data );
+		$saved = $this->service->save_step( $user_id, $step, $data );
+		if ( is_wp_error( $saved ) ) {
+			return $this->bio_refused( $saved );
+		}
 
 		if ( '' !== $slug ) {
 			$this->service->save_slug( $user_id, $slug );
@@ -312,6 +315,24 @@ class OnboardingController {
 			array(
 				'saved'  => false,
 				'errors' => $errors,
+			),
+			422
+		);
+	}
+
+	/**
+	 * The answer when the profile refused the bio, in the shape bio_too_long() uses.
+	 *
+	 * @param \WP_Error $error What ProfileService::save_profile() returned.
+	 * @return WP_REST_Response
+	 */
+	private function bio_refused( \WP_Error $error ): WP_REST_Response {
+		$fields = (array) ( $error->get_error_data()['fields'] ?? array() );
+
+		return new WP_REST_Response(
+			array(
+				'saved'  => false,
+				'errors' => $fields ? $fields : array( 'bio' => $error->get_error_message() ),
 			),
 			422
 		);
@@ -405,7 +426,10 @@ class OnboardingController {
 			$profile['bio'] = (string) $request->get_param( 'bio' );
 		}
 		if ( ! empty( $profile ) ) {
-			$this->service->save_profile( $user_id, $profile );
+			$saved = $this->service->save_profile( $user_id, $profile );
+			if ( is_wp_error( $saved ) ) {
+				return $this->bio_refused( $saved );
+			}
 		}
 
 		// Step 1 — chosen handle / slug (non-fatal on collision).

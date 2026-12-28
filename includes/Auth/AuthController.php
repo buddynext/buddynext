@@ -2365,12 +2365,9 @@ class AuthController {
 	/**
 	 * Persist registration profile-field values onto a freshly created account.
 	 *
-	 * DB-backed fields (those with a bn_profile_fields row) are written via
-	 * ProfileService::save_profile so they land in bn_profile_values and the
-	 * searchable usermeta mirror. Programmatic/virtual fields (id 0, registered via
-	 * buddynext_register_member_field() / buddynext_register_profile_field()) have no
-	 * row, so their value is stored to usermeta as bn_field_{key} — the same key
-	 * get_profile()'s virtual merge and save_profile()'s virtual branch use. Addons can
+	 * All fields go through ProfileService::save_profile, which scans them. DB-backed
+	 * fields land in bn_profile_values and the searchable usermeta mirror; fields
+	 * registered in code have no row and land in usermeta as bn_field_{key}. Addons can
 	 * take over storage entirely on the buddynext_registration_fields_saved action.
 	 *
 	 * @param int                             $user_id     New user id.
@@ -2384,23 +2381,11 @@ class AuthController {
 			return;
 		}
 
-		$db_values = array();
-		foreach ( $reg_fields as $reg_field ) {
-			$field_key = (string) $reg_field['field_key'];
-			if ( ! array_key_exists( $field_key, $reg_values ) ) {
-				continue;
-			}
+		// save_profile() stores fields registered in code too, and scans both kinds.
+		$values = array_intersect_key( $reg_values, array_flip( array_column( $reg_fields, 'field_key' ) ) );
 
-			if ( (int) ( $reg_field['id'] ?? 0 ) > 0 ) {
-				$db_values[ $field_key ] = $reg_values[ $field_key ];
-			} else {
-				// Virtual (programmatic) field: no table row to write to.
-				update_user_meta( $user_id, 'bn_field_' . $field_key, $reg_values[ $field_key ] );
-			}
-		}
-
-		if ( ! empty( $db_values ) && is_object( $profile_svc ) && method_exists( $profile_svc, 'save_profile' ) ) {
-			$profile_svc->save_profile( $user_id, $db_values );
+		if ( ! empty( $values ) && is_object( $profile_svc ) && method_exists( $profile_svc, 'save_profile' ) ) {
+			$profile_svc->save_profile( $user_id, $values );
 		}
 
 		/**

@@ -160,7 +160,8 @@
  * longer translation whole on a second row rather than clipped.
  */
 .bn-dm-rail__tabs {
-	padding-inline: var(--bn-s3);
+	gap: 0;
+	padding-inline: var(--bn-s2);
 	border-bottom: 1px solid var(--bn-line-faint);
 	flex-wrap: wrap;
 	overflow-x: visible;

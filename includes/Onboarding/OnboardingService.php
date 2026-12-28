@@ -414,9 +414,9 @@ class OnboardingService {
 	 * @param int                  $user_id WordPress user ID.
 	 * @param int                  $step    Step number being submitted (1-based).
 	 * @param array<string, mixed> $data    Submitted step data.
-	 * @return void
+	 * @return true|\WP_Error The reason when the profile refused the bio; the step then stays where it is.
 	 */
-	public function save_step( int $user_id, int $step, array $data ): void {
+	public function save_step( int $user_id, int $step, array $data ): bool|\WP_Error {
 		// Step 1 is the only step whose data lands here (display name +
 		// bio). Interests (POST /me/interests), Spaces (join), People
 		// (follow), and Notifications (channels) each go through their own
@@ -424,12 +424,17 @@ class OnboardingService {
 		// dispatcher only persists profile data and advances the
 		// saved-step pointer.
 		if ( 1 === $step ) {
-			$this->save_profile( $user_id, $data );
+			$saved = $this->save_profile( $user_id, $data );
+			if ( is_wp_error( $saved ) ) {
+				return $saved;
+			}
 		}
 		// Clamp to this site's real step count (see get_step()), so the saved
 		// pointer can never exceed the number of steps the wizard renders.
 		$next = min( count( $this->step_list( $user_id ) ), $step + 1 );
 		update_user_meta( $user_id, self::META_STEP, $next );
+
+		return true;
 	}
 
 	/**
@@ -550,17 +555,14 @@ class OnboardingService {
 	/**
 	 * Persist the Step 1 profile fields (display name + bio).
 	 *
-	 * Display name routes through wp_update_user; bio routes through the
-	 * canonical profiles service when available so it lands in the same
-	 * field row the profile header reads, falling back to the `description`
-	 * + `bn_bio` usermeta keys when the service is not registered (e.g. the
-	 * isolation mu-plugin stripped it on a front-end route).
+	 * Display name routes through wp_update_user; bio through the profiles
+	 * service, the one place it is stored.
 	 *
 	 * @param int                  $user_id WordPress user ID.
 	 * @param array<string, mixed> $data    Profile data (display_name, bio).
-	 * @return void
+	 * @return bool|\WP_Error What the profile answered for the bio; true when none was sent.
 	 */
-	public function save_profile( int $user_id, array $data ): void {
+	public function save_profile( int $user_id, array $data ): bool|\WP_Error {
 		$display_name = isset( $data['display_name'] ) ? sanitize_text_field( (string) $data['display_name'] ) : '';
 		if ( '' !== $display_name ) {
 			wp_update_user(
@@ -580,26 +582,7 @@ class OnboardingService {
 			$bio = (string) $data['description'];
 		}
 
-		if ( '' !== $bio ) {
-			$bio = \BuddyNext\Profile\FieldType::sanitize( array( 'type' => 'textarea' ), $bio );
-
-			$persisted = false;
-			if ( function_exists( 'buddynext_service' ) ) {
-				$profiles = buddynext_service( 'profiles' );
-				if ( $profiles && method_exists( $profiles, 'save_profile' ) ) {
-					$profiles->save_profile( $user_id, array( 'bio' => $bio ) );
-					$persisted = true;
-				}
-			}
-
-			// Mirror to the usermeta keys the directory + profile header
-			// fall back to, so the bio is visible regardless of whether the
-			// profiles service was loaded on this request.
-			update_user_meta( $user_id, 'bn_bio', wp_slash( $bio ) );
-			if ( ! $persisted ) {
-				update_user_meta( $user_id, 'description', wp_slash( $bio ) );
-			}
-		}
+		return '' === $bio ? true : buddynext_service( 'profiles' )->save_profile( $user_id, array( 'bio' => $bio ) );
 	}
 
 	/**
