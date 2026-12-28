@@ -1047,6 +1047,7 @@ abstract class AdminPageBase {
 		}
 
 		$current = max( 1, min( $current, max( 1, $total_pages ) ) );
+		$url_for = static fn( int $p ): string => remove_query_arg( array( 'bn_done', 'bn_error', 'bn_notice' ), $url_for( $p ) ); // The last action's notice stays on its own page.
 
 		// Always show the range summary, even on a single page — it answers
 		// "how many are there?" at a glance.

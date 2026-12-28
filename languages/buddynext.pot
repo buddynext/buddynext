@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T05:10:10+00:00\n"
+"POT-Creation-Date: 2026-12-28T05:21:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -2986,18 +2986,18 @@ msgid "Pagination"
 msgstr ""
 
 #. translators: 1: first row number, 2: last row number, 3: total rows.
-#: includes/Admin/AdminPageBase.php:1061
+#: includes/Admin/AdminPageBase.php:1062
 #, php-format
 msgid "Showing %1$s-%2$s of %3$s"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:1091
-#: includes/Admin/AdminPageBase.php:1096
+#: includes/Admin/AdminPageBase.php:1092
+#: includes/Admin/AdminPageBase.php:1097
 msgid "Prev"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:1122
-#: includes/Admin/AdminPageBase.php:1127
+#: includes/Admin/AdminPageBase.php:1123
+#: includes/Admin/AdminPageBase.php:1128
 #: includes/Admin/Members/ApprovalManager.php:462
 #: templates/community-admin.php:611
 #: templates/community-admin.php:684
@@ -20254,6 +20254,18 @@ msgstr ""
 
 #: includes/Moderation/SafeguardService.php:856
 msgid "This looks like a duplicate of a recent post and has been submitted for review."
+msgstr ""
+
+#. translators: %s: name of a moderation rule.
+#: includes/Moderation/SafeguardService.php:899
+#, php-format
+msgid "Rule: %s"
+msgstr ""
+
+#. translators: %s: the word or link the rule matched.
+#: includes/Moderation/SafeguardService.php:903
+#, php-format
+msgid "Matched: %s"
 msgstr ""
 
 #. translators: 1: nav item id, 2: layer.
