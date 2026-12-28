@@ -630,6 +630,8 @@ class MessagesData {
 				'sender_avatar'     => (string) ( $senders[ $sender_id ]['avatar'] ?? '' ),
 				'body'              => $deleted ? __( 'This message was deleted', 'buddynext' ) : (string) self::val( $m, 'content', '' ),
 				'deleted'           => $deleted,
+				'edited'            => '' !== (string) self::val( $m, 'edited_at_gmt', '' ),
+				'can_edit'          => '' !== (string) self::val( $m, 'edit_until_gmt', '' ),
 				// 'system' = the engine's own line ("X added Y"), drawn as a note, not a bubble.
 				'message_type'      => (string) self::val( $m, 'message_type', 'text' ),
 				'created_at'        => (string) self::val( $m, 'created_at', '' ),
@@ -715,6 +717,7 @@ class MessagesData {
 			'infoBusy'            => false,
 			'replyToId'           => 0,
 			'replyToText'         => '',
+			'editingId'           => 0,
 			'attachmentVisible'   => false,
 			'attachmentUploading' => false,
 			'attachmentPercent'   => 0,

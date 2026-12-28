@@ -245,6 +245,19 @@ namespace WPMediaVerse\Core {
 }
 
 namespace WPMediaVerse\Messaging {
+	if ( ! class_exists( 'WPMediaVerse\\Messaging\\MessagingService' ) ) {
+		/**
+		 * Stub for WPMediaVerse's message rules (2.8.3), called behind is_callable().
+		 */
+		class MessagingService { // phpcs:ignore
+			public static function edit_window( int $user_id ): int { // phpcs:ignore
+				return 0;
+			}
+			public static function can_remove_for_me( int $user_id ): bool { // phpcs:ignore
+				return false;
+			}
+		}
+	}
 	if ( ! class_exists( 'WPMediaVerse\\Messaging\\MessagingController' ) ) {
 		/**
 		 * Stub for WPMediaVerse's chat upload limits (2.8.3), called behind is_callable().

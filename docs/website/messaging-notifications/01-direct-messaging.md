@@ -43,6 +43,13 @@ Choose **Attach a file** in the composer. Pick a photo you already uploaded, or 
 Photos, video and audio work with MediaVerse. Documents (PDF, Word, Excel, PowerPoint, text, CSV and similar) need **MediaVerse Pro** with Documents turned on. A document shows its name, type and size. A PDF opens in the browser and other files download. Only the people in the conversation can open it, and it does not appear in your Files.
 
 
+### Edit a message or remove it for yourself
+
+These need **MediaVerse Pro** (2.8.3 or later) and also work in a Space's chat.
+
+- **Edit** your own message for 15 minutes after sending it. The words go back into the message box; change them and press Send, or press Escape to stop. Everyone sees the new words with the note **Edited**.
+- **Remove for me** takes any message out of your view. Everyone else still sees it, and it cannot be brought back.
+
 ## Setting it up (for owners)
 
 The messaging controls live in **MediaVerse > Settings > Messages** (the Social tab), because MediaVerse runs messaging. BuddyNext shows them and links there: **BuddyNext > Settings > Features** shows whether Messages is on, and **BuddyNext > Settings > General > Direct Messaging** ("Who can message members") shows the site's level with a **Change in MediaVerse** button.

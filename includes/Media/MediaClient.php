@@ -387,6 +387,19 @@ class MediaClient {
 	}
 
 	/**
+	 * What a member may do with a sent message, as the engine decides it.
+	 *
+	 * @param int $user_id Member.
+	 * @return array{edit: bool, remove: bool}
+	 */
+	public static function dm_message_tools( int $user_id ): array {
+		return array(
+			'edit'   => is_callable( array( '\WPMediaVerse\Messaging\MessagingService', 'edit_window' ) ) && \WPMediaVerse\Messaging\MessagingService::edit_window( $user_id ) > 0,
+			'remove' => is_callable( array( '\WPMediaVerse\Messaging\MessagingService', 'can_remove_for_me' ) ) && \WPMediaVerse\Messaging\MessagingService::can_remove_for_me( $user_id ),
+		);
+	}
+
+	/**
 	 * The engine's bundled default video poster URL.
 	 *
 	 * Used as a fallback when a video has no server-generated poster frame so a

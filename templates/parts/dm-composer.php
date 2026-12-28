@@ -78,6 +78,21 @@ do_action( 'buddynext_part_dm_composer_before', $args );
 		</button>
 	</div>
 
+	<div class="bn-card bn-dm-composer__reply is-hidden" data-wp-class--is-hidden="!context.editingId">
+		<span class="bn-dm-composer__reply-label"><?php esc_html_e( 'Editing message', 'buddynext' ); ?></span>
+		<span class="bn-dm-composer__reply-text"></span>
+		<button
+			type="button"
+			class="bn-btn"
+			data-variant="ghost"
+			data-size="sm"
+			aria-label="<?php esc_attr_e( 'Cancel editing', 'buddynext' ); ?>"
+			data-wp-on--click="actions.cancelEdit"
+		>
+			<?php buddynext_icon( 'x' ); ?>
+		</button>
+	</div>
+
 	<div class="bn-card bn-dm-composer__attachment" data-wp-class--is-hidden="!context.attachmentVisible" data-wp-bind--aria-busy="context.attachmentUploading">
 		<img class="bn-dm-composer__attachment-thumb" data-wp-bind--src="context.attachmentPreview" alt="">
 		<span class="bn-dm-composer__attachment-spinner" aria-hidden="true" hidden data-wp-bind--hidden="!context.attachmentUploading"></span>

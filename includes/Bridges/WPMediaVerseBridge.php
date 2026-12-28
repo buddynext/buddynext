@@ -223,6 +223,7 @@ class WPMediaVerseBridge {
 
 		// Route new-message events into bn_notifications.
 		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
+		add_action( 'mvs_message_edited', array( $this, 'file_pending_dm_flag' ) );
 
 		// Tell a member they were added to a group chat (the chat's "X added Y" line notifies no one).
 		add_action( 'mvs_group_conversation_created', array( $this, 'on_group_created' ), 10, 4 );
@@ -5789,6 +5790,20 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Report the message whose text the content check flagged, now that it is stored.
+	 *
+	 * Hooked on: mvs_message_edited ($message_id); on_message_sent() calls it for a new message.
+	 *
+	 * @param int $message_id Message.
+	 */
+	public function file_pending_dm_flag( int $message_id ): void {
+		if ( '' !== $this->pending_dm_flag ) {
+			ModerationService::auto_flag( 'message', $message_id, $this->pending_dm_flag );
+			$this->pending_dm_flag = '';
+		}
+	}
+
+	/**
 	 * Create a bn.new_message notification for each recipient.
 	 *
 	 * Skips the sender themselves (no self-notification).
@@ -5830,10 +5845,7 @@ class WPMediaVerseBridge {
 		// left its reason here; now that the message exists and has an ID, file the
 		// system report so it reaches the moderation queue. Cleared either way, so a
 		// flag can never leak onto the next message sent in the same request.
-		if ( '' !== $this->pending_dm_flag ) {
-			ModerationService::auto_flag( 'message', $message_id, $this->pending_dm_flag );
-			$this->pending_dm_flag = '';
-		}
+		$this->file_pending_dm_flag( $message_id );
 
 		// A Space's chat is not a direct message: no bell for every line, no DM points or automations.
 		if ( is_callable( array( '\WPMediaVerse\Messaging\Channels', 'place_of' ) ) && \WPMediaVerse\Messaging\Channels::place_of( $conversation_id ) ) {
@@ -5917,7 +5929,7 @@ class WPMediaVerseBridge {
 	/**
 	 * Members put in a new group chat by its creator are told they were added.
 	 *
-	 * A Space's own chat (filled from its membership) and an import (replayed
+	 * A Space's own chat (members join by opening it) and an import (replayed
 	 * history) add no one, so they notify no one: the same rule MediaVerse uses
 	 * for its "X added Y" line.
 	 *

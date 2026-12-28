@@ -22,6 +22,7 @@ defined( 'ABSPATH' ) || exit;
 $bn_react_types = class_exists( '\BuddyNext\Reactions\ReactionService' )
 	? (array) \BuddyNext\Reactions\ReactionService::reaction_types()
 	: array( 'like', 'love', 'haha', 'wow', 'sad', 'angry' );
+$bn_tools       = \BuddyNext\Media\MediaClient::dm_message_tools( get_current_user_id() );
 ?>
 <div class="bn-dm-msg__actions" role="group" aria-label="<?php esc_attr_e( 'Message actions', 'buddynext' ); ?>">
 	<?php if ( buddynext_feature_enabled( 'reactions' ) ) : ?>
@@ -58,7 +59,17 @@ $bn_react_types = class_exists( '\BuddyNext\Reactions\ReactionService' )
 	// the engine enforces sender-only, so a recipient never sees these). Unsend
 	// recalls a recent message (removed for everyone within a time window); Delete
 	// leaves a "message deleted" tombstone for everyone, any time.
-	?>
+	if ( $bn_tools['edit'] ) :
+		?>
+		<button type="button" class="bn-dm-msg__action bn-dm-msg__action--edit" data-bn-action="edit" aria-label="<?php esc_attr_e( 'Edit message', 'buddynext' ); ?>">
+			<?php buddynext_icon( 'edit' ); ?>
+		</button>
+	<?php endif; ?>
+	<?php if ( $bn_tools['remove'] ) : ?>
+		<button type="button" class="bn-dm-msg__action" data-bn-action="remove" aria-label="<?php esc_attr_e( 'Remove for me', 'buddynext' ); ?>">
+			<?php buddynext_icon( 'eye-off' ); ?>
+		</button>
+	<?php endif; ?>
 	<button type="button" class="bn-dm-msg__action bn-dm-msg__action--own" data-bn-action="unsend" aria-label="<?php esc_attr_e( 'Unsend message', 'buddynext' ); ?>">
 		<?php buddynext_icon( 'x-circle' ); ?>
 	</button>

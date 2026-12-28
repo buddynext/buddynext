@@ -86,6 +86,7 @@ The mobile app shows your logo without extra setup.
 
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - Attach a file in Messages names the types and size it takes, and a file in a message shows its type and size. Documents need WPMediaVerse Pro 2.8.3.
+* Improve  - Messages and Space chat offer Edit and Remove for me on a message. Both need WPMediaVerse Pro 2.8.3.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
 * Improve  - Report queues can be narrowed to Messages and Media, and a reported photo shows its title and a link to it.
 * Improve  - A site moderator can read a reported post while its report is open.

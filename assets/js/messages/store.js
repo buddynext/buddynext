@@ -787,7 +787,7 @@ function buildMessageNode( msg, viewer ) {
 	}
 
 	const wrap = document.createElement( 'div' );
-	wrap.className = 'bn-dm-msg' + ( isMine ? ' is-mine' : '' );
+	wrap.className = 'bn-dm-msg' + ( isMine ? ' is-mine' : '' ) + ( msg.edit_until_gmt ? ' is-editable' : '' );
 	wrap.dataset.msgId = String( msg.id || 0 );
 
 	const content = document.createElement( 'div' );
@@ -921,14 +921,16 @@ function buildMessageNode( msg, viewer ) {
 		// never inject markup.
 		const parent = msg.parent_preview;
 		if ( parent && parent.content ) {
-			const words = messageText( parent.content ).trim().split( /\s+/ );
 			const quoted = document.createElement( 'div' );
 			quoted.className = 'bn-dm-bubble__quoted';
 			quoted.dataset.quoteId = String( parent.id || 0 );
-			quoted.textContent = words.slice( 0, 15 ).join( ' ' ) + ( words.length > 15 ? '…' : '' );
+			quoted.textContent = quoteText( messageText( parent.content ) );
 			bubble.appendChild( quoted );
 		}
 		appendText( bubble, body );
+		if ( msg.edited_at_gmt ) {
+			bubble.appendChild( editedLabel() );
+		}
 		content.appendChild( bubble );
 	}
 
@@ -985,6 +987,92 @@ function markDeleted( msgEl ) {
 }
 
 /**
+ * The note under the words of an edited message, as templates/parts/dm-message.php draws it.
+ *
+ * @return {HTMLElement} Label.
+ */
+function editedLabel() {
+	const label = document.createElement( 'span' );
+	label.className = 'bn-dm-msg__edited';
+	label.textContent = t( 'msgEdited', 'Edited' );
+	return label;
+}
+
+/**
+ * A drawn message's own words: without the message it quotes and the edited note.
+ *
+ * @param {HTMLElement} msgEl The .bn-dm-msg element.
+ * @return {string} Text.
+ */
+function ownText( msgEl ) {
+	const bubble = msgEl.querySelector( '.bn-dm-bubble' )?.cloneNode( true );
+	bubble?.querySelectorAll( '.bn-dm-bubble__quoted, .bn-dm-msg__edited' ).forEach( ( el ) => el.remove() );
+	return bubble ? messageText( bubble.innerHTML ).trim() : '';
+}
+
+/**
+ * A message in the open conversation was edited: its bubble and every quote of it show the new words.
+ *
+ * @param {number} msgId Message ID.
+ * @param {string} html  New stored text.
+ * @return {void}
+ */
+function showEdited( msgId, html ) {
+	const log    = logEl();
+	const text   = messageText( html );
+	const bubble = log?.querySelector( '.bn-dm-msg[data-msg-id="' + msgId + '"]:not(.is-deleted) .bn-dm-bubble' );
+	if ( bubble ) {
+		const quoted = bubble.querySelector( '.bn-dm-bubble__quoted' );
+		bubble.replaceChildren( ...( quoted ? [ quoted ] : [] ) );
+		appendText( bubble, text );
+		bubble.appendChild( editedLabel() );
+	}
+	log?.querySelectorAll( '.bn-dm-bubble__quoted[data-quote-id="' + msgId + '"]' ).forEach( ( el ) => {
+		el.textContent = quoteText( text );
+	} );
+}
+
+/**
+ * Put text in the message field and size the field to it.
+ *
+ * @param {HTMLTextAreaElement} input Message field.
+ * @param {string}              text  Text.
+ * @return {void}
+ */
+function setComposerText( input, text ) {
+	input.value = text;
+	input.style.height = 'auto';
+	input.style.height = Math.min( input.scrollHeight, 160 ) + 'px';
+}
+
+/**
+ * Leave editing: the message field gets back what was being written before it.
+ *
+ * @param {Object} ctx Page context.
+ * @return {void}
+ */
+function endEdit( ctx ) {
+	const input   = document.getElementById( 'bn-dm-input' );
+	ctx.editingId = 0;
+	if ( input ) {
+		setComposerText( input, ctx.draftText || '' );
+		input.focus();
+	}
+	ctx.draftText = '';
+}
+
+/**
+ * The first words of a quoted message.
+ *
+ * @param {string} text Message text.
+ * @return {string} At most 15 words.
+ */
+function quoteText( text ) {
+	const words = text.trim().split( /\s+/ );
+	return words.slice( 0, 15 ).join( ' ' ) + ( words.length > 15 ? '…' : '' );
+}
+
+/**
  * A message in the open conversation was deleted: its bubble and every quote of it say so.
  *
  * @param {number} msgId Message ID.
@@ -1009,16 +1097,20 @@ function showDeleted( msgId ) {
  * time, and its place at the top of the recent ones.
  *
  * @param {Object} ctx    Page context (mvsRest, nonce).
- * @param {number} convId Conversation ID.
+ * @param {number}  convId Conversation ID.
+ * @param {boolean} [isNew] False when a message was only edited or removed: the time and place stay.
  * @return {Promise<void>}
  */
-async function refreshRailRow( ctx, convId ) {
+async function refreshRailRow( ctx, convId, isNew = true ) {
 	const row = document.querySelector( '.bn-dm-rail__item[data-conv-id="' + convId + '"]' );
 	const res = row ? await restFetch( '/conversations/' + convId, { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } ) : null;
 	if ( ! res || ! res.ok || ! res.data ) {
 		return;
 	}
 	row.querySelector( '.bn-dm-rail__item-preview' ).textContent = messageText( res.data.last_message_preview );
+	if ( ! isNew ) {
+		return;
+	}
 	const time = row.querySelector( '.bn-dm-rail__item-time' );
 	time.dateTime    = new Date().toISOString();
 	time.textContent = t( 'justNow', 'Just now' );
@@ -1123,6 +1215,9 @@ function appendMessage( msg, viewer, force ) {
 	}
 
 	if ( existing ) {
+		if ( msg.edited_at_gmt ) { // edited within the seconds the poll sends again
+			showEdited( msg.id, msg.content );
+		}
 		return; // already rendered (e.g. our own send echoed back by the poll)
 	}
 	// The "no messages yet" placeholder is SERVER-rendered, by a plain PHP
@@ -1419,6 +1514,10 @@ const messagesStore = store( 'buddynext/messages', {
 			} );
 		},
 		onInputKeydown: withSyncEvent( function ( event ) {
+			if ( 'Escape' === event.key && getContext().editingId ) {
+				actions.cancelEdit();
+				return;
+			}
 			// Enter sends; Shift+Enter inserts a newline.
 			if ( 'Enter' === event.key && ! event.shiftKey ) {
 				event.preventDefault();
@@ -1434,6 +1533,10 @@ const messagesStore = store( 'buddynext/messages', {
 			const input   = document.getElementById( 'bn-dm-input' );
 			const text    = input ? input.value.trim() : '';
 			const mediaId = parseInt( ctx.attachmentId, 10 ) || 0;
+			if ( ctx.editingId ) {
+				yield actions.saveEdit( text );
+				return;
+			}
 			// A message needs either text or an attachment.
 			if ( '' === text && ! mediaId ) {
 				return;
@@ -1562,9 +1665,7 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! ok ) {
 				// Restore the composer so the member can retry — no data loss.
 				if ( input ) {
-					input.value = snapshot.text;
-					input.style.height = 'auto';
-					input.style.height = Math.min( input.scrollHeight, 160 ) + 'px';
+					setComposerText( input, snapshot.text );
 					input.focus();
 				}
 				ctx.replyToId         = snapshot.replyToId;
@@ -1694,6 +1795,12 @@ const messagesStore = store( 'buddynext/messages', {
 			} else if ( 'unsend' === action ) {
 				closeReactPops();
 				actions.unsendMessage( msgEl );
+			} else if ( 'remove' === action ) {
+				closeReactPops();
+				actions.removeMessage( msgEl );
+			} else if ( 'edit' === action ) {
+				closeReactPops();
+				actions.startEdit( msgEl );
 			}
 		},
 
@@ -1811,6 +1918,88 @@ const messagesStore = store( 'buddynext/messages', {
 			}
 		},
 
+		// ── Edit a message ────────────────────────────────────────────────────
+		// The words go into the composer and Send saves them; MediaVerse decides who, how long and what.
+		startEdit( msgEl ) {
+			const ctx   = getContext();
+			const input = document.getElementById( 'bn-dm-input' );
+			if ( ! msgEl || ! input ) {
+				return;
+			}
+			actions.clearReply();
+			// Not a half-written message: it comes back when the edit ends.
+			if ( ! ctx.editingId ) {
+				ctx.draftText = input.value;
+			}
+			ctx.editingId = parseInt( msgEl.dataset.msgId, 10 ) || 0;
+			setComposerText( input, ownText( msgEl ) );
+			input.focus();
+		},
+		cancelEdit() {
+			endEdit( getContext() );
+		},
+		async saveEdit( text ) {
+			const ctx   = getContext();
+			const msgId = ctx.editingId;
+			if ( '' === text || ctx.savingEdit ) {
+				return;
+			}
+			ctx.savingEdit = true;
+			const res = await restFetch( '/messages/' + msgId, {
+				base:         ctx.mvsRest,
+				nonce:        ctx.nonce,
+				method:       'PATCH',
+				body:         { content: typedHtml( text ) },
+				toastOnError: false,
+			} );
+			ctx.savingEdit = false;
+			if ( ! res.ok ) {
+				bnToast( restError( res, t( 'editMsgFailed', 'Could not save the edit. Try again.' ) ), { tone: 'danger' } );
+				// Too late, or gone: no longer offered. Anything else keeps the words for another try.
+				if ( 410 === res.status || 404 === res.status ) {
+					logEl()?.querySelector( '.bn-dm-msg[data-msg-id="' + msgId + '"]' )?.classList.remove( 'is-editable' );
+				}
+				return;
+			}
+			if ( res.data?.edited_at_gmt ) {
+				showEdited( msgId, res.data.content );
+			}
+			endEdit( ctx );
+			await refreshRailRow( ctx, parseInt( ctx.activeConvId, 10 ) || 0, false );
+		},
+
+		// ── Remove a message for yourself ─────────────────────────────────────
+		async removeMessage( msgEl ) {
+			const ctx   = getContext();
+			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
+			const ok    = msgId && await bnConfirm( {
+				title:        t( 'removeMsgTitle', 'Remove this message for you?' ),
+				body:         t( 'removeMsgBody', 'It disappears from your view only. Everyone else in the conversation still sees it. This cannot be undone.' ),
+				confirmLabel: t( 'removeMsgConfirm', 'Remove' ),
+				tone:         'danger',
+			} );
+			if ( ! ok ) {
+				return;
+			}
+			const res = await restFetch( '/messages/' + msgId + '?for=me', {
+				base:         ctx.mvsRest,
+				nonce:        ctx.nonce,
+				method:       'DELETE',
+				toastOnError: false,
+			} );
+			if ( ! res.ok ) {
+				bnToast( restError( res, t( 'removeMsgFailed', 'Could not remove the message. Try again.' ) ), { tone: 'danger' } );
+				return;
+			}
+			const log = logEl();
+			msgEl.remove();
+			log?.querySelectorAll( '.bn-dm-bubble__quoted[data-quote-id="' + msgId + '"]' ).forEach( ( el ) => el.remove() );
+			if ( log ) {
+				syncDayLines( log );
+			}
+			await refreshRailRow( ctx, parseInt( ctx.activeConvId, 10 ) || 0, false );
+		},
+
 		// ── Reply ─────────────────────────────────────────────────────────────
 		setReply( trigger ) {
 			const ctx = getContext();
@@ -1819,10 +2008,10 @@ const messagesStore = store( 'buddynext/messages', {
 				return;
 			}
 			ctx.replyToId   = parseInt( msg.dataset.msgId, 10 ) || 0;
-			// A reply's bubble also holds the message it quotes: only its own words belong here.
-			const bubble    = msg.querySelector( '.bn-dm-bubble' )?.cloneNode( true );
-			bubble?.querySelector( '.bn-dm-bubble__quoted' )?.remove();
-			ctx.replyToText = bubble ? bubble.textContent.trim().replace( /\s+/g, ' ' ).slice( 0, 120 ) : '';
+			ctx.replyToText = ownText( msg ).replace( /\s+/g, ' ' ).slice( 0, 120 );
+			if ( ctx.editingId ) {
+				actions.cancelEdit();
+			}
 			const input = document.getElementById( 'bn-dm-input' );
 			if ( input ) {
 				input.focus();
@@ -2888,6 +3077,9 @@ const messagesStore = store( 'buddynext/messages', {
 							if ( u.deleted ) { // WPMediaVerse 2.8.2+.
 								showDeleted( parseInt( u.id, 10 ) );
 								return;
+							}
+							if ( u.edited_at_gmt ) {
+								showEdited( parseInt( u.id, 10 ), u.content );
 							}
 							const msgEl = threadEl
 								? threadEl.querySelector( '.bn-dm-msg[data-msg-id="' + parseInt( u.id, 10 ) + '"]' )

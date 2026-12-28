@@ -2258,6 +2258,17 @@ a.bn-dm-msg__file:hover {
 .bn-dm-msg.is-mine .bn-dm-msg__action--own {
 	display: inline-flex;
 }
+/* Edit shows while the engine still takes an edit of this message. */
+.bn-dm-msg:not(.is-editable) .bn-dm-msg__action--edit {
+	display: none;
+}
+.bn-dm-msg__edited {
+	display: block;
+	margin-block-start: 2px;
+	font-size: var(--bn-text-2xs);
+	text-align: end;
+	opacity: 0.85;
+}
 /* A Space's chat: its moderators may delete anyone's message; a viewer who may only read is offered nothing to press. */
 .bn-dm-space[data-can-moderate] .bn-dm-msg:not(.is-mine) .bn-dm-msg__action--danger {
 	display: inline-flex;

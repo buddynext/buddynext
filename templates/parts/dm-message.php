@@ -105,6 +105,9 @@ $is_deleted = ! empty( $msg['deleted'] );
 if ( $is_deleted ) {
 	$bn_classes[] = 'is-deleted';
 }
+if ( ! empty( $msg['can_edit'] ) ) {
+	$bn_classes[] = 'is-editable';
+}
 /** Computed root-class list. @var array<int,string> $bn_classes */
 $bn_classes = (array) apply_filters( 'buddynext_part_dm_message_classes', $bn_classes, $args );
 $bn_class   = trim(
@@ -234,6 +237,9 @@ endif;
 					</div>
 				<?php endif; ?>
 				<?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already filtered via wp_kses above. ?>
+				<?php if ( ! empty( $msg['edited'] ) ) : ?>
+					<span class="bn-dm-msg__edited"><?php esc_html_e( 'Edited', 'buddynext' ); ?></span>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 
