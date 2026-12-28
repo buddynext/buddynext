@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Search;
 
+use BuddyNext\Tests\Support\MediaIndexShadowTable;
+
 use BuddyNext\Bridges\WPMediaVerseBridge;
 
 /**
@@ -18,6 +20,8 @@ use BuddyNext\Bridges\WPMediaVerseBridge;
  * @covers \BuddyNext\Search\SearchService::unlisted_author_ids
  */
 class MediaLibrarySearchPagingTest extends \WP_UnitTestCase {
+
+	use MediaIndexShadowTable;
 
 	/**
 	 * The list of authors to leave out is the exact complement of the authors that may be listed.
@@ -80,6 +84,7 @@ class MediaLibrarySearchPagingTest extends \WP_UnitTestCase {
 		$muted  = self::factory()->user->create();
 		$viewer = self::factory()->user->create();
 		buddynext_service( 'blocks' )->mute( $viewer, $muted );
+		$this->create_media_index( array( 1 => $muted, 6 => $author ) );
 
 		$repo = new class( $author, $muted ) {
 			/**
@@ -157,5 +162,13 @@ class MediaLibrarySearchPagingTest extends \WP_UnitTestCase {
 
 		$this->assertSame( array_values( array_diff( range( 6, 235 ), array( 30 ) ) ), $seen );
 		$this->assertSame( array( 'items' => array(), 'total' => 230 ), $count );
+	}
+
+	/**
+	 * Drop the stand-in media index.
+	 */
+	public function tear_down(): void {
+		$this->drop_media_index();
+		parent::tear_down();
 	}
 }

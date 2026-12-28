@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Search;
 
+use BuddyNext\Tests\Support\MediaIndexShadowTable;
+
 use BuddyNext\Core\Installer;
 use BuddyNext\Moderation\ModerationService;
 use BuddyNext\Search\SearchService;
@@ -17,6 +19,8 @@ use BuddyNext\Search\SearchService;
  * @covers \BuddyNext\Search\SearchService
  */
 class SearchServiceTest extends \WP_UnitTestCase {
+
+	use MediaIndexShadowTable;
 
 	private SearchService $service;
 	private ModerationService $moderation;
@@ -327,6 +331,7 @@ class SearchServiceTest extends \WP_UnitTestCase {
 		update_user_meta( $banned, 'bn_shadow_banned', '1' );
 		update_user_meta( $held, 'bn_pending_approval', '1' );
 		buddynext_service( 'blocks' )->mute( $stranger, $muted );
+		$this->create_media_index( array( 701 => $owner, 703 => $banned, 704 => $muted, 705 => $held ) );
 
 		$row     = static fn( int $id, int $author, string $title, string $privacy = 'public' ): array => array( 'media_id' => $id, 'post_author' => $author, 'title' => $title, 'description' => '', 'privacy' => $privacy, 'created_at' => '2026-12-01 10:00:00' );
 		$library = array(
@@ -422,5 +427,13 @@ class SearchServiceTest extends \WP_UnitTestCase {
 			$titles = array_column( $this->service->search( 'lanterns', $type, 10, 1, $author )['items'], 'title' );
 			$this->assertSame( array( 'Lanterns if 5k<30 & more' ), $titles, $type );
 		}
+	}
+
+	/**
+	 * Drop the stand-in media index.
+	 */
+	public function tear_down(): void {
+		$this->drop_media_index();
+		parent::tear_down();
 	}
 }

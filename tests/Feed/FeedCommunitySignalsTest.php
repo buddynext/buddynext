@@ -292,15 +292,20 @@ class FeedCommunitySignalsTest extends \WP_UnitTestCase {
 	/**
 	 * Presence for a page of distinct authors is primed, not asked per author.
 	 *
-	 * is_user_online_at() consults two per-pair gates — restrict and block — and both
-	 * are cache-keyed by (viewer, target). Cold, that is two queries for every distinct
-	 * author on the page, which the map alone does not fix: batching last_active only
-	 * removes one of the three reads. The feed primes both gates for the same reason
-	 * the member directory does, and this pins that it keeps doing so.
+	 * is_user_online_at() consults per-pair gates (restrict, block, and follow when only
+	 * followers may see a status), all cache-keyed by (viewer, target). Cold, that is a
+	 * query per gate for every distinct author on the page, which the map alone does not
+	 * fix: batching last_active only removes one of the reads. The feed primes the gates
+	 * for the same reason the member directory does, and this pins that it keeps doing so.
+	 *
+	 * @dataProvider audiences
+	 *
+	 * @param string $audience Who may see a member's status (WPMediaVerse setting).
 	 */
-	public function test_presence_gates_are_primed_for_the_page(): void {
+	public function test_presence_gates_are_primed_for_the_page( string $audience ): void {
 		global $wpdb;
 
+		update_option( 'mvs_show_online_status', $audience );
 		$viewer  = self::factory()->user->create();
 		$authors = array();
 		for ( $i = 0; $i < 12; $i++ ) {
@@ -309,6 +314,7 @@ class FeedCommunitySignalsTest extends \WP_UnitTestCase {
 		$blocks = new BlockService();
 
 		wp_cache_flush();
+		$this->warm_request( $viewer );
 		$before = $wpdb->num_queries;
 		foreach ( $authors as $aid ) {
 			$blocks->is_user_online_at( $viewer, $aid, time() );
@@ -316,6 +322,7 @@ class FeedCommunitySignalsTest extends \WP_UnitTestCase {
 		$unprimed = $wpdb->num_queries - $before;
 
 		wp_cache_flush();
+		$this->warm_request( $viewer );
 		$before = $wpdb->num_queries;
 		$blocks->prime_restricted_cache( $viewer, $authors );
 		$blocks->blocking_either_map( $viewer, $authors );
@@ -324,16 +331,44 @@ class FeedCommunitySignalsTest extends \WP_UnitTestCase {
 		}
 		$primed = $wpdb->num_queries - $before;
 
+		// Meta, restrict and block; the follow map is one more when only followers may see.
+		$budget = 'followers' === $audience ? 4 : 3;
 		$this->assertGreaterThan(
 			$primed,
 			$unprimed,
 			'Priming must cost less than asking per author, or the feed should stop priming.'
 		);
 		$this->assertLessThanOrEqual(
-			3,
+			$budget,
 			$primed,
 			"Primed presence for 12 authors cost {$primed} queries; it must be flat, not per-author."
 		);
+	}
+
+	/**
+	 * Audiences whose gates differ in cost.
+	 *
+	 * @return array<string,array{0:string}>
+	 */
+	public function audiences(): array {
+		return array(
+			'everyone'  => array( 'everyone' ),
+			'followers' => array( 'followers' ),
+		);
+	}
+
+	/**
+	 * Load what every request already holds before a feed renders: autoloaded options,
+	 * the audience setting and the signed-in viewer. wp_cache_flush() drops them, and
+	 * they cost the same for one author or a hundred, so they are not what this counts.
+	 *
+	 * @param int $viewer Viewer ID.
+	 * @return void
+	 */
+	private function warm_request( int $viewer ): void {
+		wp_load_alloptions();
+		PresenceService::audience();
+		get_userdata( $viewer );
 	}
 
 	/**

@@ -777,6 +777,12 @@ class BlockService {
 		// user meta and the viewer's (staff check); load them all in one query.
 		update_meta_cache( 'user', array_merge( array( $viewer_id ), $peer_ids ) );
 
+		// When only followers may see a member's status, the gate asks is_following() per
+		// peer; one batched read primes those per-pair keys.
+		if ( 'followers' === \BuddyNext\Realtime\PresenceService::audience() ) {
+			buddynext_service( 'follows' )->following_map( $viewer_id, $peer_ids );
+		}
+
 		$restricted = array_fill_keys( $this->restricted_users( $viewer_id ), true );
 		foreach ( $peer_ids as $peer ) {
 			wp_cache_set(
