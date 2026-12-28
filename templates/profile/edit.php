@@ -433,20 +433,15 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 					if ( '' === $bn_upgrade_url ) {
 						continue; // No plan on sale includes it: nothing the member could do.
 					}
-					?>
-					<section class="bn-ep-group bn-ep-group--locked" aria-labelledby="bn-ep-locked-<?php echo esc_attr( $bn_gkey ); ?>">
-						<h3 class="bn-ep-group__title" id="bn-ep-locked-<?php echo esc_attr( $bn_gkey ); ?>">
-							<?php echo esc_html( $bn_glabel ); ?>
-							<span class="bn-ep-locked-badge"><?php esc_html_e( 'Upgrade', 'buddynext' ); ?></span>
-						</h3>
-						<p class="bn-ep-locked-note">
-							<?php esc_html_e( 'This section is not part of your current plan.', 'buddynext' ); ?>
-						</p>
-						<a class="bn-btn" data-variant="primary" data-size="sm" href="<?php echo esc_url( $bn_upgrade_url ); ?>">
-							<?php esc_html_e( 'See plans', 'buddynext' ); ?>
-						</a>
-					</section>
-					<?php
+					buddynext_get_template(
+						'parts/profile-edit-section.php',
+						array(
+							'title'     => $bn_glabel,
+							'subtitle'  => __( 'This section is not part of your current plan.', 'buddynext' ),
+							'title_id'  => 'bn-ep-locked-' . $bn_gkey,
+							'body_html' => '<div><a class="bn-btn" data-variant="primary" data-size="sm" href="' . esc_url( $bn_upgrade_url ) . '">' . esc_html__( 'See plans', 'buddynext' ) . '</a></div>',
+						)
+					);
 					continue;
 				}
 
@@ -537,6 +532,11 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 							// renders the locked explanation, not an input the API refuses.
 							$bn_ctrl = \BuddyNext\Profile\FieldType::render_profile_input( $bn_field, $bn_field['value_raw'] ?? ( $bn_field['value'] ?? '' ), $bn_name, $user_id );
 							if ( '' === $bn_ctrl ) {
+								// Entries are renumbered when one is removed, so a value whose
+								// type is away (Pro off) travels with its own entry.
+								if ( ! \BuddyNext\Profile\FieldType::only_registered_types( true, $bn_field ) ) {
+									$bn_rep_html .= '<input type="hidden" name="' . esc_attr( $bn_name ) . '" value="' . esc_attr( (string) ( $bn_field['value_raw'] ?? '' ) ) . '">';
+								}
 								continue;
 							}
 							++$bn_shown;

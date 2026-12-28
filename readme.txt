@@ -209,6 +209,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - A photo or document can no longer be moved out of an earlier post by posting it again for different people (API).
 * Fix      - A Space feed loads older posts as you scroll, instead of stopping after 20.
 * Fix      - The new posts button on Activity comes back for each new post, and no longer announces a post already shown.
+* Fix      - Profile fields that need BuddyNext Pro are left out of Edit Profile and sign-up while Pro is off, and their saved answers are kept.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.

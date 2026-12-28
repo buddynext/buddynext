@@ -231,7 +231,6 @@ buddynext_get_template(
 	'parts/profile-edit-section.php',
 	array(
 		'title'        => __( 'Your data', 'buddynext' ),
-		'subtitle'     => __( 'Reset your skipped suggestions, export your information or delete your account.', 'buddynext' ),
 		'title_id'     => 'bn-ep-data-title',
 		'body_classes' => array( 'bn-ep-data-body' ),
 		'body_html'    => $data_html,

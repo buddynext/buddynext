@@ -159,11 +159,11 @@ test.describe('pro / gate profile field groups behind a plan', () => {
             await page.goto(`/?autologin=${MEMBER_RESTRICTED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(`/members/${MEMBER_RESTRICTED}/edit/`, { waitUntil: 'domcontentloaded' });
 
-            const lockedSection = page.locator('.bn-ep-group--locked');
+            const lockedSection = page.locator('.bn-ep-card[aria-labelledby^="bn-ep-locked-"]');
             await expect(lockedSection, 'the restricted plan should show a locked group section').toHaveCount(1, {
                 timeout: 10_000,
             });
-            await expect(lockedSection.locator('.bn-ep-locked-badge')).toHaveText(/upgrade/i);
+            await expect(lockedSection.locator('a.bn-btn')).toHaveText(/see plans/i);
             await expect(lockedSection.locator('input, textarea, select')).toHaveCount(0);
             // EFFECT (parity): the owner's own profile route marks exactly that group locked.
             const own = await groupLocks(page, '/me/profile');
@@ -183,7 +183,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
                 ])
             );
             await expect(
-                page.locator('.bn-ep-group--locked'),
+                page.locator('.bn-ep-card[aria-labelledby^="bn-ep-locked-"]'),
                 `a member on the default plan sees exactly the groups that plan locks (${defaultLocked})`
             ).toHaveCount(defaultLocked);
 

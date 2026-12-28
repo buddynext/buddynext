@@ -1002,6 +1002,24 @@ class FieldType {
 	}
 
 	/**
+	 * Leave a profile field alone while nothing registers its type (Pro off).
+	 *
+	 * Hooked on `buddynext_profile_field_is_active`, so the edit form, sign-up and
+	 * every required check agree. The saved value is kept and still shown when it
+	 * is readable; the field returns with the plugin that provides its type.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param mixed                $active Whether the field is active so far.
+	 * @param array<string, mixed> $field  Field definition.
+	 * @return bool
+	 */
+	public static function only_registered_types( $active, array $field ): bool {
+		$type = (string) ( $field['type'] ?? '' );
+		return (bool) $active && ( '' === $type || self::is_registered_type( $type ) );
+	}
+
+	/**
 	 * Is this PROFILE field active (editable) for the given member?
 	 *
 	 * The single render-side gate every profile surface must consult before

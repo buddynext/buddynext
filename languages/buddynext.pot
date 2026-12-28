@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T14:17:44+00:00\n"
+"POT-Creation-Date: 2026-12-28T14:53:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -1789,7 +1789,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:1378
 #: includes/Admin/NavManager.php:2899
 #: includes/Core/CoreHubs.php:77
-#: includes/Core/Plugin.php:971
+#: includes/Core/Plugin.php:974
 #: includes/Core/SurfaceMeta.php:152
 #: includes/Nav/ShellNavService.php:72
 #: templates/feed/home.php:160
@@ -2354,7 +2354,7 @@ msgstr ""
 #: includes/Bridges/WPMediaVerseBridge.php:3710
 #: includes/Core/ObjectLabels.php:55
 #: includes/Core/PageRouter.php:1430
-#: includes/Core/Plugin.php:1036
+#: includes/Core/Plugin.php:1039
 #: includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:272
 #: includes/Notifications/IntegrationNotificationListener.php:664
@@ -2589,7 +2589,7 @@ msgstr ""
 #: includes/Core/ObjectLabels.php:50
 #: includes/Core/PageRouter.php:1344
 #: includes/Core/PageRouter.php:1424
-#: includes/Core/Plugin.php:979
+#: includes/Core/Plugin.php:982
 #: includes/Core/SurfaceMeta.php:95
 #: includes/Nav/Providers/SpaceNav.php:237
 #: includes/Nav/ShellNavService.php:86
@@ -2641,7 +2641,7 @@ msgstr ""
 #: includes/Core/FeatureRegistry.php:453
 #: includes/Core/ObjectLabels.php:51
 #: includes/Core/PageRouter.php:1345
-#: includes/Core/Plugin.php:983
+#: includes/Core/Plugin.php:986
 #: includes/Core/SurfaceMeta.php:86
 #: includes/Nav/ShellNavService.php:93
 #: includes/Nav/UserLinks.php:106
@@ -2675,7 +2675,7 @@ msgstr ""
 #: includes/Core/FeatureRegistry.php:461
 #: includes/Core/PageRouter.php:1347
 #: includes/Core/PageRouter.php:4117
-#: includes/Core/Plugin.php:987
+#: includes/Core/Plugin.php:990
 #: includes/Nav/ShellNavService.php:100
 #: includes/Nav/UserLinks.php:94
 #: includes/Onboarding/OnboardingService.php:228
@@ -2812,7 +2812,7 @@ msgstr ""
 #: includes/Admin/IntegrationControlsAdmin.php:198
 #: includes/Bridges/JetonomyBridge.php:6503
 #: includes/Core/PageRouter.php:1517
-#: includes/Core/Plugin.php:991
+#: includes/Core/Plugin.php:994
 #: includes/Core/SurfaceMeta.php:146
 #: includes/Header/HeaderUserSection.php:110
 #: templates/blocks/search-bar.php:45
@@ -6552,14 +6552,14 @@ msgstr ""
 
 #: includes/Admin/Members/MemberTypesManager.php:240
 #: includes/Admin/Spaces.php:889
-#: includes/Profile/FieldType.php:1783
-#: includes/Profile/FieldType.php:2441
+#: includes/Profile/FieldType.php:1801
+#: includes/Profile/FieldType.php:2459
 msgid "Yes"
 msgstr ""
 
 #: includes/Admin/Members/MemberTypesManager.php:242
 #: includes/Admin/Spaces.php:891
-#: includes/Profile/FieldType.php:2441
+#: includes/Profile/FieldType.php:2459
 msgid "No"
 msgstr ""
 
@@ -8330,7 +8330,7 @@ msgstr ""
 #: includes/Bridges/JetonomyBridge.php:5389
 #: includes/Bridges/JetonomyBridge.php:5414
 #: includes/Bridges/JetonomyBridge.php:5463
-#: includes/Core/Plugin.php:1023
+#: includes/Core/Plugin.php:1026
 #: includes/Notifications/IntegrationNotificationListener.php:652
 #: templates/feed/explore.php:131
 #: templates/parts/profile/discussions-panel.php:75
@@ -8369,7 +8369,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:2861
 #: includes/Bridges/JetonomyBridge.php:6508
 #: includes/Core/PageRouter.php:1385
-#: includes/Core/Plugin.php:1000
+#: includes/Core/Plugin.php:1003
 #: includes/Nav/Providers/SpaceNav.php:286
 #: includes/Profile/GamificationAchievements.php:202
 #: templates/gamification/leaderboard.php:56
@@ -8388,7 +8388,7 @@ msgstr ""
 
 #: includes/Admin/NavManager.php:2907
 #: includes/Core/PageRouter.php:1383
-#: includes/Core/Plugin.php:975
+#: includes/Core/Plugin.php:978
 #: includes/Core/SurfaceMeta.php:151
 #: includes/Nav/ShellNavService.php:79
 #: templates/feed/explore.php:231
@@ -8416,7 +8416,7 @@ msgstr ""
 #: includes/Core/CoreHubs.php:80
 #: includes/Core/ObjectLabels.php:54
 #: includes/Core/PageRouter.php:1346
-#: includes/Core/Plugin.php:1012
+#: includes/Core/Plugin.php:1015
 #: includes/Header/HeaderUserSection.php:141
 #: includes/Nav/ShellNavService.php:108
 #: includes/Nav/UserLinks.php:88
@@ -15618,7 +15618,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1764
 #: includes/Spaces/SpaceMemberService.php:3280
 #: templates/parts/event-teaser-action.php:32
-#: templates/profile/edit.php:446
+#: templates/profile/edit.php:442
 #: templates/spaces/paywall.php:41
 msgid "See plans"
 msgstr ""
@@ -16346,7 +16346,7 @@ msgid "Not available"
 msgstr ""
 
 #: includes/Core/AssetService.php:2072
-#: includes/Profile/FieldType.php:1731
+#: includes/Profile/FieldType.php:1749
 #: templates/parts/profile/about-panel.php:171
 msgid "Present"
 msgstr ""
@@ -18301,7 +18301,6 @@ msgid "Remove connection"
 msgstr ""
 
 #: includes/Core/PageRouter.php:2123
-#: templates/profile/edit.php:440
 msgid "Upgrade"
 msgstr ""
 
@@ -18405,32 +18404,32 @@ msgstr ""
 msgid "Join this Space to post in it."
 msgstr ""
 
-#: includes/Core/Plugin.php:907
+#: includes/Core/Plugin.php:910
 msgid "BuddyNext Community Nav"
 msgstr ""
 
-#: includes/Core/Plugin.php:950
+#: includes/Core/Plugin.php:953
 msgid "BuddyNext Pages"
 msgstr ""
 
-#: includes/Core/Plugin.php:1076
+#: includes/Core/Plugin.php:1079
 msgid "Select All"
 msgstr ""
 
-#: includes/Core/Plugin.php:1080
+#: includes/Core/Plugin.php:1083
 msgid "Add to Menu"
 msgstr ""
 
-#: includes/Core/Plugin.php:1290
-#: includes/Core/Plugin.php:1323
+#: includes/Core/Plugin.php:1293
+#: includes/Core/Plugin.php:1326
 msgid "Logo upload failed."
 msgstr ""
 
-#: includes/Core/Plugin.php:1293
+#: includes/Core/Plugin.php:1296
 msgid "Logo exceeds the 2MB limit."
 msgstr ""
 
-#: includes/Core/Plugin.php:1304
+#: includes/Core/Plugin.php:1307
 msgid "Logo file type not allowed."
 msgstr ""
 
@@ -22226,107 +22225,107 @@ msgid "Member Type"
 msgstr ""
 
 #. translators: 1: opening link tag to the membership plans. 2: closing link tag.
-#: includes/Profile/FieldType.php:1121
+#: includes/Profile/FieldType.php:1139
 #, php-format
 msgid "Not included in your plan. %1$sUpgrade%2$s"
 msgstr ""
 
-#: includes/Profile/FieldType.php:1162
+#: includes/Profile/FieldType.php:1180
 msgid "This field cannot be edited here. Your saved value is kept."
 msgstr ""
 
-#: includes/Profile/FieldType.php:1225
+#: includes/Profile/FieldType.php:1243
 msgid "No categories are available yet."
 msgstr ""
 
-#: includes/Profile/FieldType.php:1233
+#: includes/Profile/FieldType.php:1251
 msgid "No member types have been created yet."
 msgstr ""
 
-#: includes/Profile/FieldType.php:1392
+#: includes/Profile/FieldType.php:1410
 msgid "Select…"
 msgstr ""
 
-#: includes/Profile/FieldType.php:1481
+#: includes/Profile/FieldType.php:1499
 #: templates/profile/edit.php:831
 msgid "Chosen once: contact an admin to change it."
 msgstr ""
 
-#: includes/Profile/FieldType.php:1482
+#: includes/Profile/FieldType.php:1500
 #: templates/profile/edit.php:832
 msgid "Set by the community: contact an admin to change it."
 msgstr ""
 
-#: includes/Profile/FieldType.php:1489
+#: includes/Profile/FieldType.php:1507
 msgid "No member types are available to choose."
 msgstr ""
 
 #. translators: %s: comma-separated member type names
-#: includes/Profile/FieldType.php:1535
+#: includes/Profile/FieldType.php:1553
 #, php-format
 msgid "Choose carefully: %s can only be picked once. After that, only an admin can change it."
 msgstr ""
 
-#: includes/Profile/FieldType.php:1728
+#: includes/Profile/FieldType.php:1746
 #: templates/gamification/leaderboard.php:895
 msgid "Current"
 msgstr ""
 
 #. translators: 1: start date/year, 2: end date/year or "Present".
-#: includes/Profile/FieldType.php:1736
+#: includes/Profile/FieldType.php:1754
 #, php-format
 msgctxt "profile entry date range"
 msgid "%1$s – %2$s"
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2006
+#: includes/Profile/FieldType.php:2024
 #, php-format
 msgid "%s must be a valid URL."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2018
+#: includes/Profile/FieldType.php:2036
 #, php-format
 msgid "%s must be a valid email address."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2029
+#: includes/Profile/FieldType.php:2047
 #, php-format
 msgid "%s must be a valid phone number."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2040
+#: includes/Profile/FieldType.php:2058
 #, php-format
 msgid "%s must be a number."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2053
+#: includes/Profile/FieldType.php:2071
 #, php-format
 msgid "%s must be a valid date."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2068
+#: includes/Profile/FieldType.php:2086
 #, php-format
 msgid "%s must be a valid color."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Profile/FieldType.php:2082
+#: includes/Profile/FieldType.php:2100
 #, php-format
 msgid "Please choose a valid option for %s."
 msgstr ""
 
-#: includes/Profile/FieldType.php:2316
+#: includes/Profile/FieldType.php:2334
 msgid "Age"
 msgstr ""
 
 #. translators: %d: the member's age in years.
-#: includes/Profile/FieldType.php:2385
+#: includes/Profile/FieldType.php:2403
 #, php-format
 msgid "%d year old"
 msgid_plural "%d years old"
@@ -28860,10 +28859,6 @@ msgstr ""
 msgid "Your data"
 msgstr ""
 
-#: templates/parts/settings-privacy-fields.php:234
-msgid "Reset your skipped suggestions, export your information or delete your account."
-msgstr ""
-
 #: templates/parts/settings-relations.php:42
 msgid "They can't see your profile or posts, and can't follow, message or mention you."
 msgstr ""
@@ -30217,11 +30212,11 @@ msgstr ""
 msgid "Account & settings"
 msgstr ""
 
-#: templates/profile/edit.php:443
+#: templates/profile/edit.php:440
 msgid "This section is not part of your current plan."
 msgstr ""
 
-#: templates/profile/edit.php:523
+#: templates/profile/edit.php:518
 msgid "Remove this entry"
 msgstr ""
 

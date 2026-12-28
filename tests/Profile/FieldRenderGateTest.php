@@ -56,6 +56,16 @@ class FieldRenderGateTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A type nothing registers (Pro off) is left out, wherever the question is asked.
+	 */
+	public function test_unregistered_type_is_left_out(): void {
+		$field = array( 'type' => 'gone_with_pro' ) + self::FIELD;
+
+		$this->assertFalse( FieldType::is_profile_field_active( $field, 5 ) );
+		$this->assertSame( '', FieldType::render_profile_input( $field, '{"address":"Pune"}', 'gate_probe', 5 ) );
+	}
+
+	/**
 	 * With no plan that unlocks it, an inactive field is left out of the form entirely.
 	 */
 	public function test_inactive_field_without_an_upgrade_is_left_out(): void {

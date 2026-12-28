@@ -75,7 +75,8 @@ Pro field types appear in the same field builder you use for free fields, under 
 
 ## Good to know
 
-- When your default plan does not include the **Advanced Profile Fields** perk, the four type names carry a **(plan-gated)** suffix in the type dropdown and the field shows a notice: members who have not bought a paid plan see the field but cannot fill it in.
+- When your default plan does not include the **Advanced Profile Fields** perk, the four type names carry a **(plan-gated)** suffix in the type dropdown and the field shows a notice: members on that plan see an **Upgrade** link in place of the field when a plan on sale includes the perk, and otherwise do not see the field.
+- While BuddyNext Pro is off, these fields are left out of Edit Profile and sign-up. Saved answers are kept, and the fields come back when Pro is on again.
 - The file upload type is not available. A field set to it cannot take new files; switch it to a URL type.
 - Pro field types are built on the free field engine, so visibility, required, and ordering work the same as any free field. See Profile Fields for those base behaviours.
 - The location map is a progressive enhancement layered on the saved value. If scripts do not load, members still get a working text input and the value still saves - the picker UX is the enhancement, not the storage.

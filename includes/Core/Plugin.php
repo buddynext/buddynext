@@ -191,6 +191,9 @@ class Plugin {
 		// bn_space_meta, rendered + saved + REST-exposed through the field engine).
 		( new \BuddyNext\Spaces\CoreSpaceFields() )->register();
 
+		// A profile field whose type nothing provides (Pro off) is nobody's to fill in.
+		add_filter( 'buddynext_profile_field_is_active', array( \BuddyNext\Profile\FieldType::class, 'only_registered_types' ), 5, 2 );
+
 		// Apply the admin-editable capability → required-role overrides on top of
 		// PermissionService's defaults. Registered front + admin (the gate must
 		// change everywhere, not just in wp-admin) via the native role-map filter
