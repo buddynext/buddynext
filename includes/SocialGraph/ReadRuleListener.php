@@ -39,6 +39,8 @@ final class ReadRuleListener implements ListenerInterface {
 			'buddynext_user_shadow_ban_removed',
 			'buddynext_block',
 			'buddynext_unblock',
+			'buddynext_account_paused',
+			'buddynext_account_unpaused',
 		);
 		foreach ( $hooks as $hook ) {
 			add_action( $hook, array( PrivacyService::class, 'rule_changed' ), 10, 0 );

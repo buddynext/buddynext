@@ -3300,9 +3300,36 @@ a.bn-space-row:hover .bn-space-name {
 	color: var(--bn-ink-3);
 }
 
+/* Delete my account: password, then the two ways to confirm. */
+.bn-ep-delete__label {
+	margin-block-start: var(--bn-s2);
+	font-size: var(--bn-text-sm);
+	font-weight: var(--bn-fw-semibold);
+	color: var(--bn-ink-2);
+}
+
+.bn-ep-delete .bn-input {
+	max-width: 24rem;
+}
+
+.bn-ep-delete__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--bn-s2);
+	align-self: flex-end;
+}
+
 @media (max-width: 640px) {
 	.bn-ep-data-row .bn-btn {
 		width: 100%;
+	}
+
+	.bn-ep-delete__actions {
+		width: 100%;
+	}
+
+	.bn-ep-delete .bn-input {
+		max-width: none;
 	}
 }
 

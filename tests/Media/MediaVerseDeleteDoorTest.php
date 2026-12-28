@@ -326,7 +326,7 @@ class MediaVerseDeleteDoorTest extends \WP_UnitTestCase {
 	 * the only callers allowed.
 	 */
 	public function test_no_bn_code_deletes_partner_posts_or_rows(): void {
-		$allow = array( 'Demo/DemoDataService.php', 'Core/Installer.php' );
+		$allow = array( 'Demo/DemoDataService.php', 'Core/Installer.php', 'Profile/AccountDeletionService.php' ); // The last deletes only the member's own WordPress privacy request (user_request).
 		$roots = array_filter(
 			array(
 				dirname( __DIR__, 2 ) . '/includes',

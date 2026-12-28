@@ -84,6 +84,8 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 
 The mobile app shows your logo without extra setup.
 
+* New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted.
+* New      - Users in the admin lists members waiting to be deleted, with the date and a Cancel deletion link.
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - A message has one delete choice for everyone, next to Remove for me.
 * Improve  - A reported message shows its words to moderators, and nothing else from that conversation.

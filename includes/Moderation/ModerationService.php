@@ -3210,7 +3210,7 @@ class ModerationService {
 			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()){$in}
 			 UNION ALL
 			 SELECT user_id, 0 AS hide_posts FROM {$wpdb->usermeta}
-			 WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'{$in}";
+			 WHERE " . self::hidden_meta_sql() . "{$in}";
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a generated %d list bound by prepare().
 		$rows = $wpdb->get_results( array() === $params ? $sql : $wpdb->prepare( $sql, $params ), ARRAY_A );
@@ -3530,8 +3530,8 @@ class ModerationService {
 			  )
 			  AND {$column} NOT IN (
 			    SELECT user_id FROM {$wpdb->usermeta}
-			    WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'
-			  )";
+			    WHERE " . self::hidden_meta_sql() . '
+			  )';
 	}
 
 	/**
@@ -3564,7 +3564,22 @@ class ModerationService {
 		if ( $author_id <= 0 || $author_id === $viewer_id || $this->sees_hidden_authors( $viewer_id ) ) {
 			return false;
 		}
-		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id );
+		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id ) || \BuddyNext\Profile\AccountDeletionService::is_paused( $author_id );
+	}
+
+	/**
+	 * The user-meta arm of the read rule: a shadow ban, or an account paused for deletion.
+	 *
+	 * One predicate for every SQL form of the rule, so a list, a count and the single
+	 * check cannot disagree about who is hidden.
+	 *
+	 * @param string $alias Table alias with its dot, or '' for the bare usermeta table.
+	 * @return string SQL predicate over meta_key / meta_value.
+	 */
+	private static function hidden_meta_sql( string $alias = '' ): string {
+		$alias = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $alias );
+		return "( ( {$alias}meta_key = 'bn_shadow_banned' AND {$alias}meta_value = '1' ) OR {$alias}meta_key = '"
+			. esc_sql( \BuddyNext\Profile\AccountDeletionService::pause_meta_key() ) . "' )";
 	}
 
 	/**
@@ -3607,8 +3622,8 @@ class ModerationService {
 				  )
 				  AND NOT EXISTS (
 				    SELECT 1 FROM {$wpdb->usermeta} bn_hm_sb
-				    WHERE bn_hm_sb.user_id = {$column} AND bn_hm_sb.meta_key = 'bn_shadow_banned' AND bn_hm_sb.meta_value = '1'
-				  )";
+				    WHERE bn_hm_sb.user_id = {$column} AND " . self::hidden_meta_sql( 'bn_hm_sb.' ) . '
+				  )';
 			return $viewer_id > 0 ? sprintf( '( %s = %d OR ( %s ) )', $column, $viewer_id, $arms ) : "( {$arms} )";
 		}
 

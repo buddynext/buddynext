@@ -64,6 +64,8 @@ class ExploreListener implements ListenerInterface {
 				'buddynext_user_unsuspended',
 				'buddynext_user_shadow_banned',
 				'buddynext_user_shadow_ban_removed',
+				'buddynext_account_paused',
+				'buddynext_account_unpaused',
 				'deleted_user',
 			) as $hook
 		) {

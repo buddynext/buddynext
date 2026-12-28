@@ -29,6 +29,12 @@ The action and filter seams for user lifecycle, member profiles, profile fields,
 | `buddynext_member_approved` | action | A pending registration is approved | `int $user_id` |
 | `buddynext_member_rejected` | action | A pending registration is rejected | `int $user_id` |
 | `buddynext_purge_user_data` | action | A member is deleted and their relations are purged | `int $user_id, string $context` |
+| `buddynext_account_paused` | action | A member's own account deletion starts its wait (the account is paused). Pro stops subscription renewals here. | `int $user_id, int $delete_after` |
+| `buddynext_account_unpaused` | action | The member cancelled the deletion | `int $user_id` |
+| `buddynext_account_deletion_executing` | action | The wait is over and the content is gone; the user is about to be deleted, their site content going to the first administrator | `int $user_id, int $admin_id` |
+| `buddynext_account_delete_wait` | filter | Seconds a member waits before the deletion runs | `int $seconds` (default 7 days) |
+| `buddynext_account_delete_gap` | filter | Seconds between two steps of the deletion job | `int $seconds` (default 5) |
+| `buddynext_account_delete_batch` | filter | Rows each step of the deletion job removes per table | `int $rows` (default 100) |
 
 `buddynext_purge_user_data` is the canonical member-cleanup seam. It fires from `MemberCleanupService::purge_user_relations()` after BuddyNext removes the member's own social-graph rows, counters, and profile values, and **hard-deletes their authored posts and comments** (GDPR erasure). Hook it - rather than `deleted_user` - to clean up any per-user rows your addon stores. `$context` (`'delete'` or the erasure context) is informational only; both contexts hard-delete.
 

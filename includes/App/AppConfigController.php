@@ -369,11 +369,15 @@ class AppConfigController {
 			// Website pages the app may open, by name (the shared /app/config shape).
 			'links'            => $this->links(),
 
-			// What the member can do with their account from the app. Deletion is a
-			// WordPress erasure request the owner completes (owner, 2026-12-20).
+			// What the member can do with their account from the app. Deletion waits
+			// 7 days, paused, with Cancel; deletion_path takes the password or the
+			// email method. deletion_request_path stays for older apps: it emails the
+			// member's own confirmation link, which starts the same wait.
 			'account'          => array(
 				'deletion_allowed'      => \BuddyNext\Profile\ProfileController::deletion_allowed(),
-				'deletion_mode'         => 'request',
+				'deletion_mode'         => 'wait',
+				'deletion_path'         => '/buddynext/v1/account/delete',
+				'deletion_notice'       => \BuddyNext\Profile\AccountDeletionService::notice(),
 				'deletion_request_path' => '/buddynext/v1/me/account/erasure-request',
 				'data_export_allowed'   => \BuddyNext\Profile\ProfileController::export_allowed(),
 			),

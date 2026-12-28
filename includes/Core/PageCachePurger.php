@@ -70,7 +70,7 @@ class PageCachePurger implements ListenerInterface {
 		add_action( 'buddynext_space_updated', array( $this, 'on_space_updated' ), 10, 3 );
 		// A member hidden from the site, or shown again, is on every list a visitor can open: their posts, photos,
 		// comments and cards. Rare, so the whole cache goes instead of guessing the pages.
-		foreach ( array( 'buddynext_user_shadow_banned', 'buddynext_user_shadow_ban_removed', 'buddynext_user_suspended', 'buddynext_user_unsuspended' ) as $hook ) {
+		foreach ( array( 'buddynext_user_shadow_banned', 'buddynext_user_shadow_ban_removed', 'buddynext_user_suspended', 'buddynext_user_unsuspended', 'buddynext_account_paused', 'buddynext_account_unpaused' ) as $hook ) {
 			add_action( $hook, array( self::class, 'purge_all' ), 10, 0 );
 		}
 		// A comment added, edited, deleted, hidden or restored changes the thread and

@@ -673,8 +673,12 @@ class NotificationService {
 		global $wpdb;
 
 		$recipient_id = (int) $data['recipient_id'];
-		$group_key    = isset( $data['group_key'] ) ? sanitize_text_field( $data['group_key'] ) : null;
-		$type         = sanitize_text_field( $data['type'] ?? '' );
+		// An account paused for deletion gets nothing: no bell, no email, no push.
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $recipient_id ) ) {
+			return 0;
+		}
+		$group_key = isset( $data['group_key'] ) ? sanitize_text_field( $data['group_key'] ) : null;
+		$type      = sanitize_text_field( $data['type'] ?? '' );
 
 		// The one sender gate for every notice: nothing from a member the recipient
 		// cannot see (a block either way, or the sender is hidden), or has muted or
