@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T14:53:01+00:00\n"
+"POT-Creation-Date: 2026-12-28T16:30:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -1855,7 +1855,7 @@ msgstr ""
 #: includes/Admin/EmailLog.php:385
 #: includes/Admin/Members.php:2043
 #: includes/Admin/ModerationQueue.php:1226
-#: templates/community-admin.php:1006
+#: templates/community-admin.php:1010
 #: templates/parts/space-members-body.php:303
 msgid "Filter"
 msgstr ""
@@ -1984,7 +1984,7 @@ msgstr ""
 #: includes/Privacy/PrivacyTools.php:937
 #: includes/Privacy/PrivacyTools.php:1083
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:415
-#: templates/community-admin.php:1320
+#: templates/community-admin.php:1324
 #: templates/partials/explore-card.php:148
 #: templates/parts/search-result-section-spaces.php:147
 #: assets/js/blocks.js:426
@@ -2213,7 +2213,7 @@ msgstr ""
 #: includes/Core/AssetService.php:2249
 #: includes/Core/AssetService.php:2612
 #: includes/Media/MediaAssets.php:184
-#: templates/community-admin.php:1136
+#: templates/community-admin.php:1140
 #: templates/partials/composer.php:411
 #: templates/partials/media-upload-composer.php:70
 #: templates/partials/space-file-single.php:115
@@ -3004,8 +3004,8 @@ msgstr ""
 #: templates/community-admin.php:611
 #: templates/community-admin.php:684
 #: templates/community-admin.php:842
-#: templates/community-admin.php:1228
-#: templates/gamification/leaderboard.php:765
+#: templates/community-admin.php:1232
+#: templates/gamification/leaderboard.php:770
 #: templates/hashtags/feed.php:260
 #: templates/notifications/index.php:499
 #: templates/partials/media-lightbox.php:70
@@ -5232,9 +5232,9 @@ msgstr ""
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:631
 #: includes/Spaces/SpaceController.php:2743
 #: templates/community-admin.php:564
-#: templates/community-admin.php:1254
-#: templates/community-admin.php:1319
-#: templates/community-admin.php:1389
+#: templates/community-admin.php:1258
+#: templates/community-admin.php:1323
+#: templates/community-admin.php:1393
 #: templates/messages/native.php:228
 #: templates/parts/search-result-section-members.php:160
 #: templates/parts/sidebar-profile-member-of.php:51
@@ -5479,7 +5479,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:351
 #: includes/Profile/MemberDirectoryService.php:1194
 #: includes/Profile/MemberDirectoryService.php:1214
-#: templates/community-admin.php:1003
+#: templates/community-admin.php:1007
 msgid "Newest first"
 msgstr ""
 
@@ -5617,7 +5617,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:471
 #: includes/Admin/ModerationQueue.php:840
 #: includes/Core/AssetService.php:2322
-#: templates/community-admin.php:1355
+#: templates/community-admin.php:1359
 #: templates/parts/profile/people-panel.php:173
 #: templates/spaces/moderation.php:559
 msgid "Approve"
@@ -5655,7 +5655,7 @@ msgstr ""
 #: includes/Admin/Members/MemberEditForm.php:336
 #: includes/Admin/ModerationQueue.php:1640
 #: includes/Admin/ModerationQueue.php:1653
-#: templates/community-admin.php:1202
+#: templates/community-admin.php:1206
 msgid "Suspend member"
 msgstr ""
 
@@ -5856,7 +5856,7 @@ msgstr ""
 #: templates/community-admin.php:597
 #: templates/community-admin.php:671
 #: templates/community-admin.php:829
-#: templates/community-admin.php:1215
+#: templates/community-admin.php:1219
 #: templates/hashtags/feed.php:257
 #: templates/notifications/index.php:481
 #: templates/partials/media-lightbox.php:60
@@ -5876,7 +5876,7 @@ msgstr ""
 #: templates/community-admin.php:603
 #: templates/community-admin.php:677
 #: templates/community-admin.php:835
-#: templates/community-admin.php:1221
+#: templates/community-admin.php:1225
 #: templates/partials/space-files-tab.php:632
 #: templates/parts/profile/articles-panel.php:131
 #, php-format
@@ -6313,7 +6313,7 @@ msgstr ""
 #: includes/Admin/Members/MemberEditForm.php:267
 #: includes/Core/AssetService.php:1555
 #: templates/blocks/members-showcase.php:163
-#: templates/community-admin.php:1411
+#: templates/community-admin.php:1415
 #: templates/parts/dm-info-panel.php:75
 #: templates/parts/dm-thread-header.php:151
 #: templates/parts/member-card.php:439
@@ -6824,7 +6824,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:1111
 #: includes/Admin/ModerationQueue.php:1288
 #: includes/Spaces/CrossSpaceActivityService.php:167
-#: templates/community-admin.php:1449
+#: templates/community-admin.php:1453
 msgid "System"
 msgstr ""
 
@@ -7171,7 +7171,7 @@ msgstr ""
 
 #: includes/Admin/ModerationQueue.php:88
 #: templates/community-admin.php:344
-#: templates/community-admin.php:934
+#: templates/community-admin.php:938
 #: templates/spaces/moderation.php:216
 msgid "Reports"
 msgstr ""
@@ -7189,7 +7189,7 @@ msgid "Members currently suspended, with the reason and when it ends."
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:110
-#: templates/community-admin.php:938
+#: templates/community-admin.php:942
 msgid "Appeals"
 msgstr ""
 
@@ -7269,7 +7269,7 @@ msgid "Sort"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:352
-#: templates/community-admin.php:1004
+#: templates/community-admin.php:1008
 msgid "Most reported"
 msgstr ""
 
@@ -7317,7 +7317,7 @@ msgstr ""
 
 #. translators: %s: display name of the person who wrote or uploaded it.
 #: includes/Admin/ModerationQueue.php:569
-#: templates/community-admin.php:1088
+#: templates/community-admin.php:1092
 #: templates/partials/space-file-single.php:152
 #, php-format
 msgid "by %s"
@@ -7328,7 +7328,7 @@ msgid "View content"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:584
-#: templates/community-admin.php:1080
+#: templates/community-admin.php:1084
 #: templates/spaces/moderation.php:381
 msgid "Escalated"
 msgstr ""
@@ -7353,7 +7353,7 @@ msgstr ""
 #: includes/Admin/Settings.php:563
 #: includes/Core/PageRouter.php:2138
 #: includes/Notifications/EmailDispatchListener.php:209
-#: templates/community-admin.php:1128
+#: templates/community-admin.php:1132
 #: templates/parts/notification-row.php:158
 #: templates/spaces/moderation.php:416
 msgid "Dismiss"
@@ -7375,12 +7375,12 @@ msgid "More actions for report #%d"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:663
-#: templates/community-admin.php:1158
+#: templates/community-admin.php:1162
 msgid "Resolve"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:672
-#: templates/community-admin.php:1162
+#: templates/community-admin.php:1166
 msgid "Escalate"
 msgstr ""
 
@@ -7421,7 +7421,7 @@ msgid "Pending appeals"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:807
-#: templates/community-admin.php:1248
+#: templates/community-admin.php:1252
 msgid "No appeals are waiting for review."
 msgstr ""
 
@@ -7445,7 +7445,7 @@ msgstr ""
 
 #: includes/Admin/ModerationQueue.php:841
 #: includes/Core/AssetService.php:2329
-#: templates/community-admin.php:1293
+#: templates/community-admin.php:1297
 msgid "Deny"
 msgstr ""
 
@@ -7557,22 +7557,22 @@ msgid "Clear warning"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:1616
-#: templates/community-admin.php:1186
+#: templates/community-admin.php:1190
 msgid "Strike member"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:1616
-#: templates/community-admin.php:1186
+#: templates/community-admin.php:1190
 msgid "Strike author"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:1625
-#: templates/community-admin.php:1199
+#: templates/community-admin.php:1203
 msgid "Already suspended"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:1640
-#: templates/community-admin.php:1202
+#: templates/community-admin.php:1206
 msgid "Suspend author"
 msgstr ""
 
@@ -8373,8 +8373,8 @@ msgstr ""
 #: includes/Nav/Providers/SpaceNav.php:286
 #: includes/Profile/GamificationAchievements.php:202
 #: templates/gamification/leaderboard.php:56
-#: templates/gamification/leaderboard.php:361
-#: templates/gamification/leaderboard.php:371
+#: templates/gamification/leaderboard.php:378
+#: templates/gamification/leaderboard.php:388
 msgid "Leaderboard"
 msgstr ""
 
@@ -10389,7 +10389,7 @@ msgstr ""
 #: templates/auth/login.php:190
 #: templates/auth/signup.php:506
 #: templates/auth/signup.php:509
-#: templates/gamification/leaderboard.php:521
+#: templates/gamification/leaderboard.php:526
 #: assets/js/admin/settings.js:458
 #: assets/js/blocks.js:414
 msgid "Show"
@@ -14176,9 +14176,9 @@ msgid "Pick a time in the future."
 msgstr ""
 
 #: includes/Core/AssetService.php:1292
-#: templates/gamification/leaderboard.php:647
-#: templates/gamification/leaderboard.php:779
-#: templates/gamification/leaderboard.php:823
+#: templates/gamification/leaderboard.php:652
+#: templates/gamification/leaderboard.php:784
+#: templates/gamification/leaderboard.php:828
 #: templates/partials/space-files-tab.php:536
 #: templates/shell/rail.php:253
 msgid "You"
@@ -14219,7 +14219,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1302
 #: includes/Core/AssetService.php:1560
 #: includes/Core/PageRouter.php:2141
-#: templates/community-admin.php:1027
+#: templates/community-admin.php:1031
 #: templates/partials/media-lightbox.php:178
 #: templates/parts/comment.php:185
 #: templates/parts/member-card.php:256
@@ -15030,7 +15030,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1553
 #: templates/blocks/connection-button.php:116
-#: templates/community-admin.php:1362
+#: templates/community-admin.php:1366
 #: templates/partials/connection-button.php:140
 #: templates/parts/member-card.php:558
 #: templates/parts/notification-row.php:238
@@ -21176,7 +21176,7 @@ msgid "You were invited to join a space."
 msgstr ""
 
 #: includes/Notifications/NotificationPrefCatalogue.php:222
-#: templates/community-admin.php:1307
+#: templates/community-admin.php:1311
 msgid "Space join requests"
 msgstr ""
 
@@ -22267,7 +22267,7 @@ msgid "Choose carefully: %s can only be picked once. After that, only an admin c
 msgstr ""
 
 #: includes/Profile/FieldType.php:1746
-#: templates/gamification/leaderboard.php:895
+#: templates/gamification/leaderboard.php:900
 msgid "Current"
 msgstr ""
 
@@ -22358,7 +22358,7 @@ msgid "All-time rank"
 msgstr ""
 
 #: includes/Profile/GamificationAchievements.php:459
-#: templates/gamification/leaderboard.php:449
+#: templates/gamification/leaderboard.php:454
 msgid "Level"
 msgstr ""
 
@@ -24973,172 +24973,172 @@ msgid "Community metrics"
 msgstr ""
 
 #. translators: %s: number of new members today (already i18n-formatted).
-#: templates/community-admin.php:864
+#: templates/community-admin.php:868
 #, php-format
 msgid "%s new today"
 msgstr ""
 
-#: templates/community-admin.php:873
+#: templates/community-admin.php:877
 msgid "Active spaces"
 msgstr ""
 
-#: templates/community-admin.php:875
+#: templates/community-admin.php:879
 msgid "across the community"
 msgstr ""
 
-#: templates/community-admin.php:879
-#: templates/community-admin.php:983
+#: templates/community-admin.php:883
+#: templates/community-admin.php:987
 #: templates/spaces/admin.php:153
 #: templates/spaces/moderation.php:239
 msgid "Open reports"
 msgstr ""
 
 #. translators: %s: number of urgent reports.
-#: templates/community-admin.php:887
+#: templates/community-admin.php:891
 #, php-format
 msgid "%s urgent"
 msgstr ""
 
-#: templates/community-admin.php:896
+#: templates/community-admin.php:900
 msgid "Posts today"
 msgstr ""
 
 #. translators: %d: percentage change vs yesterday.
-#: templates/community-admin.php:910
+#: templates/community-admin.php:914
 #, php-format
 msgid "%d%% vs yesterday"
 msgstr ""
 
-#: templates/community-admin.php:919
-#: templates/community-admin.php:942
+#: templates/community-admin.php:923
+#: templates/community-admin.php:946
 msgid "Pending joins"
 msgstr ""
 
-#: templates/community-admin.php:922
+#: templates/community-admin.php:926
 msgid "invite-only spaces"
 msgstr ""
 
-#: templates/community-admin.php:930
+#: templates/community-admin.php:934
 msgid "Admin sections"
 msgstr ""
 
-#: templates/community-admin.php:946
-#: templates/community-admin.php:1376
+#: templates/community-admin.php:950
+#: templates/community-admin.php:1380
 msgid "Recent signups"
 msgstr ""
 
-#: templates/community-admin.php:950
-#: templates/community-admin.php:1425
+#: templates/community-admin.php:954
+#: templates/community-admin.php:1429
 msgid "Recent actions"
 msgstr ""
 
-#: templates/community-admin.php:988
+#: templates/community-admin.php:992
 #: templates/spaces/directory.php:606
 msgid "View all"
 msgstr ""
 
-#: templates/community-admin.php:997
+#: templates/community-admin.php:1001
 msgid "Report type"
 msgstr ""
 
-#: templates/community-admin.php:1002
+#: templates/community-admin.php:1006
 msgid "Sort reports"
 msgstr ""
 
-#: templates/community-admin.php:1019
+#: templates/community-admin.php:1023
 msgid "No open reports of this type."
 msgstr ""
 
-#: templates/community-admin.php:1019
+#: templates/community-admin.php:1023
 msgid "No open reports."
 msgstr ""
 
 #. translators: 1: not used, 2: time-ago string.
-#: templates/community-admin.php:1093
+#: templates/community-admin.php:1097
 #, php-format
 msgid "Flagged automatically - %2$s"
 msgstr ""
 
 #. translators: 1: number of reporters, 2: time-ago string.
-#: templates/community-admin.php:1095
+#: templates/community-admin.php:1099
 #, php-format
 msgid "%1$s reporter - %2$s"
 msgid_plural "%1$s reporters - %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/community-admin.php:1145
+#: templates/community-admin.php:1149
 #: templates/parts/post-options-menu.php:100
 #: templates/parts/profile-actions-overflow.php:57
 #: templates/spaces/moderation.php:438
 msgid "More options"
 msgstr ""
 
-#: templates/community-admin.php:1183
+#: templates/community-admin.php:1187
 msgid "Warn member"
 msgstr ""
 
-#: templates/community-admin.php:1183
+#: templates/community-admin.php:1187
 msgid "Warn author"
 msgstr ""
 
-#: templates/community-admin.php:1191
+#: templates/community-admin.php:1195
 msgid "Reverse last strike"
 msgstr ""
 
-#: templates/community-admin.php:1196
+#: templates/community-admin.php:1200
 msgid "Unsuspend member"
 msgstr ""
 
-#: templates/community-admin.php:1196
+#: templates/community-admin.php:1200
 msgid "Unsuspend author"
 msgstr ""
 
-#: templates/community-admin.php:1213
+#: templates/community-admin.php:1217
 #: templates/spaces/moderation.php:495
 msgid "Report pages"
 msgstr ""
 
-#: templates/community-admin.php:1242
+#: templates/community-admin.php:1246
 msgid "Suspension appeals"
 msgstr ""
 
-#: templates/community-admin.php:1286
+#: templates/community-admin.php:1290
 msgid "Approve & lift suspension"
 msgstr ""
 
-#: templates/community-admin.php:1313
+#: templates/community-admin.php:1317
 msgid "No pending join requests."
 msgstr ""
 
 #. translators: %s: member display name.
-#: templates/community-admin.php:1342
+#: templates/community-admin.php:1346
 #, php-format
 msgid "%s wants to join"
 msgstr ""
 
-#: templates/community-admin.php:1379
+#: templates/community-admin.php:1383
 msgid "View all members"
 msgstr ""
 
-#: templates/community-admin.php:1384
+#: templates/community-admin.php:1388
 msgid "No signups yet."
 msgstr ""
 
-#: templates/community-admin.php:1429
+#: templates/community-admin.php:1433
 msgid "View full log"
 msgstr ""
 
-#: templates/community-admin.php:1434
+#: templates/community-admin.php:1438
 msgid "Recent moderation actions"
 msgstr ""
 
-#: templates/community-admin.php:1436
+#: templates/community-admin.php:1440
 msgid "No moderation actions yet."
 msgstr ""
 
 #. translators: 1: moderator name, 2: human-readable time difference, e.g. "3 hours".
-#: templates/community-admin.php:1448
+#: templates/community-admin.php:1452
 #, php-format
 msgid "by %1$s, %2$s ago"
 msgstr ""
@@ -25384,61 +25384,12 @@ msgstr ""
 msgid "The leaderboard requires the gamification plugin to be active. Install and activate it to start earning points and see where you rank in the community."
 msgstr ""
 
-#: templates/gamification/leaderboard.php:336
-msgid "All time"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:337
-msgid "This month"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:338
-#: templates/parts/sidebar-this-week-stats.php:123
-#: templates/parts/sidebar-trending-topics.php:30
-msgid "This week"
-msgstr ""
-
-#. translators: %s: the site's name for points, e.g. "Points" or "Coins".
-#: templates/gamification/leaderboard.php:366
-#, php-format
-msgid "This space's members, ranked by their %s across the community."
-msgstr ""
-
-#: templates/gamification/leaderboard.php:374
-msgid "Gamification"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:377
-msgid "Top contributors across this community."
-msgstr ""
-
-#: templates/gamification/leaderboard.php:383
-msgid "Your stats"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:393
-msgid "Your rank this week"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:395
-msgid "Your rank this month"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:397
-msgid "Your rank all time"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:402
-#: templates/gamification/leaderboard.php:452
-msgid "Unranked"
-msgstr ""
-
-#: templates/gamification/leaderboard.php:415
+#: templates/gamification/leaderboard.php:320
 msgid "No change"
 msgstr ""
 
 #. translators: %d: number of places moved up.
-#: templates/gamification/leaderboard.php:418
+#: templates/gamification/leaderboard.php:323
 #, php-format
 msgid "Up %d place"
 msgid_plural "Up %d places"
@@ -25446,83 +25397,132 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of places moved down.
-#: templates/gamification/leaderboard.php:421
+#: templates/gamification/leaderboard.php:326
 #, php-format
 msgid "Down %d place"
 msgid_plural "Down %d places"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/gamification/leaderboard.php:441
+#: templates/gamification/leaderboard.php:353
+msgid "All time"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:354
+msgid "This month"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:355
+#: templates/parts/sidebar-this-week-stats.php:123
+#: templates/parts/sidebar-trending-topics.php:30
+msgid "This week"
+msgstr ""
+
+#. translators: %s: the site's name for points, e.g. "Points" or "Coins".
+#: templates/gamification/leaderboard.php:383
+#, php-format
+msgid "This space's members, ranked by their %s across the community."
+msgstr ""
+
+#: templates/gamification/leaderboard.php:391
+msgid "Gamification"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:394
+msgid "Top contributors across this community."
+msgstr ""
+
+#: templates/gamification/leaderboard.php:400
+msgid "Your stats"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:410
+msgid "Your rank this week"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:412
+msgid "Your rank this month"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:414
+msgid "Your rank all time"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:419
+#: templates/gamification/leaderboard.php:457
+msgid "Unranked"
+msgstr ""
+
+#: templates/gamification/leaderboard.php:446
 msgid "All-time"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:457
+#: templates/gamification/leaderboard.php:462
 msgid "Top level reached"
 msgstr ""
 
 #. translators: 1: points remaining with the site's name for points, e.g. "40 Points", 2: next level name.
-#: templates/gamification/leaderboard.php:460
+#: templates/gamification/leaderboard.php:465
 #, php-format
 msgid "%1$s to %2$s"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:468
+#: templates/gamification/leaderboard.php:473
 msgid "Level progress"
 msgstr ""
 
 #. translators: 1: level name, 2: current points with the site's name for points, e.g. "1,200 Points".
-#: templates/gamification/leaderboard.php:474
+#: templates/gamification/leaderboard.php:479
 #, php-format
 msgid "%1$s · %2$s (top level)"
 msgstr ""
 
 #. translators: 1: current level name, 2: next level name, 3: points earned, 4: next-level points with the site's name for points, e.g. "500 Points".
-#: templates/gamification/leaderboard.php:477
+#: templates/gamification/leaderboard.php:482
 #, php-format
 msgid "%1$s → %2$s: %3$s / %4$s"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:494
+#: templates/gamification/leaderboard.php:499
 msgid "Leaderboard period"
 msgstr ""
 
 #. translators: %d: number of top members shown.
-#: templates/gamification/leaderboard.php:528
+#: templates/gamification/leaderboard.php:533
 #, php-format
 msgid "Top %d"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:539
+#: templates/gamification/leaderboard.php:544
 msgid "No leaderboard data yet"
 msgstr ""
 
 #. translators: %s: the site's name for points.
-#: templates/gamification/leaderboard.php:543
+#: templates/gamification/leaderboard.php:548
 #, php-format
 msgid "Start contributing to the community to earn %s and climb the ranks."
 msgstr ""
 
-#: templates/gamification/leaderboard.php:550
+#: templates/gamification/leaderboard.php:555
 msgid "Ranked members"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:560
+#: templates/gamification/leaderboard.php:565
 msgid "Unknown member"
 msgstr ""
 
 #. translators: %d: numeric rank position.
-#: templates/gamification/leaderboard.php:590
+#: templates/gamification/leaderboard.php:595
 #, php-format
 msgid "Rank %d"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:657
+#: templates/gamification/leaderboard.php:662
 msgid "Earned badges"
 msgstr ""
 
 #. translators: %d: number of badges not shown.
-#: templates/gamification/leaderboard.php:680
+#: templates/gamification/leaderboard.php:685
 #, php-format
 msgid "%d more badge"
 msgid_plural "%d more badges"
@@ -25530,69 +25530,69 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of further items not shown.
-#: templates/gamification/leaderboard.php:683
+#: templates/gamification/leaderboard.php:688
 #: templates/parts/article-card.php:84
 #, php-format
 msgid "+%d"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:744
+#: templates/gamification/leaderboard.php:749
 msgid "Leaderboard pages"
 msgstr ""
 
 #. translators: 1: first rank shown, 2: last rank shown, 3: total members on the board, 4: page number, 5: total pages.
-#: templates/gamification/leaderboard.php:750
+#: templates/gamification/leaderboard.php:755
 #, php-format
 msgid "Showing %1$s to %2$s of %3$s · Page %4$s of %5$s"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:762
+#: templates/gamification/leaderboard.php:767
 #: templates/parts/hashtag-hero.php:188
 msgid "Top"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:793
+#: templates/gamification/leaderboard.php:798
 msgid "Your position"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:848
+#: templates/gamification/leaderboard.php:853
 msgid "Your gamification widgets"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:854
+#: templates/gamification/leaderboard.php:859
 msgid "Your Badges"
 msgstr ""
 
 #. translators: %d: number of badges earned.
-#: templates/gamification/leaderboard.php:876
+#: templates/gamification/leaderboard.php:881
 #, php-format
 msgid "%d badge earned"
 msgid_plural "%d badges earned"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/gamification/leaderboard.php:881
+#: templates/gamification/leaderboard.php:886
 msgid "Earn your first badge by contributing to the community."
 msgstr ""
 
-#: templates/gamification/leaderboard.php:890
+#: templates/gamification/leaderboard.php:895
 msgid "Your Streak"
 msgstr ""
 
 #. translators: %s: number of days.
-#: templates/gamification/leaderboard.php:899
-#: templates/gamification/leaderboard.php:908
+#: templates/gamification/leaderboard.php:904
+#: templates/gamification/leaderboard.php:913
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/gamification/leaderboard.php:904
+#: templates/gamification/leaderboard.php:909
 msgid "Longest"
 msgstr ""
 
-#: templates/gamification/leaderboard.php:915
+#: templates/gamification/leaderboard.php:920
 msgid "Stay active each day to build your streak."
 msgstr ""
 

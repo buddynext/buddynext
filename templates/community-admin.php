@@ -855,8 +855,12 @@ $posts_pct_abs = abs( $posts_pct );
 				<div class="bn-stat" role="listitem">
 					<div class="bn-stat__label"><?php esc_html_e( 'Members', 'buddynext' ); ?></div>
 					<div class="bn-stat__value"><?php echo esc_html( number_format_i18n( $total_members ) ); ?></div>
-					<div class="bn-stat__delta" data-trend="up">
-						<?php buddynext_icon( 'arrow-up' ); ?>
+					<div class="bn-stat__delta" data-trend="<?php echo $new_today > 0 ? 'up' : 'flat'; ?>">
+						<?php
+						if ( $new_today > 0 ) {
+							buddynext_icon( 'arrow-up' );
+						}
+						?>
 						<span>
 							<?php
 							printf(
@@ -895,11 +899,11 @@ $posts_pct_abs = abs( $posts_pct );
 				<div class="bn-stat" role="listitem">
 					<div class="bn-stat__label"><?php esc_html_e( 'Posts today', 'buddynext' ); ?></div>
 					<div class="bn-stat__value"><?php echo esc_html( number_format_i18n( $posts_today ) ); ?></div>
-					<div class="bn-stat__delta" data-trend="<?php echo $posts_pct >= 0 ? 'up' : 'down'; ?>">
+					<div class="bn-stat__delta" data-trend="<?php echo 0 === (int) $posts_pct ? 'flat' : ( $posts_pct > 0 ? 'up' : 'down' ); ?>">
 						<?php
-						if ( $posts_pct >= 0 ) {
+						if ( $posts_pct > 0 ) {
 							buddynext_icon( 'arrow-up' );
-						} else {
+						} elseif ( $posts_pct < 0 ) {
 							buddynext_icon( 'arrow-down' );
 						}
 						?>

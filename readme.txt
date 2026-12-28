@@ -101,6 +101,8 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - The leaderboard arrow points the way a member moved, no arrow shows when nothing changed, and screen readers hear the change.
+* Fix      - On a phone, a leaderboard row fits its badges and Follow button on one line, and the You badge is not cut off.
 * Fix      - Login, Explore and the activity sidebar line up: Remember me and Forgot password share a row, the right column starts level with the content, and suggested members show their full name.
 * Fix      - A post on Explore whose photo cannot be shown is labelled Post, not Photo.
 * Fix      - The note on an automatic report names the rule and the word, and page links in admin lists no longer repeat an old message.
