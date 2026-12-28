@@ -296,9 +296,11 @@ class ModerationService {
 	 * @param int    $space_id    Space context (0 = none).
 	 * @param string $report_reason Reason slug the report is filed under; 'inappropriate' unless the
 	 *                              rule that fired says otherwise (see SafeguardService::report_reason()).
+	 * @param bool   $new_wording   False when the flagged words were already there: a closed report with the
+	 *                              same note then stays closed.
 	 * @return void
 	 */
-	public static function auto_flag( string $object_type, int $object_id, string $reason, int $space_id = 0, string $report_reason = 'inappropriate' ): void {
+	public static function auto_flag( string $object_type, int $object_id, string $reason, int $space_id = 0, string $report_reason = 'inappropriate', bool $new_wording = true ): void {
 		if ( $object_id <= 0 || '' === trim( $reason ) ) {
 			return;
 		}
@@ -319,16 +321,19 @@ class ModerationService {
 		// One automatic report per item, open or closed. An edit that is flagged again is new wording nobody reviewed,
 		// so its report carries the new reason and is open again. One that was escalated stays escalated.
 		global $wpdb;
+		$note = mb_substr( sanitize_textarea_field( $reason ), 0, self::NOTE_MAX_LENGTH );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query(
 			$wpdb->prepare(
 				"UPDATE {$wpdb->prefix}bn_reports
 				 SET reason = %s, notes = %s, status = IF( status = 'escalated', status, 'pending' ), resolved_by = NULL, resolved_at = NULL, created_at = UTC_TIMESTAMP()
-				 WHERE reporter_id = 0 AND object_type = %s AND object_id = %d",
+				 WHERE reporter_id = 0 AND object_type = %s AND object_id = %d AND ( 1 = %d OR notes <> %s )",
 				$report_reason,
-				mb_substr( sanitize_textarea_field( $reason ), 0, self::NOTE_MAX_LENGTH ),
+				$note,
 				$object_type,
-				$object_id
+				$object_id,
+				(int) $new_wording,
+				$note
 			)
 		);
 		self::forget_open_reports();

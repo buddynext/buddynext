@@ -197,6 +197,12 @@ class FlagPublishesOnEverySurfaceTest extends WP_UnitTestCase {
 
 		$service->save_profile( $user_id, array( 'bio' => 'another spamword' ) );
 		$this->assertSame( 'pending', $status() );
+
+		// Text that reached the profile without a scan is still reported on the next save.
+		$other = self::factory()->user->create();
+		update_user_meta( $other, 'bn_field_motto', 'spamword motto' );
+		$service->save_profile( $other, array( 'motto' => 'spamword motto' ) );
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reports WHERE object_type = 'user' AND object_id = %d", $other ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
