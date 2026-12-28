@@ -16,7 +16,7 @@ Use a gated space when you want:
 
 - A members-only area - a mastermind, a paid course cohort, a VIP lounge - that only subscribers of a specific plan can enter.
 - A reason to upgrade that members can see. The paywall on a locked space is the most direct nudge you have: a member who wants in is one click from your pricing page.
-- One purchase that unlocks several premium spaces at once, by selling a plan that carries the **All gated spaces** perk.
+- One purchase that unlocks several premium spaces at once, by selling a plan that carries the **All members-only spaces** perk.
 
 For the member, a gated space is a clear boundary: this is part of what your membership includes. For you, it is access control that looks after itself - once a space requires a plan, every join attempt is checked automatically, on the website and in any connected app, with no per-member work.
 
@@ -30,12 +30,12 @@ This works both ways: one plan can unlock several spaces, and one space can be o
 
 When a space is gated:
 
-- A member on any of the plans that open it (or on a plan that grants the All gated spaces perk) can join normally.
+- A member on any of the plans that open it (or on a plan that grants the All members-only spaces perk) can join normally.
 - A member without any of them is blocked, and the join is never recorded.
 
-The All gated spaces perk is the all-access pass. A plan that grants it lets its subscribers into any gated space, whatever specific plans each space asks for. Use it when you want one plan to unlock everything, instead of listing spaces on the plan.
+The All members-only spaces perk is the all-access pass. A plan that grants it lets its subscribers into any gated space, whatever specific plans each space asks for. Use it when you want one plan to unlock everything, instead of listing spaces on the plan.
 
-A member holds one paid plan at a time. If you sell a Space's plan on its own, buying it replaces the member's current plan, so they keep only what the new plan includes. To let members keep their plan and add a Space, put that Space on the plans they already buy, or use the All gated spaces perk.
+A member holds one paid plan at a time. If you sell a Space's plan on its own, buying it replaces the member's current plan, so they keep only what the new plan includes. To let members keep their plan and add a Space, put that Space on the plans they already buy, or use the All members-only spaces perk.
 
 Only the Paywall and plan screens change which plans open a Space. A Space owner or moderator editing the Space cannot add, change or remove its plan.
 
@@ -64,7 +64,7 @@ You can set this from either direction - both edit the same relationship, so whi
 
 **From the space (Monetization > Paywall).** Below the paywall prompt settings you'll find the space gate: pick a space, then tick every plan that should open it (a space can list more than one), and select **Apply gate**. To open a space back up, clear all the plans and apply. Spaces that are already gated are marked in the picker. The picker shows 50 spaces at a time with a **search box** next to it - on a community with hundreds or thousands of spaces, search rather than scroll. The table of already-gated spaces below is paginated, showing the page you are on and the total number of gated spaces.
 
-**From the plan (Monetization > Plans > Edit).** Each plan's edit screen has a **Spaces this plan unlocks** field: search for a space by name and add it as a chip; the members on that plan can then enter it. Adding a space that is currently open warns you first, since it puts that space behind the plan. When the plan carries the **All gated spaces** perk, this field is turned off (the plan already opens every gated space) and your existing choices are kept.
+**From the plan (Monetization > Plans > Edit).** Each plan's edit screen has a **Spaces this plan unlocks** field: search for a space by name and add it as a chip; the members on that plan can then enter it. Adding a space that is currently open warns you first, since it puts that space behind the plan. When the plan carries the **All members-only spaces** perk, this field is turned off (the plan already opens every gated space) and your existing choices are kept.
 
 Once a space is linked to the plans you want, everything else - the join check, the paywall, and the per-space settings row on the Paywall tab - works automatically.
 
@@ -97,7 +97,7 @@ Below the global defaults, the Paywall tab lists every gated space with the plan
 ## Good to know
 
 - The gate works everywhere. Once a space is gated, the join check runs on the website and in any connected app alike. A blocked member is never added, even from an app.
-- Access can come from a plan or the all-access perk. A member gets in if they are on the plan the space requires, or if their active plan grants the All gated spaces perk.
+- Access can come from a plan or the all-access perk. A member gets in if they are on the plan the space requires, or if their active plan grants the All members-only spaces perk.
 - Losing the subscription re-locks the space. When a subscription expires or is revoked, access is removed and the member can no longer enter the gated space.
 - The paywall handles half-finished setups gracefully. A CTA URL you set always gets a button. With no CTA URL, the button appears only when a payment gateway is switched on and a plan that opens the space can be bought. Otherwise the prompt says "Membership purchase is not configured yet. Please check back soon." rather than failing - so a partial setup never breaks the page.
 - No badge yet. Because gated spaces are not marked in directories, tell members which spaces are premium in your space description or pricing copy until a visible badge ships.

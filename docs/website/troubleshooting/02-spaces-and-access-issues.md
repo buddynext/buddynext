@@ -33,7 +33,7 @@ See [Gated Spaces](../pro/02-gated-spaces.md).
 **Likely causes and fixes:**
 
 - **Check which plan they're actually on.** BuddyNext treats a member as being on their most recent *active* subscription. If their plan expired, was cancelled, or was revoked, they've fallen back to the default/free plan - check **Monetization > Subscriptions**, filter by that member or plan, and confirm status is Active.
-- **Check the space is linked to that specific plan**, or that their plan carries the **All gated spaces** perk. A plan not listed against the space, and without the all-access perk, does not open it.
+- **Check the space is linked to that specific plan**, or that their plan carries the **All members-only spaces** perk. A plan not listed against the space, and without the all-access perk, does not open it.
 - **They're mid-way through changing plans.** A plan change moves them onto the new plan immediately in most cases; a few situations (a free trial, a lifetime grant, mismatched currencies) refuse the switch instead - see [Membership Plans](../pro/01-membership-plans.md).
 
 ## An invite link says "no longer valid" or won't let someone in

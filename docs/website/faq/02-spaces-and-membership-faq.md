@@ -20,7 +20,7 @@ Yes. Turn on **Require approval to join** in the space's Permissions settings. T
 
 ## Can one membership plan unlock more than one space?
 
-Yes, in both directions. From a plan, you list the spaces it should unlock; from a space, you tick every plan that should open it. A plan can also carry the **All gated spaces** perk, which is an all-access pass - a subscriber to that plan can join any gated space on the site, regardless of which specific plans each space normally requires. See [Gated Spaces](../pro/02-gated-spaces.md) and [Membership Plans](../pro/01-membership-plans.md).
+Yes, in both directions. From a plan, you list the spaces it should unlock; from a space, you tick every plan that should open it. A plan can also carry the **All members-only spaces** perk, which is an all-access pass - a subscriber to that plan can join any gated space on the site, regardless of which specific plans each space normally requires. See [Gated Spaces](../pro/02-gated-spaces.md) and [Membership Plans](../pro/01-membership-plans.md).
 
 ## What does a member see when they hit a gated space they don't have access to?
 
