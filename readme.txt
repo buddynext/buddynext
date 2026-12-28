@@ -90,6 +90,8 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - Search results inside a conversation show a space between the member's name and the message.
+* Dev      - New filter `buddynext_space_delete_notes`: an add-on can say in the delete dialog what it deletes with a Space.
 * Fix      - A new entry in a repeating profile group starts blank, and its labels lead to its own fields.
 * Fix      - On a phone, Messages keeps a conversation unread until you open it, and the count in the bottom bar follows.
 * Improve  - A message that arrives while Messages is open shows in its conversation's row and in the unread counts right away.

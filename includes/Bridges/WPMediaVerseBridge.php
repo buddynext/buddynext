@@ -5835,6 +5835,11 @@ class WPMediaVerseBridge {
 			$this->pending_dm_flag = '';
 		}
 
+		// A Space's chat is not a direct message: no bell for every line, no DM points or automations.
+		if ( is_callable( array( '\WPMediaVerse\Messaging\Channels', 'place_of' ) ) && \WPMediaVerse\Messaging\Channels::place_of( $conversation_id ) ) {
+			return;
+		}
+
 		$service = new NotificationService();
 
 		// Normalise recipient ids — strip sender, ints only.

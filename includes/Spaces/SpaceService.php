@@ -1245,6 +1245,16 @@ class SpaceService {
 		}
 		$notes[] = \BuddyNext\Bridges\JetonomyBridge::space_delete_note( $space_id );
 
+		/**
+		 * Filters what the delete dialog says about a Space, one sentence each, so an add-on can name what it deletes too.
+		 *
+		 * @since 1.3.6
+		 *
+		 * @param string[] $notes    Sentences.
+		 * @param int      $space_id Space being deleted.
+		 */
+		$notes = (array) apply_filters( 'buddynext_space_delete_notes', $notes, $space_id );
+
 		return implode( ' ', array_filter( $notes ) );
 	}
 

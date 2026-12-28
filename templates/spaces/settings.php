@@ -385,6 +385,9 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_permissions_nonce'] )
 		if ( $bn_is_space_owner ) {
 			$bn_perm_values['who_can_post']   = isset( $_POST['who_can_post'] ) ? sanitize_key( wp_unslash( $_POST['who_can_post'] ) ) : 'members';
 			$bn_perm_values['who_can_invite'] = isset( $_POST['who_can_invite'] ) ? sanitize_key( wp_unslash( $_POST['who_can_invite'] ) ) : 'mods';
+			if ( isset( $_POST['space_chat'] ) ) { // BuddyNext Pro's Space chat; no control without it.
+				$bn_perm_values['space_chat'] = sanitize_key( wp_unslash( $_POST['space_chat'] ) );
+			}
 		}
 
 		// Auto-join is the site admin's: it pulls every new member of the site into this

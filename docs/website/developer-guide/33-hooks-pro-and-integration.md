@@ -492,6 +492,14 @@ That failure is quiet and expensive. `manual` means "the owner comped this", so 
 
 If you are writing a WordPress plugin that grants BuddyNext plans, do not fire this action directly. Extend `BuddyNextPro\Bridges\AbstractGrantBridge`, which declares the source for you, keeps answering for rows it created after your plugin is deactivated, and gets reconciliation and dry-run support for free. See [Membership Grant Bridges](53-membership-grant-bridges.md).
 
+## Space chat (Pro)
+
+Pro's **Space chat** feature (Features entry `space-chat`, off by default) keeps a Space's chat in MediaVerse as a channel of the place type `bn_space`. Who may read, write, react and moderate is answered from the Space through MediaVerse's `mvs_channel_access` filter, so every MediaVerse conversation route follows it. The owner's choice is the Space field `space_chat`: empty (off), `members` or `mods`.
+
+| Route | Answer |
+|---|---|
+| `POST /buddynext-pro/v1/spaces/{id}/chat` | Opens the chat for the signed-in member: `conversation_id`, `can_write`, `can_react`, `can_moderate`, `read_only_reason`. Read and write through `mvs/v1/conversations/{conversation_id}`. 404 `buddynext_chat_unavailable` when there is no such Space, its chat is off, or the member may not read it. |
+
 ## Emailed login link (Pro)
 
 Pro's **Email me a login link** feature (Features entry `login-link`, off by default) adds two signed-out routes under `buddynext-pro/v1`. Both are absent (404) while the feature is off, and both are exempt from the private-community gate.

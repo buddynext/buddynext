@@ -232,3 +232,24 @@ namespace WPMediaVerse\Core {
 		}
 	}
 }
+
+namespace WPMediaVerse\Messaging {
+	if ( ! class_exists( 'WPMediaVerse\\Messaging\\Channels' ) ) {
+		/**
+		 * Stub for WPMediaVerse's channels (2.8.3), called behind is_callable()/class_exists().
+		 */
+		class Channels { // phpcs:ignore
+			/** @return array{type:string,id:int}|null */
+			public static function place_of( int $conversation_id ): ?array { // phpcs:ignore
+				return null;
+			}
+			public static function find( string $container_type, int $container_id ): int { // phpcs:ignore
+				return 0;
+			}
+			public static function open( string $container_type, int $container_id, int $user_id, string $title = '' ): int { // phpcs:ignore
+				return 0;
+			}
+			public static function delete( string $container_type, int $container_id ): void {} // phpcs:ignore
+		}
+	}
+}

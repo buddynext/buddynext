@@ -172,20 +172,6 @@ do_action( 'buddynext_part_dm_thread_header_before', $args );
 	</div>
 </header>
 
-<?php /* In-conversation message search (revealed by the header Search button). */ ?>
-<div class="bn-dm-search" data-bn-dm-search data-wp-bind--hidden="!context.searchOpen">
-	<div class="bn-dm-search__bar">
-		<?php buddynext_icon( 'search', 'bn-dm-search__icon' ); ?>
-		<input
-			type="search"
-			class="bn-dm-search__input"
-			data-bn-dm-search-input
-			placeholder="<?php esc_attr_e( 'Search messages…', 'buddynext' ); ?>"
-			aria-label="<?php esc_attr_e( 'Search messages in this conversation', 'buddynext' ); ?>"
-			data-wp-on--input="actions.searchMessages"
-		>
-	</div>
-	<ul class="bn-dm-search__results" data-bn-dm-search-results data-empty-text="<?php esc_attr_e( 'No matching messages.', 'buddynext' ); ?>" aria-live="polite"></ul>
-</div>
+<?php buddynext_get_template( 'parts/dm-search.php' ); ?>
 <?php
 do_action( 'buddynext_part_dm_thread_header_after', $args );

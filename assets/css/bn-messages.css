@@ -2232,6 +2232,50 @@
 .bn-dm-msg.is-mine .bn-dm-msg__action--own {
 	display: inline-flex;
 }
+/* A Space's chat: its moderators may delete anyone's message; a viewer who may only read is offered nothing to press. */
+.bn-dm-space[data-can-moderate] .bn-dm-msg:not(.is-mine) .bn-dm-msg__action--danger {
+	display: inline-flex;
+}
+.bn-dm-space:not([data-can-write]) [data-bn-action="reply"],
+.bn-dm-space:not([data-can-react]) .bn-dm-msg__react-wrap {
+	display: none;
+}
+.bn-dm-space:not([data-can-react]) .bn-dm-msg__reactions {
+	pointer-events: none;
+}
+
+/* It sits in the Space page, so it takes a share of the screen instead of all of it. */
+.bn-dm-space {
+	display: flex;
+	flex-direction: column;
+	height: clamp(360px, calc(100dvh - 220px), 720px);
+	overflow: hidden;
+	padding: 0;
+}
+.bn-dm-space__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--bn-s2);
+	padding: var(--bn-s2) var(--bn-s4);
+	border-block-end: 1px solid var(--bn-line);
+}
+.bn-dm-space__title {
+	margin: 0;
+	font-size: var(--bn-text-md);
+}
+.bn-dm-space__actions {
+	display: flex;
+	gap: var(--bn-s1);
+}
+.bn-dm-space__note {
+	margin: 0;
+	padding: var(--bn-s3) var(--bn-s4);
+	border-block-start: 1px solid var(--bn-line);
+	color: var(--bn-ink-2);
+	text-align: center;
+}
+
 .bn-dm-msg__action--danger:hover,
 .bn-dm-msg__action--danger:focus-visible {
 	color: var(--bn-danger-text);
@@ -2471,6 +2515,12 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+.bn-dm-search__sender {
+	margin-inline-end: var(--bn-s2, 0.5rem);
+	font-weight: 600;
+	color: var(--bn-ink);
 }
 
 .bn-dm-search__result:hover {

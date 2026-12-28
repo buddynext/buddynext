@@ -172,6 +172,25 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 		</div>
 
 		<?php
+		// Registered by BuddyNext Pro while Space chat is on.
+		$bn_chat_field = \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( 'space_chat' );
+		if ( $bn_chat_field ) :
+			$bn_chat_value = (string) buddynext_get_space_field( $bn_space_id, 'space_chat' );
+			?>
+			<div class="bn-space-settings__field">
+				<label for="bn_space_chat"><?php echo esc_html( $bn_chat_field['label'] ); ?></label>
+				<select id="bn_space_chat" name="space_chat" class="bn-select" aria-describedby="bn_space_chat_hint" <?php disabled( $bn_owner_only_lock ); ?>>
+					<?php foreach ( $bn_chat_field['options'] as $bn_chat_option => $bn_chat_label ) : ?>
+						<option value="<?php echo esc_attr( (string) $bn_chat_option ); ?>" <?php selected( $bn_chat_value, (string) $bn_chat_option ); ?>><?php echo esc_html( $bn_chat_label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<p class="bn-space-settings__hint" id="bn_space_chat_hint">
+					<?php echo esc_html( $bn_owner_only_lock ? __( 'Only the space owner can change the chat.', 'buddynext' ) : $bn_chat_field['description'] ); ?>
+				</p>
+			</div>
+		<?php endif; ?>
+
+		<?php
 		/*
 		 * Shown only where it acts. This is NOT a fourth space type: it is a property of an open
 		 * space, and "anyone can read us, but we vet who joins" is a real and common way to run a

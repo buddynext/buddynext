@@ -129,6 +129,18 @@ class MessagesData {
 	}
 
 	/**
+	 * Is this conversation row the chat of a Space? The Space's Chat tab is where it opens.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param mixed $conv Conversation row.
+	 * @return bool
+	 */
+	private static function is_channel( $conv ): bool {
+		return 'channel' === (string) self::val( $conv, 'type', 'direct' );
+	}
+
+	/**
 	 * A human label for a group: its admin-set title, or a comma-joined list of
 	 * the other members' names as a sensible fallback when untitled.
 	 *
@@ -304,7 +316,7 @@ class MessagesData {
 	 * @return bool
 	 */
 	private static function is_orphaned_direct( $conv, int $viewer ): bool {
-		if ( self::is_group( $conv ) ) {
+		if ( self::is_group( $conv ) || self::is_channel( $conv ) ) {
 			return false;
 		}
 
@@ -347,6 +359,19 @@ class MessagesData {
 			'other_user_typing'    => false,
 			'is_pinned'            => ! empty( self::val( $conv, 'is_pinned', false ) ),
 		);
+
+		if ( self::is_channel( $conv ) ) {
+			return array_merge(
+				$base,
+				array(
+					'is_group'        => true,
+					'member_count'    => 0,
+					'other_user_id'   => 0,
+					'other_user_name' => (string) self::val( $conv, 'title', '' ),
+					'url'             => trailingslashit( \BuddyNext\Core\PageRouter::space_url( (int) self::val( $conv, 'container_id', 0 ) ) ) . 'chat/',
+				)
+			);
+		}
 
 		if ( self::is_group( $conv ) ) {
 			return array_merge(
@@ -496,18 +521,19 @@ class MessagesData {
 	/**
 	 * The active thread (header data + mapped messages), or null.
 	 *
-	 * @param int $conv_id Conversation ID.
-	 * @param int $viewer  Viewing user ID.
+	 * @param int  $conv_id Conversation ID.
+	 * @param int  $viewer  Viewing user ID.
+	 * @param bool $channel The caller draws a Space's chat. Otherwise one is not a thread here: it opens in its Space.
 	 * @return array<string,mixed>|null
 	 */
-	public static function thread( int $conv_id, int $viewer ): ?array {
+	public static function thread( int $conv_id, int $viewer, bool $channel = false ): ?array {
 		$svc = self::svc();
 		if ( ! $svc || $conv_id <= 0 ) {
 			return null;
 		}
 
 		$conv = $svc->get_conversation( $conv_id, $viewer );
-		if ( ! $conv ) {
+		if ( ! $conv || self::is_channel( $conv ) !== $channel ) {
 			return null;
 		}
 
@@ -633,6 +659,8 @@ class MessagesData {
 			'is_muted'        => (bool) self::val( $conv, 'is_muted', false ),
 			'is_pinned'       => (bool) self::val( $conv, 'is_pinned', false ),
 			'is_group'        => $is_group,
+			// What the viewer may do in a Space's chat (write, react, moderate).
+			'can'             => (array) self::val( $conv, 'can', array() ),
 			'member_count'    => $is_group ? self::active_count( $conv ) : 0,
 			'participants'    => $is_group ? self::roster( $conv, $viewer, $viewer_admin ) : array(),
 			'is_admin'        => $viewer_admin,
@@ -658,6 +686,45 @@ class MessagesData {
 			'is_blocked'      => $blocks && $blocks->is_blocking_either( $viewer, $other_id ),
 			'viewer_blocked'  => $blocks && $blocks->has_blocked( $viewer, $other_id ),
 			'messages'        => $messages,
+		);
+	}
+
+	/**
+	 * What the messages store needs to run one open thread, on the Messages page and in a Space's chat.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed>|null $thread Thread from thread(), null when none is open.
+	 * @param int                      $viewer Viewing user ID.
+	 * @return array<string,mixed> Interactivity context.
+	 */
+	public static function thread_context( ?array $thread, int $viewer ): array {
+		return array(
+			'mvsRest'             => esc_url_raw( rest_url( 'mvs/v1' ) ),
+			'mvsProRest'          => esc_url_raw( rest_url( 'mvs-pro/v1' ) ),
+			'bnRest'              => esc_url_raw( rest_url( 'buddynext/v1' ) ),
+			'nonce'               => wp_create_nonce( 'wp_rest' ),
+			'userId'              => $viewer,
+			'reactionsEnabled'    => buddynext_feature_enabled( 'reactions' ),
+			'activeConvId'        => (int) ( $thread['conversation_id'] ?? 0 ),
+			'isMuted'             => ! empty( $thread['is_muted'] ),
+			'isPinned'            => ! empty( $thread['is_pinned'] ),
+			'threadBlocked'       => ! empty( $thread['is_blocked'] ),
+			'searchOpen'          => false,
+			'infoBusy'            => false,
+			'replyToId'           => 0,
+			'replyToText'         => '',
+			'attachmentVisible'   => false,
+			'attachmentUploading' => false,
+			'attachmentPercent'   => 0,
+			'attachmentDuration'  => 0,
+			'mediaPickerOpen'     => false,
+			'attachmentId'        => 0,
+			'attachmentName'      => '',
+			'attachmentPreview'   => '',
+			'i18n'                => array(
+				'mediaEmpty' => __( 'No photos yet: upload one to share.', 'buddynext' ),
+			),
 		);
 	}
 

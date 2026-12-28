@@ -87,6 +87,7 @@ Pro merges these into the same catalogue (`buddynext-pro` `Core\ProFeatures` and
 | `push` | opt_in | delivery |
 | `ai` | opt_in | intelligence |
 | `ai-moderation` | opt_in | moderation |
+| `space-chat` | opt_in | engagement |
 
 None of the Pro entries declares `depends_on`.
 

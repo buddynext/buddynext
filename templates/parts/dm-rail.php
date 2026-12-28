@@ -249,9 +249,15 @@ do_action( 'buddynext_part_dm_rail_before', $args );
 		<?php endif; ?>
 
 		<?php if ( empty( $pinned ) && empty( $recent ) ) : ?>
-			<?php if ( 'requests' === $tab_active || 'unread' === $tab_active ) : ?>
+			<?php if ( in_array( $tab_active, array( 'requests', 'unread', 'channels' ), true ) ) : ?>
 				<div class="bn-dm-rail__empty">
-					<?php echo esc_html( 'requests' === $tab_active ? __( 'No message requests.', 'buddynext' ) : __( 'No unread messages.', 'buddynext' ) ); ?>
+					<?php
+					if ( 'channels' === $tab_active ) {
+						esc_html_e( 'The Space chats you open are listed here.', 'buddynext' );
+					} else {
+						echo esc_html( 'requests' === $tab_active ? __( 'No message requests.', 'buddynext' ) : __( 'No unread messages.', 'buddynext' ) );
+					}
+					?>
 				</div>
 			<?php else : ?>
 				<?php
@@ -274,7 +280,7 @@ do_action( 'buddynext_part_dm_rail_before', $args );
 
 	</div>
 
-	<?php if ( ! empty( $pinned ) || ! empty( $recent ) || 'requests' === $tab_active || 'unread' === $tab_active ) : ?>
+	<?php if ( ! empty( $pinned ) || ! empty( $recent ) || in_array( $tab_active, array( 'requests', 'unread', 'channels' ), true ) ) : ?>
 	<div class="bn-dm-rail__foot">
 		<button type="button" class="bn-btn" data-variant="primary" data-size="md" data-wp-on--click="actions.openCompose" aria-haspopup="dialog">
 			<span class="bn-btn__icon" aria-hidden="true"><?php buddynext_icon( 'plus' ); ?></span>
