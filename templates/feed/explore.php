@@ -187,7 +187,7 @@ $bn_explore_filters = array_intersect_key( $bn_explore_filters, array_flip( Expl
 					id="bn-explore-search-input"
 					class="bn-explore-hero__search-input"
 					type="search"
-					placeholder="<?php echo buddynext_feature_enabled( 'hashtags' ) ? esc_attr__( 'Search posts, people, spaces, hashtags…', 'buddynext' ) : esc_attr__( 'Search posts, people, spaces…', 'buddynext' ); ?>"
+					placeholder="<?php esc_attr_e( 'Search the community', 'buddynext' ); ?>"
 					autocomplete="off"
 				>
 			</div>

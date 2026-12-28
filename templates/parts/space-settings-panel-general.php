@@ -118,16 +118,22 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 
 	<div class="bn-space-settings__field">
 		<label for="bn_space_icon"><?php esc_html_e( 'Space icon', 'buddynext' ); ?></label>
+		<?php
+		// Without a category the Space page shows its first letter, so the preview does too.
+		$bn_icon_fallback = empty( $bn_space->category_slug )
+			? '<span class="bn-sh-hero__emblem-letter">' . esc_html( \BuddyNext\Support\Text::upper( mb_substr( (string) $bn_space->name, 0, 1 ) ) ) . '</span>'
+			: wp_kses( bn_space_category_icon( $bn_space->category_slug ), \BuddyNext\Core\IconService::allowed_tags() );
+		?>
 		<div class="bn-space-settings__upload">
 			<div class="bn-space-settings__upload-current" aria-hidden="true">
 				<?php if ( ! empty( $bn_space->avatar_url ) ) : ?>
 					<img src="<?php echo esc_url( $bn_space->avatar_url ); ?>" alt="">
 				<?php else : ?>
-					<?php echo wp_kses( bn_space_category_icon( $bn_space->category_slug ?? '' ), \BuddyNext\Core\IconService::allowed_tags() ); ?>
+					<?php echo $bn_icon_fallback; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>
 				<?php endif; ?>
 			</div>
 			<?php // Category-icon fallback the JS restores into the preview when the icon is removed. ?>
-			<template class="bn-space-settings__upload-fallback"><?php echo wp_kses( bn_space_category_icon( $bn_space->category_slug ?? '' ), \BuddyNext\Core\IconService::allowed_tags() ); ?></template>
+			<template class="bn-space-settings__upload-fallback"><?php echo $bn_icon_fallback; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?></template>
 			<div class="bn-space-settings__upload-actions">
 				<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" id="bn_space_icon">
 					<?php esc_html_e( 'Upload image', 'buddynext' ); ?>
@@ -280,7 +286,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 	$bn_brand_swatch = $bn_brand_on ? $bn_brand_color : \BuddyNext\Theme\Appearance::display_brand();
 	?>
 	<div class="bn-space-settings__field">
-		<label for="space_brand_color"><?php esc_html_e( 'Brand colour', 'buddynext' ); ?></label>
+		<label for="space_brand_color"><?php esc_html_e( 'Brand color', 'buddynext' ); ?></label>
 		<label class="bn-space-settings__check">
 			<input
 				type="checkbox"
@@ -289,7 +295,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 				<?php checked( $bn_brand_on ); ?>
 				<?php disabled( ! $args['is_space_owner'] ); ?>
 			/>
-			<span><?php esc_html_e( 'Use a custom brand colour for this space', 'buddynext' ); ?></span>
+			<span><?php esc_html_e( 'Use a custom brand color for this space', 'buddynext' ); ?></span>
 		</label>
 		<input
 			type="color"
@@ -299,7 +305,7 @@ do_action( 'buddynext_part_space_settings_panel_general_before', $args );
 			value="<?php echo esc_attr( $bn_brand_swatch ); ?>"
 			<?php disabled( ! $bn_brand_on || ! $args['is_space_owner'] ); ?>
 		/>
-		<p class="bn-space-settings__hint"><?php esc_html_e( 'Sets the space accent. Leave unchecked to use the default colour derived from the space.', 'buddynext' ); ?></p>
+		<p class="bn-space-settings__hint"><?php esc_html_e( 'Sets the space accent. Leave unchecked to use the default color derived from the space.', 'buddynext' ); ?></p>
 	</div>
 
 	<div class="bn-space-settings__field">

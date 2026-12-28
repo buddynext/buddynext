@@ -1118,7 +1118,7 @@ class SetupWizard {
 
 		$this->render_step_head(
 			__( 'What should your community be called?', 'buddynext' ),
-			__( 'A name and a single brand colour. You can refine the rest of your theme later.', 'buddynext' ),
+			__( 'A name and a single brand color. You can refine the rest of your theme later.', 'buddynext' ),
 			__( 'Editable later in Settings → Appearance.', 'buddynext' )
 		);
 		?>
@@ -1140,7 +1140,7 @@ class SetupWizard {
 			</div>
 
 			<div class="bn-wizard__field">
-				<span class="bn-wizard__label"><?php esc_html_e( 'Brand colour', 'buddynext' ); ?></span>
+				<span class="bn-wizard__label"><?php esc_html_e( 'Brand color', 'buddynext' ); ?></span>
 				<div class="bn-wizard__color">
 					<label class="bn-wizard__swatch" for="bn-wiz-brand-color" style="--bn-wiz-color: <?php echo esc_attr( $brand_color ); ?>">
 						<input

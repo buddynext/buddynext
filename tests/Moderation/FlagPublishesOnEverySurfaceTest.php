@@ -178,6 +178,28 @@ class FlagPublishesOnEverySurfaceTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The edit form sends every field, so only new text may reopen a dismissed report.
+	 *
+	 * @return void
+	 */
+	public function test_saving_unchanged_text_keeps_a_dismissed_report_closed(): void {
+		global $wpdb;
+		$this->flag_on( 'spamword' );
+		$user_id = self::factory()->user->create();
+		$service = new ProfileService();
+		$status  = static fn() => $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}bn_reports WHERE object_type = 'user' AND object_id = %d", $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$service->save_profile( $user_id, array( 'bio' => 'spamword here' ) );
+		$wpdb->update( $wpdb->prefix . 'bn_reports', array( 'status' => 'dismissed' ), array( 'object_id' => $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$service->save_profile( $user_id, array( 'bio' => 'spamword here', 'location' => 'Pune' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$this->assertSame( 'dismissed', $status() );
+
+		$service->save_profile( $user_id, array( 'bio' => 'another spamword' ) );
+		$this->assertSame( 'pending', $status() );
+	}
+
+	/**
 	 * The predicate itself: a HARD BLOCK must still be a hard block.
 	 *
 	 * Without this, "fixing" the bug by treating every WP_Error as a flag would pass

@@ -471,6 +471,11 @@
 		flex: 0 0 auto;
 	}
 }
+/* On a tablet the text always takes its own line, so its length never decides where the buttons go. */
+@media (min-width: 769px) and (max-width: 1024px) {
+	.bn-notif-row__text { flex-basis: 100%; }
+	.bn-notif-row__meta { margin-inline: 0 auto; }
+}
 
 /* iPad / tablet - shell already hides .bn-app__right ≤ 1024px, so we
    only tune list padding here. */

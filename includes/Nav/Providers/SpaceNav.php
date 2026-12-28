@@ -336,7 +336,8 @@ final class SpaceNav {
 				'label'     => __( 'Moderation', 'buddynext' ),
 				'priority'  => 50,
 				'url'       => fn( NavContext $c ): string => $this->tab_url( $c->subject_id, 'moderation' ),
-				'condition' => static fn( NavContext $c ): bool => $c->role_at_least( 'moderator' ),
+				// The page's own check, so a site admin who is a plain member here gets the tab too.
+				'condition' => static fn( NavContext $c ): bool => buddynext_can( $c->viewer_id, 'buddynext-spaces/moderate', array( 'space_id' => $c->subject_id ) ),
 				'count'     => static function ( NavContext $c ): int {
 					$reports = (int) buddynext_service( 'moderation' )->count_open_reports_for_space( $c->subject_id );
 					$pending = (int) ( new SpaceMemberService() )->count_pending_requests( $c->subject_id );

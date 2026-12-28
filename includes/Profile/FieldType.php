@@ -222,7 +222,7 @@ class FieldType {
 				'is_searchable_capable' => false,
 			),
 			'color'                   => array(
-				'label'                 => __( 'Colour', 'buddynext' ),
+				'label'                 => __( 'Color', 'buddynext' ),
 				'value_kind'            => 'scalar',
 				'is_choice'             => false,
 				'is_searchable_capable' => false,
@@ -2046,7 +2046,7 @@ class FieldType {
 				$color = self::valid_color( $value );
 				if ( '' === $color ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'bn_invalid_color', sprintf( __( '%s must be a valid colour.', 'buddynext' ), $label ) );
+					return new WP_Error( 'bn_invalid_color', sprintf( __( '%s must be a valid color.', 'buddynext' ), $label ) );
 				}
 				return $color;
 

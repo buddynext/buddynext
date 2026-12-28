@@ -2533,6 +2533,7 @@ a.bn-space-row:hover .bn-space-name {
 	border-block-end: 1px solid var(--bn-line-faint);
 }
 .bn-ep-account-row:last-child { border-block-end: none; }
+.bn-ep-account-row > .bn-btn { flex-shrink: 0; white-space: nowrap; }
 /* Each row, the slug row and the reveal forms carry their own inline inset, so
    on a phone the body's inset doubled it (content 40px inside the card where
    every other settings card sits at 20px). */
@@ -2820,6 +2821,8 @@ a.bn-space-row:hover .bn-space-name {
 	.bn-ep-hero-head { grid-template-columns: 1fr; }
 	.bn-ep-slug-field { flex-direction: column; align-items: stretch; }
 	.bn-ep-account-row { flex-direction: column; align-items: flex-start; gap: var(--bn-s2); }
+	/* Borderless buttons: their inner space would start the word right of its label. */
+	.bn-ep-account-row > .bn-btn[data-variant="ghost"] { padding-inline-start: 0; }
 }
 
 /* Owner action bar removed — Edit profile / Share live in the hero action

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T05:40:24+00:00\n"
+"POT-Creation-Date: 2026-12-28T06:01:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -258,7 +258,7 @@ msgstr ""
 #: templates/parts/space-settings-panel-danger.php:294
 #: templates/parts/taxonomy-editor.php:255
 #: templates/settings/notifications.php:536
-#: templates/spaces/settings.php:1117
+#: templates/spaces/settings.php:1119
 #: assets/js/admin/activity-bulk.js:55
 #: assets/js/admin/activity-bulk.js:62
 #: assets/js/admin/avatar-settings.js:95
@@ -1307,7 +1307,9 @@ msgstr ""
 
 #: includes/Abilities/GrowthAbilities.php:39
 #: templates/feed/explore.php:184
+#: templates/feed/explore.php:190
 #: templates/parts/search-empty-state.php:114
+#: templates/parts/search-hero.php:78
 msgid "Search the community"
 msgstr ""
 
@@ -2161,8 +2163,8 @@ msgstr ""
 #: templates/parts/profile-edit-save-bar.php:70
 #: templates/parts/taxonomy-editor.php:251
 #: templates/settings/notifications.php:506
-#: templates/spaces/settings.php:1076
-#: templates/spaces/settings.php:1125
+#: templates/spaces/settings.php:1078
+#: templates/spaces/settings.php:1127
 msgid "Save changes"
 msgstr ""
 
@@ -2219,8 +2221,8 @@ msgstr ""
 #: templates/partials/space-files-tab.php:188
 #: templates/partials/space-files-tab.php:201
 #: templates/parts/dm-compose-modal.php:64
-#: templates/parts/space-settings-panel-general.php:136
-#: templates/parts/space-settings-panel-general.php:202
+#: templates/parts/space-settings-panel-general.php:142
+#: templates/parts/space-settings-panel-general.php:208
 #: templates/parts/space-settings-panel-members.php:201
 #: assets/js/admin/avatar-settings.js:102
 #: assets/js/admin/settings.js:254
@@ -2556,7 +2558,7 @@ msgstr ""
 #: includes/SocialGraph/FollowController.php:343
 #: includes/SocialGraph/FollowController.php:512
 #: includes/SocialGraph/FollowService.php:1255
-#: includes/Spaces/SpaceController.php:1971
+#: includes/Spaces/SpaceController.php:1953
 #: includes/Spaces/SpaceMemberService.php:473
 #: templates/onboarding/index.php:36
 #: templates/profile/connections.php:29
@@ -2614,8 +2616,8 @@ msgstr ""
 #: templates/parts/space-settings-panel-members.php:90
 #: templates/profile/edit.php:198
 #: templates/search/results.php:387
-#: templates/spaces/admin.php:141
-#: templates/spaces/admin.php:179
+#: templates/spaces/admin.php:143
+#: templates/spaces/admin.php:181
 #: templates/spaces/settings.php:617
 #: assets/js/blocks.js:442
 msgid "Members"
@@ -2698,7 +2700,7 @@ msgstr ""
 #: includes/Notifications/NotificationPrefCatalogue.php:697
 #: templates/community-admin.php:339
 #: templates/parts/space-settings-panel-moderation.php:73
-#: templates/spaces/admin.php:197
+#: templates/spaces/admin.php:199
 #: templates/spaces/settings.php:622
 msgid "Moderation"
 msgstr ""
@@ -2734,7 +2736,7 @@ msgstr ""
 #: includes/Nav/UserLinks.php:112
 #: templates/community-admin.php:352
 #: templates/parts/settings-nav.php:24
-#: templates/spaces/admin.php:188
+#: templates/spaces/admin.php:190
 #: assets/js/blocks.js:466
 msgid "Settings"
 msgstr ""
@@ -2756,7 +2758,7 @@ msgstr ""
 #: includes/Core/AssetService.php:2512
 #: templates/parts/profile-edit-save-bar.php:80
 #: templates/settings/notifications.php:490
-#: templates/spaces/settings.php:1088
+#: templates/spaces/settings.php:1090
 msgid "Unsaved changes"
 msgstr ""
 
@@ -3171,6 +3173,9 @@ msgstr ""
 #: includes/Admin/AppearanceTab.php:102
 #: includes/Admin/AppearanceTab.php:111
 #: includes/Admin/Settings/OwnStoreSettings.php:179
+#: includes/Onboarding/SetupWizard.php:1143
+#: includes/Spaces/CoreSpaceFields.php:82
+#: templates/parts/space-settings-panel-general.php:289
 msgid "Brand color"
 msgstr ""
 
@@ -5223,9 +5228,9 @@ msgstr ""
 #: includes/Privacy/PrivacyTools.php:823
 #: includes/Privacy/PrivacyTools.php:881
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:553
-#: includes/Sidebar/Providers/SpaceSidebarProvider.php:605
-#: includes/Sidebar/Providers/SpaceSidebarProvider.php:633
-#: includes/Spaces/SpaceController.php:2761
+#: includes/Sidebar/Providers/SpaceSidebarProvider.php:603
+#: includes/Sidebar/Providers/SpaceSidebarProvider.php:631
+#: includes/Spaces/SpaceController.php:2743
 #: templates/community-admin.php:564
 #: templates/community-admin.php:1247
 #: templates/community-admin.php:1312
@@ -5276,7 +5281,7 @@ msgstr[1] ""
 #: includes/Core/AssetService.php:1879
 #: includes/Core/PageRouter.php:1421
 #: includes/Messages/MessagesData.php:200
-#: includes/Sidebar/Providers/SpaceSidebarProvider.php:563
+#: includes/Sidebar/Providers/SpaceSidebarProvider.php:562
 #: templates/community-admin.php:321
 #: templates/community-admin.php:567
 #: templates/community-admin.php:571
@@ -5905,7 +5910,7 @@ msgid "Initials"
 msgstr ""
 
 #: includes/Admin/Members/AvatarSettings.php:218
-msgid "Coloured circle with member initials. No network request."
+msgid "Colored circle with member initials. No network request."
 msgstr ""
 
 #: includes/Admin/Members/AvatarSettings.php:226
@@ -6090,7 +6095,7 @@ msgstr ""
 #: includes/Admin/Members/InviteManager.php:337
 #: includes/Core/AssetService.php:1758
 #: includes/Core/AssetService.php:2624
-#: includes/Spaces/SpaceController.php:3453
+#: includes/Spaces/SpaceController.php:3435
 msgid "Invitation sent"
 msgstr ""
 
@@ -6670,6 +6675,8 @@ msgid "Multi-select"
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:132
+#: includes/Profile/FieldType.php:225
+#: templates/parts/taxonomy-editor.php:91
 msgid "Color"
 msgstr ""
 
@@ -6738,7 +6745,7 @@ msgid "Not saved: please check the field name and try again."
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1538
-#: includes/Profile/ProfileService.php:3645
+#: includes/Profile/ProfileService.php:3666
 msgid "This is a core field used by search and member cards - it cannot be deleted."
 msgstr ""
 
@@ -8717,7 +8724,7 @@ msgid "Registration & Login"
 msgstr ""
 
 #: includes/Admin/Settings.php:112
-#: templates/spaces/settings.php:792
+#: templates/spaces/settings.php:794
 msgid "Space settings"
 msgstr ""
 
@@ -10937,7 +10944,7 @@ msgid "Brand it"
 msgstr ""
 
 #: includes/Admin/SetupChecklist.php:313
-msgid "Set your accent colour so the community feels like yours."
+msgid "Set your accent color so the community feels like yours."
 msgstr ""
 
 #: includes/Admin/SetupChecklist.php:316
@@ -11439,7 +11446,7 @@ msgstr ""
 #: includes/Admin/Spaces.php:872
 #: templates/partials/create-space-modal.php:157
 #: templates/parts/space-about-panel.php:123
-#: templates/parts/space-settings-panel-general.php:334
+#: templates/parts/space-settings-panel-general.php:340
 msgid "Category"
 msgstr ""
 
@@ -12194,8 +12201,8 @@ msgstr ""
 #: includes/Core/AssetService.php:2116
 #: includes/Profile/ProfileController.php:1864
 #: includes/Profile/ProfileController.php:1886
-#: includes/Profile/ProfileService.php:1171
-#: includes/Profile/ProfileService.php:1385
+#: includes/Profile/ProfileService.php:1192
+#: includes/Profile/ProfileService.php:1406
 #, php-format
 msgid "%s is required."
 msgstr ""
@@ -13283,7 +13290,7 @@ msgid "This space is by invitation only. Ask its owner to invite you to the spac
 msgstr ""
 
 #: includes/Bridges/JetonomyBridge.php:2445
-#: includes/Spaces/SpaceMemberService.php:3328
+#: includes/Spaces/SpaceMemberService.php:3347
 msgid "This member cannot join this space, so the request stays pending."
 msgstr ""
 
@@ -13407,30 +13414,30 @@ msgstr ""
 #: includes/Media/MediaController.php:728
 #: includes/Spaces/SpaceController.php:929
 #: includes/Spaces/SpaceController.php:1008
-#: includes/Spaces/SpaceController.php:1756
-#: includes/Spaces/SpaceController.php:1806
-#: includes/Spaces/SpaceController.php:1831
-#: includes/Spaces/SpaceController.php:2025
-#: includes/Spaces/SpaceController.php:2038
-#: includes/Spaces/SpaceController.php:2138
-#: includes/Spaces/SpaceController.php:2286
-#: includes/Spaces/SpaceController.php:2396
-#: includes/Spaces/SpaceController.php:2546
-#: includes/Spaces/SpaceController.php:2728
-#: includes/Spaces/SpaceController.php:2822
-#: includes/Spaces/SpaceController.php:3026
-#: includes/Spaces/SpaceController.php:3047
-#: includes/Spaces/SpaceController.php:3165
-#: includes/Spaces/SpaceController.php:3186
-#: includes/Spaces/SpaceController.php:3277
-#: includes/Spaces/SpaceController.php:3351
-#: includes/Spaces/SpaceController.php:3565
-#: includes/Spaces/SpaceController.php:3641
-#: includes/Spaces/SpaceController.php:3681
-#: includes/Spaces/SpaceController.php:3785
-#: includes/Spaces/SpaceController.php:4099
+#: includes/Spaces/SpaceController.php:1738
+#: includes/Spaces/SpaceController.php:1788
+#: includes/Spaces/SpaceController.php:1813
+#: includes/Spaces/SpaceController.php:2007
+#: includes/Spaces/SpaceController.php:2020
+#: includes/Spaces/SpaceController.php:2120
+#: includes/Spaces/SpaceController.php:2268
+#: includes/Spaces/SpaceController.php:2378
+#: includes/Spaces/SpaceController.php:2528
+#: includes/Spaces/SpaceController.php:2710
+#: includes/Spaces/SpaceController.php:2804
+#: includes/Spaces/SpaceController.php:3008
+#: includes/Spaces/SpaceController.php:3029
+#: includes/Spaces/SpaceController.php:3147
+#: includes/Spaces/SpaceController.php:3168
+#: includes/Spaces/SpaceController.php:3259
+#: includes/Spaces/SpaceController.php:3333
+#: includes/Spaces/SpaceController.php:3547
+#: includes/Spaces/SpaceController.php:3623
+#: includes/Spaces/SpaceController.php:3663
+#: includes/Spaces/SpaceController.php:3767
+#: includes/Spaces/SpaceController.php:4081
 #: includes/Spaces/SpaceLinksController.php:77
-#: includes/Spaces/SpaceMemberService.php:2615
+#: includes/Spaces/SpaceMemberService.php:2634
 #: includes/Spaces/SpaceService.php:802
 #: includes/Spaces/SpaceService.php:1100
 #: includes/Spaces/SpaceService.php:1389
@@ -15380,7 +15387,7 @@ msgstr ""
 #: templates/parts/profile-edit-hero.php:140
 #: templates/parts/profile-hero.php:208
 #: templates/parts/space-hero.php:149
-#: templates/parts/space-settings-panel-general.php:192
+#: templates/parts/space-settings-panel-general.php:198
 msgid "Reposition"
 msgstr ""
 
@@ -15471,7 +15478,7 @@ msgstr ""
 #: includes/Core/AssetService.php:1746
 #: includes/Media/MediaAssets.php:160
 #: templates/onboarding/index.php:766
-#: templates/spaces/settings.php:1097
+#: templates/spaces/settings.php:1099
 #: assets/js/admin/spaces.js:315
 msgid "Saving…"
 msgstr ""
@@ -15519,7 +15526,7 @@ msgstr ""
 
 #: includes/Core/AssetService.php:1759
 #: includes/Core/AssetService.php:2625
-#: includes/Spaces/SpaceController.php:3497
+#: includes/Spaces/SpaceController.php:3479
 msgid "Could not send the invitation."
 msgstr ""
 
@@ -15540,7 +15547,7 @@ msgid "Could not create the space."
 msgstr ""
 
 #: includes/Core/AssetService.php:1764
-#: includes/Spaces/SpaceMemberService.php:3261
+#: includes/Spaces/SpaceMemberService.php:3280
 #: templates/parts/event-teaser-action.php:32
 #: templates/profile/edit.php:451
 #: templates/spaces/paywall.php:41
@@ -18387,7 +18394,7 @@ msgstr ""
 #: includes/Core/RoleService.php:167
 #: includes/Moderation/ModerationService.php:2699
 #: includes/Moderation/ModerationService.php:2898
-#: includes/Spaces/SpaceMemberService.php:2794
+#: includes/Spaces/SpaceMemberService.php:2813
 msgid "You cannot take moderation action against someone with more authority than you."
 msgstr ""
 
@@ -20322,11 +20329,11 @@ msgstr ""
 msgid "Files shared with this space will appear here."
 msgstr ""
 
-#: includes/Nav/Providers/SpaceNav.php:818
+#: includes/Nav/Providers/SpaceNav.php:819
 msgid "No media in this space yet"
 msgstr ""
 
-#: includes/Nav/Providers/SpaceNav.php:819
+#: includes/Nav/Providers/SpaceNav.php:820
 msgid "Share a photo to get started."
 msgstr ""
 
@@ -21318,7 +21325,7 @@ msgid "Community name."
 msgstr ""
 
 #: includes/Onboarding/SetupController.php:63
-msgid "Accent colour, for example #0f766e."
+msgid "Accent color, for example #0f766e."
 msgstr ""
 
 #: includes/Onboarding/SetupController.php:68
@@ -21452,7 +21459,7 @@ msgid "What should your community be called?"
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1121
-msgid "A name and a single brand colour. You can refine the rest of your theme later."
+msgid "A name and a single brand color. You can refine the rest of your theme later."
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1122
@@ -21461,12 +21468,6 @@ msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1139
 msgid "Shown in headers, emails, and the browser tab."
-msgstr ""
-
-#: includes/Onboarding/SetupWizard.php:1143
-#: includes/Spaces/CoreSpaceFields.php:82
-#: templates/parts/space-settings-panel-general.php:283
-msgid "Brand colour"
 msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1157
@@ -21575,7 +21576,7 @@ msgstr ""
 
 #: includes/Onboarding/SetupWizard.php:1403
 #: includes/Spaces/CoreSpaceFields.php:99
-#: templates/parts/space-settings-panel-general.php:243
+#: templates/parts/space-settings-panel-general.php:249
 msgid "Location"
 msgstr ""
 
@@ -21594,7 +21595,7 @@ msgstr ""
 #: includes/Onboarding/SetupWizard.php:1407
 #: templates/partials/create-space-modal.php:220
 #: templates/partials/media-tab.php:275
-#: templates/parts/space-settings-panel-general.php:230
+#: templates/parts/space-settings-panel-general.php:236
 #: templates/parts/taxonomy-editor.php:111
 msgid "Description"
 msgstr ""
@@ -22114,11 +22115,6 @@ msgstr ""
 msgid "Member Type"
 msgstr ""
 
-#: includes/Profile/FieldType.php:225
-#: templates/parts/taxonomy-editor.php:91
-msgid "Colour"
-msgstr ""
-
 #: includes/Profile/FieldType.php:1105
 #: templates/profile/edit.php:657
 msgid "Not available on your current plan."
@@ -22205,7 +22201,7 @@ msgstr ""
 #. translators: %s: field label.
 #: includes/Profile/FieldType.php:2049
 #, php-format
-msgid "%s must be a valid colour."
+msgid "%s must be a valid color."
 msgstr ""
 
 #. translators: %s: field label.
@@ -22501,12 +22497,12 @@ msgid "Choose the group this field belongs to: send group_id for an existing gro
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2617
-#: includes/Spaces/SpaceController.php:4034
+#: includes/Spaces/SpaceController.php:4016
 msgid "There is no cover photo to reposition."
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2622
-#: includes/Spaces/SpaceController.php:4039
+#: includes/Spaces/SpaceController.php:4021
 msgid "That position is not valid."
 msgstr ""
 
@@ -22530,68 +22526,68 @@ msgstr ""
 
 #: includes/Profile/ProfileController.php:2810
 #: includes/Profile/ProfileController.php:2930
-#: includes/Spaces/SpaceController.php:3929
+#: includes/Spaces/SpaceController.php:3911
 msgid "No file uploaded or upload error."
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2838
-#: includes/Spaces/SpaceController.php:3954
+#: includes/Spaces/SpaceController.php:3936
 msgid "Only JPEG, PNG, or WebP images are accepted."
 msgstr ""
 
 #: includes/Profile/ProfileController.php:2958
-#: includes/Spaces/SpaceController.php:3954
+#: includes/Spaces/SpaceController.php:3936
 msgid "Only JPEG, PNG, GIF, or WebP images are accepted."
 msgstr ""
 
 #. translators: 1: field label, 2: maximum number of characters.
-#: includes/Profile/ProfileService.php:992
+#: includes/Profile/ProfileService.php:1013
 #, php-format
 msgid "%1$s can be at most %2$s characters."
 msgstr ""
 
-#: includes/Profile/ProfileService.php:1515
+#: includes/Profile/ProfileService.php:1536
 msgid "Some fields could not be saved."
 msgstr ""
 
 #. translators: %s: profile section name (owner-defined, e.g. "Work Experience").
-#: includes/Profile/ProfileService.php:2827
-#: includes/Profile/ProfileService.php:2862
+#: includes/Profile/ProfileService.php:2848
+#: includes/Profile/ProfileService.php:2883
 #, php-format
 msgid "Add %s"
 msgstr ""
 
-#: includes/Profile/ProfileService.php:2890
+#: includes/Profile/ProfileService.php:2911
 #: templates/onboarding/index.php:297
 msgid "Add a profile photo"
 msgstr ""
 
-#: includes/Profile/ProfileService.php:2894
+#: includes/Profile/ProfileService.php:2915
 msgid "Add a cover image"
 msgstr ""
 
-#: includes/Profile/ProfileService.php:3193
+#: includes/Profile/ProfileService.php:3214
 msgid "This is a built-in profile group and cannot be deleted."
 msgstr ""
 
-#: includes/Profile/ProfileService.php:3340
+#: includes/Profile/ProfileService.php:3361
 msgid "That profile field group does not exist."
 msgstr ""
 
 #. translators: %d: number of members who have more than one entry for this field.
-#: includes/Profile/ProfileService.php:3370
+#: includes/Profile/ProfileService.php:3391
 #, php-format
 msgid "This field cannot move to a non-repeating group: %d member has more than one entry, and only the first would still be shown. Move it to another repeating group, or remove the extra entries first."
 msgid_plural "This field cannot move to a non-repeating group: %d members have more than one entry, and only the first would still be shown. Move it to another repeating group, or remove the extra entries first."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Profile/ProfileService.php:3422
+#: includes/Profile/ProfileService.php:3443
 msgid "Profile field not found."
 msgstr ""
 
 #. translators: %s: the rejected field type slug.
-#: includes/Profile/ProfileService.php:3437
+#: includes/Profile/ProfileService.php:3458
 #, php-format
 msgid "Unknown field type: %s."
 msgstr ""
@@ -22899,19 +22895,19 @@ msgstr ""
 msgid "This space has reached its sub-space limit."
 msgstr ""
 
-#: includes/Sidebar/Providers/SpaceSidebarProvider.php:563
+#: includes/Sidebar/Providers/SpaceSidebarProvider.php:562
 msgid "Mod"
 msgstr ""
 
 #. translators: %s: member display name.
-#: includes/Sidebar/Providers/SpaceSidebarProvider.php:577
+#: includes/Sidebar/Providers/SpaceSidebarProvider.php:575
 #: templates/parts/space-members-body.php:467
 #, php-format
 msgid "Message %s"
 msgstr ""
 
 #. translators: %d: number of posts.
-#: includes/Sidebar/Providers/SpaceSidebarProvider.php:645
+#: includes/Sidebar/Providers/SpaceSidebarProvider.php:643
 #: templates/parts/hashtag-sidebar-top-contributors.php:105
 #: templates/parts/search-result-section-hashtags.php:133
 #, php-format
@@ -23086,17 +23082,17 @@ msgid "Location can be at most %d characters."
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:100
-#: templates/parts/space-settings-panel-general.php:254
+#: templates/parts/space-settings-panel-general.php:260
 msgid "Optional. Members can find this Space by searching for a place."
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:125
-#: templates/parts/space-settings-panel-general.php:306
+#: templates/parts/space-settings-panel-general.php:312
 msgid "Space opens on"
 msgstr ""
 
 #: includes/Spaces/CoreSpaceFields.php:126
-#: templates/parts/space-settings-panel-general.php:330
+#: templates/parts/space-settings-panel-general.php:336
 msgid "The tab people land on when they open this space. Links to a specific tab or post are not affected."
 msgstr ""
 
@@ -23346,138 +23342,138 @@ msgstr ""
 msgid "Could not move the item out of the space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1503
+#: includes/Spaces/SpaceController.php:1485
 msgid "Space name. Required, 100 characters or fewer."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1507
+#: includes/Spaces/SpaceController.php:1489
 msgid "URL slug. Derived from the name when omitted."
 msgstr ""
 
 #. translators: %s: comma-separated list of accepted space types.
-#: includes/Spaces/SpaceController.php:1528
+#: includes/Spaces/SpaceController.php:1510
 #, php-format
 msgid "Space type. Canonical parameter; defaults to the site default. One of: %s."
 msgstr ""
 
 #. translators: %s: comma-separated list of accepted visibilities.
-#: includes/Spaces/SpaceController.php:1536
+#: includes/Spaces/SpaceController.php:1518
 #, php-format
 msgid "Alias for `type`, resolved to the type carrying that visibility. Sending both with different meanings is refused. One of: %s."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1542
+#: includes/Spaces/SpaceController.php:1524
 msgid "Space description."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1547
+#: includes/Spaces/SpaceController.php:1529
 msgid "Space category id."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1552
+#: includes/Spaces/SpaceController.php:1534
 msgid "Parent space id, to create a sub-space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1593
-#: includes/Spaces/SpaceController.php:1617
-#: includes/Spaces/SpaceController.php:1701
+#: includes/Spaces/SpaceController.php:1575
+#: includes/Spaces/SpaceController.php:1599
+#: includes/Spaces/SpaceController.php:1683
 msgid "Validation failed."
 msgstr ""
 
 #. translators: %s: comma-separated list of accepted values.
-#: includes/Spaces/SpaceController.php:1599
+#: includes/Spaces/SpaceController.php:1581
 #, php-format
 msgid "Unknown visibility. Accepted values: %s."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1621
+#: includes/Spaces/SpaceController.php:1603
 msgid "This request asks for two different space types at once: `type` and `visibility` disagree. Send one of them."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1665
+#: includes/Spaces/SpaceController.php:1647
 #: includes/Spaces/SpaceService.php:522
 #: includes/Spaces/SpaceService.php:4099
 msgid "The selected parent space does not exist."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1667
+#: includes/Spaces/SpaceController.php:1649
 msgid "You can only add a sub-space to a space you manage."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1678
+#: includes/Spaces/SpaceController.php:1660
 msgid "A name is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1680
+#: includes/Spaces/SpaceController.php:1662
 msgid "Name must be 100 characters or fewer."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1687
+#: includes/Spaces/SpaceController.php:1669
 #: includes/Spaces/SpaceService.php:454
 msgid "A web address is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1691
+#: includes/Spaces/SpaceController.php:1673
 msgid "Invalid space type."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1695
+#: includes/Spaces/SpaceController.php:1677
 msgid "Description must be 160 characters or fewer."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1735
+#: includes/Spaces/SpaceController.php:1717
 #: includes/Spaces/SpaceService.php:470
 msgid "This web address is already in use."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:1968
+#: includes/Spaces/SpaceController.php:1950
 msgid "You cannot see this member's Space bans."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2045
-#: includes/Spaces/SpaceController.php:2560
+#: includes/Spaces/SpaceController.php:2027
+#: includes/Spaces/SpaceController.php:2542
 msgid "You do not have access to this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2161
+#: includes/Spaces/SpaceController.php:2143
 msgid "You do not have permission to edit this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2294
+#: includes/Spaces/SpaceController.php:2276
 msgid "Confirmation name does not match."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2413
+#: includes/Spaces/SpaceController.php:2395
 msgid "Media is not enabled for this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2647
-#: includes/Spaces/SpaceMemberService.php:1171
+#: includes/Spaces/SpaceController.php:2629
+#: includes/Spaces/SpaceMemberService.php:1190
 msgid "Only the space owner can change member roles."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2790
+#: includes/Spaces/SpaceController.php:2772
 msgid "You joined this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2792
+#: includes/Spaces/SpaceController.php:2774
 msgid "You joined. New posts here will appear in your notifications. You can change this with the bell on the space page."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2794
+#: includes/Spaces/SpaceController.php:2776
 msgid "You joined. You will hear from this space when someone mentions you. You can change this with the bell on the space page."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2854
+#: includes/Spaces/SpaceController.php:2836
 msgid "Please finish setting up your account before joining this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:2909
+#: includes/Spaces/SpaceController.php:2891
 msgid "This space is invite only. You must be invited to join."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3081
-#: includes/Spaces/SpaceController.php:3360
+#: includes/Spaces/SpaceController.php:3063
+#: includes/Spaces/SpaceController.php:3342
 #: includes/Spaces/SpaceMemberService.php:131
 #: includes/Spaces/SpaceMemberService.php:285
 #: includes/Spaces/SpaceMemberService.php:375
@@ -23485,111 +23481,111 @@ msgstr ""
 msgid "This space is archived and is not accepting new members."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3189
+#: includes/Spaces/SpaceController.php:3171
 msgid "Only the space owner or a moderator can manage the invite link."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3301
+#: includes/Spaces/SpaceController.php:3283
 msgid "No member found with that @handle or email."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3311
+#: includes/Spaces/SpaceController.php:3293
 msgid "A user_id or identifier parameter is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3371
+#: includes/Spaces/SpaceController.php:3353
 msgid "You have sent a lot of invitations. Try again later."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3422
+#: includes/Spaces/SpaceController.php:3404
 msgid "This person can't be invited right now. If they already have an invitation, they can use that one."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3468
+#: includes/Spaces/SpaceController.php:3450
 msgid "Already invited to the site, so no new email was sent. They will join this space when they accept."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3477
+#: includes/Spaces/SpaceController.php:3459
 msgid "Already invited. This address has a pending invitation."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3482
+#: includes/Spaces/SpaceController.php:3464
 msgid "Already invited to another space. Once they accept that invitation, you can invite them here by name."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3487
+#: includes/Spaces/SpaceController.php:3469
 msgid "That address already belongs to a member. Invite them by their @handle."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3492
+#: includes/Spaces/SpaceController.php:3474
 msgid "The invitation could not be emailed. Try again later."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3542
+#: includes/Spaces/SpaceController.php:3524
 msgid "At least one user_id is required."
 msgstr ""
 
 #. translators: %d: maximum number of members per bulk decision.
-#: includes/Spaces/SpaceController.php:3555
+#: includes/Spaces/SpaceController.php:3537
 #, php-format
 msgid "Up to %d members can be decided at once."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3598
+#: includes/Spaces/SpaceController.php:3580
 msgid "Those join requests are no longer pending."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3599
+#: includes/Spaces/SpaceController.php:3581
 msgid "You do not have permission to decide these requests."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3631
-#: includes/Spaces/SpaceController.php:3671
+#: includes/Spaces/SpaceController.php:3613
+#: includes/Spaces/SpaceController.php:3653
 msgid "A user_id parameter is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3710
+#: includes/Spaces/SpaceController.php:3692
 msgid "Role must be moderator or member."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3741
+#: includes/Spaces/SpaceController.php:3723
 msgid "Only owners and moderators can remove members."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3747
+#: includes/Spaces/SpaceController.php:3729
 msgid "The space owner cannot be removed."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3752
+#: includes/Spaces/SpaceController.php:3734
 msgid "This person is no longer a member of this space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3762
+#: includes/Spaces/SpaceController.php:3744
 msgid "Could not remove the member."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3780
+#: includes/Spaces/SpaceController.php:3762
 msgid "A new_owner_id is required."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3791
+#: includes/Spaces/SpaceController.php:3773
 #: includes/Spaces/SpaceService.php:1402
 msgid "Only the space owner can transfer ownership."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3798
+#: includes/Spaces/SpaceController.php:3780
 msgid "The new owner must be an active member of the space."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3936
+#: includes/Spaces/SpaceController.php:3918
 msgid "File must be under 5MB."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:3936
+#: includes/Spaces/SpaceController.php:3918
 msgid "File must be under 2MB."
 msgstr ""
 
-#: includes/Spaces/SpaceController.php:4102
+#: includes/Spaces/SpaceController.php:4084
 #: includes/Spaces/SpaceLinksController.php:80
 msgid "You do not have permission to manage this space."
 msgstr ""
@@ -23628,7 +23624,7 @@ msgid "Only the space owner or a moderator can invite members."
 msgstr ""
 
 #: includes/Spaces/SpaceMemberService.php:439
-#: includes/Spaces/SpaceMemberService.php:3329
+#: includes/Spaces/SpaceMemberService.php:3348
 msgid "You cannot join this space."
 msgstr ""
 
@@ -23670,44 +23666,44 @@ msgstr ""
 msgid "There is no pending request to cancel."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1167
+#: includes/Spaces/SpaceMemberService.php:1186
 msgid "Invalid role."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1176
+#: includes/Spaces/SpaceMemberService.php:1195
 msgid "That person is not a member of this space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1202
+#: includes/Spaces/SpaceMemberService.php:1221
 msgid "Ownership is transferred, not assigned as a role. Use the transfer-ownership action."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:1209
+#: includes/Spaces/SpaceMemberService.php:1228
 msgid "The space owner's role cannot be changed here. Transfer ownership first."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2581
+#: includes/Spaces/SpaceMemberService.php:2600
 msgid "Invalid space or user ID."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2585
+#: includes/Spaces/SpaceMemberService.php:2604
 #: includes/Spaces/SpaceService.php:1393
 msgid "That member does not exist."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2590
+#: includes/Spaces/SpaceMemberService.php:2609
 msgid "You do not have permission to ban members from this space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2619
+#: includes/Spaces/SpaceMemberService.php:2638
 msgid "The space owner cannot be banned from their own space."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2624
+#: includes/Spaces/SpaceMemberService.php:2643
 msgid "You cannot ban yourself from a space. Leave it instead."
 msgstr ""
 
-#: includes/Spaces/SpaceMemberService.php:2779
+#: includes/Spaces/SpaceMemberService.php:2798
 msgid "You do not have permission to unban members from this space."
 msgstr ""
 
@@ -24882,7 +24878,7 @@ msgstr ""
 
 #: templates/community-admin.php:879
 #: templates/community-admin.php:983
-#: templates/spaces/admin.php:151
+#: templates/spaces/admin.php:153
 #: templates/spaces/moderation.php:239
 msgid "Open reports"
 msgstr ""
@@ -25130,14 +25126,6 @@ msgstr[1] ""
 
 #: templates/feed/explore.php:177
 msgid "What's happening in the community"
-msgstr ""
-
-#: templates/feed/explore.php:190
-msgid "Search posts, people, spaces, hashtags…"
-msgstr ""
-
-#: templates/feed/explore.php:190
-msgid "Search posts, people, spaces…"
 msgstr ""
 
 #: templates/feed/explore.php:202
@@ -26199,7 +26187,7 @@ msgstr ""
 
 #: templates/partials/create-space-modal.php:187
 #: templates/partials/create-space-modal.php:198
-#: templates/parts/space-settings-panel-general.php:360
+#: templates/parts/space-settings-panel-general.php:366
 msgid "Parent space"
 msgstr ""
 
@@ -27287,7 +27275,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/parts/dm-rail.php:67
-msgid "Message requests"
+msgid "Requests"
 msgstr ""
 
 #: templates/parts/dm-rail.php:120
@@ -27976,7 +27964,7 @@ msgid "Remove profile photo"
 msgstr ""
 
 #: templates/parts/profile-edit-save-bar.php:75
-#: templates/spaces/settings.php:1106
+#: templates/spaces/settings.php:1108
 msgid "All changes saved"
 msgstr ""
 
@@ -28160,7 +28148,7 @@ msgid "Connection requests"
 msgstr ""
 
 #: templates/parts/profile/people-panel.php:85
-#: templates/spaces/admin.php:146
+#: templates/spaces/admin.php:148
 msgid "Pending requests"
 msgstr ""
 
@@ -28323,14 +28311,6 @@ msgstr ""
 
 #: templates/parts/search-hero.php:66
 msgid "Search community"
-msgstr ""
-
-#: templates/parts/search-hero.php:78
-msgid "Search members, posts, spaces, hashtags"
-msgstr ""
-
-#: templates/parts/search-hero.php:78
-msgid "Search members, posts, spaces"
 msgstr ""
 
 #. translators: %1$s = count, %2$s = search query (escaped).
@@ -29070,7 +29050,7 @@ msgid "Location:"
 msgstr ""
 
 #: templates/parts/space-about-panel.php:112
-#: templates/parts/space-settings-panel-general.php:258
+#: templates/parts/space-settings-panel-general.php:264
 msgid "House rules"
 msgstr ""
 
@@ -29256,8 +29236,8 @@ msgstr ""
 #: templates/parts/space-members-body.php:252
 #: templates/parts/space-no-access.php:41
 #: templates/parts/space-no-access.php:53
-#: templates/spaces/admin.php:131
-#: templates/spaces/settings.php:805
+#: templates/spaces/admin.php:133
+#: templates/spaces/settings.php:807
 msgid "Back to space"
 msgstr ""
 
@@ -29482,116 +29462,116 @@ msgstr ""
 msgid "Space icon"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:133
-#: templates/parts/space-settings-panel-general.php:181
+#: templates/parts/space-settings-panel-general.php:139
+#: templates/parts/space-settings-panel-general.php:187
 msgid "Upload image"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:138
+#: templates/parts/space-settings-panel-general.php:144
 msgid "Or pick an icon based on the category."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:148
+#: templates/parts/space-settings-panel-general.php:154
 msgid "Cover image"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:157
 #: templates/parts/space-settings-panel-general.php:163
+#: templates/parts/space-settings-panel-general.php:169
 msgid "Upload cover photo"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:205
+#: templates/parts/space-settings-panel-general.php:211
 msgid "Recommended 1600×400. Falls back to a gradient when empty."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:211
+#: templates/parts/space-settings-panel-general.php:217
 msgid "Only the space owner can change the details on this tab. You can change the pictures, and manage members, requests and reports."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:216
+#: templates/parts/space-settings-panel-general.php:222
 msgid "Space name"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:239
+#: templates/parts/space-settings-panel-general.php:245
 msgid "160 characters max. Shown in the spaces directory."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:250
+#: templates/parts/space-settings-panel-general.php:256
 msgid "Bollington, Cheshire, UK"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:264
+#: templates/parts/space-settings-panel-general.php:270
 msgid ""
 "Be kind\n"
 "No spam\n"
 "Stay on topic"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:267
+#: templates/parts/space-settings-panel-general.php:273
 msgid "One rule per line. Renders as a numbered list on the About tab."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:292
-msgid "Use a custom brand colour for this space"
+#: templates/parts/space-settings-panel-general.php:298
+msgid "Use a custom brand color for this space"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:302
-msgid "Sets the space accent. Leave unchecked to use the default colour derived from the space."
+#: templates/parts/space-settings-panel-general.php:308
+msgid "Sets the space accent. Leave unchecked to use the default color derived from the space."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:315
+#: templates/parts/space-settings-panel-general.php:321
 msgid "the first tab"
 msgstr ""
 
 #. translators: %s: the site default landing tab name.
-#: templates/parts/space-settings-panel-general.php:321
+#: templates/parts/space-settings-panel-general.php:327
 #, php-format
 msgid "Site default (currently: %s)"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:346
+#: templates/parts/space-settings-panel-general.php:352
 msgid "Select a category"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:369
+#: templates/parts/space-settings-panel-general.php:375
 msgid "Top level (this space has sub-spaces)"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:372
+#: templates/parts/space-settings-panel-general.php:378
 msgid "This space has sub-spaces of its own, so it must stay at the top level. Move or remove them first if you want to nest it."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:377
+#: templates/parts/space-settings-panel-general.php:383
 msgid "Top level"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:380
+#: templates/parts/space-settings-panel-general.php:386
 msgid "There is no other top-level space you manage that this one could sit under."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:396
+#: templates/parts/space-settings-panel-general.php:402
 msgid "Search top-level spaces…"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:397
+#: templates/parts/space-settings-panel-general.php:403
 msgid "Search top-level spaces to nest this one under"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:407
+#: templates/parts/space-settings-panel-general.php:413
 msgid "Top level (no parent)"
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:417
+#: templates/parts/space-settings-panel-general.php:423
 msgid "Current parent space"
 msgstr ""
 
 #. translators: %d: number of top-level spaces listed without JavaScript.
-#: templates/parts/space-settings-panel-general.php:439
+#: templates/parts/space-settings-panel-general.php:445
 #, php-format
 msgid "Only the first %d top-level spaces are listed here. Enable JavaScript to search across all of them."
 msgstr ""
 
-#: templates/parts/space-settings-panel-general.php:448
+#: templates/parts/space-settings-panel-general.php:454
 msgid "Choose a space to nest this one under, or move it back to the top level. Only spaces you manage are listed. Start typing to search when there are many. Members and content are never moved: only where the space sits."
 msgstr ""
 
@@ -30031,11 +30011,11 @@ msgid "Lowercase letters, numbers and hyphens. Auto-filled from the name."
 msgstr ""
 
 #: templates/parts/taxonomy-editor.php:141
-msgid "Text colour"
+msgid "Text color"
 msgstr ""
 
 #: templates/parts/taxonomy-editor.php:157
-msgid "Pick text colour"
+msgid "Pick text color"
 msgstr ""
 
 #: templates/parts/taxonomy-editor.php:165
@@ -30043,7 +30023,7 @@ msgid "auto for contrast"
 msgstr ""
 
 #: templates/parts/taxonomy-editor.php:167
-msgid "Leave blank to auto-derive a readable colour from the background. If this colour is hard to read on the background, members see black or white instead."
+msgid "Leave blank to auto-derive a readable color from the background. If this color is hard to read on the background, members see black or white instead."
 msgstr ""
 
 #: templates/parts/taxonomy-editor.php:172
@@ -30431,27 +30411,27 @@ msgstr ""
 msgid "Sidebar"
 msgstr ""
 
-#: templates/spaces/admin.php:121
+#: templates/spaces/admin.php:123
 msgid "Space admin"
 msgstr ""
 
-#: templates/spaces/admin.php:137
+#: templates/spaces/admin.php:139
 msgid "Space at a glance"
 msgstr ""
 
-#: templates/spaces/admin.php:174
+#: templates/spaces/admin.php:176
 msgid "Manage this space"
 msgstr ""
 
-#: templates/spaces/admin.php:180
+#: templates/spaces/admin.php:182
 msgid "Review the roster, change roles, and remove members."
 msgstr ""
 
-#: templates/spaces/admin.php:189
+#: templates/spaces/admin.php:191
 msgid "Name, privacy, posting rules, ownership, and the danger zone."
 msgstr ""
 
-#: templates/spaces/admin.php:198
+#: templates/spaces/admin.php:200
 msgid "Work the report queue and manage banned members."
 msgstr ""
 
@@ -30736,15 +30716,15 @@ msgstr ""
 msgid "The discussion could not be created, so it was not enabled. Your other changes were saved."
 msgstr ""
 
-#: templates/spaces/settings.php:828
+#: templates/spaces/settings.php:830
 msgid "Saved. Moving articles in the background."
 msgstr ""
 
-#: templates/spaces/settings.php:828
+#: templates/spaces/settings.php:830
 msgid "Changes saved successfully."
 msgstr ""
 
-#: templates/spaces/settings.php:837
+#: templates/spaces/settings.php:839
 msgid "Could not save your changes. Please check the form and try again."
 msgstr ""
 

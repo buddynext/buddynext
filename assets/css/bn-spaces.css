@@ -1455,12 +1455,8 @@ a.bn-sh-statpill:focus-visible {
 }
 
 .bn-sh-side-member__name {
-	flex: 1;
 	font-weight: var(--bn-fw-medium);
 	color: var(--bn-ink);
-	display: inline-flex;
-	align-items: center;
-	gap: var(--bn-s1);
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1478,10 +1474,12 @@ a.bn-sh-statpill:focus-visible {
 }
 
 .bn-sh-side-member__count {
+	flex-shrink: 0;
 	font-family: var(--bn-font-mono);
 	font-size: 11px;
 	color: var(--bn-ink-3);
 }
+.bn-sh-side-member .bn-badge { flex-shrink: 0; }
 
 /* Promoted custom field tab (U3) — a field's value rendered as its own space
    tab body: textarea -> formatted content, url -> a labelled CTA. */

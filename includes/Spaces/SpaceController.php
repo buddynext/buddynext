@@ -906,7 +906,7 @@ class SpaceController extends BaseRestController {
 			(string) $request->get_param( 'q' ),
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
-		self::prime_rest_rows( array_column( $items, 'id' ) );
+		buddynext_service( 'space_members' )->prime_spaces_for( get_current_user_id(), array_column( $items, 'id' ) );
 
 		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'rest_row' ), $items ) ), 200 );
 	}
@@ -1432,24 +1432,6 @@ class SpaceController extends BaseRestController {
 			$row['parent']['name'] = FieldType::plain_text( (string) $row['parent']['name'] );
 		}
 		return $row;
-	}
-
-	/**
-	 * Load what rest_row() asks per space for a whole list: archived state and the caller's role.
-	 *
-	 * @param array<int, int|string> $space_ids Space ids of the page.
-	 * @return void
-	 */
-	private static function prime_rest_rows( array $space_ids ): void {
-		$space_ids = array_map( 'intval', $space_ids );
-		$viewer    = get_current_user_id();
-		$members   = buddynext_service( 'space_members' );
-		$roles     = array_fill_keys( $space_ids, '' );
-		foreach ( $members->membership_map( $viewer, $space_ids ) as $space_id => $membership ) {
-			$roles[ $space_id ] = 'active' === $membership['status'] ? $membership['role'] : '';
-		}
-		buddynext_service( 'spaces' )->prime( $space_ids );
-		$members->prime_viewer_roles( $viewer, $roles );
 	}
 
 	/**
@@ -1982,7 +1964,7 @@ class SpaceController extends BaseRestController {
 			$rows = $members->membership_rows( $user_id, $per_page, $viewer );
 		}
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer );
-		self::prime_rest_rows( array_column( $rows, 'id' ) );
+		buddynext_service( 'space_members' )->prime_spaces_for( get_current_user_id(), array_column( $rows, 'id' ) );
 
 		return new WP_REST_Response(
 			array_map(
@@ -2053,7 +2035,7 @@ class SpaceController extends BaseRestController {
 		$page           = max( 1, absint( null !== $page_param ? $page_param : 1 ) );
 		$offset         = ( $page - 1 ) * $per_page;
 		$subspaces      = $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) );
-		self::prime_rest_rows( array_column( $subspaces, 'id' ) );
+		buddynext_service( 'space_members' )->prime_spaces_for( get_current_user_id(), array_column( $subspaces, 'id' ) );
 
 		return new WP_REST_Response(
 			array(

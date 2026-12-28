@@ -88,7 +88,7 @@ $preview_fg = '' !== $preview_fg ? $preview_fg : '#ffffff';
 
 				<div class="bn-field bn-tax-colour">
 					<label class="bn-label" for="<?php echo esc_attr( $id_prefix . '-color' ); ?>">
-						<?php esc_html_e( 'Colour', 'buddynext' ); ?>
+						<?php esc_html_e( 'Color', 'buddynext' ); ?>
 					</label>
 					<div class="bn-tax-colour-row">
 						<input type="color"
@@ -138,7 +138,7 @@ $preview_fg = '' !== $preview_fg ? $preview_fg : '#ffffff';
 
 						<div class="bn-field">
 							<label class="bn-label" for="<?php echo esc_attr( $id_prefix . '-text-color' ); ?>">
-								<?php esc_html_e( 'Text colour', 'buddynext' ); ?>
+								<?php esc_html_e( 'Text color', 'buddynext' ); ?>
 							</label>
 							<div class="bn-tax-colour-row">
 								<?php
@@ -154,7 +154,7 @@ $preview_fg = '' !== $preview_fg ? $preview_fg : '#ffffff';
 									class="bn-tax-swatch"
 									value="<?php echo esc_attr( '' !== $val_text_color ? $val_text_color : $preview_fg ); ?>"
 									data-bn-tax-text-swatch
-									aria-label="<?php esc_attr_e( 'Pick text colour', 'buddynext' ); ?>">
+									aria-label="<?php esc_attr_e( 'Pick text color', 'buddynext' ); ?>">
 								<input type="text"
 									id="<?php echo esc_attr( $id_prefix . '-text-color' ); ?>"
 									name="text_color"
@@ -164,7 +164,7 @@ $preview_fg = '' !== $preview_fg ? $preview_fg : '#ffffff';
 									pattern="#?[A-Fa-f0-9]{6}"
 									placeholder="<?php esc_attr_e( 'auto for contrast', 'buddynext' ); ?>">
 							</div>
-							<span class="bn-field-hint"><?php esc_html_e( 'Leave blank to auto-derive a readable colour from the background. If this colour is hard to read on the background, members see black or white instead.', 'buddynext' ); ?></span>
+							<span class="bn-field-hint"><?php esc_html_e( 'Leave blank to auto-derive a readable color from the background. If this color is hard to read on the background, members see black or white instead.', 'buddynext' ); ?></span>
 						</div>
 
 						<div class="bn-field bn-tax-sort">

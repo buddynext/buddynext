@@ -5514,6 +5514,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	.bn-notif-row__dismiss,
 	.bn-follow-btn,
 	.bn-auth-pw__toggle,
+	.bn-post-card__ann-dismiss,
+	.bn-post-card__reactors-trigger,
+	.bn-search-recent__clear,
 	a.bn-post-card__avatar-link
 ) {
 	--bn-hit: var(--bn-tap);
@@ -5540,6 +5543,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
 	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
+	.bn-post-card__ann-dismiss, .bn-post-card__reactors-trigger, .bn-search-recent__clear,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
 	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,
@@ -5550,6 +5554,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
 	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
+	.bn-post-card__ann-dismiss, .bn-post-card__reactors-trigger, .bn-search-recent__clear,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
 	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,

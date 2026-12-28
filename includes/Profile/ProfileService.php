@@ -858,21 +858,42 @@ class ProfileService {
 	}
 
 	/**
-	 * Collect submitted free-text values from a save_profile payload into one string
-	 * for a single auto-moderation scan. Skips visibility markers and non-strings.
+	 * Collect the free text a save_profile payload changes into one string for a
+	 * single auto-moderation scan. Skips visibility markers and non-strings.
 	 *
-	 * @param array<string,mixed> $data Submitted profile data (flat and/or repeater).
+	 * The edit form sends every field on each save. Text already on the profile was
+	 * scanned when it was written, so scanning it again reopened a report a moderator
+	 * had dismissed.
+	 *
+	 * @param array<string,mixed> $data    Submitted profile data (flat and/or repeater).
+	 * @param int                 $user_id Member being saved.
 	 * @return string
 	 */
-	private static function collect_text_values( array $data ): string {
+	private static function collect_text_values( array $data, int $user_id ): string {
+		global $wpdb;
+
+		// A form post sends CRLF, and sanitising stores "<" as "&lt;".
+		$same = static fn( $value ): string => trim( str_replace( array( "\r\n", '&lt;' ), array( "\n", '<' ), (string) $value ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$stored = (array) $wpdb->get_col( $wpdb->prepare( "SELECT value FROM {$wpdb->prefix}bn_profile_values WHERE user_id = %d", $user_id ) );
+		foreach ( (array) get_user_meta( $user_id ) as $meta_key => $values ) {
+			// Fields an add-on registers in code are stored here only.
+			if ( str_starts_with( (string) $meta_key, 'bn_field_' ) ) {
+				$stored = array_merge( $stored, $values );
+			}
+		}
+		$stored[] = Handle::current( $user_id );
+		$stored   = array_flip( array_map( $same, $stored ) );
+
 		$parts = array();
 		array_walk_recursive(
 			$data,
-			static function ( $value, $key ) use ( &$parts ): void {
+			static function ( $value, $key ) use ( &$parts, $stored, $same ): void {
 				if ( '_visibility' === $key ) {
 					return;
 				}
-				if ( is_string( $value ) && '' !== trim( $value ) ) {
+				if ( is_string( $value ) && '' !== trim( $value ) && ! isset( $stored[ $same( $value ) ] ) ) {
 					$parts[] = $value;
 				}
 			}
@@ -1027,14 +1048,14 @@ class ProfileService {
 	public function save_profile( int $user_id, array $data ): bool|\WP_Error {
 		global $wpdb;
 
-		// Auto-moderation: scan the submitted free-text values so banned words / links
+		// Auto-moderation: scan the changed free-text values so banned words / links
 		// can't be planted in a bio or custom field. Posts and comments run the same
 		// safeguard; profile fields previously did not. One check over the joined text
 		// keeps it to a single evaluation before any DB write.
 		$bn_flag_reason = '';
 
 		if ( function_exists( 'buddynext_service' ) ) {
-			$profile_text = self::collect_text_values( $data );
+			$profile_text = self::collect_text_values( $data, $user_id );
 			if ( '' !== $profile_text ) {
 				$guard = buddynext_service( 'safeguard' );
 				if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) ) {

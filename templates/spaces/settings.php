@@ -778,6 +778,8 @@ foreach ( $builtin_tabs as $bn_t ) {
 			<div class="bn-sh-avatar" aria-hidden="true">
 				<?php if ( ! empty( $space->avatar_url ) ) : ?>
 					<img src="<?php echo esc_url( $space->avatar_url ); ?>" alt="">
+				<?php elseif ( empty( $space->category_slug ) ) : ?>
+					<span class="bn-sh-hero__emblem-letter"><?php echo esc_html( \BuddyNext\Support\Text::upper( mb_substr( (string) $space->name, 0, 1 ) ) ); ?></span>
 				<?php else : ?>
 					<?php echo bn_space_category_icon( $space->category_slug ?? '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService::space_category_icon() returns wp_kses()-sanitized SVG. Re-running wp_kses() with the narrower allowed_tags() here would strip a stored icon's <g> wrapper. ?>
 				<?php endif; ?>

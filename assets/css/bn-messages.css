@@ -153,8 +153,8 @@
 }
 
 /*
- * The rail is a fixed ~350px column on desktop, narrower than the three tabs
- * with their counts once "Message requests" carries a badge, so the strip
+ * The rail is a fixed ~350px column on desktop, narrower than the tabs
+ * with their counts once "Requests" carries a badge, so the strip
  * scrolled and cut the last count off. Tighter padding fits the English labels
  * on one row; wrapping (instead of the shared strip's sideways scroll) keeps a
  * longer translation whole on a second row rather than clipped.
@@ -379,7 +379,8 @@
 	background: var(--bn-surface);
 }
 
-.bn-dm-pane__back {
+/* Two classes: .bn-btn[data-variant] sets its own display. */
+.bn-dm-thread .bn-dm-pane__back {
 	display: none;
 }
 
@@ -1807,13 +1808,6 @@ a.bn-dm-msg__file:hover {
 	}
 }
 
-/* The back button is only meaningful on mobile (desktop shows both panes). */
-@media (min-width: 769px) {
-	.bn-dm-pane__back {
-		display: none;
-	}
-}
-
 /* ── Message requests page (kept v2-aligned) ─────────────────────────────── */
 .bn-message-requests {
 	font-family: var(--bn-font-ui);
@@ -2438,9 +2432,12 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	.bn-dm-info__media {
 		grid-template-columns: repeat(4, 1fr);
 	}
+}
 
+/* By the pane's width, not the screen's: on an iPad the pane beside the list is as narrow as a phone. */
+@container bn-dm-thread (max-width: 480px) {
 	/*
-	 * Composer: stack the actions BELOW the message field on phones.
+	 * Composer: stack the actions BELOW the message field when it is narrow.
 	 *
 	 * On one row the three controls are the whole bar. Measured at 390px:
 	 * emoji 46 + attach 46 + send 47, plus the row's gaps and padding, left the

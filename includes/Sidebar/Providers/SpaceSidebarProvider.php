@@ -557,11 +557,9 @@ class SpaceSidebarProvider {
 				<li class="bn-sh-side-member bn-sh-side-mod">
 					<a class="bn-sh-side-mod__id" href="<?php echo esc_url( $mod_url ); ?>">
 						<?php $this->render_member_avatar( $mod_uid, (string) $mod_name ); ?>
-						<span class="bn-sh-side-member__name">
-							<?php echo esc_html( $mod_name ); ?>
-							<span class="bn-badge" data-tone="<?php echo $mod_owner ? 'paid' : 'accent'; ?>">
-								<?php echo $mod_owner ? esc_html__( 'Admin', 'buddynext' ) : esc_html__( 'Mod', 'buddynext' ); ?>
-							</span>
+						<span class="bn-sh-side-member__name"><?php echo esc_html( $mod_name ); ?></span>
+						<span class="bn-badge" data-tone="<?php echo $mod_owner ? 'paid' : 'accent'; ?>">
+							<?php echo $mod_owner ? esc_html__( 'Admin', 'buddynext' ) : esc_html__( 'Mod', 'buddynext' ); ?>
 						</span>
 					</a>
 					<?php // Not on your own row, nor for someone the messages page would refuse; a visitor is asked to log in there. ?>

@@ -1003,6 +1003,25 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Load many spaces and one member's standing in each, so asking per space afterwards runs no query.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int                    $user_id   Member.
+	 * @param array<int, int|string> $space_ids Space ids.
+	 * @return void
+	 */
+	public function prime_spaces_for( int $user_id, array $space_ids ): void {
+		$space_ids = array_map( 'intval', $space_ids );
+		$roles     = array_fill_keys( $space_ids, '' );
+		foreach ( $this->membership_map( $user_id, $space_ids ) as $space_id => $membership ) {
+			$roles[ $space_id ] = 'active' === $membership['status'] ? $membership['role'] : '';
+		}
+		buddynext_service( 'spaces' )->prime( $space_ids );
+		$this->prime_viewer_roles( $user_id, $roles );
+	}
+
+	/**
 	 * A member's role in a space, or null when they are not a member.
 	 *
 	 * Cached per (space, user) in CACHE_GROUP; the cache is dropped whenever the

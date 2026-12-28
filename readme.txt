@@ -97,6 +97,13 @@ The mobile app shows your logo without extra setup.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
 * Fix      - The note on an automatic report names the rule and the word, and page links in admin lists no longer repeat an old message.
+* Improve  - Close on an announcement, the reaction count and Clear recent searches are easier to tap.
+* Fix      - Saving a profile without changing its text no longer reopens an automatic report that a moderator dismissed.
+* Fix      - Messages has no back arrow while the list is on screen, and the message box is full width on a tablet.
+* Fix      - Long names on a Space page shorten with dots and keep the Mod label beside them.
+* Fix      - A site admin who is an ordinary member of a Space sees its Moderation tab.
+* Fix      - Space settings shows a Space's first letter when it has no icon and no category.
+* Fix      - Notifications and account settings line up on tablets and phones.
 * Fix      - The password box stays on the login and signup screens when another plugin changes them through `buddynext_template_html`.
 * Fix      - On a private community, a photo or album link opens that page after login.
 * Fix      - Search has no Media tab on a site without WPMediaVerse.
