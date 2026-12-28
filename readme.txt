@@ -189,6 +189,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - A member who can see a photo only to review it, or in a block with its author, can look but not react, comment, save or share.
 * Fix      - The preview of the file audience check lists the same files as the check itself.
 * Fix      - A moderator who opens a reported photo by its link reaches the photo, not a missing page.
+* Fix      - A Space feed loads older posts as you scroll, instead of stopping after 20.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
