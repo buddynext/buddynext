@@ -1,7 +1,7 @@
 /* BuddyNext — Feed Interactivity API store. */
 import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch } from '@buddynext/rest-client';
-import { onNavReady } from '@buddynext/nav-init';
+import { onNavReady, bnFetchPage } from '@buddynext/nav-init';
 import { setI18N, setTz, t, fmt, bnApplyFilters, escapeHtml, siteTzOffset, clearField, autoResizeTextarea, toUtcSqlDatetime, toSiteInputValue, siteNowInputValue, bnEmojiAssetBase } from '@buddynext/feed-shared';
 
 // Store concerns split into their own files by responsibility. Side-effect
@@ -36,11 +36,12 @@ let bnLoadMoreFiring   = false;
  * any click or form change in the feed, or after a navigation: so a reaction
  * made meanwhile is never rolled back, and a reader who lingers gets current counts. */
 const BN_PREFETCH_TTL = 60000;
-const bnPrefetched = new Map(); // href => Date.now() of the prefetch.
+const bnPrefetched = new Map(); // href => { at: Date.now(), html: Promise<string> }.
+const FEED_REGION = 'buddynext/feed';
 let bnPrefetchObserver = null;
 
 function bnPrefetchFresh( href ) {
-	return bnPrefetched.has( href ) && Date.now() - bnPrefetched.get( href ) < BN_PREFETCH_TTL;
+	return bnPrefetched.has( href ) && Date.now() - bnPrefetched.get( href ).at < BN_PREFETCH_TTL;
 }
 
 function bnPrefetchHref( el ) {
@@ -61,19 +62,14 @@ function bnArmPrefetch() {
 		return;
 	}
 	bnPrefetchObserver = new window.IntersectionObserver(
-		async ( entries ) => {
+		( entries ) => {
 			if ( ! entries.some( ( e ) => e.isIntersecting ) || bnPrefetchFresh( href ) ) {
 				return;
 			}
 			bnPrefetchObserver.disconnect();
-			bnPrefetched.set( href, Date.now() );
-			try {
-				const router = await import( '@wordpress/interactivity-router' );
-				// force: replace any older cached copy of this URL.
-				await router.actions.prefetch( href, { force: true } );
-			} catch ( _e ) {
-				bnPrefetched.delete( href );
-			}
+			const html = bnFetchPage( href, FEED_REGION );
+			bnPrefetched.set( href, { at: Date.now(), html } );
+			html.catch( () => bnPrefetched.delete( href ) );
 		},
 		{ rootMargin: '2000px 0px' }
 	);
@@ -222,8 +218,11 @@ const feedStore = store( 'buddynext/feed', {
 
 			try {
 				const router = yield import( '@wordpress/interactivity-router' );
-				// From the prefetch cache only while it is still fresh (see bnArmPrefetch()).
-				yield router.actions.navigate( href, bnPrefetchFresh( href ) ? {} : { force: true } );
+				// The prefetched copy only while it is still fresh (see bnArmPrefetch()).
+				link.setAttribute( 'aria-busy', 'true' );
+				const html = yield bnPrefetchFresh( href ) ? bnPrefetched.get( href ).html : bnFetchPage( href, FEED_REGION );
+				yield router.actions.navigate( href, { force: true, html } );
+				link.removeAttribute( 'aria-busy' ); // The router can keep this node.
 
 				// After the swap, and again on the next frame: the router settles focus and
 				// the browser can adjust once more after layout.
@@ -1022,7 +1021,7 @@ async function bnPillShowNew() {
 async function bnFeedSwap( href ) {
 	const router = await import( '@wordpress/interactivity-router' );
 	// force: a cached copy of this URL would not have the post just made.
-	await router.actions.navigate( href, { replace: true, force: true } );
+	await router.actions.navigate( href, { replace: true, force: true, html: await bnFetchPage( href, FEED_REGION ) } );
 	bnPill.feed = document.querySelector( '.bn-feed-list' ) || bnPill.feed;
 	document.dispatchEvent( new CustomEvent( 'buddynext:navigated', { detail: { href } } ) );
 	window.requestAnimationFrame( () => bnArmLoadMore() );

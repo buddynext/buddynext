@@ -44,6 +44,33 @@ export function onNavReady( init, { once = false } = {} ) {
 }
 
 /**
+ * Fetch a page for the Interactivity router to swap in (pass it as `html`, with
+ * `force: true`), refusing one that no longer fits this page.
+ *
+ * The router removes a region the new page does not have, and drops the styles
+ * that page does not use. After the login ended in another tab that page is the
+ * login form or the guest view, so the member was left with an empty or unstyled
+ * screen. Checked before the swap, so a refusal changes nothing on the page.
+ *
+ * @param {string} href     Same-origin URL.
+ * @param {string} [region] data-wp-router-region the page must have.
+ * @return {Promise<string>} HTML. Rejects when the caller should load the page for real.
+ */
+export async function bnFetchPage( href, region = '' ) {
+	const res = await window.fetch( href, { signal: AbortSignal.timeout( 10000 ) } );
+	if ( ! res.ok ) {
+		throw new Error( 'page ' + res.status );
+	}
+	const html = await res.text();
+	const doc = new window.DOMParser().parseFromString( html, 'text/html' );
+	const signedIn = ( d ) => d.body.classList.contains( 'logged-in' );
+	if ( signedIn( doc ) !== signedIn( document ) || ( region && ! doc.querySelector( '[data-wp-router-region="' + region + '"]' ) ) ) {
+		throw new Error( 'page changed' );
+	}
+	return html;
+}
+
+/**
  * The address of page `n` of the current list, in WordPress's /page/N/ shape.
  *
  * Mirrors core's get_pagenum_link() so links a store builds client-side match

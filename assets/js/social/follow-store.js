@@ -26,6 +26,7 @@
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { bnToast, bnConfirm, bnResolveConnectNote, bnConfirmDisconnect } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
+import { bnFetchPage } from '@buddynext/nav-init';
 
 /* -- i18n -------------------------------------------------------------- */
 /* Translated strings are injected server-side into the Interactivity state
@@ -261,7 +262,7 @@ async function refreshPeopleList() {
 	const scrollY = window.scrollY;
 	try {
 		const router = await import( '@wordpress/interactivity-router' );
-		await router.actions.navigate( window.location.href, { force: true, replace: true } );
+		await router.actions.navigate( window.location.href, { force: true, replace: true, html: await bnFetchPage( window.location.href ) } );
 		window.scrollTo( 0, scrollY );
 	} catch ( _e ) {
 		// The request row and the header count are already updated; the list
@@ -307,7 +308,7 @@ store( 'buddynext/follow-suggestions', {
 						const scrollY = window.scrollY;
 						try {
 							const router = await import( '@wordpress/interactivity-router' );
-							await router.actions.navigate( window.location.href, { force: true, replace: true } );
+							await router.actions.navigate( window.location.href, { force: true, replace: true, html: await bnFetchPage( window.location.href ) } );
 							window.scrollTo( 0, scrollY );
 						} catch ( _e ) {
 							// The next page load refills it.

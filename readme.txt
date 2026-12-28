@@ -119,6 +119,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - An edit that trips a flagging rule goes back to the reports queue, also when the first report was already closed. Reports on messages, comments and profiles name the rule and word that matched.
 * Fix      - On a phone, labels in a file list no longer run under the download and remove buttons.
 * Fix      - Search results inside a conversation show a space between the member's name and the message.
+* Fix      - A feed left open after the login ended opens the login page or the public page on the next scroll, not an empty screen.
 * Dev      - New filter `buddynext_space_delete_notes`: an add-on can say in the delete dialog what it deletes with a Space.
 * Fix      - A new entry in a repeating profile group starts blank, and its labels lead to its own fields.
 * Fix      - On a phone, Messages keeps a conversation unread until you open it, and the count in the bottom bar follows.

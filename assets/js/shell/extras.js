@@ -801,6 +801,7 @@
 
 		function fitStrip( strip ) {
 			var bar = strip.parentElement;
+			if ( ! bar ) return; // Swapped out by a client-side navigation.
 			if ( ! bar.classList.contains( 'bn-navgroup__bar' ) ) {
 				// Wrap once: the strip and its More share one row and one baseline.
 				var group = bar;
