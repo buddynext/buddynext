@@ -247,7 +247,7 @@
 
 .bn-lb-row {
 	display: grid;
-	grid-template-columns: 56px auto 1fr auto auto;
+	grid-template-columns: 56px auto minmax(max-content, 1fr) auto minmax(100px, auto); /* Your own row has an arrow, not a button: same width, so points line up. */
 	align-items: center;
 	gap: var(--bn-s3);
 	padding: var(--bn-s3) var(--bn-s4);
@@ -300,7 +300,7 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	max-width: 220px;
+	max-width: 100%;
 }
 
 .bn-lb-row__name-text {
@@ -317,7 +317,7 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	max-width: 220px;
+	max-width: 100%;
 }
 
 .bn-lb-row__points {
@@ -645,9 +645,6 @@
 }
 
 @media (max-width: 480px) {
-	.bn-lb-row__name,
-	.bn-lb-row__handle { max-width: 100%; }
-
 	.bn-lb-row__rank {
 		min-width: 40px;
 		font-size: var(--bn-text-base);
