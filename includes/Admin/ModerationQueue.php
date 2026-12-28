@@ -1853,7 +1853,7 @@ class ModerationQueue {
 	}
 
 	/**
-	 * Best-effort author of a reported object (post/comment). 0 when unknown.
+	 * Best-effort author of a reported object (post, comment, message sender). 0 when unknown.
 	 *
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object ID.
@@ -1872,9 +1872,12 @@ class ModerationQueue {
 			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( 'message' === $object_type ) {
+			return (int) ( buddynext_service( 'moderation' )->get_message_sender_ids( array( $object_id ) )[ $object_id ] ?? 0 );
+		}
 		// A kind an integration owns (media): the same author seam the front queue
 		// and the takedown notice use, so Strike and Suspend reach the right member.
-		if ( ! in_array( $object_type, array( 'user', 'space', 'message' ), true ) ) {
+		if ( ! in_array( $object_type, array( 'user', 'space' ), true ) ) {
 			return (int) apply_filters( 'buddynext_removed_content_author', 0, $object_type, $object_id );
 		}
 		return 0;

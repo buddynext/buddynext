@@ -33,6 +33,18 @@ class MediaClient {
 	}
 
 	/**
+	 * A tab of MediaVerse's settings screen.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $tab Tab, e.g. 'general', 'social', 'moderation'.
+	 * @return string
+	 */
+	public static function settings_url( string $tab ): string {
+		return admin_url( 'admin.php?page=mvs-settings#' . $tab );
+	}
+
+	/**
 	 * Whether stories can be shown: WPMediaVerse Pro registers its stories
 	 * bar and the owner has Stories on (MediaVerse Pro > Stories).
 	 *
@@ -417,23 +429,19 @@ class MediaClient {
 	}
 
 	/**
-	 * The words of a message in a place's chat (a Space chat), for a member who may read that chat.
+	 * A reported message as moderators read it, in either plugin: its words even after the sender
+	 * deleted it, and nothing else of the conversation. For the report queues only.
 	 *
 	 * @since 1.3.6
 	 *
 	 * @param int $message_id Message id.
-	 * @param int $user_id    Reader.
-	 * @return string|null Null for a private conversation, or a chat this member may not read; '' for a deleted message.
+	 * @return array{content: string, sender: string, deleted: bool, earlier: string[]}|null Null when it is gone.
 	 */
-	public static function channel_message_text( int $message_id, int $user_id ): ?string {
-		$engine = class_exists( '\WPMediaVerse\Messaging\Channels' ) ? self::messaging() : null;
-		$chat   = $engine ? (int) $engine->get_message_conversation_id( $message_id ) : 0;
-		$place  = $chat ? \WPMediaVerse\Messaging\Channels::place_of( $chat ) : null;
-		if ( ! $place || ! \WPMediaVerse\Messaging\Channels::access( $place['type'], $place['id'], $user_id )['read'] ) {
-			return null;
-		}
-		$message = (array) $engine->get_message_for_moderation( $message_id );
-		return empty( $message['deleted'] ) ? (string) ( $message['content'] ?? '' ) : '';
+	public static function reported_message( int $message_id ): ?array {
+		// Reports outlive the Messages switch, so not the container's service, which goes with it.
+		$plugin = '\WPMediaVerse\Core\Plugin';
+		$engine = is_callable( array( $plugin, 'messaging_service' ) ) ? $plugin::messaging_service() : null;
+		return is_object( $engine ) && method_exists( $engine, 'get_message_for_moderation' ) ? $engine->get_message_for_moderation( $message_id ) : null;
 	}
 
 	/**

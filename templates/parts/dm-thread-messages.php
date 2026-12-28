@@ -158,6 +158,10 @@ do_action( 'buddynext_part_dm_thread_messages_before', $args );
 	endforeach;
 	?>
 
+	<?php if ( ! $args['is_group'] ) : ?>
+		<template data-bn-read-tpl><?php buddynext_get_template( 'parts/dm-msg-read.php' ); ?></template>
+	<?php endif; ?>
+
 	<?php // Always in the DOM so the thread poll can toggle it live; hidden until the engine reports the other participant typing. ?>
 	<div class="bn-dm-typing" aria-live="polite" data-bn-typing<?php echo $is_typing ? '' : ' hidden'; ?>>
 		<?php // A group has no one "other" member, so the pip shows no avatar rather than the group's. ?>

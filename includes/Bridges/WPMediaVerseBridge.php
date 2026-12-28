@@ -85,6 +85,11 @@ class WPMediaVerseBridge {
 	public const DRIVE_MEDIA_PER_RUN = 200;
 
 	/**
+	 * What can be reported in either plugin and is handled in BuddyNext's queue.
+	 */
+	private const SHARED_REPORTS = array( 'media', 'message', 'user' );
+
+	/**
 	 * Flag reason carried from the pre-send content gate to the post-send report.
 	 *
 	 * A DM is checked before it is written (mvs_message_content_check), so at flag
@@ -235,6 +240,13 @@ class WPMediaVerseBridge {
 		// Route new-message events into bn_notifications.
 		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
 		add_action( 'mvs_message_edited', array( $this, 'file_pending_dm_flag' ) );
+		// One online rule: who BuddyNext hides is hidden in the chat too, with when they last read it.
+		add_filter(
+			'mvs_show_online_status',
+			static fn( $show, $viewer = 0, $target = 0 ): bool => $show && \BuddyNext\Realtime\PresenceService::can_see( (int) $viewer, (int) $target ),
+			10,
+			3
+		);
 		// Reading a chat clears its notice, which also keeps back the email about it (EmailSender::send()).
 		add_action(
 			'mvs_conversation_read',
@@ -361,6 +373,10 @@ class WPMediaVerseBridge {
 		// The Roles screen's Report content permission covers MediaVerse's Report
 		// buttons (lightbox, media page) and its report write path too.
 		add_filter( 'mvs_reports_enabled', array( $this, 'reports_enabled_for_member' ) );
+		// One switch for account deletion (Settings - Privacy), whichever plugin's app or screen asks.
+		add_filter( 'mvs_account_deletion_allowed', array( \BuddyNext\Profile\ProfileController::class, 'deletion_allowed' ), 10, 0 );
+		// Before a site's own filter, which still has the last word.
+		add_filter( 'buddynext_app_legal', array( $this, 'app_legal' ), 5 );
 		add_filter( 'mvs_follow_is_requested', array( $this, 'follow_is_requested' ), 10, 3 );
 		add_action( 'mvs_user_followed', array( $this, 'mirror_mvs_follow' ), 10, 2 );
 		add_action( 'mvs_user_unfollowed', array( $this, 'mirror_mvs_unfollow' ), 10, 2 );
@@ -418,10 +434,10 @@ class WPMediaVerseBridge {
 		// Who may look at a file but not react, comment, save or share.
 		add_filter( 'mvs_can_take_part', array( $this, 'takes_part_in_media' ), 10, 3 );
 
-		// A media report lands in the one BuddyNext moderation queue, where the
+		// A report on media, a message or a member lands in the one BuddyNext moderation queue, where the
 		// moderator's Remove, Warn, Strike and Suspend already work. MediaVerse
 		// keeps its own row (it owns the duplicate check and the auto-hide count).
-		add_action( 'mvs_report_submitted', array( $this, 'queue_media_report' ), 10, 5 );
+		add_action( 'mvs_report_submitted', array( $this, 'queue_media_report' ), 10, 6 );
 		add_action( 'buddynext_reports_actioned', array( $this, 'close_mvs_media_report' ), 10, 3 );
 
 		// Photos, videos and audio on a deleted space's drive go with it. The
@@ -4315,20 +4331,21 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Copy a media report into the BuddyNext moderation queue.
+	 * Copy a report made in MediaVerse (media, a chat message or a member) into the BuddyNext moderation queue.
 	 *
 	 * MediaVerse reasons BuddyNext does not list are folded into the nearest one,
 	 * with the original named in the note so the moderator still sees it.
 	 *
 	 * @param int    $report_id   MediaVerse report id.
 	 * @param int    $reporter_id Reporter.
-	 * @param string $target_type Reported kind; only media is queued here.
-	 * @param int    $target_id   Media id.
+	 * @param string $target_type Reported kind; a photo comment stays in MediaVerse's queue.
+	 * @param int    $target_id   Reported id.
 	 * @param string $reason      MediaVerse reason.
+	 * @param string $details     What the member wrote with it (MediaVerse 2.8.3+).
 	 * @return void
 	 */
-	public function queue_media_report( $report_id, $reporter_id, $target_type, $target_id, $reason ): void {
-		if ( 'media' !== $target_type || (int) $reporter_id <= 0 ) {
+	public function queue_media_report( $report_id, $reporter_id, $target_type, $target_id, $reason, $details = '' ): void {
+		if ( ! in_array( $target_type, self::SHARED_REPORTS, true ) || (int) $reporter_id <= 0 ) {
 			return;
 		}
 
@@ -4339,21 +4356,27 @@ class WPMediaVerseBridge {
 		);
 		$reason = sanitize_key( (string) $reason );
 		$mapped = $map[ $reason ] ?? $reason;
+		$source = $this->mvs_reports();
+		$label  = null !== $source && method_exists( $source, 'reason_label' ) ? $source->reason_label( $reason ) : $reason;
 		$note   = isset( $map[ $reason ] )
-			/* translators: %s: the reason the member picked in the media report form. */
-			? sprintf( __( 'Reported on a photo or video as: %s', 'buddynext' ), $reason )
+			/* translators: %s: the reason the member picked in the report form. */
+			? sprintf( __( 'Reported as: %s', 'buddynext' ), $label )
 			: '';
+		$note = trim( $note . "\n" . $details );
 
 		// MediaVerse already accepted this report, and may have hidden the item because of it, so whether
 		// the reporter can see it now is not asked again. A duplicate or rate-limited copy is not an error
 		// for the member: the MediaVerse report already went through.
 		add_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
-		buddynext_service( 'moderation' )->report( (int) $reporter_id, 'media', (int) $target_id, $mapped, 0, $note );
+		buddynext_service( 'moderation' )->report( (int) $reporter_id, (string) $target_type, (int) $target_id, $mapped, 0, $note );
 		remove_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
 	}
 
 	/**
-	 * A moderator closed a media report in BuddyNext: close MediaVerse's copy too.
+	 * A moderator closed a report in BuddyNext: close MediaVerse's copy too.
+	 *
+	 * A member can be reported for different things in the two plugins, so there only the
+	 * reports of the people who also reported here are closed.
 	 *
 	 * @param string $object_type Reported kind.
 	 * @param int    $object_id   Reported id.
@@ -4361,7 +4384,7 @@ class WPMediaVerseBridge {
 	 * @return void
 	 */
 	public function close_mvs_media_report( $object_type, $object_id, $status ): void {
-		if ( 'media' !== $object_type || $this->mirroring_report ) {
+		if ( ! in_array( $object_type, self::SHARED_REPORTS, true ) || $this->mirroring_report ) {
 			return;
 		}
 
@@ -4372,14 +4395,18 @@ class WPMediaVerseBridge {
 
 		$this->mirroring_report = true;
 		try {
-			$reports->close_pending_for_target( 'media', (int) $object_id, (string) $status );
+			$by = 'user' === $object_type ? buddynext_service( 'moderation' )->reporters_of( 'user', (int) $object_id, array( (string) $status ) ) : array();
+			$reports->close_pending_for_target( (string) $object_type, (int) $object_id, (string) $status, $by );
 		} finally {
 			$this->mirroring_report = false;
 		}
 	}
 
 	/**
-	 * A moderator closed a media report in MediaVerse: close the BuddyNext row too.
+	 * A moderator closed a report in MediaVerse: close the BuddyNext row too.
+	 *
+	 * BuddyNext closes everything open on a member at once, so it waits until MediaVerse has nothing
+	 * open on them, and leaves them in the queue when someone reported them in BuddyNext only.
 	 *
 	 * @param int    $report_id   MediaVerse report id.
 	 * @param int    $reporter_id Reporter.
@@ -4389,15 +4416,25 @@ class WPMediaVerseBridge {
 	 * @return void
 	 */
 	public function close_bn_media_report( $report_id, $reporter_id, $status, $target_type = '', $target_id = 0 ): void {
-		if ( 'media' !== $target_type || (int) $target_id <= 0 || $this->mirroring_report ) {
+		if ( ! in_array( $target_type, self::SHARED_REPORTS, true ) || (int) $target_id <= 0 || $this->mirroring_report ) {
 			return;
+		}
+		$reports = 'user' === $target_type ? $this->mvs_reports() : null;
+		if ( $reports ) {
+			$waiting = $reports->get_report_count( 'user', (int) $target_id ) > 0;
+			foreach ( $waiting ? array() : buddynext_service( 'moderation' )->reporters_of( 'user', (int) $target_id ) as $by ) {
+				$waiting = $waiting || ! $reports->has_reported( $by, 'user', (int) $target_id );
+			}
+			if ( $waiting ) {
+				return;
+			}
 		}
 
 		$this->mirroring_report = true;
 		try {
 			// MediaVerse already decided, so its moderator need not be a BuddyNext
 			// one. Nothing open means the two sides already agree.
-			buddynext_service( 'moderation' )->close_mirrored_reports( 'media', (int) $target_id, 'dismissed' === $status ? 'dismissed' : 'resolved', get_current_user_id() );
+			buddynext_service( 'moderation' )->close_mirrored_reports( (string) $target_type, (int) $target_id, 'dismissed' === $status ? 'dismissed' : 'resolved', get_current_user_id() );
 		} finally {
 			$this->mirroring_report = false;
 		}
@@ -4628,6 +4665,27 @@ class WPMediaVerseBridge {
 	public function bn_blocked_ids( $ids, $user_id ): array {
 		// shortcut: the whole hidden set goes into MediaVerse's NOT IN list; revisit if a site carries thousands of shadow bans.
 		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
+	}
+
+	/**
+	 * The app's guidelines link and abuse contact come from MediaVerse's settings when they are filled in.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,string> $legal Legal block of the app config.
+	 * @return array<string,string>
+	 */
+	public function app_legal( $legal ): array {
+		$legal = (array) $legal;
+		foreach ( array(
+			'guidelines_url' => esc_url_raw( (string) get_option( 'mvs_guidelines_url', '' ) ),
+			'abuse_contact'  => sanitize_email( (string) get_option( 'mvs_abuse_contact_email', '' ) ),
+		) as $key => $value ) {
+			if ( '' !== $value ) {
+				$legal[ $key ] = $value;
+			}
+		}
+		return $legal;
 	}
 
 	/**

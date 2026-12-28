@@ -89,7 +89,7 @@ class MessagesData {
 	 * @return string
 	 */
 	public static function settings_url(): string {
-		return admin_url( 'admin.php?page=mvs-settings#social' );
+		return MediaClient::settings_url( 'social' );
 	}
 
 	/**
@@ -537,8 +537,9 @@ class MessagesData {
 			return null;
 		}
 
-		$other      = self::other_participant( $conv, $viewer );
-		$other_read = $other && ! empty( $other->last_read_at ) ? strtotime( (string) $other->last_read_at ) : 0;
+		$other = self::other_participant( $conv, $viewer );
+		// WPMediaVerse leaves it out across a block and for a member who hides their online status.
+		$other_read = $other && ! self::is_group( $conv ) && ! $channel ? (int) strtotime( (string) self::val( $other, 'last_read_at', '' ) ) : 0;
 		$rows       = (array) $svc->get_messages( $conv_id, $viewer, 0, 50 );
 		$messages   = array();
 
@@ -645,8 +646,15 @@ class MessagesData {
 				// The message carried media that no longer resolves (deleted): the
 				// bubble says so instead of rendering an empty row.
 				'media_missing'     => ! $deleted && null === $media && (int) self::val( $m, 'media_id', 0 ) > 0,
-				'read_by_recipient' => ( $sender_id === $viewer && $other_read && $created && $other_read >= $created ),
+				'read_by_recipient' => false,
 			);
+			if ( $sender_id === $viewer && ! $deleted && $created && $other_read >= $created && 'system' !== (string) self::val( $m, 'message_type', '' ) ) {
+				$last_read = array_key_last( $messages );
+			}
+		}
+		// One Read mark, under the newest message they have read.
+		if ( isset( $last_read ) ) {
+			$messages[ $last_read ]['read_by_recipient'] = true;
 		}
 
 		$is_group     = self::is_group( $conv );

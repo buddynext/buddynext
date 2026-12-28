@@ -638,6 +638,12 @@ a.bn-ca-more-menu-item:focus {
 	white-space: nowrap;
 }
 
+/* A message has no link to open, so its words show in full. */
+.bn-ca-report-row__excerpt[data-full] {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 .bn-ca-report-row__meta {
 	font-family: var(--bn-font-mono);
 	font-size: var(--bn-text-2xs);

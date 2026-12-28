@@ -2566,6 +2566,11 @@ a.bn-sh-statpill:focus-visible {
 }
 
 /* Report card */
+.bn-space-mod__reports {
+	display: grid;
+	gap: var(--bn-s3);
+}
+
 .bn-space-mod__report {
 	padding: 0;
 	border-inline-start-width: 4px;

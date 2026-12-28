@@ -86,15 +86,20 @@ The mobile app shows your logo without extra setup.
 
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - A message has one delete choice for everyone, next to Remove for me.
-* Improve  - A reported Space chat message shows its words to moderators who can read that chat.
+* Improve  - A reported message shows its words to moderators, and nothing else from that conversation.
+* Improve  - Your newest message shows when the other member read it. Hiding your online status hides this too, both ways.
+* Improve  - One rule decides who sees a member online: the member's own choice and MediaVerse's site setting count everywhere.
+* Improve  - A message or member reported in MediaVerse appears in the report queue too, and closing a report in one plugin closes it in the other.
 * Improve  - The email about a direct message waits 15 minutes, is skipped when the chat was read by then, and is sent once per unread chat.
 * Improve  - A post waits for its photos and files when WPMediaVerse Pro checks uploads first, and the Pending queue shows them.
 * Improve  - Attach a file in Messages names the types and size it takes, and a file in a message shows its type and size. Documents need WPMediaVerse Pro 2.8.3.
 * Improve  - Messages and Space chat offer Edit and Remove for me on a message. Both need WPMediaVerse Pro 2.8.3.
+* Improve  - Privacy and Moderation settings show what MediaVerse decides about online status, uploads and photo reports, with a button to change it.
+* Improve  - The account deletion switch covers the MediaVerse app too, and the BuddyNext app uses MediaVerse's guidelines link and abuse email.
 * Improve  - The mobile app shows your theme's logo until you set one under Appearance.
 * Improve  - Report queues can be narrowed to Messages and Media, and a reported photo shows its title and a link to it.
 * Improve  - A site moderator can read a reported post while its report is open.
-* Improve  - A photo or file reported in one Space reaches that Space's own moderators.
+* Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
 * Fix      - Login, Explore and the activity sidebar line up: Remember me and Forgot password share a row, the right column starts level with the content, and suggested members show their full name.
 * Fix      - A post on Explore whose photo cannot be shown is labelled Post, not Photo.

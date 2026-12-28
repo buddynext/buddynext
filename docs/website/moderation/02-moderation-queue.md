@@ -97,7 +97,8 @@ Site administrators also get a **View all** link from Community Admin to this ta
 ## Good to know
 
 - **Reports are grouped per item.** Multiple reports on the same post are merged into one row, with the reasons combined and the reporter count shown.
-- **Privacy on direct messages.** A reported direct message reads "Private message (content hidden)" and has no view link, so a moderator can act on the report without opening the private conversation. A reported Space chat message shows its words to moderators who can read that chat.
+- **Privacy on direct messages.** The queue shows the words of the reported message, also after its sender edited or deleted it, and nothing else from that conversation. A message its sender unsent within 15 minutes keeps no text, and the queue says so. There is no link into the private conversation. A reported Space chat message reaches that Space's moderators too.
+- **Reports made in MediaVerse.** A photo, message or member reported in MediaVerse appears here as well, with what the member wrote. Closing it in one plugin closes it in the other. A member can be reported for different things in the two plugins, so a report made in only one of them stays open there. A report on a photo comment stays in MediaVerse.
 - **Concurrency.** The queue is shared. An item another moderator already handled may have changed state by the time you reach it. Reload to see the current list.
 - **Community moderators do not need wp-admin.** Everything a moderator does, including paging through the whole queue, happens in Community Admin.
 

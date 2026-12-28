@@ -271,6 +271,7 @@ $mod_privacy = array(
 
 						<?php // Nested Interactivity root: the report-action buttons below bind to the buddynext/moderation store (enqueued for this sub-route), not the page's buddynext/spaces store. restNonce/restUrl here merge into each report card's context. ?>
 						<div
+							class="bn-space-mod__reports"
 							data-wp-interactive="buddynext/moderation"
 							data-wp-context='{"restNonce":"<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>","restUrl":"<?php echo esc_attr( rest_url( 'buddynext/v1/' ) ); ?>"}'
 						>
@@ -383,7 +384,8 @@ $mod_privacy = array(
 
 								<div class="bn-space-mod__report-body">
 									<blockquote class="bn-space-mod__report-quote">
-										<?php echo esc_html( buddynext_trim_words( $r_content, 30 ) ); ?>
+										<?php // No link opens a message, so its words show in full. ?>
+										<?php echo esc_html( 'message' === $r_obj_type ? $r_content : buddynext_trim_words( $r_content, 30 ) ); ?>
 										<?php if ( '' !== $r_view_url ) : ?>
 											<a href="<?php echo esc_url( $r_view_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( \BuddyNext\Core\ObjectLabels::view_label( $r_obj_type ) ); ?></a>
 										<?php endif; ?>
@@ -393,6 +395,7 @@ $mod_privacy = array(
 										<p class="bn-space-mod__report-summary">
 											<?php
 											printf(
+												1 === $r_count && 0 === (int) ( $report['reporter_id'] ?? 0 ) ? esc_html__( 'Flagged automatically.', 'buddynext' ) :
 												/* translators: %d is the reporter count. */
 												esc_html( _n( '%d member from this space reported this.', '%d members from this space reported this.', $r_count, 'buddynext' ) ),
 												absint( $r_count )

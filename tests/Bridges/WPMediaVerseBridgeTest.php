@@ -146,8 +146,8 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 
 	/**
 	 * A media report becomes a row in the BuddyNext queue; a MediaVerse-only reason
-	 * folds into the nearest BuddyNext one and keeps its name in the note; other
-	 * kinds of report are left to MediaVerse.
+	 * folds into the nearest BuddyNext one and keeps its name in the note; a member
+	 * who does not exist and a photo comment add no row.
 	 */
 	public function test_media_report_lands_in_the_buddynext_queue(): void {
 		add_filter( 'buddynext_report_target_hidden', '__return_false', 20 ); // The stand-in MediaVerse cannot say who sees what.
@@ -157,21 +157,23 @@ class WPMediaVerseBridgeTest extends \WP_UnitTestCase {
 		add_filter( 'buddynext_object_exists', $exists, 20, 3 );
 
 		$this->bridge->queue_media_report( 1, $reporter, 'user', 9002, 'spam' );
+		$this->bridge->queue_media_report( 1, $reporter, 'comment', 9002, 'spam' );
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reports WHERE reporter_id = %d", $reporter ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
-		$this->bridge->queue_media_report( 1, $reporter, 'media', 9002, 'violence' );
+		$this->bridge->queue_media_report( 1, $reporter, 'media', 9002, 'violence', 'Look at the second photo.' );
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT object_type, object_id, reason, notes FROM {$wpdb->prefix}bn_reports WHERE reporter_id = %d", $reporter ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		remove_filter( 'buddynext_object_exists', $exists, 20 );
 
 		$this->assertSame( 'media', $row['object_type'] );
 		$this->assertSame( '9002', $row['object_id'] );
 		$this->assertSame( 'inappropriate', $row['reason'] );
-		$this->assertStringContainsString( 'violence', $row['notes'] );
+		$this->assertStringContainsStringIgnoringCase( 'violence', $row['notes'] );
+		$this->assertStringContainsString( 'Look at the second photo.', $row['notes'] );
 	}
 
 	/**
-	 * A report closed on the MediaVerse side closes the BuddyNext row, only for
-	 * media, and an unrelated target is left alone.
+	 * A report closed on the MediaVerse side closes the BuddyNext row on the same
+	 * target, and an unrelated target is left alone.
 	 */
 	public function test_closing_a_media_report_in_mediaverse_closes_the_buddynext_row(): void {
 		add_filter( 'buddynext_report_target_hidden', '__return_false', 20 ); // The stand-in MediaVerse cannot say who sees what.

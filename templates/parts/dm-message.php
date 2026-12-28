@@ -251,12 +251,6 @@ endif;
 
 		<div class="bn-dm-msg__meta">
 			<time class="bn-dm-msg__time" datetime="<?php echo esc_attr( $iso ); ?>"><?php echo esc_html( $clock ); ?></time>
-			<?php if ( $is_mine && $read_by_all ) : ?>
-				<span class="bn-dm-msg__receipt" aria-label="<?php esc_attr_e( 'Read', 'buddynext' ); ?>">
-					<?php buddynext_icon( 'check-double' ); ?>
-					<span><?php esc_html_e( 'Read', 'buddynext' ); ?></span>
-				</span>
-			<?php endif; ?>
 		</div>
 
 		<?php // Reaction chips. Container always present so the store can append the first chip client-side. ?>
@@ -287,6 +281,11 @@ endif;
 				</button>
 			<?php endforeach; ?>
 		</div>
+		<?php
+		if ( $is_mine && $read_by_all ) {
+			buddynext_get_template( 'parts/dm-msg-read.php' );
+		}
+		?>
 	</div>
 </div>
 <?php

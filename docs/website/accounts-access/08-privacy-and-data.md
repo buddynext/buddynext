@@ -23,7 +23,9 @@ These live in the admin area under **BuddyNext > People > Privacy & Data**.
 | Delete records after a set time / Data retention (days) | Automatically deletes records older than this many days: closed moderation reports (counted from when they were closed) and (with Pro) analytics events. Open reports and the moderation log are never deleted. It does not delete member profiles or posts. | 365 |
 | Notification and email log retention | How long read notifications and email-log entries are kept: 30, 60 or 90 days. Unread notifications are always kept for 90 days, whatever you choose. This permanently deletes the older entries. | 60 days |
 | Allow members to export their data | Lets members download a copy of their own data from their settings. Turning this off removes the Export control for members. | On |
-| Allow members to delete their account | Lets members permanently delete their own account from their settings. Turning this off removes the Delete account control for members. Admins can always delete accounts. | On |
+| Allow members to delete their account | Lets members permanently delete their own account from their settings. Turning this off removes the Delete account control for members, and MediaVerse's app refuses a delete request too. Admins can always delete accounts. An app that offers sign-up must offer deletion (App Store rule), so leave it on if you have an app. | On |
+
+With MediaVerse active, **Online status and uploads** on the same screen shows two of its settings, each with a **Change in MediaVerse** button: who can see online status, and who can see a new upload. BuddyNext follows both, so there is nothing to set twice.
 
 > **Note:** Export and deletion are member rights under privacy law. Leave them on unless you have a specific reason and an alternative process for handling member requests. If you turn them off, make sure members know how else to reach you with a data request.
 
@@ -71,7 +73,7 @@ Under **Settings > Privacy**, each change saves as soon as a member makes it. Th
 
 **Who can see my profile** controls who can open the profile page. A member set to "Only me" still appears by name and photo in the Members directory, in search and on posts they share, because the directory only shows that a member exists. Use **Private account** to limit who sees their posts.
 
-**Show when I'm online** is on by default. Turned off, the member's green dot and online status disappear from the member directory, the Online only filter, the Online now list, profiles, feed cards and Messages, and from Jetonomy pages when Jetonomy is active. It works both ways: while it is off, the member does not see anyone else's status either. Site moderators and admins still see the status, with a **Hidden from members** label on the profile. With Jetonomy active the choice is the same one Jetonomy's own setting stores, so a member who already hid their status in Jetonomy stays hidden.
+**Show when I'm online** is on by default. Turned off, the member's green dot and online status disappear from the member directory, the Online only filter, the Online now list, profiles, feed cards and Messages, and from Jetonomy pages when Jetonomy is active. It works both ways: while it is off, the member does not see anyone else's status either. The same choice covers the read mark in one-to-one messages. If the site limits online status in MediaVerse to followers or nobody, BuddyNext follows it. Site moderators and admins still see the status, with a **Hidden from members** label on the profile. With Jetonomy active the choice is the same one Jetonomy's own setting stores, so a member who already hid their status in Jetonomy stays hidden.
 
 ## Export my data
 

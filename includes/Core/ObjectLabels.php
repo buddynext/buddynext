@@ -372,13 +372,22 @@ final class ObjectLabels {
 		$content = '';
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One row per rendered report; prepared.
 		if ( 'message' === $object_type ) {
-			// A DM's text is withheld from moderators on purpose (view_url() below),
-			// so the row says that instead of a bare "Message #74". A place's chat is
-			// no private conversation: whoever may read it reads the reported words.
-			$content = \BuddyNext\Media\MediaClient::channel_message_text( $object_id, get_current_user_id() );
-			if ( null === $content ) {
-				return __( 'Private message (content hidden)', 'buddynext' );
+			// The reported words in full, because there is no link into a private
+			// conversation (view_url() below). A photo or voice note may have none.
+			$message = \BuddyNext\Media\MediaClient::reported_message( $object_id );
+			if ( null === $message ) {
+				return '';
 			}
+			if ( $message['deleted'] && '' === trim( $message['content'] ) ) {
+				return __( 'Message withdrawn by the sender, its text is no longer stored', 'buddynext' ); // Unsend erases the words.
+			}
+			$content = '' !== trim( $message['content'] ) ? $message['content'] : __( 'Message without text', 'buddynext' );
+			if ( $message['earlier'] ) {
+				/* translators: 1: message text, 2: its wording before each edit. */
+				$content = sprintf( __( '%1$s (edited, before: %2$s)', 'buddynext' ), $content, implode( ' / ', $message['earlier'] ) );
+			}
+			/* translators: %s: message text. */
+			return $message['deleted'] ? sprintf( __( '%s (deleted by the sender)', 'buddynext' ), $content ) : $content;
 		}
 		if ( 'media' === $object_type ) {
 			$repo    = \BuddyNext\Media\MediaClient::repo();

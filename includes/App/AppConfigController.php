@@ -681,8 +681,9 @@ class AppConfigController {
 	 *
 	 * Sourced from what the site already has: WordPress's own privacy page, and
 	 * the terms page the registration form already links (also the EULA), and the
-	 * email reply-to address as the abuse contact. No new setting: a guidelines
-	 * page comes through the buddynext_app_legal filter. An empty string is an
+	 * email reply-to address as the abuse contact. No new setting: with MediaVerse
+	 * active its guidelines link and abuse email are used (WPMediaVerseBridge::app_legal()),
+	 * and the buddynext_app_legal filter has the last word. An empty string is an
 	 * honest "this site has not set one", which the app answers with Apple's
 	 * standard EULA. A placeholder URL would be worse than nothing: it would pass
 	 * review and then 404 for a member.

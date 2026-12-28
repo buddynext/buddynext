@@ -21,7 +21,7 @@ We have kept this honest. Where something is provided by a companion plugin or i
 | Member types | Free | Define categories like Student, Mentor, or Staff. Custom member labels such as Verified, Expert, or Staff badges are Pro. |
 | Member directory | Free | Searchable, filterable directory that stays fast at scale. A CSV export of the admin members list is free. Member segments and tags are Pro. |
 | Connections and Follows | Free | Both the mutual Connection model and the one-directional Follow model are included, along with block and mute. |
-| Messaging | Companion | One-to-one direct messaging is powered by the free MediaVerse companion - message requests, mute, pin, archive, emoji reactions, and quoted replies. Read receipts, group messaging, and instant real-time delivery are Pro. |
+| Messaging | Companion | One-to-one direct messaging is powered by the free MediaVerse companion - message requests, mute, pin, archive, emoji reactions, quoted replies, and read marks. Group messaging and instant real-time delivery are Pro. |
 | Media and albums | Companion | Profile media and albums, plus photo and file posts in the feed, are powered by the free MediaVerse companion, including private albums. |
 | Forums (called Discussions) | Companion | Threaded, topic-based discussions are powered by the free Jetonomy companion and can appear as a forum tab inside a space. |
 | Reactions | Free | Members react to posts, comments, and content. A custom reaction emoji set is Pro. |

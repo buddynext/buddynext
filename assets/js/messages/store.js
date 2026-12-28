@@ -983,7 +983,7 @@ function markDeleted( msgEl ) {
 		return;
 	}
 	msgEl.classList.add( 'is-deleted' );
-	content.querySelectorAll( '.bn-dm-bubble, .bn-dm-msg__media, .bn-dm-msg__actions, .bn-dm-msg__reactions' ).forEach( ( el ) => el.remove() );
+	content.querySelectorAll( '.bn-dm-bubble, .bn-dm-msg__media, .bn-dm-msg__actions, .bn-dm-msg__reactions, .bn-dm-msg__receipt' ).forEach( ( el ) => el.remove() );
 	const bubble = document.createElement( 'div' );
 	bubble.className = 'bn-dm-bubble bn-dm-bubble--gone' + ( msgEl.classList.contains( 'is-mine' ) ? ' is-mine' : '' );
 	bubble.textContent = t( 'msgDeleted', 'This message was deleted' );
@@ -1241,6 +1241,37 @@ function appendMessage( msg, viewer, force ) {
 	log.appendChild( dayMessageNode( msg, viewer ) );
 	syncDayLines( log );
 	if ( force || atBottom ) {
+		log.scrollTop = log.scrollHeight;
+	}
+}
+
+/**
+ * Put the Read mark under the newest own message the other member has read, or take it away.
+ *
+ * The server leaves the read time out across a block and for a member who hides their online status.
+ *
+ * @param {HTMLElement} threadEl    Open one-to-one thread; any other has no template to copy from.
+ * @param {Object}      onlineUsers The poll's other members, by id.
+ * @return {void}
+ */
+function showRead( threadEl, onlineUsers ) {
+	const tpl = threadEl?.querySelector( '[data-bn-read-tpl]' );
+	if ( ! tpl ) {
+		return;
+	}
+	const other  = Object.values( onlineUsers || {} )[ 0 ];
+	const readAt = Date.parse( other?.last_read_at_gmt || '' ) || 0;
+	const target = [ ...threadEl.querySelectorAll( '.bn-dm-msg.is-mine:not(.is-deleted)' ) ]
+		.filter( ( el ) => Date.parse( el.querySelector( '.bn-dm-msg__time' )?.dateTime ) <= readAt ).pop();
+	const mark   = threadEl.querySelector( '.bn-dm-msg__receipt' );
+	if ( mark && target?.contains( mark ) ) {
+		return;
+	}
+	const log      = logEl();
+	const atBottom = log && ( log.scrollHeight - log.scrollTop - log.clientHeight ) < 80;
+	mark?.remove();
+	target?.querySelector( '.bn-dm-msg__content' ).appendChild( tpl.content.cloneNode( true ) );
+	if ( atBottom ) {
 		log.scrollTop = log.scrollHeight;
 	}
 }
@@ -3070,6 +3101,7 @@ const messagesStore = store( 'buddynext/messages', {
 						if ( data.server_time ) {
 							since = data.server_time;
 						}
+						showRead( threadEl, data.online_users );
 						// Live typing indicator: the engine returns the IDs of other
 						// participants currently typing. Toggle the always-present
 						// pip, and keep it in view only if the reader is already at

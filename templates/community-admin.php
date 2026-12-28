@@ -1080,12 +1080,19 @@ $posts_pct_abs = abs( $posts_pct );
 											<span class="bn-badge" data-tone="warn"><?php esc_html_e( 'Escalated', 'buddynext' ); ?></span>
 										<?php endif; ?>
 									</div>
-									<div class="bn-ca-report-row__excerpt"><?php echo esc_html( '' !== $rpt_excerpt ? $rpt_excerpt : buddynext_object_label( $rpt_obj_type, $rpt_obj_id ) ); ?></div>
+									<div class="bn-ca-report-row__excerpt"<?php echo 'message' === $rpt_obj_type ? ' data-full' : ''; ?>><?php echo esc_html( '' !== $rpt_excerpt ? $rpt_excerpt : buddynext_object_label( $rpt_obj_type, $rpt_obj_id ) ); ?></div>
 									<div class="bn-ca-report-row__meta">
 										<?php
+										if ( $rpt_offender > 0 && 'user' !== $rpt_obj_type && ! empty( $rpt['offender_name'] ) ) {
+											/* translators: %s: display name of the person who wrote or uploaded it. */
+											echo esc_html( sprintf( __( 'by %s', 'buddynext' ), $rpt['offender_name'] ) ) . ' - ';
+										}
 										printf(
-											/* translators: 1: number of reporters, 2: time-ago string. */
-											esc_html( _n( '%1$s reporter - %2$s', '%1$s reporters - %2$s', (int) $rpt_count, 'buddynext' ) ),
+											1 === $rpt_count && 0 === (int) ( $rpt['reporter_id'] ?? 0 )
+												/* translators: 1: not used, 2: time-ago string. */
+												? esc_html__( 'Flagged automatically - %2$s', 'buddynext' )
+												/* translators: 1: number of reporters, 2: time-ago string. */
+												: esc_html( _n( '%1$s reporter - %2$s', '%1$s reporters - %2$s', (int) $rpt_count, 'buddynext' ) ),
 											esc_html( number_format_i18n( $rpt_count ) ),
 											'<time datetime="' . esc_attr( $rpt_iso ) . '">' . esc_html( $rpt_time ) . '</time>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped piecewise.
 										);

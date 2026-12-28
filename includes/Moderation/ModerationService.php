@@ -74,9 +74,10 @@ class ModerationService {
 	 *
 	 * Only these may be closed by close_mirrored_reports(), which skips the
 	 * moderator check because the other plugin already decided. BuddyNext's own
-	 * content (posts, comments, messages, members, spaces) is never on this list.
+	 * content (posts, comments, spaces) is never on this list. A member can be reported
+	 * in either plugin, so the bridge closes only a report made in both.
 	 */
-	private const MIRRORED_TYPES = array( 'media', 'jetonomy_topic', 'jetonomy_reply' );
+	private const MIRRORED_TYPES = array( 'media', 'message', 'user', 'jetonomy_topic', 'jetonomy_reply' );
 
 	/**
 	 * Reports one pass of resolve_reports_on_removed_content() handles.
@@ -1090,6 +1091,50 @@ class ModerationService {
 				$not_by
 			)
 		);
+	}
+
+	/**
+	 * Who reported an object, with reports in one of these states.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string   $object_type Reported object type.
+	 * @param int      $object_id   Reported object id.
+	 * @param string[] $statuses    Report states.
+	 * @return int[] Member ids, 0 for an automatic report.
+	 */
+	public function reporters_of( string $object_type, int $object_id, array $statuses = array( 'pending', 'escalated' ) ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT DISTINCT reporter_id, status FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND object_id = %d", sanitize_key( $object_type ), $object_id ), ARRAY_A );
+		$rows = array_filter( $rows, static fn( array $row ): bool => in_array( $row['status'], $statuses, true ) );
+		return array_values( array_unique( array_map( 'intval', array_column( $rows, 'reporter_id' ) ) ) );
+	}
+
+	/**
+	 * Name the Space on older reports of a photo, file or chat message, so its own moderators see them.
+	 *
+	 * Runs once in the background on the upgrade to 1.3.6. It fills an empty Space and changes nothing else.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $after_id Keyset cursor: only reports with a higher id.
+	 * @return int Cursor for the next batch, 0 when there is none.
+	 */
+	public function fill_report_spaces( int $after_id = 0 ): int {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, object_type, object_id FROM {$wpdb->prefix}bn_reports WHERE id > %d AND space_id IS NULL AND object_type IN ('media','message') ORDER BY id ASC LIMIT 200", $after_id ) );
+		foreach ( $rows as $row ) {
+			$space_id = $this->space_for_object( (string) $row->object_type, (int) $row->object_id );
+			if ( $space_id > 0 ) {
+				$wpdb->update( $wpdb->prefix . 'bn_reports', array( 'space_id' => $space_id ), array( 'id' => (int) $row->id ), array( '%d' ), array( '%d' ) );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		self::forget_open_reports();
+
+		return 200 === count( $rows ) ? (int) end( $rows )->id : 0;
 	}
 
 	/**

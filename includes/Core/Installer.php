@@ -542,8 +542,10 @@ class Installer {
 	 * 86 - sub-spaces saved more open than their parent are narrowed to the parent's level in the
 	 *      background (SpaceService::narrow_subspaces), and the media privacy repair runs once more, now also over
 	 *      document posts, unpublished posts and space drives. No table change.
+	 * 87 - older reports of a photo, file or chat message get the Space they belong to, in the background
+	 *      (ModerationService::fill_report_spaces). No table change.
 	 */
-	private const SCHEMA_VERSION = 86;
+	private const SCHEMA_VERSION = 87;
 
 	/**
 	 * Bump when a default in email_default_history() changes, so the upgrade moves
@@ -1645,6 +1647,11 @@ class Installer {
 		if ( $bn_stored_schema < 86 ) {
 			\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'sub_spaces', 0 );
 			delete_option( 'buddynext_media_privacy_repair_queued' ); // PDFs, Files tabs and unpublished posts were not covered.
+		}
+
+		// v87: older media and message reports had no Space, so its moderators never saw them.
+		if ( $bn_stored_schema < 87 ) {
+			\BuddyNext\SocialGraph\UserCleanupListener::queue_leftovers( 'report_spaces', 0 );
 		}
 
 		// run() is authoritative on the schema version: it stamps it when the schema

@@ -742,9 +742,12 @@
 }
 
 .bn-dm-msg__receipt {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
+	justify-content: flex-end;
 	gap: var(--bn-s1);
+	margin-top: 2px;
+	font-size: var(--bn-text-2xs);
 	color: var(--bn-accent-text);
 	font-weight: var(--bn-fw-medium);
 }
