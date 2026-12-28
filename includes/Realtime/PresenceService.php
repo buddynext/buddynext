@@ -647,11 +647,13 @@ class PresenceService {
 	}
 
 	/**
-	 * Whether a user has been active within the window, as the current viewer may know it.
+	 * Whether a user has been active within the window: the plain fact.
 	 *
-	 * Partner plugins (Jetonomy) ask this for their dots, so a member who turned off "Show when
-	 * I'm online" reads as offline here too, unless the viewer is that member or staff. Jetonomy
-	 * only knows its own key, and a member who hid while Jetonomy was inactive holds bn_hide_online.
+	 * A member who turned off "Show when I'm online" reads as offline here, unless the current
+	 * user is that member or staff. Jetonomy only knows its own key, and a member who hid while
+	 * Jetonomy was inactive holds bn_hide_online. No viewer rule applies here (logged-out
+	 * visitors, the site audience, followers only): cron and background jobs have no viewer and
+	 * must see the real status. Screens and REST fields that show the dot ask can_see() too.
 	 *
 	 * @since 1.0.0
 	 *
@@ -664,7 +666,7 @@ class PresenceService {
 			return false;
 		}
 		$viewer = get_current_user_id();
-		if ( $viewer !== $user_id && ! self::can_see( $viewer, $user_id ) ) {
+		if ( $viewer !== $user_id && self::is_hidden( $user_id ) && ! self::is_staff( $viewer ) ) {
 			return false;
 		}
 		return self::last_active_at( $user_id ) > ( time() - self::window( $within ) );

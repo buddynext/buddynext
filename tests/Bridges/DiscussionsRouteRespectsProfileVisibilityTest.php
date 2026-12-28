@@ -32,6 +32,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Bridges;
 
+use BuddyNext\Tests\Support\JetonomyShadowTables;
+
 use WP_REST_Request;
 use WP_UnitTestCase;
 
@@ -41,6 +43,8 @@ use WP_UnitTestCase;
  * @covers \BuddyNext\Bridges\JetonomyBridge::rest_member_discussions
  */
 class DiscussionsRouteRespectsProfileVisibilityTest extends WP_UnitTestCase {
+
+	use JetonomyShadowTables;
 
 	/**
 	 * The member with a private profile.
@@ -63,6 +67,7 @@ class DiscussionsRouteRespectsProfileVisibilityTest extends WP_UnitTestCase {
 	 */
 	public function set_up(): void {
 		parent::set_up();
+		$this->create_jetonomy_shadow_tables();
 
 		do_action( 'rest_api_init' );
 
@@ -176,5 +181,13 @@ class DiscussionsRouteRespectsProfileVisibilityTest extends WP_UnitTestCase {
 		list( $status ) = $this->get_as( '/buddynext/v1/members/' . $public_member . '/discussions', $this->stranger );
 
 		$this->assertLessThan( 400, $status, 'A public member’s discussions must remain readable.' );
+	}
+
+	/**
+	 * Drop the stand-in Jetonomy tables.
+	 */
+	public function tear_down(): void {
+		$this->drop_jetonomy_shadow_tables();
+		parent::tear_down();
 	}
 }

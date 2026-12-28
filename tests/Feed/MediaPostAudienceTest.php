@@ -129,7 +129,8 @@ class MediaPostAudienceTest extends \WP_UnitTestCase {
 			'privacy'   => 'public',
 		);
 		$this->assertSame( 'public', $this->stored( $photo ), 'Members may choose.' );
-		$this->assertSame( 'members', $this->stored( array( 'privacy' => 'members' ) + $photo ), 'The box offers Members as a real level.' );
+		// Its own file: a file already in a public post is not narrowed by a second post.
+		$this->assertSame( 'members', $this->stored( array( 'privacy' => 'members', 'media_ids' => array( 101 ) ) + $photo ), 'The box offers Members as a real level.' );
 
 		update_option( 'mvs_allow_user_privacy', 0 );
 		$this->assertSame(

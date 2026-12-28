@@ -14,6 +14,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Spaces;
 
+use BuddyNext\Tests\Support\JetonomyShadowTables;
+
 use BuddyNext\Bridges\JetonomyBridge;
 use BuddyNext\Core\Installer;
 use BuddyNext\Spaces\SpaceMemberService;
@@ -24,12 +26,15 @@ use BuddyNext\Spaces\SpaceService;
  */
 class SpaceWebPostGateTest extends \WP_UnitTestCase {
 
+	use JetonomyShadowTables;
+
 	private int $space_id;
 
 	private int $member;
 
 	public function set_up(): void {
 		parent::set_up();
+		$this->create_jetonomy_shadow_tables();
 		Installer::run();
 		$owner          = self::factory()->user->create();
 		$this->member   = self::factory()->user->create();
@@ -84,5 +89,13 @@ class SpaceWebPostGateTest extends \WP_UnitTestCase {
 		$html = (string) ob_get_clean();
 		$this->assertStringNotContainsString( 'buddynext/post-composer', $html );
 		$this->assertStringNotContainsString( 'You can still react and reply', $html );
+	}
+
+	/**
+	 * Drop the stand-in Jetonomy tables.
+	 */
+	public function tear_down(): void {
+		$this->drop_jetonomy_shadow_tables();
+		parent::tear_down();
 	}
 }
