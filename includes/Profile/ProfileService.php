@@ -1085,7 +1085,16 @@ class ProfileService {
 					if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
 						$bn_flag_reason = \BuddyNext\Moderation\SafeguardService::flag_reason( $verdict );
 						$changed        = self::changed_text( $data, $user_id );
-						$bn_flag_is_new = '' !== $changed && is_wp_error( $guard->check_content( $changed, '', $user_id, 0, 'create', 'profile' ) );
+						$verdict        = '' !== $changed ? $guard->check_content( $changed, '', $user_id, 0, 'create', 'profile' ) : true;
+						$bn_flag_is_new = is_wp_error( $verdict );
+
+						// An older flagged word must not hide a block on the new text.
+						if ( $bn_flag_is_new ) {
+							if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+								return $verdict;
+							}
+							$bn_flag_reason = \BuddyNext\Moderation\SafeguardService::flag_reason( $verdict );
+						}
 					} elseif ( is_wp_error( $verdict ) ) {
 						return $verdict;
 					}

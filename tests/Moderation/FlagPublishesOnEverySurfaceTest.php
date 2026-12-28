@@ -198,6 +198,12 @@ class FlagPublishesOnEverySurfaceTest extends WP_UnitTestCase {
 		$service->save_profile( $user_id, array( 'bio' => 'another spamword' ) );
 		$this->assertSame( 'pending', $status() );
 
+		// A stored flagged word does not hide a block on the new text.
+		$block = static fn( $result, $uid, $content ) => is_wp_error( $result ) || false === strpos( $content, 'blockword' ) ? $result : new \WP_Error( 'blocked', 'No.', array( 'status' => 422 ) );
+		add_filter( 'buddynext_safeguard_check', $block, 99, 3 );
+		$this->assertWPError( $service->save_profile( $user_id, array( 'bio' => 'another spamword', 'location' => 'blockword' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		remove_filter( 'buddynext_safeguard_check', $block, 99 );
+
 		// Text that reached the profile without a scan is still reported on the next save.
 		$other = self::factory()->user->create();
 		update_user_meta( $other, 'bn_field_motto', 'spamword motto' );
