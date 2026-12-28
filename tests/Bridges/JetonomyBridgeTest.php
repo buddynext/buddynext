@@ -135,6 +135,35 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 				PRIMARY KEY (space_id, user_id)
 			) DEFAULT CHARSET=utf8mb4"
 		);
+		// Topic lists read each topic's tags, and a forum join reads its approved request:
+		// both tables ship with every Jetonomy, so the stand-in has them too.
+		$wpdb->query(
+			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_tags (
+				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				name VARCHAR(255) NOT NULL DEFAULT '',
+				slug VARCHAR(255) NOT NULL DEFAULT '',
+				PRIMARY KEY (id)
+			) DEFAULT CHARSET=utf8mb4"
+		);
+		$wpdb->query(
+			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_post_tags (
+				post_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+				tag_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+				PRIMARY KEY (post_id, tag_id)
+			) DEFAULT CHARSET=utf8mb4"
+		);
+		$wpdb->query(
+			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_join_requests (
+				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				space_id BIGINT UNSIGNED NOT NULL,
+				user_id BIGINT UNSIGNED NOT NULL,
+				status VARCHAR(20) NOT NULL DEFAULT 'pending',
+				reviewed_by BIGINT UNSIGNED NULL,
+				reviewed_at DATETIME NULL,
+				PRIMARY KEY (id),
+				UNIQUE KEY space_user_status (space_id, user_id, status)
+			) DEFAULT CHARSET=utf8mb4"
+		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -152,6 +181,9 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_spaces" );
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_replies" );
 		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_space_members" );
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_tags" );
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_post_tags" );
+		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_join_requests" );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		parent::tear_down();
 	}

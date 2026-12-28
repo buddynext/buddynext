@@ -153,6 +153,8 @@ final class StateReset implements BeforeTestHook {
 			'hides_memo'          => array(),
 			'reasons_cache'       => null,
 			'reason_labels_cache' => null,
+			// open_for_review() per kind and moderator: a report filed then rolled back must not stay open.
+			'for_review'          => array(),
 		),
 		\BuddyNext\Profile\MemberDirectoryService::class   => array( 'mirror_keys_memo' => null ),
 		// Per-REQUEST "has this member bookmarked this post" answers. Must not
