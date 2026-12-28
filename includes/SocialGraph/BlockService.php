@@ -603,6 +603,11 @@ class BlockService {
 			return false;
 		}
 
+		// An account paused for deletion is hidden from everyone else.
+		if ( $viewer_id !== $target_id && \BuddyNext\Profile\AccountDeletionService::is_paused( $target_id ) ) {
+			return false;
+		}
+
 		// Presence is hidden from logged-out visitors (owner decision) — this is
 		// the single seam every dot surface that routes through is_user_online() /
 		// is_user_online_at() shares (directory cards, profile hero, DM, feed).

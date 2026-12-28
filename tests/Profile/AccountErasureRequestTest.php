@@ -65,8 +65,8 @@ class AccountErasureRequestTest extends \WP_UnitTestCase {
 	 */
 	public function test_creates_one_core_erasure_request(): void {
 		$first = $this->request();
-		$this->assertSame( 201, $first->get_status() );
-		$this->assertSame( 'requested', $first->get_data()['status'] );
+		$this->assertSame( 200, $first->get_status() );
+		$this->assertSame( 'pending', $first->get_data()['status'] );
 
 		$email    = get_userdata( $this->member )->user_email;
 		$requests = get_posts(
@@ -101,7 +101,7 @@ class AccountErasureRequestTest extends \WP_UnitTestCase {
 
 		$account = rest_do_request( new WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['account'];
 		$this->assertFalse( $account['deletion_allowed'] );
-		$this->assertSame( 'request', $account['deletion_mode'] );
+		$this->assertSame( 'wait', $account['deletion_mode'] );
 		$this->assertSame( '/buddynext/v1/me/account/erasure-request', $account['deletion_request_path'] );
 		$this->assertIsBool( $account['data_export_allowed'] );
 	}

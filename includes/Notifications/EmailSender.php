@@ -315,6 +315,11 @@ class EmailSender {
 			return false;
 		}
 
+		// Nothing to or about an account paused for deletion.
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id ) || ( $actor_id > 0 && \BuddyNext\Profile\AccountDeletionService::is_paused( $actor_id ) ) ) {
+			return false;
+		}
+
 		// Composed-email path: campaign and drip-step senders author the subject
 		// and body per message and pass them in $data. These are first-class
 		// emails — the authored content IS the email — so they do not require a

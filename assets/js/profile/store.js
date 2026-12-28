@@ -1,6 +1,6 @@
 /* BuddyNext - Profile Interactivity API store. */
 import { store, getContext, getElement, withSyncEvent } from '@wordpress/interactivity';
-import { bnToast, bnConfirm, bnConfirmDisconnect, bnPrompt, bnBlockConfirm, bnMarkReported, bnReportDialog, bnResolveConnectNote, bnReloadWithToast, dialogOpener } from '@buddynext/shell-dialog';
+import { bnToast, bnConfirm, bnConfirmDisconnect, bnBlockConfirm, bnMarkReported, bnReportDialog, bnResolveConnectNote, bnReloadWithToast, dialogOpener } from '@buddynext/shell-dialog';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { openCoverReposModal } from '@buddynext/cover-reposition';
 import { openAvatarCropModal } from '@buddynext/avatar-crop';
@@ -132,6 +132,33 @@ function flipIfItWouldLandUnderTheNav( wrapSel, menuSel, ctxKey ) {
 		// upward menu clips off the top instead, which is the same bug mirrored.
 		ctx[ ctxKey ] = wouldOverflow && trigger.top - menu.offsetHeight > 0;
 	} );
+}
+
+/**
+ * Send one account-deletion call; reload to the new state on success, else say why.
+ *
+ * @param {Object}      ctx  Interactivity context (restNonce).
+ * @param {?Element}    btn  Button to disable while the call runs.
+ * @param {string}      path Route under buddynext/v1.
+ * @param {Object}      body JSON body.
+ * @return {Promise<void>}
+ */
+async function accountDeletionCall( ctx, btn, path, body ) {
+	if ( btn ) { btn.disabled = true; }
+	try {
+		var res  = await restFetch( path, { method: 'POST', nonce: ctx.restNonce, toastOnError: false, body: body } );
+		var data = res.data || {};
+		if ( res.ok ) {
+			// Scheduled: the row shows the date after the reload, so the toast stays short.
+			var said = ( 'scheduled' === data.status && ! data.link_sent ) ? t( 'deleteAccountScheduled', 'Your account is paused and will be deleted on the date shown.' ) : data.message;
+			bnReloadWithToast( said || t( 'deleteAccountUpdated', 'Your account deletion is updated.' ), 'success' );
+			return;
+		}
+		bnToast( data.message || t( 'deleteAccountFailedRetry', 'Could not update your account deletion. Try again.' ), 'danger' );
+	} catch ( _e ) {
+		bnToast( t( 'deleteAccountFailedRetry', 'Could not update your account deletion. Try again.' ), 'danger' );
+	}
+	if ( btn ) { btn.disabled = false; }
 }
 
 function setAvatarPreview( url ) {
@@ -1130,63 +1157,35 @@ const profileStore = store( 'buddynext/profile', {
 			}
 		},
 
-		/* Delete the current member's own account after a confirm modal.
-		 * DELETE buddynext/v1/me/account (gated by the Privacy setting). */
+		/* Delete my account: the password starts the paused wait (POST
+		 * buddynext/v1/account/delete). The page then reloads to show the date
+		 * and Cancel deletion. getContext() is read before any await: it is only
+		 * valid in an action's synchronous part. */
 		deleteMyAccount: async function ( event ) {
-			// Capture the Interactivity context BEFORE the await, exactly as
-			// removeAvatar()/removeCover() do. getContext() is only valid in an
-			// action's synchronous portion; reading it after `await bnConfirm()`
-			// has resolved throws, and because that throw happens before
-			// restFetch() is ever called, the catch below fired and showed
-			// "Could not delete your account. Try again." while NO DELETE
-			// request was sent. The account was never deleted and the member had
-			// no way to tell the difference from a server refusal.
-			var ctx = getContext();
-			var btn = event && event.target && event.target.closest( 'button' );
-
-			// Ask for the password IN the confirm step rather than after it. The
-			// server re-verifies it (ProfileController::delete_my_account) the same
-			// way disabling 2FA does; sending the request without it now returns a
-			// 400, so the dialog has to collect it or the member cannot delete their
-			// account at all.
-			var password = await bnPrompt( {
-				title:        t( 'deleteAccountTitle', 'Delete your account?' ),
-				body:         t( 'deleteAccountMessage', 'This permanently deletes your account and removes your data. This cannot be undone.' ),
-				placeholder:  t( 'deleteAccountPasswordPlaceholder', 'Your password' ),
-				inputType:    'password',
-				autocomplete: 'current-password',
-				confirmLabel: t( 'deleteAccountConfirm', 'Delete my account' ),
-				tone:         'danger',
-			} );
-
-			// null = cancelled. An empty string means they confirmed without typing
-			// one, which the server would refuse — say so here instead of spending a
-			// round trip to be told.
-			if ( null === password ) { return; }
+			var ctx   = getContext();
+			var btn   = event && event.target && event.target.closest( 'button' );
+			var input = document.getElementById( 'bn-delete-password' );
+			var password = input ? input.value : '';
 			if ( '' === password ) {
 				bnToast( t( 'deleteAccountPasswordRequired', 'Enter your password to confirm.' ), 'danger' );
+				if ( input ) { input.focus(); }
 				return;
 			}
+			await accountDeletionCall( ctx, btn, '/account/delete', { password: password } );
+		},
 
-			if ( btn ) { btn.disabled = true; }
-			try {
-				var res  = await restFetch( '/me/account', {
-					method:       'DELETE',
-					nonce:        ctx.restNonce,
-					toastOnError: false,
-					body:         { password: password },
-				} );
-				var data = res.data || {};
-				if ( res.ok && data.deleted ) {
-					window.location.href = data.redirect_to || '/';
-				} else {
-					if ( btn ) { btn.disabled = false; }
-					bnToast( ( data && data.message ) || t( 'deleteAccountFailed', 'Could not delete your account.' ), 'danger' );
-				}
-			} catch ( _e ) {
-				if ( btn ) { btn.disabled = false; }
-				bnToast( t( 'deleteAccountFailedRetry', 'Could not delete your account. Try again.' ), 'danger' );
-			}
+		/* "I don't know my password": WordPress emails a confirmation link. */
+		sendDeletionLink: async function ( event ) {
+			var ctx = getContext();
+			var btn = event && event.target && event.target.closest( 'button' );
+			await accountDeletionCall( ctx, btn, '/account/delete', { method: 'email' } );
+		},
+
+		/* Cancel a scheduled deletion. */
+		cancelAccountDeletion: async function ( event ) {
+			var ctx = getContext();
+			var btn = event && event.target && event.target.closest( 'button' );
+			await accountDeletionCall( ctx, btn, '/account/delete/cancel', {} );
 		},
 
 		/* Share profile — prefers the native Web Share API (iOS, Android,

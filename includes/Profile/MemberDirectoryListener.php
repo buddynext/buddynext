@@ -71,6 +71,8 @@ class MemberDirectoryListener implements ListenerInterface {
 				'buddynext_member_unsuspended',
 				'buddynext_user_suspended',
 				'buddynext_user_unsuspended',
+				'buddynext_account_paused',
+				'buddynext_account_unpaused',
 			) as $hook
 		) {
 			add_action( $hook, array( $this, 'flush' ), 10, 0 );

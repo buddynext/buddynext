@@ -1,0 +1,474 @@
+<?php // phpcs:disable WordPress.Files.FileName.NotHyphenatedLowercase,WordPress.Files.FileName.InvalidClassFileName,Squiz.Commenting.FunctionComment.Missing -- concise, self-describing test methods.
+/**
+ * Delete my account: the password or email proof, the paused wait, Cancel, and the paged job.
+ *
+ * @package BuddyNext\Tests\Profile
+ */
+
+declare( strict_types=1 );
+
+namespace BuddyNext\Tests\Profile;
+
+use BuddyNext\Core\CronScheduler;
+use BuddyNext\Core\Installer;
+use BuddyNext\Profile\AccountDeletionService;
+use WP_REST_Request;
+
+/**
+ * @covers \BuddyNext\Profile\AccountDeletionService
+ */
+class AccountDeletionWaitTest extends \WP_UnitTestCase {
+
+	private const PASSWORD = 'Correct-Horse-Battery-9!';
+
+	private int $member;
+
+	private int $admin;
+
+	private int $other;
+
+	public function set_up(): void {
+		parent::set_up();
+		Installer::run();
+		do_action( 'rest_api_init' );
+		reset_phpmailer_instance();
+
+		$this->admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->member = self::factory()->user->create(
+			array(
+				'role'      => 'subscriber',
+				'user_pass' => self::PASSWORD,
+			)
+		);
+		$this->other  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		wp_set_current_user( $this->member );
+		CronScheduler::cancel( AccountDeletionService::STEP_HOOK );
+	}
+
+	public function tear_down(): void {
+		CronScheduler::cancel( AccountDeletionService::STEP_HOOK );
+		reset_phpmailer_instance();
+		parent::tear_down();
+	}
+
+	/**
+	 * @param string              $method HTTP method.
+	 * @param string              $route  Route.
+	 * @param array<string,mixed> $params Params.
+	 * @return \WP_REST_Response
+	 */
+	private function call( string $method, string $route, array $params = array() ) {
+		$request = new WP_REST_Request( $method, $route );
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+		return rest_do_request( $request );
+	}
+
+	private function pending_steps(): int {
+		return count(
+			CronScheduler::find(
+				array(
+					'hook'     => AccountDeletionService::STEP_HOOK,
+					'args'     => array( $this->member, get_current_blog_id() ),
+					'status'   => 'pending',
+					'per_page' => 10,
+				)
+			)
+		);
+	}
+
+	private function user_exists( int $user_id ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->users} WHERE ID = %d", $user_id ) ) > 0;
+	}
+
+	private function count_rows( string $sql ): int {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+		return (int) $wpdb->get_var( $sql );
+	}
+
+	private function schedule(): void {
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete', array( 'password' => self::PASSWORD ) );
+		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+	}
+
+	/**
+	 * Run every due step the way the queue would, until none is due.
+	 *
+	 * @return int Steps run.
+	 */
+	private function run_due_steps( int $max = 200 ): int {
+		$runs = 0;
+		while ( $runs < $max ) {
+			$ids = CronScheduler::find(
+				array(
+					'hook'     => AccountDeletionService::STEP_HOOK,
+					'status'   => 'pending',
+					'per_page' => 5,
+				)
+			);
+			$this->assertLessThanOrEqual( 1, count( $ids ), 'Never more than one pending step per member.' );
+			if ( ! $ids ) {
+				break;
+			}
+			\ActionScheduler::runner()->process_action( (int) $ids[0], 'phpunit' );
+			++$runs;
+		}
+		return $runs;
+	}
+
+	private function last_mail_subject(): string {
+		$mailer = tests_retrieve_phpmailer_instance();
+		$count  = count( $mailer->mock_sent );
+		return $count ? (string) $mailer->get_sent( $count - 1 )->subject : '';
+	}
+
+	// ── Proof ──────────────────────────────────────────────────────────────────────
+
+	public function test_a_wrong_password_is_refused_and_nothing_pauses(): void {
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete', array( 'password' => 'nope' ) );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'buddynext_bad_password', $response->get_data()['code'] );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+	}
+
+	public function test_password_tries_are_limited_before_the_check(): void {
+		for ( $i = 0; $i < 5; $i++ ) {
+			$this->call( 'POST', '/buddynext/v1/account/delete', array( 'password' => 'nope' ) );
+		}
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete', array( 'password' => self::PASSWORD ) );
+
+		$this->assertSame( 429, $response->get_status(), 'The sixth try in an hour is refused even with the right password.' );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+	}
+
+	public function test_a_legacy_confirm_field_proves_nothing(): void {
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete', array( 'confirm' => true ) );
+
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+	}
+
+	public function test_the_password_pauses_files_a_confirmed_request_and_queues_one_step(): void {
+		$this->schedule();
+
+		$status = $this->call( 'GET', '/buddynext/v1/account/delete' )->get_data();
+		$this->assertSame( 'scheduled', $status['status'] );
+		$this->assertTrue( $status['can_cancel'] );
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertSame( 1, $this->pending_steps() );
+
+		$job     = AccountDeletionService::job( $this->member );
+		$request = wp_get_user_request( (int) $job['request'] );
+		$this->assertSame( 'request-confirmed', $request->status, 'Tools > Erase Personal Data shows a confirmed request.' );
+		$this->assertTrue( (bool) $request->request_data[ AccountDeletionService::REQUEST_FLAG ] );
+		$this->assertStringContainsString( 'will be deleted', $this->last_mail_subject(), 'One email with the date and a Cancel link.' );
+	}
+
+	public function test_the_email_path_waits_for_the_link(): void {
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete', array( 'method' => 'email' ) );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'pending', $response->get_data()['status'] );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ), 'Nothing changes until the link is opened.' );
+
+		$request_id = (int) get_posts(
+			array(
+				'post_type'   => 'user_request',
+				'post_status' => 'request-pending',
+				'fields'      => 'ids',
+				'numberposts' => 1,
+			)
+		)[0];
+		_wp_privacy_account_request_confirmed( $request_id );
+		do_action( 'user_request_action_confirmed', $request_id );
+
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertSame( 1, $this->pending_steps() );
+	}
+
+	public function test_a_link_sent_before_an_email_change_starts_nothing(): void {
+		$this->call( 'POST', '/buddynext/v1/account/delete', array( 'method' => 'email' ) );
+		$request_id = (int) get_posts(
+			array(
+				'post_type'   => 'user_request',
+				'post_status' => 'request-pending',
+				'fields'      => 'ids',
+				'numberposts' => 1,
+			)
+		)[0];
+
+		// Confirmed after a change: the address on the request is no longer the account's.
+		$this->set_email_without_hooks( 'moved@example.org' );
+		_wp_privacy_account_request_confirmed( $request_id );
+		do_action( 'user_request_action_confirmed', $request_id );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ), 'An old address cannot start the wait.' );
+
+		// The change itself removes the member's pending requests.
+		$this->set_email_without_hooks( get_userdata( $this->member )->user_email );
+		$this->call( 'POST', '/buddynext/v1/account/delete', array( 'method' => 'email' ) );
+		wp_update_user( array( 'ID' => $this->member, 'user_email' => 'again@example.org' ) );
+		$this->assertSame( array(), get_posts( array( 'post_type' => 'user_request', 'post_status' => 'request-pending', 'fields' => 'ids' ) ) );
+	}
+
+	private function set_email_without_hooks( string $email ): void {
+		global $wpdb;
+		$wpdb->update( $wpdb->users, array( 'user_email' => $email ), array( 'ID' => $this->member ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		clean_user_cache( $this->member );
+	}
+
+	public function test_an_owner_filed_request_is_never_adopted(): void {
+		$email      = get_userdata( $this->member )->user_email;
+		$request_id = wp_create_user_request( $email, 'remove_personal_data' );
+		_wp_privacy_account_request_confirmed( $request_id );
+
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete', array( 'method' => 'email' ) );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertSame( 0, $this->pending_steps() );
+
+		do_action( 'user_request_action_confirmed', $request_id );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ), 'Confirming the owner\'s request never starts the wait.' );
+	}
+
+	public function test_the_legacy_routes_wait_instead_of_deleting(): void {
+		$response = $this->call( 'DELETE', '/buddynext/v1/me/account', array( 'password' => self::PASSWORD ) );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertFalse( $response->get_data()['deleted'] );
+		$this->assertSame( 'scheduled', $response->get_data()['status'] );
+		$this->assertTrue( $this->user_exists( $this->member ) );
+	}
+
+	// ── Paused ─────────────────────────────────────────────────────────────────────
+
+	public function test_a_paused_member_reads_but_writes_only_to_deletion_and_sign_out(): void {
+		$this->schedule();
+
+		$this->assertSame( 403, $this->call( 'POST', '/buddynext/v1/users/' . $this->other . '/follow' )->get_status() );
+		$this->assertSame( 'buddynext_account_paused', $this->call( 'POST', '/wp/v2/users/me', array( 'name' => 'x' ) )->get_data()['code'] ?? '' );
+		$this->assertSame( 200, $this->call( 'GET', '/wp/v2/users/me' )->get_status(), 'Reads stay open.' );
+		$this->assertSame( 200, $this->call( 'GET', '/buddynext/v1/account/delete' )->get_status() );
+
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		$created = \WP_Application_Passwords::create_new_application_password( $this->member, array( 'name' => 'phone' ) );
+		$uuid    = $created[1]['uuid'];
+		$this->assertSame( 200, $this->call( 'DELETE', '/wp/v2/users/me/application-passwords/' . $uuid )->get_status(), 'Signing the app out still works.' );
+
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/account/delete/cancel' )->get_status() );
+		$this->assertSame( 200, $this->call( 'POST', '/wp/v2/users/me', array( 'name' => 'Back' ) )->get_status(), 'Cancel gives the writes back.' );
+	}
+
+	public function test_a_paused_member_is_hidden_and_gets_no_notices(): void {
+		$this->schedule();
+		$privacy = buddynext_service( 'privacy' );
+
+		$this->assertFalse( $privacy->can_view_profile( $this->other, $this->member ) );
+		$this->assertTrue( $privacy->can_view_profile( $this->member, $this->member ), 'The member still sees their own profile.' );
+		$this->assertContains( $this->member, $privacy->hidden_member_ids( $this->other ) );
+		$this->assertContains( $this->member, $privacy->hidden_member_ids( $this->other, array( $this->member ) ) );
+		$this->assertFalse( buddynext_service( 'blocks' )->is_user_online_at( $this->other, $this->member, time() ) );
+		$this->assertSame(
+			0,
+			( new \BuddyNext\Notifications\NotificationService() )->create(
+				array(
+					'recipient_id' => $this->member,
+					'sender_id'    => $this->other,
+					'type'         => 'bn.new_follower',
+				)
+			)
+		);
+	}
+
+	// ── Cancel ─────────────────────────────────────────────────────────────────────
+
+	public function test_cancel_unpauses_drops_the_job_and_request_and_emails_the_member(): void {
+		$this->schedule();
+		$request_id = (int) AccountDeletionService::job( $this->member )['request'];
+
+		$response = $this->call( 'POST', '/buddynext/v1/account/delete/cancel' );
+
+		$this->assertSame( 'active', $response->get_data()['status'] );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertSame( 0, $this->pending_steps() );
+		$this->assertNull( get_post( $request_id ) );
+		$this->assertStringContainsString( 'deletion was cancelled', $this->last_mail_subject() );
+		$this->assertStringContainsString( 'change your password', (string) tests_retrieve_phpmailer_instance()->get_sent( count( tests_retrieve_phpmailer_instance()->mock_sent ) - 1 )->body );
+	}
+
+	public function test_the_email_link_only_cancels_on_post(): void {
+		$this->schedule();
+		parse_str( (string) wp_parse_url( AccountDeletionService::cancel_url( $this->member ), PHP_URL_QUERY ), $query );
+		wp_set_current_user( 0 );
+		$_REQUEST = $query;
+		$_GET     = $query;
+		$service  = new AccountDeletionService();
+		add_filter( 'wp_die_handler', static fn() => static function ( $message ) {
+			throw new \RuntimeException( is_string( $message ) ? $message : 'died' );
+		} );
+
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		try {
+			$service->handle_cancel_post();
+		} catch ( \RuntimeException $e ) {
+			$this->assertStringContainsString( '<form method="post"', $e->getMessage() );
+		}
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ), 'A mail scanner opening the link cancels nothing.' );
+
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		try {
+			$service->handle_cancel_post();
+		} catch ( \RuntimeException $e ) {
+			$this->assertStringContainsString( 'cancelled', $e->getMessage() );
+		}
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertStringContainsString( 'deletion was cancelled', $this->last_mail_subject() );
+		$_REQUEST                  = array();
+		$_GET                      = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+	}
+
+	// ── The job ────────────────────────────────────────────────────────────────────
+
+	private function seed_member_content( int $posts, int $follows, int $spaces ): array {
+		global $wpdb;
+		$p = $wpdb->prefix;
+		for ( $i = 0; $i < $posts; $i++ ) {
+			$wpdb->insert( $p . 'bn_posts', array( 'user_id' => $this->member, 'content' => 'post ' . $i, 'status' => 'published' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		}
+		$peers = self::factory()->user->create_many( $follows );
+		foreach ( $peers as $peer ) {
+			$wpdb->insert( $p . 'bn_follows', array( 'follower_id' => $this->member, 'following_id' => $peer ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		}
+		$space_ids = array();
+		for ( $i = 0; $i < $spaces; $i++ ) {
+			$wpdb->insert( $p . 'bn_spaces', array( 'name' => 'S' . $i, 'slug' => 's-' . $i . '-' . wp_generate_password( 6, false ), 'owner_id' => $this->other, 'member_count' => 5 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+			$space_ids[] = (int) $wpdb->insert_id;
+			$wpdb->insert( $p . 'bn_space_members', array( 'space_id' => (int) $wpdb->insert_id, 'user_id' => $this->member ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		}
+		return $space_ids;
+	}
+
+	public function test_nothing_is_deleted_before_the_wait_ends(): void {
+		$this->seed_member_content( 3, 2, 0 );
+		$this->schedule();
+
+		$this->run_due_steps( 1 );
+
+		$this->assertTrue( $this->user_exists( $this->member ) );
+		$this->assertSame( 3, $this->count_rows( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}bn_posts WHERE user_id = {$this->member}" ) );
+		$this->assertSame( 1, $this->pending_steps(), 'The step re-arms for the end of the wait.' );
+	}
+
+	public function test_after_the_wait_the_job_pages_through_everything_then_deletes_the_member(): void {
+		global $wpdb;
+		add_filter( 'buddynext_account_delete_wait', '__return_zero' );
+		add_filter( 'buddynext_account_delete_gap', '__return_zero' );
+		add_filter( 'buddynext_account_delete_batch', static fn(): int => 10 );
+		$space_ids = $this->seed_member_content( 25, 23, 21 );
+		$article   = self::factory()->post->create( array( 'post_author' => $this->member ) );
+		$this->schedule();
+		$request_id = (int) AccountDeletionService::job( $this->member )['request'];
+
+		// A step killed midway: its retry is already queued, so the chain carries on.
+		$first = CronScheduler::find( array( 'hook' => AccountDeletionService::STEP_HOOK, 'status' => 'pending', 'per_page' => 1 ) );
+		\ActionScheduler::store()->mark_failure( (int) $first[0] );
+		( new AccountDeletionService() )->run_step( $this->member, get_current_blog_id() );
+
+		$steps = $this->run_due_steps();
+
+		$this->assertSame( 2, $steps, '25 posts, 23 follows and 21 spaces in batches of 10 take three steps: the retried one and two more.' );
+		$this->assertFalse( $this->user_exists( $this->member ) );
+		$this->assertSame( 0, $this->count_rows( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = {$this->member}" ) );
+		$this->assertSame( 0, $this->count_rows( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_follows WHERE follower_id = {$this->member}" ) );
+		$this->assertSame( 0, $this->count_rows( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_space_members WHERE user_id = {$this->member}" ) );
+		$this->assertSame( 4 * count( $space_ids ), $this->count_rows( "SELECT SUM(member_count) FROM {$wpdb->prefix}bn_spaces WHERE id IN (" . implode( ',', $space_ids ) . ')' ), 'Each space loses the member exactly once.' );
+		$first_admin = (int) get_users( array( 'role' => 'administrator', 'orderby' => 'ID', 'order' => 'ASC', 'number' => 1, 'fields' => 'ID' ) )[0];
+		$this->assertSame( $first_admin, (int) get_post( $article )->post_author, 'Site content goes to the first administrator.' );
+		$this->assertSame( 'request-completed', get_post_status( $request_id ) );
+		$this->assertNull( AccountDeletionService::job( $this->member ) );
+	}
+
+	public function test_a_relation_bigger_than_the_batch_needs_more_than_one_slice(): void {
+		add_filter( 'buddynext_account_delete_batch', static fn(): int => 10 );
+		$this->seed_member_content( 0, 15, 0 );
+
+		$slice = ( new \BuddyNext\Profile\MemberCleanupService() )->purge_slice( $this->member, 'delete' );
+
+		$this->assertFalse( $slice['done'] );
+		$this->assertSame( 5, $this->count_rows( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}bn_follows WHERE follower_id = {$this->member}" ) );
+	}
+
+	public function test_erase_during_the_wait_waits_and_the_job_still_deletes_later(): void {
+		global $wpdb;
+		$this->seed_member_content( 2, 0, 0 );
+		$this->schedule();
+		$request_id = (int) AccountDeletionService::job( $this->member )['request'];
+
+		$erased = ( new \BuddyNext\Privacy\PrivacyTools() )->erase( get_userdata( $this->member )->user_email );
+		$this->assertTrue( $erased['done'] );
+		$this->assertFalse( $erased['items_removed'] );
+		$this->assertSame( 2, $this->count_rows( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = {$this->member}" ), 'Cancel must still find everything.' );
+		_wp_privacy_completed_request( $request_id ); // What core does after the erasers.
+
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+		add_filter( 'buddynext_account_delete_gap', '__return_zero' );
+		$this->run_due_steps();
+
+		$this->assertFalse( $this->user_exists( $this->member ), 'The wait ended: the member is deleted, never unpaused.' );
+	}
+
+	public function test_a_request_removed_behind_the_job_keeps_the_member_paused(): void {
+		$this->schedule();
+		wp_delete_post( (int) AccountDeletionService::job( $this->member )['request'], true );
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+
+		$this->run_due_steps();
+
+		$this->assertTrue( $this->user_exists( $this->member ) );
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ), 'Never unpause an account whose data other plugins may have erased.' );
+	}
+
+	// ── Entry points ───────────────────────────────────────────────────────────────
+
+	public function test_app_config_carries_the_wait_contract(): void {
+		$account = $this->call( 'GET', '/buddynext/v1/app/config' )->get_data()['account'];
+
+		$this->assertSame( 'wait', $account['deletion_mode'] );
+		$this->assertSame( '/buddynext/v1/account/delete', $account['deletion_path'] );
+		$this->assertStringContainsString( 'paused', $account['deletion_notice'] );
+	}
+
+	public function test_the_website_row_shows_the_form_then_the_date_and_cancel(): void {
+		$render = static function (): string {
+			ob_start();
+			buddynext_get_template( 'parts/settings-privacy-fields.php' );
+			return (string) ob_get_clean();
+		};
+
+		$before = $render();
+		$this->assertStringContainsString( 'id="bn-delete-password"', $before );
+		$this->assertStringContainsString( 'actions.sendDeletionLink', $before );
+
+		$this->schedule();
+		$after = $render();
+		$this->assertStringContainsString( 'actions.cancelAccountDeletion', $after );
+		$this->assertStringNotContainsString( 'bn-delete-password', $after );
+	}
+
+	public function test_wp_admin_lists_pending_members_with_cancel(): void {
+		$this->schedule();
+		wp_set_current_user( $this->admin );
+		$admin_view = new \BuddyNext\Admin\PendingDeletions();
+
+		$this->assertSame( array( $this->member ), AccountDeletionService::paused_members()['ids'] );
+		$actions = $admin_view->row_actions( array(), get_userdata( $this->member ) );
+		$this->assertArrayHasKey( 'bn_cancel_deletion', $actions );
+		$this->assertArrayNotHasKey( 'bn_cancel_deletion', $admin_view->row_actions( array(), get_userdata( $this->other ) ) );
+	}
+}

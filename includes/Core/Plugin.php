@@ -158,6 +158,11 @@ class Plugin {
 		// Purge a user's social-graph / per-user rows when their account is
 		// deleted (any path: admin, CLI, REST) so no orphans are left behind.
 		( new \BuddyNext\SocialGraph\UserCleanupListener() )->register();
+		// Delete my account: the paused wait, its job, the confirmation link and the paused write gate.
+		( new \BuddyNext\Profile\AccountDeletionService() )->register();
+		if ( is_admin() ) {
+			( new \BuddyNext\Admin\PendingDeletions() )->register();
+		}
 		( new \BuddyNext\CommunityAdmin\InviteAction() )->register();
 
 		// Invalidate a viewer's directory result cache the moment their block list

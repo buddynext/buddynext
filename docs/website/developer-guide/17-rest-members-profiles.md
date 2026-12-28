@@ -132,8 +132,11 @@ Two-factor lives under `/account/2fa/*`; password, email, and session controls l
 |---|---|---|---|
 | POST | `/me/appeals` | require_auth | Submit an appeal against a moderation action (fires `buddynext_appeal_submitted`) |
 | GET | `/me/data-export` | require_auth | Download the caller's own data (gated by `buddynext_allow_data_export`, per-user cooldown) |
-| DELETE | `/me/account` | require_auth | Self-delete the caller's account. Body: `password` (re-verified before anything is erased; `400 password_required` / `422 incorrect_password`). Refused with `403` when account deletion is turned off, and always for administrators. |
-| POST | `/me/account/erasure-request` | require_auth | Ask the site owner to erase the caller's account: creates WordPress's own `remove_personal_data` request and emails the confirmation link; the owner completes it in Tools - Erase Personal Data. `201 {status: requested}`, or `200 {status: pending}` while one is open. Refused with `403 deletion_disabled` when account deletion is turned off. The apps use this (`account.deletion_mode: request` in `/app/config`). Since 1.3.5. |
+| POST | `/account/delete` | require_auth | Ask to delete the caller's account. Body `password` (checked after a per-member limit of 5 tries an hour): `200 {status: scheduled}` pauses the account and queues the deletion after the wait (filter `buddynext_account_delete_wait`, default 7 days). Body `method: email`: `200 {status: pending}` and WordPress emails its confirmation link; opening it starts the wait. Errors: `403 buddynext_bad_password`, `429 buddynext_rate_limited`, `403` when deletion is turned off or for administrators. Since 1.3.6. |
+| GET | `/account/delete` | require_auth | Where the caller's deletion stands: `status` (`active`, `pending`, `scheduled`), `scheduled_for`, `can_cancel`, `message`. Since 1.3.6. |
+| POST | `/account/delete/cancel` | require_auth | Cancel the deletion: the account is unpaused and the member gets an email. Since 1.3.6. |
+| DELETE | `/me/account` | require_auth | Deprecated alias of `POST /account/delete` with a password (`400 password_required` without one). It no longer deletes at once. |
+| POST | `/me/account/erasure-request` | require_auth | Deprecated alias of `POST /account/delete` with `method: email`. |
 
 ## /users/{id}/* - routes that target a specific user
 

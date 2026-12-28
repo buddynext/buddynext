@@ -216,15 +216,34 @@ if ( $bn_allow_deletion && \BuddyNext\Profile\ProfileController::is_self_delete_
 		. '</div>'
 		. '</div>';
 } elseif ( $bn_allow_deletion ) {
-	$data_html .= '<div class="bn-ep-data-row">'
+	// Delete my account: a password (or an email link) pauses the account for the
+	// wait; while paused the row shows the date and Cancel deletion.
+	$bn_deletion = ( new \BuddyNext\Profile\AccountDeletionService() )->status( get_current_user_id() );
+	$data_html  .= '<div class="bn-ep-data-row bn-ep-delete" id="bn-account-deletion">'
 		. '<div class="bn-ep-data-row__text">'
-		. '<strong>' . esc_html__( 'Delete my account', 'buddynext' ) . '</strong>'
-		. '<span>' . esc_html__( 'Permanently delete your account and remove your data. This cannot be undone.', 'buddynext' ) . '</span>'
-		. '</div>'
-		. '<button type="button" class="bn-btn" data-variant="danger" data-size="sm" data-wp-on--click="actions.deleteMyAccount">'
-		. esc_html__( 'Delete account', 'buddynext' )
-		. '</button>'
-		. '</div>';
+		. '<strong>' . esc_html__( 'Delete my account', 'buddynext' ) . '</strong>';
+	if ( 'active' !== $bn_deletion['status'] ) {
+		$data_html .= '<span>' . esc_html( $bn_deletion['message'] ) . '</span></div>';
+		if ( $bn_deletion['can_cancel'] ) {
+			$data_html .= '<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.cancelAccountDeletion">'
+				. esc_html__( 'Cancel deletion', 'buddynext' )
+				. '</button>';
+		}
+	} else {
+		$data_html .= '<span>' . esc_html( \BuddyNext\Profile\AccountDeletionService::notice() ) . '</span>'
+			. '<label class="bn-ep-delete__label" for="bn-delete-password">' . esc_html__( 'Your password', 'buddynext' ) . '</label>'
+			. '<input type="password" class="bn-input" id="bn-delete-password" autocomplete="current-password" data-bn-delete-password>'
+			. '</div>'
+			. '<div class="bn-ep-delete__actions">'
+			. '<button type="button" class="bn-btn" data-variant="danger" data-size="sm" data-wp-on--click="actions.deleteMyAccount">'
+			. esc_html__( 'Delete my account', 'buddynext' )
+			. '</button>'
+			. '<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-on--click="actions.sendDeletionLink">'
+			. esc_html__( 'I don\'t know my password', 'buddynext' )
+			. '</button>'
+			. '</div>';
+	}
+	$data_html .= '</div>';
 }
 
 buddynext_get_template(
