@@ -1364,7 +1364,7 @@
    image/video open the shared lightbox; audio plays inline; files are a chip. */
 .bn-dm-msg__media {
 	margin: 0;
-	max-width: 260px;
+	max-width: min( 260px, 100% );
 }
 
 /* When a text bubble follows the media, add a small gap. */
@@ -1409,7 +1409,7 @@
 	display: block;
 	width: auto;
 	height: auto;
-	max-width: 260px;
+	max-width: 100%;
 	max-height: 320px;
 	object-fit: contain;
 	border-radius: var(--bn-r-md);
@@ -2250,7 +2250,7 @@ a.bn-dm-msg__file:hover {
 	display: none;
 }
 
-/* Unsend / Delete are sender-only — hidden by default, shown only on your own
+/* Delete is sender-only — hidden by default, shown only on your own
    messages (the engine rejects a non-sender, so the UI mirrors that). */
 .bn-dm-msg__action--own {
 	display: none;

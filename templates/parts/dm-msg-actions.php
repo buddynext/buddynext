@@ -55,10 +55,7 @@ $bn_tools       = \BuddyNext\Media\MediaClient::dm_message_tools( get_current_us
 		<?php buddynext_icon( 'flag' ); ?>
 	</button>
 	<?php
-	// Unsend / Delete — your OWN messages only (shown via CSS on .bn-dm-msg.is-mine;
-	// the engine enforces sender-only, so a recipient never sees these). Unsend
-	// recalls a recent message (removed for everyone within a time window); Delete
-	// leaves a "message deleted" tombstone for everyone, any time.
+	// Shown by CSS on your own messages only; the engine enforces it.
 	if ( $bn_tools['edit'] ) :
 		?>
 		<button type="button" class="bn-dm-msg__action bn-dm-msg__action--edit" data-bn-action="edit" aria-label="<?php esc_attr_e( 'Edit message', 'buddynext' ); ?>">
@@ -70,10 +67,7 @@ $bn_tools       = \BuddyNext\Media\MediaClient::dm_message_tools( get_current_us
 			<?php buddynext_icon( 'eye-off' ); ?>
 		</button>
 	<?php endif; ?>
-	<button type="button" class="bn-dm-msg__action bn-dm-msg__action--own" data-bn-action="unsend" aria-label="<?php esc_attr_e( 'Unsend message', 'buddynext' ); ?>">
-		<?php buddynext_icon( 'x-circle' ); ?>
-	</button>
-	<button type="button" class="bn-dm-msg__action bn-dm-msg__action--own bn-dm-msg__action--danger" data-bn-action="delete" aria-label="<?php esc_attr_e( 'Delete message', 'buddynext' ); ?>">
+	<button type="button" class="bn-dm-msg__action bn-dm-msg__action--own bn-dm-msg__action--danger" data-bn-action="delete" aria-label="<?php esc_attr_e( 'Delete for everyone', 'buddynext' ); ?>">
 		<?php buddynext_icon( 'trash' ); ?>
 	</button>
 </div>

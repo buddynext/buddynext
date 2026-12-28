@@ -373,8 +373,12 @@ final class ObjectLabels {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One row per rendered report; prepared.
 		if ( 'message' === $object_type ) {
 			// A DM's text is withheld from moderators on purpose (view_url() below),
-			// so the row says that instead of a bare "Message #74".
-			return __( 'Private message (content hidden)', 'buddynext' );
+			// so the row says that instead of a bare "Message #74". A place's chat is
+			// no private conversation: whoever may read it reads the reported words.
+			$content = \BuddyNext\Media\MediaClient::channel_message_text( $object_id, get_current_user_id() );
+			if ( null === $content ) {
+				return __( 'Private message (content hidden)', 'buddynext' );
+			}
 		}
 		if ( 'media' === $object_type ) {
 			$repo    = \BuddyNext\Media\MediaClient::repo();

@@ -405,6 +405,26 @@ class MediaClient {
 	}
 
 	/**
+	 * The words of a message in a place's chat (a Space chat), for a member who may read that chat.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $message_id Message id.
+	 * @param int $user_id    Reader.
+	 * @return string|null Null for a private conversation, or a chat this member may not read; '' for a deleted message.
+	 */
+	public static function channel_message_text( int $message_id, int $user_id ): ?string {
+		$engine = class_exists( '\WPMediaVerse\Messaging\Channels' ) ? self::messaging() : null;
+		$chat   = $engine ? (int) $engine->get_message_conversation_id( $message_id ) : 0;
+		$place  = $chat ? \WPMediaVerse\Messaging\Channels::place_of( $chat ) : null;
+		if ( ! $place || ! \WPMediaVerse\Messaging\Channels::access( $place['type'], $place['id'], $user_id )['read'] ) {
+			return null;
+		}
+		$message = (array) $engine->get_message_for_moderation( $message_id );
+		return empty( $message['deleted'] ) ? (string) ( $message['content'] ?? '' ) : '';
+	}
+
+	/**
 	 * What a member may do with a sent message, as the engine decides it.
 	 *
 	 * @param int $user_id Member.

@@ -58,7 +58,7 @@ $th_avatar   = (string) $args['thread_avatar_html'];
 
 $msg_id   = absint( $msg['id'] ?? 0 );
 $msg_body = wp_kses(
-	$msg['body'] ?? '',
+	nl2br( (string) preg_replace( '/<br\s*\/?>\n?/i', "\n", (string) ( $msg['body'] ?? '' ) ) ), // The lines it was written on, as messageText() in store.js.
 	array(
 		'br'     => array(),
 		'em'     => array(),

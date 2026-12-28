@@ -87,7 +87,7 @@ class EmailDispatchListener implements ListenerInterface {
 			return;
 		}
 
-		$this->sender->send( $recipient_id, $type, $data );
+		$this->sender->send( $recipient_id, $type, array( 'notification_id' => $notif_id ) + $data );
 	}
 
 	/**
@@ -103,6 +103,11 @@ class EmailDispatchListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function on_send_notification_email( int $user_id, string $notification_type, array $data ): void {
+		// The chat was read since.
+		if ( 'bn.new_message' === $notification_type && isset( $data['notification_id'] ) && ! ( new NotificationService() )->is_unread( (int) $data['notification_id'] ) ) {
+			return;
+		}
+
 		$this->sender->send_now( $user_id, $notification_type, $data );
 	}
 

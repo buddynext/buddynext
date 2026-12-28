@@ -210,6 +210,24 @@ class EmailSender {
 			return;
 		}
 
+		// A message email is for somebody who is away: one per unread chat, and only when it is still unread after a
+		// while (EmailDispatchListener::on_send_notification_email()).
+		if ( 'bn.new_message' === $notification_type && $defer && function_exists( 'as_schedule_single_action' ) ) {
+			if ( empty( $data['grouped'] ) ) {
+				as_schedule_single_action(
+					time() + 15 * MINUTE_IN_SECONDS,
+					'buddynext_send_notification_email',
+					array(
+						'user_id'           => $user_id,
+						'notification_type' => $notification_type,
+						'data'              => $data,
+					),
+					'buddynext'
+				);
+			}
+			return;
+		}
+
 		// Immediate send — dispatch asynchronously via Action Scheduler when
 		// available so it does not block the current request. Skipped when the
 		// caller is already an AS worker ($defer = false): it sends inline below

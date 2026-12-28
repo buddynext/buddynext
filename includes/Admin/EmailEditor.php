@@ -155,7 +155,7 @@ class EmailEditor {
 				),
 				'bn.new_message'          => array(
 					'name'    => __( 'New message', 'buddynext' ),
-					'trigger' => __( 'When you receive a direct message', 'buddynext' ),
+					'trigger' => __( 'When a direct message is still unread after 15 minutes', 'buddynext' ),
 					'tokens'  => array( '{{user_name}}', '{{actor_name}}', '{{action_url}}', '{{notification_message}}', '{{site_name}}', '{{site_url}}', '{{login_url}}', '{{unsubscribe_url}}' ),
 				),
 				'bn.follow_requested'     => array(

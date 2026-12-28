@@ -97,7 +97,7 @@ Site administrators also get a **View all** link from Community Admin to this ta
 ## Good to know
 
 - **Reports are grouped per item.** Multiple reports on the same post are merged into one row, with the reasons combined and the reporter count shown.
-- **Privacy on direct messages.** A reported direct message reads "Private message (content hidden)" and has no view link, so a moderator can act on the report without opening the private conversation.
+- **Privacy on direct messages.** A reported direct message reads "Private message (content hidden)" and has no view link, so a moderator can act on the report without opening the private conversation. A reported Space chat message shows its words to moderators who can read that chat.
 - **Concurrency.** The queue is shared. An item another moderator already handled may have changed state by the time you reach it. Reload to see the current list.
 - **Community moderators do not need wp-admin.** Everything a moderator does, including paging through the whole queue, happens in Community Admin.
 

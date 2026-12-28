@@ -82,8 +82,10 @@ class NotificationMessageService {
 		 * waiting than there are.
 		 */
 		$group_count = isset( $row['group_count'] ) ? max( 1, (int) $row['group_count'] ) : 1;
-		$group_count = max( $group_count, isset( $row['group_size'] ) ? (int) $row['group_size'] : 1 );
 		$data        = $this->normalise_data( $row['data'] ?? null );
+		// "X and N others" counts people: five messages from one member are still one member.
+		$group_size  = GroupedItems::is_people_row( $type, array( 'data' => $data ) ) ? count( (array) ( $row['group_actors'] ?? array() ) ) : (int) ( $row['group_size'] ?? 1 );
+		$group_count = max( $group_count, $group_size );
 
 		$actor_name = $this->resolve_actor_name( $actor_id );
 		$meta       = $this->meta_for( $type );

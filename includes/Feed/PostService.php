@@ -5514,10 +5514,11 @@ class PostService {
 	 * deferred at creation. The post is timestamped to the approval moment so it
 	 * surfaces as fresh content rather than being buried at its authored time.
 	 *
-	 * @param int $post_id Post id.
+	 * @param int  $post_id Post id.
+	 * @param bool $read    False when only its files were approved, so nobody has read the words yet.
 	 * @return bool True when a pending post was approved.
 	 */
-	public function approve_pending( int $post_id ): bool {
+	public function approve_pending( int $post_id, bool $read = true ): bool {
 		if ( $post_id <= 0 ) {
 			return false;
 		}
@@ -5567,17 +5568,20 @@ class PostService {
 		wp_cache_delete( "post_{$post_id}", self::CACHE_GROUP );
 
 		$author = (int) $row['user_id'];
-		$type   = (string) $row['type'];
-		$this->run_post_published_effects(
-			$post_id,
-			$author,
-			$type,
-			array(
-				'content'  => (string) ( $row['content'] ?? '' ),
-				'space_id' => (int) ( $row['space_id'] ?? 0 ),
-				'link_url' => $row['link_url'] ?? null,
-			)
-		);
+		if ( $read ) {
+			$this->run_post_published_effects(
+				$post_id,
+				$author,
+				(string) $row['type'],
+				array(
+					'content'  => (string) ( $row['content'] ?? '' ),
+					'space_id' => (int) ( $row['space_id'] ?? 0 ),
+					'link_url' => $row['link_url'] ?? null,
+				)
+			);
+		} else {
+			$this->run_published_effects( $post_id ); // Meets the word rules now, as a scheduled post does.
+		}
 
 		/**
 		 * Fires when a held post is approved by a moderator.

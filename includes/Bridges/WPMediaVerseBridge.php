@@ -224,6 +224,15 @@ class WPMediaVerseBridge {
 		// Route new-message events into bn_notifications.
 		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
 		add_action( 'mvs_message_edited', array( $this, 'file_pending_dm_flag' ) );
+		// Reading a chat clears its notice, which also keeps back the email about it (EmailSender::send()).
+		add_action(
+			'mvs_conversation_read',
+			static function ( $id, $reader ): void {
+				( new NotificationService() )->mark_read_for_object( 'conversation', (int) $id, (int) $reader );
+			},
+			10,
+			2
+		);
 
 		// Tell a member they were added to a group chat (the chat's "X added Y" line notifies no one).
 		add_action( 'mvs_group_conversation_created', array( $this, 'on_group_created' ), 10, 4 );
@@ -717,7 +726,11 @@ class WPMediaVerseBridge {
 			if ( self::nothing_to_show( $post ) ) {
 				$posts->reject_pending( $post_id );
 			} elseif ( ! ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( (int) ( $post['user_id'] ?? 0 ), $post ) ) {
-				$posts->approve_pending( $post_id );
+				if ( \BuddyNext\Feed\ScheduledPostsPublisher::author_may_publish( (int) ( $post['user_id'] ?? 0 ), (int) ( $post['space_id'] ?? 0 ) ) ) {
+					$posts->approve_pending( $post_id, false );
+				} else {
+					\BuddyNext\Feed\ScheduledPostsPublisher::return_to_draft( $post_id );
+				}
 			}
 		}
 	}

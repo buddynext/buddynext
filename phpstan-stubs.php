@@ -277,6 +277,10 @@ namespace WPMediaVerse\Messaging {
 		 * Stub for WPMediaVerse's channels (2.8.3), called behind is_callable()/class_exists().
 		 */
 		class Channels { // phpcs:ignore
+			/** @return array{read:bool,write:bool,react:bool,moderate:bool} */
+			public static function access( string $container_type, int $container_id, int $user_id ): array { // phpcs:ignore
+				return array( 'read' => false, 'write' => false, 'react' => false, 'moderate' => false );
+			}
 			/** @return array{type:string,id:int}|null */
 			public static function place_of( int $conversation_id ): ?array { // phpcs:ignore
 				return null;

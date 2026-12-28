@@ -225,7 +225,7 @@ final class ScheduledPostsPublisher {
 	 * @param int $space_id Space the post is for (0 for the feed or a profile).
 	 * @return bool
 	 */
-	private static function author_may_publish( int $user_id, int $space_id ): bool {
+	public static function author_may_publish( int $user_id, int $space_id ): bool {
 		if ( buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
 			return false;
 		}
@@ -241,7 +241,7 @@ final class ScheduledPostsPublisher {
 	 * @param int $post_id Post.
 	 * @return void
 	 */
-	private static function return_to_draft( int $post_id ): void {
+	public static function return_to_draft( int $post_id ): void {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

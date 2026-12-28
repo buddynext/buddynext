@@ -828,6 +828,7 @@ class NotificationService {
 
 				$this->forget_counts( $recipient_id );
 
+				$data['grouped'] = true; // Added to a notice the member has not read yet.
 				/** This action is documented in includes/Notifications/NotificationService.php */
 				do_action( 'buddynext_notification_created', $existing_id, $recipient_id, $data );
 
@@ -1082,6 +1083,21 @@ class NotificationService {
 		}
 
 		return $marked;
+	}
+
+	/**
+	 * Whether a notification is still unread.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $notif_id Notification.
+	 * @return bool
+	 */
+	public function is_unread( int $notif_id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}bn_notifications WHERE id = %d AND is_read = 0", $notif_id ) );
 	}
 
 	/**

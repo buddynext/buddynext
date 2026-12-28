@@ -317,23 +317,18 @@ class ModerationService {
 		}
 
 		// One automatic report per item, open or closed. An edit that is flagged again is new wording nobody reviewed,
-		// so its report carries the new reason and is open again.
+		// so its report carries the new reason and is open again. One that was escalated stays escalated.
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->update(
-			$wpdb->prefix . 'bn_reports',
-			array(
-				'reason'      => $report_reason,
-				'notes'       => mb_substr( sanitize_textarea_field( $reason ), 0, self::NOTE_MAX_LENGTH ),
-				'status'      => 'pending',
-				'resolved_by' => null,
-				'resolved_at' => null,
-				'created_at'  => current_time( 'mysql', true ),
-			),
-			array(
-				'reporter_id' => 0,
-				'object_type' => $object_type,
-				'object_id'   => $object_id,
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}bn_reports
+				 SET reason = %s, notes = %s, status = IF( status = 'escalated', status, 'pending' ), resolved_by = NULL, resolved_at = NULL, created_at = UTC_TIMESTAMP()
+				 WHERE reporter_id = 0 AND object_type = %s AND object_id = %d",
+				$report_reason,
+				mb_substr( sanitize_textarea_field( $reason ), 0, self::NOTE_MAX_LENGTH ),
+				$object_type,
+				$object_id
 			)
 		);
 		self::forget_open_reports();

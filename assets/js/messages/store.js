@@ -1792,9 +1792,6 @@ const messagesStore = store( 'buddynext/messages', {
 			} else if ( 'delete' === action ) {
 				closeReactPops();
 				actions.deleteMessage( msgEl );
-			} else if ( 'unsend' === action ) {
-				closeReactPops();
-				actions.unsendMessage( msgEl );
 			} else if ( 'remove' === action ) {
 				closeReactPops();
 				actions.removeMessage( msgEl );
@@ -1842,11 +1839,8 @@ const messagesStore = store( 'buddynext/messages', {
 			}
 		},
 
-		// ── Delete / Unsend a message ─────────────────────────────────────────
-		// Both hit the WPMediaVerse messaging engine (mvsRest base) and are
-		// sender-only there, and both leave the "message was deleted" note for
-		// everyone. Delete works any time; Unsend also deletes the attached file
-		// and only within the engine's time window (410 when it has passed).
+		// ── Delete a message for everyone ─────────────────────────────────────
+		// Sender-only in the WPMediaVerse engine (mvsRest base); leaves the "message was deleted" note.
 		async deleteMessage( msgEl ) {
 			const ctx   = getContext();
 			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
@@ -1880,41 +1874,6 @@ const messagesStore = store( 'buddynext/messages', {
 				}
 			} catch ( _e ) {
 				bnToast( t( 'deleteMsgFailed', 'Could not delete the message. Try again.' ), { tone: 'danger' } );
-			}
-		},
-		async unsendMessage( msgEl ) {
-			const ctx   = getContext();
-			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
-			if ( ! msgId ) {
-				return;
-			}
-			const ok = await bnConfirm( {
-				title:        t( 'unsendMsgTitle', 'Unsend this message?' ),
-				body:         t( 'unsendMsgBody', 'This removes the message for everyone and leaves a note in its place. Unsend only works for a short time after sending.' ),
-				confirmLabel: t( 'unsendMsgConfirm', 'Unsend' ),
-				tone:         'danger',
-			} );
-			if ( ! ok ) {
-				return;
-			}
-			try {
-				const res = await restFetch( '/messages/' + msgId + '/unsend', {
-					base:         ctx.mvsRest,
-					nonce:        ctx.nonce,
-					method:       'DELETE',
-					toastOnError: false,
-				} );
-				if ( res.ok ) {
-					showDeleted( msgId );
-				} else if ( res.status === 410 ) {
-					bnToast( t( 'unsendMsgExpired', 'The time to unsend this message has passed. You can still delete it.' ), { tone: 'danger' } );
-				} else if ( res.status === 403 ) {
-					bnToast( t( 'unsendMsgNotSender', 'You can only unsend your own messages.' ), { tone: 'danger' } );
-				} else {
-					toastRestError( res, t( 'unsendMsgFailed', 'Could not unsend the message. Try again.' ) );
-				}
-			} catch ( _e ) {
-				bnToast( t( 'unsendMsgFailed', 'Could not unsend the message. Try again.' ), { tone: 'danger' } );
 			}
 		},
 

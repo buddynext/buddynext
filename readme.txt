@@ -85,6 +85,9 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 The mobile app shows your logo without extra setup.
 
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
+* Improve  - A message has one delete choice for everyone, next to Remove for me.
+* Improve  - A reported Space chat message shows its words to moderators who can read that chat.
+* Improve  - The email about a direct message waits 15 minutes, is skipped when the chat was read by then, and is sent once per unread chat.
 * Improve  - A post waits for its photos and files when WPMediaVerse Pro checks uploads first, and the Pending queue shows them.
 * Improve  - Attach a file in Messages names the types and size it takes, and a file in a message shows its type and size. Documents need WPMediaVerse Pro 2.8.3.
 * Improve  - Messages and Space chat offer Edit and Remove for me on a message. Both need WPMediaVerse Pro 2.8.3.
@@ -93,6 +96,10 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - A message written on several lines keeps its lines after a reload.
+* Fix      - A photo in a chat stays inside the chat on small screens.
+* Fix      - Opening a chat clears its notification.
+* Fix      - "X and N others" in notifications counts people, not how often the same member acted.
 * Fix      - Remove on a report another moderator already closed no longer removes the content.
 * Fix      - The photo viewer's More menu stays inside the screen when Save and Share are not shown.
 * Fix      - A photo that belongs to one Space cannot be attached to a post in another Space through the API, where its members could not open it.

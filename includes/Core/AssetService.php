@@ -1934,8 +1934,8 @@ class AssetService {
 					'reactionFailed'            => __( 'Could not save your reaction. Try again.', 'buddynext' ),
 					'reportConversationSuccess' => __( 'Reported. Our moderators will review it.', 'buddynext' ),
 					'reportConversationFailed'  => __( 'Could not submit the report. Try again.', 'buddynext' ),
-					// Delete + unsend message flow. Read by messages/store.js via t() but
-					// never injected, so the entire delete/unsend UX rendered English.
+					// Delete message flow. Read by messages/store.js via t() but
+					// never injected, so the entire delete UX rendered English.
 					'deleteMsgTitle'            => __( 'Delete this message?', 'buddynext' ),
 					'deleteMsgBody'             => __( 'This removes the message for everyone and leaves a "message deleted" note. This cannot be undone.', 'buddynext' ),
 					'deleteMsgConfirm'          => __( 'Delete', 'buddynext' ),
@@ -1948,12 +1948,6 @@ class AssetService {
 					'removeMsgBody'             => __( 'It disappears from your view only. Everyone else in the conversation still sees it. This cannot be undone.', 'buddynext' ),
 					'removeMsgConfirm'          => __( 'Remove', 'buddynext' ),
 					'removeMsgFailed'           => __( 'Could not remove the message. Try again.', 'buddynext' ),
-					'unsendMsgTitle'            => __( 'Unsend this message?', 'buddynext' ),
-					'unsendMsgBody'             => __( 'This removes the message for everyone and leaves a note in its place. Unsend only works for a short time after sending.', 'buddynext' ),
-					'unsendMsgConfirm'          => __( 'Unsend', 'buddynext' ),
-					'unsendMsgExpired'          => __( 'The time to unsend this message has passed. You can still delete it.', 'buddynext' ),
-					'unsendMsgNotSender'        => __( 'You can only unsend your own messages.', 'buddynext' ),
-					'unsendMsgFailed'           => __( 'Could not unsend the message. Try again.', 'buddynext' ),
 					// Conversation delete failed (403/500/offline). The store keeps the
 					// confirm modal open and toasts this instead of redirecting to the
 					// inbox, which used to make a failed delete look done.
