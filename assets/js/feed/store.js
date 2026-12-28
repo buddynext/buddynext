@@ -922,6 +922,9 @@ const bnPill = {
 	// The watermark the page rendered with. `watermark` moves on with every
 	// poll; the posts to show on a click are the ones above THIS id.
 	baseWatermark: 0,
+	// Newest id a click already put on the page. The watermark the server printed
+	// sits outside the swapped region, so it is older than this after a swap.
+	shownUpTo: 0,
 	filter:    'for-you',
 	restUrl:   '',
 	restNonce: '',
@@ -983,7 +986,12 @@ const BN_PILL_INLINE_MAX = 20;
 async function bnPillShowNew() {
 	const feed = bnPill.feed;
 	if ( ! feed || bnPill.spaceId || bnPill.baseWatermark <= 0 || bnPill.pendingIds.size > BN_PILL_INLINE_MAX ) {
-		window.location.reload();
+		// Back to the first page: a continuation page (?cursor=) has no new posts.
+		const top = new URL( window.location.href );
+		top.hash  = '';
+		top.searchParams.delete( 'cursor' );
+		top.searchParams.delete( 'shown' );
+		window.location.replace( top.href );
 		return;
 	}
 	const url = new URL( window.location.href );
@@ -991,6 +999,8 @@ async function bnPillShowNew() {
 	url.searchParams.delete( 'cursor' );
 	url.searchParams.set( 'filter', bnPill.filter );
 	url.searchParams.set( 'new_after', String( bnPill.baseWatermark ) );
+
+	bnPill.shownUpTo = bnPill.watermark;
 
 	// The pill lives inside the router region: out of the DOM before the swap.
 	bnPill.pendingIds = new Set();
@@ -1090,7 +1100,7 @@ async function bnPillPoll() {
 			// so distinct synthetic ids are sufficient for an accurate count.
 			for ( let i = 1; i <= fresh; i++ ) {
 				document.dispatchEvent( new CustomEvent( 'bn:realtime:post-new', {
-					detail: { post_id: bnPill.watermark + i, user_id: 0 },
+					detail: { post_id: bnPill.watermark + i, user_id: 0, polled: true },
 				} ) );
 			}
 			bnPill.watermark = newestId;
@@ -1179,12 +1189,15 @@ function initRealtimeNewPostsPill() {
 	const bnStack    = bnSpacePanel || document.querySelector( '.bn-feed-stack' );
 	const bnSeeded   = bnStack ? parseInt( bnStack.dataset.bnWatermark || '', 10 ) : NaN;
 	bnPill.watermark = Number.isNaN( bnSeeded ) ? 0 : bnSeeded;
-	if ( Number.isNaN( bnSeeded ) ) {
+	// A Space lists newest first, so there every card on the page counts as shown
+	// (Load more renders the list again, posts made since included).
+	if ( Number.isNaN( bnSeeded ) || bnSpacePanel ) {
 		feed.querySelectorAll( '[data-post-id]' ).forEach( ( card ) => {
 			const cardId = parseInt( card.dataset.postId, 10 );
 			if ( cardId > bnPill.watermark ) { bnPill.watermark = cardId; }
 		} );
 	}
+	bnPill.watermark     = Math.max( bnPill.watermark, bnPill.shownUpTo );
 	bnPill.baseWatermark = bnPill.watermark;
 
 	// Resolve the new-posts indicator config from the feed shell. The server
@@ -1202,8 +1215,11 @@ function initRealtimeNewPostsPill() {
 			if ( ! bnPill.feed || ! bnPill.enabled ) { return; }
 			// A realtime layer is live (Pro websockets): stop the redundant
 			// background poll and let pushed events drive the pill from here on.
-			bnPill.realtimeActive = true;
-			if ( bnPill.pollTimer ) { window.clearTimeout( bnPill.pollTimer ); bnPill.pollTimer = null; }
+			// The poll reports through this same event, and must not stop itself.
+			if ( ! e.detail?.polled ) {
+				bnPill.realtimeActive = true;
+				if ( bnPill.pollTimer ) { window.clearTimeout( bnPill.pollTimer ); bnPill.pollTimer = null; }
+			}
 			const id = parseInt( e.detail?.post_id, 10 );
 			const author = parseInt( e.detail?.user_id, 10 );
 			if ( ! id ) { return; }
