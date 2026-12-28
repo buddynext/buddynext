@@ -220,7 +220,7 @@ final class PrivateCommunity {
 		// server-rendered pages when the filters above arm it. Send them to
 		// BN's login page — the same place BN's own gated hubs send guests,
 		// buddynext_login_url included — instead of wp-login.php.
-		add_filter( 'mvs_community_login_url', array( self::class, 'partner_login_url' ) );
+		add_filter( 'mvs_community_login_url', array( self::class, 'partner_login_url' ), 10, 2 );
 
 		// Same contract, same reason, for Learnomy. A private community whose
 		// courses stayed world-readable is the same leak as the MediaVerse one:
@@ -269,11 +269,13 @@ final class PrivateCommunity {
 	 * signed-in member to log in was a dead end. Everyone else goes to BuddyNext's
 	 * login page, which brings them back to the page they asked for.
 	 *
+	 * @param string $url         Address so far (unused: BuddyNext's login page answers).
+	 * @param string $destination The page the visitor asked for.
 	 * @return string
 	 */
-	public static function partner_login_url(): string {
+	public static function partner_login_url( $url = '', $destination = '' ): string {
 		$hold = ( new \BuddyNext\Auth\RestHoldGate() )->hold_page_url();
-		return '' !== $hold ? $hold : PageRouter::login_url( '' );
+		return '' !== $hold ? $hold : PageRouter::login_url( (string) $destination );
 	}
 
 	/**

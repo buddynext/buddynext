@@ -97,6 +97,9 @@ The mobile app shows your logo without extra setup.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
 * Fix      - The note on an automatic report names the rule and the word, and page links in admin lists no longer repeat an old message.
+* Fix      - The password box stays on the login and signup screens when another plugin changes them through `buddynext_template_html`.
+* Fix      - On a private community, a photo or album link opens that page after login.
+* Fix      - Search has no Media tab on a site without WPMediaVerse.
 * Fix      - A message written on several lines keeps its lines after a reload.
 * Fix      - A photo in a chat stays inside the chat on small screens.
 * Fix      - Opening a chat clears its notification.

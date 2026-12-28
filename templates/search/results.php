@@ -82,6 +82,10 @@ $allowed_tabs = array_merge( array( 'all', 'members', 'posts', 'spaces', 'hashta
 if ( ! $bn_hashtags_on ) {
 	$allowed_tabs = array_values( array_diff( $allowed_tabs, array( 'hashtags' ) ) );
 }
+$bn_media_on = \BuddyNext\Media\MediaClient::available();
+if ( ! $bn_media_on ) {
+	$allowed_tabs = array_values( array_diff( $allowed_tabs, array( 'media' ) ) );
+}
 $active_tab = isset( $_GET['type'] ) ? sanitize_key( wp_unslash( $_GET['type'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 // Accept legacy "people" alias from older bookmarks.
 if ( 'people' === $active_tab ) {
@@ -402,6 +406,9 @@ $type_tabs = array(
 );
 if ( ! $bn_hashtags_on ) {
 	unset( $type_tabs['hashtags'] );
+}
+if ( ! $bn_media_on ) {
+	unset( $type_tabs['media'] );
 }
 // Append a tab for each extra indexed type (jobs, listings, …).
 foreach ( $bn_extra_types as $bn_xt ) {

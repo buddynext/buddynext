@@ -145,7 +145,7 @@ class TemplateLoader {
 			 */
 			$bn_out = (string) apply_filters( 'buddynext_template_html', $bn_html, $relative, $path );
 			// The template already escaped its own output, so untouched markup skips the kses pass.
-			echo $bn_out === $bn_html ? $bn_html : buddynext_kses_filtered_html( $bn_out ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template self-escapes; changed markup is sanitized.
+			echo $bn_out === $bn_html ? $bn_html : self::keep_password_fields( $bn_html, buddynext_kses_filtered_html( $bn_out ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template self-escapes; changed markup is sanitized.
 		}
 
 		/**
@@ -155,6 +155,41 @@ class TemplateLoader {
 		 * @param string $relative Relative template identifier.
 		 */
 		do_action( 'buddynext_after_template', $path, $relative );
+	}
+
+	/**
+	 * Give a template's own password fields back their type after the filtered markup was sanitized.
+	 *
+	 * The sanitizer hides every password field, so an add-on cannot ask for one. A field
+	 * the template drew itself (matched by id, once) is not the add-on's.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $original The template's own markup.
+	 * @param string $html     The filtered, sanitized markup.
+	 * @return string
+	 */
+	private static function keep_password_fields( string $original, string $html ): string {
+		$own = array();
+		$tag = new \WP_HTML_Tag_Processor( $original );
+		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
+			$id = $tag->get_attribute( 'id' );
+			if ( is_string( $id ) && 'password' === $tag->get_attribute( 'type' ) ) {
+				$own[ $id ] = true;
+			}
+		}
+		if ( ! $own ) {
+			return $html;
+		}
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
+			$id = $tag->get_attribute( 'id' );
+			if ( is_string( $id ) && isset( $own[ $id ] ) && 'hidden' === $tag->get_attribute( 'type' ) ) {
+				$tag->set_attribute( 'type', 'password' );
+				unset( $own[ $id ] );
+			}
+		}
+		return $tag->get_updated_html();
 	}
 
 	/**
