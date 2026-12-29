@@ -414,6 +414,21 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * The answer to a write aimed at a member paused for deletion (follow, connect, kudos): the same "Member not
+	 * found" as for no such member, so nobody learns the account is waiting. Null when the member may be reached.
+	 *
+	 * @param int $target_id Member the write is aimed at.
+	 * @param int $actor_id  Member writing.
+	 * @return WP_Error|null
+	 */
+	public static function unreachable( int $target_id, int $actor_id ): ?WP_Error {
+		if ( $target_id === $actor_id || ! self::is_paused( $target_id ) ) {
+			return null;
+		}
+		return new WP_Error( 'buddynext_user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
+	}
+
+	/**
 	 * The usermeta key of the pause marker on this site, for SQL.
 	 *
 	 * @return string

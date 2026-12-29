@@ -394,7 +394,7 @@ class PrivacyService {
 		if ( $actor_id === $target_id ) {
 			return true;
 		}
-		if ( $this->blocks->is_blocked( $target_id, $actor_id ) ) {
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $target_id ) || $this->blocks->is_blocked( $target_id, $actor_id ) ) {
 			return false;
 		}
 

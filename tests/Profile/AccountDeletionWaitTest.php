@@ -378,6 +378,30 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		);
 	}
 
+	public function test_others_cannot_follow_connect_mention_message_or_send_kudos_to_a_paused_member(): void {
+		$this->schedule();
+		wp_set_current_user( $this->other );
+
+		// The same answer as for a member who does not exist.
+		foreach ( array( 'follow', 'connect' ) as $action ) {
+			$response = $this->call( 'POST', '/buddynext/v1/users/' . $this->member . '/' . $action );
+			$this->assertSame( 404, $response->get_status(), $action . ': ' . wp_json_encode( $response->get_data() ) );
+			$this->assertSame( 'buddynext_user_not_found', $response->get_data()['code'] );
+		}
+		$this->assertWPError( buddynext_service( 'follows' )->follow( $this->other, $this->member ) );
+		$this->assertWPError( buddynext_service( 'connections' )->send_request( $this->other, $this->member ) );
+		$this->assertFalse( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
+		$this->assertFalse( ( new \BuddyNext\Bridges\WPMediaVerseBridge() )->check_block( true, $this->other, $this->member ) );
+		$this->assertWPError( \BuddyNext\Profile\GamificationKudos::refusal( $this->other, $this->member ) );
+
+		// Cancel: reachable again.
+		wp_set_current_user( $this->member );
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/account/delete/cancel' )->get_status() );
+		wp_set_current_user( $this->other );
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/users/' . $this->member . '/follow' )->get_status() );
+		$this->assertTrue( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
+	}
+
 	public function test_a_paused_member_leaves_the_users_sitemap(): void {
 		self::factory()->post->create( array( 'post_author' => $this->member ) );
 		self::factory()->post->create( array( 'post_author' => $this->other ) );

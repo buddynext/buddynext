@@ -3925,7 +3925,8 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public function check_block( bool $allowed, int $sender_id, int $recipient_id ): bool {
-		if ( ! $allowed ) {
+		// No message reaches a member paused for deletion, in a new or an existing thread, from anyone.
+		if ( ! $allowed || ( $sender_id !== $recipient_id && \BuddyNext\Profile\AccountDeletionService::is_paused( $recipient_id ) ) ) {
 			return false;
 		}
 		if ( user_can( $sender_id, 'manage_options' ) ) {

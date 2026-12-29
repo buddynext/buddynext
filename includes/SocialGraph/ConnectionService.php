@@ -107,6 +107,11 @@ class ConnectionService {
 			);
 		}
 
+		$unreachable = \BuddyNext\Profile\AccountDeletionService::unreachable( $recipient_id, $requester_id );
+		if ( $unreachable ) {
+			return $unreachable;
+		}
+
 		// Honour the recipient's who_can_connect preference (and block) via the
 		// canonical privacy gate — previously this preference was never consulted.
 		$privacy = function_exists( 'buddynext_service' ) ? buddynext_service( 'privacy' ) : null;

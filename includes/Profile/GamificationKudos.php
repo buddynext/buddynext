@@ -60,6 +60,10 @@ class GamificationKudos {
 		if ( $giver <= 0 || $receiver <= 0 ) {
 			return null;
 		}
+		$unreachable = AccountDeletionService::unreachable( $receiver, $giver );
+		if ( $unreachable ) {
+			return $unreachable;
+		}
 
 		$moderation = buddynext_service( 'moderation' );
 		if ( $moderation instanceof \BuddyNext\Moderation\ModerationService && $moderation->is_suspended( $giver ) ) {
