@@ -98,7 +98,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 			try {
 				const r = yield rest( c, 'auth/lost-password', {
 					method: 'POST',
-					body:   { user_login: c.login || '' },
+					body:   { user_login: c.login || '', redirect_to: c.redirectTo || '' },
 				} );
 				const data = r.data;
 				// Blocked before BuddyNext: post the same field to wp-login.php's
@@ -151,6 +151,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 						key:      c.resetKey || '',
 						login:    c.resetLogin || '',
 						password: c.password || '',
+						redirect_to: c.redirectTo || '',
 					},
 				} );
 				const data = r.data;

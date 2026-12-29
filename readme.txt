@@ -196,6 +196,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - A Space cover shows exactly what you framed: the window, the Space page and the settings use one shape, 4 wide to 1 high. Covers set earlier take this shape too.
 * Fix      - The page that connects the mobile app shows only the question, without the site's header and footer, and the link to sign in as someone else looks like a link.
 * Fix      - Signing in from a mobile app shows Google, Facebook, GitHub or Discord buttons only when Sign in with Apple is set up, as the App Store asks; the website's own login is unchanged.
+* Fix      - Forgot password keeps where you were signing in to, through Back to sign in and the emailed link, so a reset started from a mobile app returns to the app.
 * Fix      - Community blocks on one page share the same width and have space above their Browse all button; Space cards stay readable in a narrow column.
 * Fix      - Activity feed block: the Follow button on a post shows its label and works.
 * Fix      - The installed app's name under its icon ends at a whole word.

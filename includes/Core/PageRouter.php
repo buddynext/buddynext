@@ -4559,9 +4559,13 @@ class PageRouter {
 	 * Serves both steps: the request form (no query args) and the
 	 * set-new-password form (reached with ?key=...&login=... from the email).
 	 *
+	 * @param string|null $destination Where the member goes after signing in, carried
+	 *                                 through the reset and back to the login page.
+	 *                                 '' (default) = none. null = the page being viewed
+	 *                                 (on the auth hub: its own validated redirect_to).
 	 * @return string
 	 */
-	public static function reset_url(): string {
+	public static function reset_url( ?string $destination = '' ): string {
 		/**
 		 * Filter the "Forgot password?" page BuddyNext links to.
 		 *
@@ -4570,17 +4574,30 @@ class PageRouter {
 		 *
 		 * @param string $url Default {auth}/reset/ URL.
 		 */
-		return self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() );
+		return self::with_destination( self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() ), $destination );
 	}
 
 	/**
 	 * The BuddyNext reset screen itself, never filtered: the set-new-password step
 	 * (?key=...&login=... from the email) only works there.
 	 *
+	 * @param string|null $destination As reset_url().
 	 * @return string
 	 */
-	public static function reset_screen_url(): string {
-		return trailingslashit( self::auth_url() ) . 'reset/';
+	public static function reset_screen_url( ?string $destination = '' ): string {
+		return self::with_destination( trailingslashit( self::auth_url() ) . 'reset/', $destination );
+	}
+
+	/**
+	 * Add a validated redirect_to (auth_destination(): same site, never a login screen) to an auth URL.
+	 *
+	 * @param string      $url         Auth URL.
+	 * @param string|null $destination Destination; null = the page being viewed.
+	 * @return string
+	 */
+	private static function with_destination( string $url, ?string $destination ): string {
+		$destination = self::auth_destination( null === $destination ? self::return_destination() : $destination );
+		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
 	}
 
 	/**
