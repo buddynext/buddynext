@@ -4514,11 +4514,13 @@ class PageRouter {
 	}
 
 	/**
-	 * Whether a URL is WordPress's own wp-login.php, whatever its action.
+	 * Whether a URL is WordPress's own wp-login.php screen.
 	 *
 	 * Never a place to send a member after signing in: ?action=logout there asks
 	 * them to log out again. Compared by path, because wp_login_url() answers with
-	 * BuddyNext's login page.
+	 * BuddyNext's login page. A core confirmation link (?action=confirmaction, the
+	 * privacy request email) also lives on wp-login.php but is a real destination:
+	 * "Sign in to confirm" sends the member back to it after signing in.
 	 *
 	 * @since 1.3.5
 	 *
@@ -4526,7 +4528,11 @@ class PageRouter {
 	 * @return bool
 	 */
 	public static function is_wp_login_screen( string $url ): bool {
-		return (string) wp_parse_url( $url, PHP_URL_PATH ) === (string) wp_parse_url( site_url( 'wp-login.php' ), PHP_URL_PATH );
+		if ( (string) wp_parse_url( $url, PHP_URL_PATH ) !== (string) wp_parse_url( site_url( 'wp-login.php' ), PHP_URL_PATH ) ) {
+			return false;
+		}
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		return 'confirmaction' !== ( $query['action'] ?? '' );
 	}
 
 	/**

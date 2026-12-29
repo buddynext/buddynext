@@ -2344,8 +2344,9 @@ class AuthController {
 		// web or another phone must never be walled behind the wizard again. The
 		// native app keeps a local mirror only as an offline-first cache. Same meta
 		// the web gate reads (PageRouter: 'bn_onboarding_complete').
-		$user_id              = get_current_user_id();
-		$onboarding_completed = (bool) get_user_meta( $user_id, 'bn_onboarding_complete', true );
+		$user_id = get_current_user_id();
+		// A member waiting for deletion is never sent to the wizard: its writes are refused while paused.
+		$onboarding_completed = (bool) get_user_meta( $user_id, 'bn_onboarding_complete', true ) || \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id );
 
 		// Verification not required: there is no "unverified" state, so the caller
 		// should treat every account as cleared rather than gating on a subsystem
