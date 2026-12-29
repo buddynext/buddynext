@@ -301,8 +301,7 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 	public function test_a_paused_member_reads_but_writes_only_to_deletion_and_sign_out(): void {
 		$this->schedule();
 
-		$this->assertSame( 403, $this->call( 'POST', '/buddynext/v1/users/' . $this->other . '/follow' )->get_status() );
-		$this->assertSame( 'buddynext_account_paused', $this->call( 'POST', '/wp/v2/users/me', array( 'name' => 'x' ) )->get_data()['code'] ?? '' );
+		$this->assertSame( 'buddynext_account_paused', $this->call( 'POST', '/buddynext/v1/users/' . $this->other . '/follow' )->get_data()['code'] ?? '' );
 		$this->assertSame( 200, $this->call( 'GET', '/wp/v2/users/me' )->get_status(), 'Reads stay open.' );
 		$this->assertSame( 200, $this->call( 'GET', '/buddynext/v1/account/delete' )->get_status() );
 
@@ -312,7 +311,30 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertSame( 200, $this->call( 'DELETE', '/wp/v2/users/me/application-passwords/' . $uuid )->get_status(), 'Signing the app out still works.' );
 
 		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/account/delete/cancel' )->get_status() );
-		$this->assertSame( 200, $this->call( 'POST', '/wp/v2/users/me', array( 'name' => 'Back' ) )->get_status(), 'Cancel gives the writes back.' );
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/users/' . $this->other . '/follow' )->get_status(), 'Cancel gives the writes back.' );
+	}
+
+	public function test_a_pause_in_buddynext_holds_only_buddynext_routes(): void {
+		$ok = static fn() => array( 'ok' => true );
+		foreach ( array( 'other-plugin/v1', 'buddynext-pro/v1' ) as $namespace ) {
+			register_rest_route(
+				$namespace,
+				'/pause-probe',
+				array(
+					'methods'             => 'POST',
+					'callback'            => $ok,
+					'permission_callback' => '__return_true',
+				)
+			);
+		}
+		$this->schedule();
+
+		// Another plugin on the same site, and core, are not BuddyNext's to hold.
+		$this->assertSame( 200, $this->call( 'POST', '/other-plugin/v1/pause-probe' )->get_status() );
+		$this->assertSame( 200, $this->call( 'POST', '/wp/v2/users/me', array( 'name' => 'Still mine' ) )->get_status() );
+		// BuddyNext Free and Pro writes stay refused, whatever the case of the route.
+		$this->assertSame( 'buddynext_account_paused', $this->call( 'POST', '/buddynext-pro/v1/pause-probe' )->get_data()['code'] ?? '' );
+		$this->assertSame( 'buddynext_account_paused', $this->call( 'POST', '/BuddyNext/v1/users/' . $this->other . '/follow' )->get_data()['code'] ?? '' );
 	}
 
 	public function test_a_paused_member_who_never_finished_onboarding_is_not_held_in_it(): void {
@@ -378,7 +400,7 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		);
 	}
 
-	public function test_others_cannot_follow_connect_mention_message_or_send_kudos_to_a_paused_member(): void {
+	public function test_others_cannot_follow_connect_mention_or_send_kudos_to_a_paused_member(): void {
 		$this->schedule();
 		wp_set_current_user( $this->other );
 
@@ -391,9 +413,8 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertWPError( buddynext_service( 'follows' )->follow( $this->other, $this->member ) );
 		$this->assertWPError( buddynext_service( 'connections' )->send_request( $this->other, $this->member ) );
 		$this->assertFalse( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
-		$this->assertFalse( ( new \BuddyNext\Bridges\WPMediaVerseBridge() )->check_block( true, $this->other, $this->member ) );
-		$bridge = new \BuddyNext\Bridges\WPMediaVerseBridge();
-		$this->assertSame( 'invalid_recipient', $bridge->suspended_denial_reason( 'blocked', $this->other, $this->member ), 'Answers as a member that does not exist.' );
+		// Messages are WPMediaVerse's: a pause in BuddyNext does not hold them.
+		$this->assertTrue( ( new \BuddyNext\Bridges\WPMediaVerseBridge() )->check_block( true, $this->other, $this->member ) );
 
 		// Kudos: the same code, status and words as for a member who does not exist.
 		$paused  = \BuddyNext\Profile\GamificationKudos::refusal( $this->other, $this->member );

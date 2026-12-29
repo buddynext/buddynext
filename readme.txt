@@ -84,7 +84,7 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 
 The mobile app shows your logo without extra setup.
 
-* New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted.
+* New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted; other plugins on the site keep working for the member during the wait.
 * New      - Users in the admin lists members waiting to be deleted, with the date and a Cancel deletion link.
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - A message has one delete choice for everyone, next to Remove for me.
@@ -105,7 +105,7 @@ The mobile app shows your logo without extra setup.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
 * Fix      - Sign in to confirm on the delete-my-account email link brings the member back to the link after signing in.
 * Fix      - A member waiting for deletion, suspended, waiting for approval or under a sign-up hold joins no space from an invite link until that ends.
-* Fix      - Nobody can follow, connect with, mention, message or send kudos to a member waiting for deletion; they answer as not found until Cancel.
+* Fix      - Nobody can follow, connect with, mention or send kudos to a member waiting for deletion; they answer as not found until Cancel.
 * Fix      - The WordPress author page and author feed of a member waiting for deletion answer as not found to others, and lists of several authors leave them out.
 * Fix      - A member waiting for deletion who never finished the welcome steps is no longer held on them, on the website or in the app.
 * Fix      - A member whose account waits to be deleted is left out of the users sitemap and the WordPress users API for everyone but site staff.
@@ -195,6 +195,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - The "Finish setting up your profile" card stays under open dialogs; on a phone it covered their buttons.
 * Fix      - A Space cover shows exactly what you framed: the window, the Space page and the settings use one shape, 4 wide to 1 high. Covers set earlier take this shape too.
 * Fix      - The page that connects the mobile app shows only the question, without the site's header and footer, and the link to sign in as someone else looks like a link.
+* Fix      - Signing in from a mobile app shows Google, Facebook, GitHub or Discord buttons only when Sign in with Apple is set up, as the App Store asks; the website's own login is unchanged.
 * Fix      - Community blocks on one page share the same width and have space above their Browse all button; Space cards stay readable in a narrow column.
 * Fix      - Activity feed block: the Follow button on a post shows its label and works.
 * Fix      - The installed app's name under its icon ends at a whole word.

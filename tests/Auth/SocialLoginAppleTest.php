@@ -31,6 +31,14 @@ class SocialLoginAppleTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * Drop the request globals a test set.
+	 */
+	public function tear_down(): void {
+		unset( $_GET['redirect_to'], $_SERVER['HTTPS'] );
+		parent::tear_down();
+	}
+
+	/**
 	 * Full, valid Apple settings for tests.
 	 *
 	 * @return array<string, mixed>
@@ -133,5 +141,38 @@ class SocialLoginAppleTest extends \WP_UnitTestCase {
 	public function test_ready_providers_empty_by_default(): void {
 		delete_option( 'buddynext_social_login' );
 		$this->assertSame( array(), SocialLogin::ready_providers() );
+	}
+
+	/**
+	 * App Store rule 4.8 on the connect-app bridge: inside an app's sign-in the login page shows
+	 * third-party buttons only when Sign in with Apple is ready, the same rule as the app's own
+	 * login screen. The website's own login is unchanged.
+	 */
+	public function test_app_sign_in_shows_third_party_buttons_only_beside_apple(): void {
+		$google = array(
+			'enabled'       => true,
+			'client_id'     => 'gid',
+			'client_secret' => 'gsecret',
+		);
+		$ids    = static fn(): array => array_column( ( new SocialLogin() )->expose_providers( array() ), 'id' );
+		$bridge = add_query_arg( 'scheme', 'buddynextapp', \BuddyNext\App\AppConnectService::connect_url() );
+
+		update_option( 'buddynext_social_login', array( 'google' => $google ) );
+		$this->assertSame( array( 'google' ), $ids(), 'Website login: unchanged.' );
+		$_GET['redirect_to'] = home_url( '/feed/' );
+		$this->assertSame( array( 'google' ), $ids(), 'A website destination: unchanged.' );
+
+		$_GET['redirect_to'] = $bridge;
+		$this->assertSame( array(), $ids(), 'App sign-in without Apple: no third-party buttons.' );
+
+		$_SERVER['HTTPS'] = 'on';
+		update_option(
+			'buddynext_social_login',
+			array(
+				'google' => $google,
+				'apple'  => $this->apple_settings(),
+			)
+		);
+		$this->assertEqualsCanonicalizing( array( 'google', 'apple' ), $ids(), 'App sign-in with Apple ready: every ready provider.' );
 	}
 }
