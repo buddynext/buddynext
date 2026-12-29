@@ -414,7 +414,7 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * The answer to a write aimed at a member paused for deletion (follow, connect, kudos): the same "Member not
+	 * The answer to a write aimed at a member paused for deletion (follow, connect): the same "Member not
 	 * found" as for no such member, so nobody learns the account is waiting. Null when the member may be reached.
 	 *
 	 * @param int $target_id Member the write is aimed at.

@@ -60,10 +60,6 @@ class GamificationKudos {
 		if ( $giver <= 0 || $receiver <= 0 ) {
 			return null;
 		}
-		$unreachable = AccountDeletionService::unreachable( $receiver, $giver );
-		if ( $unreachable ) {
-			return $unreachable;
-		}
 
 		$moderation = buddynext_service( 'moderation' );
 		if ( $moderation instanceof \BuddyNext\Moderation\ModerationService && $moderation->is_suspended( $giver ) ) {
@@ -72,9 +68,11 @@ class GamificationKudos {
 
 		// A suspended member earns nothing while suspended, and kudos pays its receiver through a path that
 		// skips WB Gamification's earning gate, so the kudos is refused here. It answers like a block, so the
-		// sender is not told about another member's suspension.
+		// sender is not told about another member's suspension. A member who does not exist or is waiting for deletion
+		// gets the same answer, so it does not reveal the wait.
 		$blocks = buddynext_service( 'blocks' );
-		if ( ( $moderation instanceof \BuddyNext\Moderation\ModerationService && $moderation->is_suspended( $receiver ) )
+		if ( false === get_userdata( $receiver ) || ( $receiver !== $giver && AccountDeletionService::is_paused( $receiver ) )
+			|| ( $moderation instanceof \BuddyNext\Moderation\ModerationService && $moderation->is_suspended( $receiver ) )
 			|| ( $blocks instanceof \BuddyNext\SocialGraph\BlockService && $blocks->is_blocking_either( $giver, $receiver ) ) ) {
 			return new \WP_Error( 'invalid_receiver', __( 'You cannot send kudos to that member.', 'buddynext' ), array( 'status' => 400 ) );
 		}

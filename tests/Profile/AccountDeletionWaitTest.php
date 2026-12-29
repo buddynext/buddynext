@@ -392,7 +392,16 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertWPError( buddynext_service( 'connections' )->send_request( $this->other, $this->member ) );
 		$this->assertFalse( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
 		$this->assertFalse( ( new \BuddyNext\Bridges\WPMediaVerseBridge() )->check_block( true, $this->other, $this->member ) );
-		$this->assertWPError( \BuddyNext\Profile\GamificationKudos::refusal( $this->other, $this->member ) );
+		$bridge = new \BuddyNext\Bridges\WPMediaVerseBridge();
+		$this->assertSame( 'invalid_recipient', $bridge->suspended_denial_reason( 'blocked', $this->other, $this->member ), 'Answers as a member that does not exist.' );
+
+		// Kudos: the same code, status and words as for a member who does not exist.
+		$paused  = \BuddyNext\Profile\GamificationKudos::refusal( $this->other, $this->member );
+		$missing = \BuddyNext\Profile\GamificationKudos::refusal( $this->other, 999999 );
+		$this->assertWPError( $paused );
+		$this->assertWPError( $missing );
+		$this->assertSame( 'invalid_receiver', $paused->get_error_code() );
+		$this->assertSame( array( $missing->get_error_code(), $missing->get_error_data(), $missing->get_error_message() ), array( $paused->get_error_code(), $paused->get_error_data(), $paused->get_error_message() ) );
 
 		// Cancel: reachable again.
 		wp_set_current_user( $this->member );
