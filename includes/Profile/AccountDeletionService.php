@@ -66,8 +66,6 @@ class AccountDeletionService {
 		'#^/buddynext/v1/auth(?:/|$)#'                   => array( 'POST', 'PUT', 'PATCH', 'DELETE' ),
 		// Skipping the welcome wizard only marks it done, so a paused member who never finished it is not stuck in it.
 		'#^/buddynext/v1/me/onboarding/skip/?$#'         => array( 'POST' ),
-		// Signing an app out removes its application password.
-		'#^/wp/v2/users/me/application-passwords(?:/[^/]+)?$#' => array( 'DELETE' ),
 	);
 
 	/**
@@ -554,8 +552,9 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * Refuse REST writes from a paused member, on every route, except the deletion,
-	 * sign-out and own-device routes. Reads stay open.
+	 * Refuse REST writes from a paused member on BuddyNext's own routes (Free and Pro),
+	 * except the deletion, sign-out and own-device routes. Reads stay open. Other plugins'
+	 * routes and core's are theirs to gate: a pause here is a pause in BuddyNext only.
 	 *
 	 * @param mixed           $response Response so far.
 	 * @param mixed           $handler  Route handler (unused).
@@ -568,12 +567,11 @@ class AccountDeletionService {
 			return $response;
 		}
 		$method = strtoupper( $request->get_method() );
-		if ( in_array( $method, array( 'GET', 'HEAD', 'OPTIONS' ), true ) || ! self::is_paused( get_current_user_id() ) ) {
+		$route  = \BuddyNext\Core\RestRoute::normalize( $request );
+		if ( in_array( $method, array( 'GET', 'HEAD', 'OPTIONS' ), true ) || ! preg_match( '#^/buddynext(?:-pro)?/v1(?:/|$)#', $route )
+			|| ! self::is_paused( get_current_user_id() ) ) {
 			return $response;
 		}
-		$route = \BuddyNext\Core\RestRoute::normalize( $request );
-		// The numeric form of the member's own application passwords is the same sign-out.
-		$route = (string) preg_replace( '#^/wp/v2/users/' . get_current_user_id() . '/application-passwords#', '/wp/v2/users/me/application-passwords', $route );
 		foreach ( self::PAUSED_WRITES as $pattern => $methods ) {
 			if ( preg_match( $pattern, $route ) && in_array( $method, $methods, true ) ) {
 				return $response;

@@ -84,7 +84,7 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 
 The mobile app shows your logo without extra setup.
 
-* New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted.
+* New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted; other plugins on the site keep working for the member during the wait.
 * New      - Users in the admin lists members waiting to be deleted, with the date and a Cancel deletion link.
 * New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
 * Improve  - A message has one delete choice for everyone, next to Remove for me.
@@ -195,6 +195,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - The "Finish setting up your profile" card stays under open dialogs; on a phone it covered their buttons.
 * Fix      - A Space cover shows exactly what you framed: the window, the Space page and the settings use one shape, 4 wide to 1 high. Covers set earlier take this shape too.
 * Fix      - The page that connects the mobile app shows only the question, without the site's header and footer, and the link to sign in as someone else looks like a link.
+* Fix      - Signing in from a mobile app shows Google, Facebook, GitHub or Discord buttons only when Sign in with Apple is set up, as the App Store asks; the website's own login is unchanged.
 * Fix      - Community blocks on one page share the same width and have space above their Browse all button; Space cards stay readable in a narrow column.
 * Fix      - Activity feed block: the Follow button on a post shows its label and works.
 * Fix      - The installed app's name under its icon ends at a whole word.
