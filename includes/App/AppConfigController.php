@@ -545,7 +545,8 @@ class AppConfigController {
 		}
 
 		// The theme's logo until the owner sets one under Appearance.
-		$logo_url = (string) get_option( 'buddynext_logo_url', '' );
+		$own_logo = (string) get_option( 'buddynext_logo_url', '' );
+		$logo_url = $own_logo;
 		if ( '' === $logo_url ) {
 			$logo_url = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
 		}
@@ -557,8 +558,9 @@ class AppConfigController {
 			'login_bg_url'         => '',
 			// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
 			'site_icon_url'        => (string) get_site_icon_url( 512 ),
-			'logo_light_url'       => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
-			'logo_dark_url'        => $this->dark_logo_url(),
+			// The owner's own Appearance logo is the light logo, with no dark logo so dark mode shows the same tile.
+			'logo_light_url'       => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'        => '' !== $own_logo ? '' : $this->dark_logo_url(),
 			'color_scheme_default' => $scheme,
 		);
 	}
