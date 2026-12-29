@@ -285,6 +285,16 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		);
 	}
 
+	public function test_a_paused_member_leaves_the_users_sitemap(): void {
+		self::factory()->post->create( array( 'post_author' => $this->member ) );
+		self::factory()->post->create( array( 'post_author' => $this->other ) );
+		$this->schedule();
+
+		$urls = array_column( wp_sitemaps_get_server()->registry->get_provider( 'users' )->get_url_list( 1 ), 'loc' );
+		$this->assertNotContains( get_author_posts_url( $this->member ), $urls, 'A paused member is hidden from search engines too.' );
+		$this->assertContains( get_author_posts_url( $this->other ), $urls );
+	}
+
 	// ── Cancel ─────────────────────────────────────────────────────────────────────
 
 	public function test_cancel_unpauses_drops_the_job_and_request_and_emails_the_member(): void {

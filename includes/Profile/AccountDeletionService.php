@@ -80,6 +80,23 @@ class AccountDeletionService {
 		add_action( 'admin_post_buddynext_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
 		add_action( 'admin_post_nopriv_buddynext_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
 		add_filter( 'rest_request_before_callbacks', array( $this, 'paused_gate' ), 9, 3 );
+		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'hide_paused_from_sitemap' ) );
+	}
+
+	/**
+	 * Leave members paused for deletion out of WordPress's users sitemap: others can't see them.
+	 *
+	 * @param array<string, mixed> $args WP_User_Query arguments.
+	 * @return array<string, mixed>
+	 */
+	public static function hide_paused_from_sitemap( $args ): array {
+		$args                 = (array) $args;
+		$args['meta_query']   = (array) ( $args['meta_query'] ?? array() ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- NOT EXISTS on one usermeta key.
+		$args['meta_query'][] = array(
+			'key'     => self::pause_meta_key(),
+			'compare' => 'NOT EXISTS',
+		);
+		return $args;
 	}
 
 	/**

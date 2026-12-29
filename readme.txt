@@ -103,6 +103,7 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - A member whose account waits to be deleted is left out of the site's users sitemap.
 * Fix      - The leaderboard arrow points the way a member moved, no arrow shows when nothing changed, and screen readers hear the change.
 * Fix      - On a phone, a leaderboard row fits its badges and Follow button on one line, and the You badge is not cut off.
 * Fix      - Leaderboard names use the free space on a tablet or desktop, and the points line up in every row.
