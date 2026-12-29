@@ -1103,6 +1103,17 @@ class AuthController {
 			);
 		}
 
+		// Core sanitizes the login again inside wp_authenticate(), so an input it would rewrite (entities, percent
+		// octets) or one over 100 characters would reach an account under a bucket key of its own. Such a login is
+		// refused with the generic answer before any lookup, so the bucket below is keyed on the login core tries.
+		if ( strlen( $user_input ) > 100 || trim( sanitize_user( $user_input ) ) !== $user_input ) {
+			return new WP_Error(
+				'rest_login_failed',
+				__( 'That email, username or password is not right.', 'buddynext' ),
+				array( 'status' => 401 )
+			);
+		}
+
 		$identified = \BuddyNext\Profile\Handle::user_for_sign_in( $user_input );
 		$login      = $identified ? $identified->user_login : $user_input;
 		// The app's session is for the community only, so a held account gets none.
@@ -1167,6 +1178,17 @@ class AuthController {
 			);
 		}
 
+		// The app's password form never mints for a member who must sign in on the website: staff, and members whose
+		// second factor comes from another plugin (its step runs after the password check). Refused before any
+		// session exists. BuddyNext's own second factor was answered above.
+		if ( (bool) $request->get_param( 'issue_app_password' ) && self::requires_interactive( $user ) ) {
+			return new WP_Error(
+				'bn_second_factor',
+				__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'buddynext' ),
+				array( 'status' => 409 )
+			);
+		}
+
 		buddynext_service( 'session' )->sign_in( $user, $remember );
 
 		$payload = array(
@@ -1188,6 +1210,37 @@ class AuthController {
 		}
 
 		return new WP_REST_Response( $payload, 200 );
+	}
+
+	/**
+	 * Must this member sign in on the website instead of with the app's password form?
+	 *
+	 * Administrators and editors always do; so does a member with a second factor from Two Factor, Wordfence Login
+	 * Security or WP 2FA, whose second step runs after the password check. BuddyNext's own second factor is handled
+	 * by the challenge in login().
+	 *
+	 * @param \WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function requires_interactive( \WP_User $user ): bool {
+		$id   = (int) $user->ID;
+		$uses = static function ( array $cb, ...$args ): bool {
+			return is_callable( $cb ) && (bool) call_user_func( $cb, ...$args );
+		};
+
+		$needs = user_can( $user, 'activate_plugins' ) || user_can( $user, 'edit_others_posts' )
+			|| $uses( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id )
+			|| $uses( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
+			|| ( class_exists( '\\WordfenceLS\\Controller_Users' ) && is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) )
+				&& (bool) call_user_func( array( call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ), 'has_2fa_active' ), $user ) );
+
+		/**
+		 * Filter whether a member must sign in on the website instead of the app's password form.
+		 *
+		 * @param bool     $needs Whether the member has a second factor or must use the website.
+		 * @param \WP_User $user  The member.
+		 */
+		return (bool) apply_filters( 'buddynext_app_password_requires_interactive', $needs, $user );
 	}
 
 	/**
