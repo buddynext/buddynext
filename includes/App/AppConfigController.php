@@ -527,7 +527,7 @@ class AppConfigController {
 	 * app_name has no option of its own yet, so it falls back to the site name —
 	 * the same thing the web header shows.
 	 *
-	 * @return array{app_name:string,accent_color:string,logo_url:string,login_bg_url:string,color_scheme_default:string}
+	 * @return array{app_name:string,accent_color:string,logo_url:string,login_bg_url:string,site_icon_url:string,logo_light_url:string,logo_dark_url:string,color_scheme_default:string}
 	 */
 	private function branding(): array {
 		// Pass "never picked an accent" through rather than dressing it up as a choice.
@@ -555,8 +555,33 @@ class AppConfigController {
 			'accent_color'         => $accent,
 			'logo_url'             => $logo_url,
 			'login_bg_url'         => '',
+			// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+			'site_icon_url'        => (string) get_site_icon_url( 512 ),
+			'logo_light_url'       => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'        => $this->dark_logo_url(),
 			'color_scheme_default' => $scheme,
 		);
+	}
+
+	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme BuddyNext does not know can supply its own.
+		 *
+		 * @since 1.3.6
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'buddynext_app_dark_logo_url', $url ) );
 	}
 
 	/**
