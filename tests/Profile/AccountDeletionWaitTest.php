@@ -295,6 +295,34 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertContains( get_author_posts_url( $this->other ), $urls );
 	}
 
+	public function test_a_paused_member_leaves_core_rest_users_but_not_for_themselves_or_admins(): void {
+		self::factory()->post->create( array( 'post_author' => $this->member ) );
+		self::factory()->post->create( array( 'post_author' => $this->other ) );
+		$this->schedule();
+		$ids = fn() => array_column( $this->call( 'GET', '/wp/v2/users', array( 'per_page' => 100 ) )->get_data(), 'id' );
+
+		wp_set_current_user( $this->other );
+		$this->assertNotContains( $this->member, $ids() );
+		$this->assertContains( $this->other, $ids() );
+		$this->assertSame( 404, $this->call( 'GET', '/wp/v2/users/' . $this->member )->get_status() );
+		$this->assertSame( 200, $this->call( 'GET', '/wp/v2/users/' . $this->other )->get_status() );
+		$this->assertSame( 404, $this->call( 'GET', '/wp/v2/users/' . $this->other, array( 'id' => $this->member ) )->get_status(), 'A ?id= query cannot fetch them through another path.' );
+		$this->assertSame( 404, $this->call( 'HEAD', '/wp/v2/users/' . $this->member )->get_status() );
+		$this->assertSame( array(), array_column( $this->call( 'GET', '/wp/v2/users', array( 'include' => array( $this->member ) ) )->get_data(), 'id' ), 'include= cannot name them.' );
+
+		wp_set_current_user( 0 );
+		$this->assertNotContains( $this->member, $ids() );
+		$this->assertSame( 404, $this->call( 'GET', '/wp/v2/users/' . $this->member )->get_status() );
+
+		wp_set_current_user( $this->member );
+		$this->assertSame( 200, $this->call( 'GET', '/wp/v2/users/' . $this->member )->get_status(), 'The member still reads their own account.' );
+		$this->assertSame( 200, $this->call( 'GET', '/wp/v2/users/me' )->get_status() );
+
+		wp_set_current_user( $this->admin );
+		$this->assertContains( $this->member, $ids(), 'An administrator still lists them.' );
+		$this->assertSame( 200, $this->call( 'GET', '/wp/v2/users/' . $this->member )->get_status() );
+	}
+
 	// ── Cancel ─────────────────────────────────────────────────────────────────────
 
 	public function test_cancel_unpauses_drops_the_job_and_request_and_emails_the_member(): void {
