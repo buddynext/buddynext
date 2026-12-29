@@ -137,7 +137,7 @@ class AccountDeletionService {
 		$name    = (string) $wp_query->get( 'author_name' );
 		$author  = (string) $wp_query->get( 'author' );
 		$user    = '' !== $name ? get_user_by( 'slug', $name ) : false;
-		$user_id = $user ? (int) $user->ID : ( ctype_digit( $author ) ? (int) $author : 0 );
+		$user_id = $user ? (int) $user->ID : ( \BuddyNext\Support\Text::is_digits( $author ) ? (int) $author : 0 );
 		if ( ! $user_id || get_current_user_id() === $user_id || ! self::is_paused( $user_id ) ) {
 			return;
 		}
@@ -163,7 +163,7 @@ class AccountDeletionService {
 			|| ( ! $query->get( 'author' ) && ! $query->get( 'author__in' ) ) || self::sees_paused() ) {
 			return;
 		}
-		if ( '' !== (string) $query->get( 'author_name' ) || ( ctype_digit( (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) ) {
+		if ( '' !== (string) $query->get( 'author_name' ) || ( \BuddyNext\Support\Text::is_digits( (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) ) {
 			return; // One author: the 404 gate's job.
 		}
 		global $wpdb;
