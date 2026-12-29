@@ -75,6 +75,8 @@ class AccountDeletionService {
 	 */
 	public function register(): void {
 		add_action( self::STEP_HOOK, array( $this, 'run_step' ), 10, 2 );
+		// Proof of the request: the email link counts only when opened signed in as that member (priority 5, before core's 10).
+		add_action( 'user_request_action_confirmed', array( $this, 'confirm_needs_member' ), 5 );
 		add_action( 'user_request_action_confirmed', array( $this, 'on_request_confirmed' ), 20 );
 		add_action( 'profile_update', array( $this, 'on_profile_update' ), 10, 2 );
 		add_action( 'admin_post_buddynext_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
@@ -232,6 +234,43 @@ class AccountDeletionService {
 				'link_sent' => true,
 				'message'   => __( 'Check your email and open the confirmation link. Nothing changes until you do.', 'buddynext' ),
 			)
+		);
+	}
+
+	/**
+	 * The email link starts the wait only when opened signed in as the member who asked. Signed out, or signed in as
+	 * someone else, it shows "Sign in to confirm" and stops before core marks the request confirmed, so the same link
+	 * still works after sign-in. The password path starts the wait itself while signed in as the member.
+	 *
+	 * @param int|string $request_id Core request id.
+	 * @return void
+	 */
+	public function confirm_needs_member( $request_id ): void {
+		$request_id = (int) $request_id;
+		$request    = wp_get_user_request( $request_id );
+		if ( ! $request || 'request-pending' !== $request->status ) {
+			return;
+		}
+		$user_id = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+		if ( ! self::own_request( $request_id, $user_id ) || get_current_user_id() === $user_id ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core checked the key before this action fired.
+		$key     = isset( $_GET['confirm_key'] ) ? sanitize_text_field( wp_unslash( $_GET['confirm_key'] ) ) : '';
+		$back    = add_query_arg(
+			array(
+				'action'      => 'confirmaction',
+				'request_id'  => $request_id,
+				'confirm_key' => $key,
+			),
+			wp_login_url()
+		);
+		$message = __( 'Sign in to the account that asked to be deleted, and this link opens again. Nothing changes until then.', 'buddynext' );
+		$button  = __( 'Sign in', 'buddynext' );
+		wp_die(
+			'<p>' . esc_html( $message ) . '</p><p><a class="button button-primary button-large" href="' . esc_url( wp_login_url( $back ) ) . '">' . esc_html( $button ) . '</a></p>',
+			esc_html__( 'Sign in to confirm', 'buddynext' ),
+			array( 'response' => 403 )
 		);
 	}
 
