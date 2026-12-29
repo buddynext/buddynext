@@ -411,26 +411,58 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertTrue( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
 	}
 
-	public function test_a_paused_members_author_page_and_feed_answer_not_found_to_others(): void {
-		self::factory()->post->create( array( 'post_author' => $this->member, 'post_status' => 'publish' ) );
+	public function test_a_paused_members_author_pages_lists_and_feeds_answer_not_found_or_leave_them_out(): void {
+		$cat    = self::factory()->category->create();
+		$mine   = self::factory()->post->create(
+			array(
+				'post_author'   => $this->member,
+				'post_status'   => 'publish',
+				'post_category' => array( $cat ),
+			)
+		);
+		$theirs = self::factory()->post->create(
+			array(
+				'post_author'   => $this->other,
+				'post_status'   => 'publish',
+				'post_category' => array( $cat ),
+			)
+		);
 		$this->schedule();
 
+		$single = array( '/?author=' . $this->member, '/?author=' . $this->member . '&cat=' . $cat );
+		$list   = '/?author=' . $this->other . ',' . $this->member;
 		foreach ( array( $this->other, 0 ) as $viewer ) {
-			foreach ( array( '/?author=' . $this->member, '/?author=' . $this->member . '&feed=rss2' ) as $url ) {
-				wp_set_current_user( $viewer );
-				$this->go_to( $url );
-				AccountDeletionService::hide_paused_author_page();
-				$this->assertTrue( is_404(), $url . ' served to ' . $viewer );
-				$this->assertFalse( is_feed() );
-				$this->assertSame( array(), $GLOBALS['wp_query']->posts );
+			foreach ( array( '', '&feed=rss2' ) as $feed ) {
+				foreach ( $single as $url ) {
+					$this->visit( $viewer, $url . $feed );
+					$this->assertTrue( is_404(), $url . $feed . ' served to ' . $viewer );
+					$this->assertFalse( is_feed() );
+					$this->assertSame( array(), $GLOBALS['wp_query']->posts );
+				}
+				$this->visit( $viewer, $list . $feed );
+				$ids = wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' );
+				$this->assertNotContains( $mine, $ids, $list . $feed . ' listed the paused member to ' . $viewer );
+				$this->assertContains( $theirs, $ids );
 			}
 		}
 		foreach ( array( $this->member, $this->admin ) as $viewer ) {
-			wp_set_current_user( $viewer );
-			$this->go_to( '/?author=' . $this->member );
-			AccountDeletionService::hide_paused_author_page();
+			$this->visit( $viewer, '/?author=' . $this->member . '&cat=' . $cat );
 			$this->assertFalse( is_404(), 'Hidden from ' . $viewer );
+			$this->visit( $viewer, $list );
+			$this->assertContains( $mine, wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ), 'Left out for ' . $viewer );
 		}
+	}
+
+	/**
+	 * Open a front-end URL as a viewer and run the author-page gate, as template_redirect would.
+	 *
+	 * @param int    $viewer Viewer.
+	 * @param string $url    URL.
+	 */
+	private function visit( int $viewer, string $url ): void {
+		wp_set_current_user( $viewer );
+		$this->go_to( $url );
+		AccountDeletionService::hide_paused_author_page();
 	}
 
 	public function test_a_paused_member_leaves_the_users_sitemap(): void {
