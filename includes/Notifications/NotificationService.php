@@ -434,6 +434,16 @@ class NotificationService {
 	}
 
 	/**
+	 * Whether a type is a WPMediaVerse message notice (the Messages tab).
+	 *
+	 * @param string $type Notification type.
+	 * @return bool
+	 */
+	public static function is_message_type( string $type ): bool {
+		return in_array( $type, self::TAB_TYPES['message'], true );
+	}
+
+	/**
 	 * Types that arrive and stay whatever the reader blocked or muted: moderation
 	 * notices, and a partner plugin's work notices.
 	 *
@@ -447,11 +457,18 @@ class NotificationService {
 	 * Whether a notice from this sender must not reach this recipient: hidden from
 	 * them on a read, or blocked, muted or restricted by them.
 	 *
-	 * @param int $sender_id    Sender.
-	 * @param int $recipient_id Recipient.
+	 * @param int  $sender_id    Sender.
+	 * @param int  $recipient_id Recipient.
+	 * @param bool $pause_counts Whether the sender's pause for deletion hides them (false for messages).
 	 * @return bool
 	 */
-	private function sender_silenced( int $sender_id, int $recipient_id ): bool {
+	private function sender_silenced( int $sender_id, int $recipient_id, bool $pause_counts = true ): bool {
+		if ( ! $pause_counts && \BuddyNext\Profile\AccountDeletionService::is_paused( $sender_id ) ) {
+			// ponytail: a paused sender skips the whole moderation half (a shadow ban or hide-posts on the same
+			// member too); split hides_author_from() if that pairing ever matters.
+			return buddynext_service( 'blocks' )->is_blocking_either( $sender_id, $recipient_id )
+				|| array() !== buddynext_service( 'blocks' )->silenced_ids( $sender_id, array( $recipient_id ) );
+		}
 		return buddynext_service( 'privacy' )->is_hidden_from( $sender_id, $recipient_id )
 			|| array() !== buddynext_service( 'blocks' )->silenced_ids( $sender_id, array( $recipient_id ) );
 	}
@@ -491,7 +508,11 @@ class NotificationService {
 				$out[] = $row;
 				continue;
 			}
-			$gone  = $hidden[ $recipient ];
+			$gone = $hidden[ $recipient ];
+			if ( self::is_message_type( (string) ( $row['type'] ?? '' ) ) ) {
+				// A message notice from a member paused in BuddyNext stays: messages are WPMediaVerse's.
+				$gone = array_filter( $gone, static fn( $id ): bool => ! \BuddyNext\Profile\AccountDeletionService::is_paused( (int) $id ), ARRAY_FILTER_USE_KEY );
+			}
 			$data  = $this->decode_data( $row['data'] ?? null );
 			$items = (array) ( $data['items'] ?? array() );
 			if ( array() === $items ) {
@@ -533,8 +554,13 @@ class NotificationService {
 		if ( '' === $rule ) {
 			return '';
 		}
-		$types = "'" . implode( "','", array_map( 'esc_sql', $this->ungated_types() ) ) . "'";
-		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1 OR ( 1 = 1 {$rule} ) )";
+		$types    = "'" . implode( "','", array_map( 'esc_sql', $this->ungated_types() ) ) . "'";
+		$messages = "'" . implode( "','", array_map( 'esc_sql', self::TAB_TYPES['message'] ) ) . "'";
+		// Message notices from a member paused in BuddyNext stay, as in hide_hidden_senders().
+		// ponytail: a paused sender the reader also blocked shows on old message rows; MediaVerse refuses new ones.
+		$paused = $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", \BuddyNext\Profile\AccountDeletionService::pause_meta_key() );
+		return " AND ( {$table}.type IN ( {$types} ) OR {$table}.sender_id IS NULL OR {$table}.sender_id = 0 OR {$table}.group_count > 1"
+			. " OR ( {$table}.type IN ( {$messages} ) AND {$table}.sender_id IN ( {$paused} ) ) OR ( 1 = 1 {$rule} ) )";
 	}
 
 	/**
@@ -673,18 +699,20 @@ class NotificationService {
 		global $wpdb;
 
 		$recipient_id = (int) $data['recipient_id'];
-		// An account paused for deletion gets nothing: no bell, no email, no push.
-		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $recipient_id ) ) {
+		$type         = sanitize_text_field( $data['type'] ?? '' );
+		// An account paused for deletion gets nothing: no bell, no email, no push. Messages are WPMediaVerse's,
+		// so a pause in BuddyNext leaves their notices alone, to and from the paused member.
+		$pause_counts = ! self::is_message_type( $type );
+		if ( $pause_counts && \BuddyNext\Profile\AccountDeletionService::is_paused( $recipient_id ) ) {
 			return 0;
 		}
 		$group_key = isset( $data['group_key'] ) ? sanitize_text_field( $data['group_key'] ) : null;
-		$type      = sanitize_text_field( $data['type'] ?? '' );
 
 		// The one sender gate for every notice: nothing from a member the recipient
 		// cannot see (a block either way, or the sender is hidden), or has muted or
 		// restricted. Moderation and work notices always arrive.
 		$sender_id = (int) ( $data['sender_id'] ?? 0 );
-		if ( $sender_id > 0 && $sender_id !== $recipient_id && $this->sender_silenced( $sender_id, $recipient_id ) && ! in_array( $type, $this->ungated_types(), true ) ) {
+		if ( $sender_id > 0 && $sender_id !== $recipient_id && $this->sender_silenced( $sender_id, $recipient_id, $pause_counts ) && ! in_array( $type, $this->ungated_types(), true ) ) {
 			return 0;
 		}
 

@@ -400,6 +400,45 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		);
 	}
 
+	public function test_message_notices_reach_and_come_from_a_member_paused_in_buddynext(): void {
+		// WPMediaVerse messaging on, so message rows count in the bell.
+		add_filter(
+			'buddynext_media_service',
+			static fn( $svc, $key ) => 'messaging' === $key ? new class() {
+				public function get_conversations(): array {
+					return array();
+				}
+			} : $svc,
+			10,
+			2
+		);
+		$this->schedule();
+		$notices = new \BuddyNext\Notifications\NotificationService();
+		$message = static fn( int $to, int $from, int $conv ): array => array(
+			'recipient_id' => $to,
+			'sender_id'    => $from,
+			'type'         => 'bn.new_message',
+			'group_key'    => "dm_{$conv}_{$to}",
+		);
+
+		// Messages are WPMediaVerse's: their bell reaches the paused member, and theirs reaches others.
+		$this->assertGreaterThan( 0, $notices->create( $message( $this->member, $this->other, 1 ) ) );
+		$this->assertGreaterThan( 0, $notices->create( $message( $this->other, $this->member, 2 ) ) );
+		$this->assertSame( 1, $notices->unread_count( $this->other ) );
+		$this->assertContains( 'bn.new_message', array_column( $notices->list_for_user( $this->other )['items'], 'type' ) );
+
+		// So does the email, both ways.
+		reset_phpmailer_instance();
+		$emails = buddynext_service( 'email_sender' );
+		$emails->send( $this->member, 'bn.new_message', array( 'sender_id' => $this->other, 'object_id' => 1 ), false );
+		$emails->send( $this->other, 'bn.new_message', array( 'sender_id' => $this->member, 'object_id' => 2 ), false );
+		$this->assertCount( 2, tests_retrieve_phpmailer_instance()->mock_sent );
+
+		// Everything else of BuddyNext's stays silent.
+		$this->assertSame( 0, $notices->create( array( 'recipient_id' => $this->member, 'sender_id' => $this->other, 'type' => 'bn.new_follower' ) ) );
+		$this->assertSame( 0, $notices->create( array( 'recipient_id' => $this->other, 'sender_id' => $this->member, 'type' => 'bn.new_follower' ) ) );
+	}
+
 	public function test_others_cannot_follow_connect_mention_or_send_kudos_to_a_paused_member(): void {
 		$this->schedule();
 		wp_set_current_user( $this->other );

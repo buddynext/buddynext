@@ -315,8 +315,9 @@ class EmailSender {
 			return false;
 		}
 
-		// Nothing to or about an account paused for deletion.
-		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id ) || ( $actor_id > 0 && \BuddyNext\Profile\AccountDeletionService::is_paused( $actor_id ) ) ) {
+		// Nothing to or about an account paused for deletion, except messages: those are WPMediaVerse's.
+		if ( ! NotificationService::is_message_type( $notification_type )
+			&& ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id ) || ( $actor_id > 0 && \BuddyNext\Profile\AccountDeletionService::is_paused( $actor_id ) ) ) ) {
 			return false;
 		}
 
