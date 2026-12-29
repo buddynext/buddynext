@@ -411,6 +411,28 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertTrue( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
 	}
 
+	public function test_a_paused_members_author_page_and_feed_answer_not_found_to_others(): void {
+		self::factory()->post->create( array( 'post_author' => $this->member, 'post_status' => 'publish' ) );
+		$this->schedule();
+
+		foreach ( array( $this->other, 0 ) as $viewer ) {
+			foreach ( array( '/?author=' . $this->member, '/?author=' . $this->member . '&feed=rss2' ) as $url ) {
+				wp_set_current_user( $viewer );
+				$this->go_to( $url );
+				AccountDeletionService::hide_paused_author_page();
+				$this->assertTrue( is_404(), $url . ' served to ' . $viewer );
+				$this->assertFalse( is_feed() );
+				$this->assertSame( array(), $GLOBALS['wp_query']->posts );
+			}
+		}
+		foreach ( array( $this->member, $this->admin ) as $viewer ) {
+			wp_set_current_user( $viewer );
+			$this->go_to( '/?author=' . $this->member );
+			AccountDeletionService::hide_paused_author_page();
+			$this->assertFalse( is_404(), 'Hidden from ' . $viewer );
+		}
+	}
+
 	public function test_a_paused_member_leaves_the_users_sitemap(): void {
 		self::factory()->post->create( array( 'post_author' => $this->member ) );
 		self::factory()->post->create( array( 'post_author' => $this->other ) );

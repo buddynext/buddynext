@@ -87,6 +87,7 @@ class AccountDeletionService {
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'hide_paused_from_sitemap' ) );
 		add_filter( 'rest_user_query', array( self::class, 'hide_paused_from_rest_users' ) );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
+		add_action( 'template_redirect', array( self::class, 'hide_paused_author_page' ), 1 );
 	}
 
 	/**
@@ -119,6 +120,27 @@ class AccountDeletionService {
 			return $response;
 		}
 		return new WP_Error( 'rest_user_invalid_id', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
+	}
+
+	/**
+	 * WordPress's author page and author feed of a member paused for deletion answer as for no such member, except to
+	 * the member and to people who may list users (the same rule as /wp/v2/users/{id}).
+	 */
+	public static function hide_paused_author_page(): void {
+		$user_id = is_author() ? (int) get_queried_object_id() : 0;
+		if ( ! $user_id || get_current_user_id() === $user_id || current_user_can( 'list_users' ) || ! self::is_paused( $user_id ) ) {
+			return;
+		}
+		global $wp_query;
+		$wp_query->set_404();
+		// set_404() keeps is_feed and the posts: the author feed would still print them, with the name.
+		$wp_query->is_feed     = false;
+		$wp_query->posts       = array();
+		$wp_query->post        = null;
+		$wp_query->post_count  = 0;
+		$wp_query->found_posts = 0;
+		status_header( 404 );
+		nocache_headers();
 	}
 
 	/**
