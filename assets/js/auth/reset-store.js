@@ -98,7 +98,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 			try {
 				const r = yield rest( c, 'auth/lost-password', {
 					method: 'POST',
-					body:   { user_login: c.login || '' },
+					body:   { user_login: c.login || '', redirect_to: c.redirectTo || '' },
 				} );
 				const data = r.data;
 				// Blocked before BuddyNext: post the same field to wp-login.php's
@@ -170,7 +170,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 					return;
 				}
 				toast( t( 'passwordUpdated', 'Password updated. Please sign in.' ), 'success' );
-				window.location.href = ( data && data.redirect_to ) || '/login/';
+				window.location.href = c.loginUrl || ( data && data.redirect_to ) || '/login/';
 			} catch ( _e ) {
 				c.submitting = false;
 				c.error = t( 'somethingWentWrong', 'Something went wrong. Try again.' );

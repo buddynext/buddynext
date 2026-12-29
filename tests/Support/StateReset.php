@@ -67,6 +67,8 @@ final class StateReset implements BeforeTestHook {
 		// test's icons as <use> references to a sprite that was never printed.
 		// An auto-join run in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\AutoJoinBackfill::class          => array( 'depth' => 0 ),
+		// The reset being requested belongs to one request.
+		\BuddyNext\Auth\AuthController::class           => array( 'reset_destination' => '' ),
 		// The sign-in being judged belongs to one request.
 		\BuddyNext\Auth\ApprovalGuard::class             => array(
 			'destination'   => '',

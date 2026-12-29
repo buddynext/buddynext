@@ -9092,6 +9092,11 @@
                                 "properties": {
                                     "user_login": {
                                         "type": "string"
+                                    },
+                                    "redirect_to": {
+                                        "type": "string",
+                                        "default": "",
+                                        "maxLength": 2000
                                     }
                                 },
                                 "required": [

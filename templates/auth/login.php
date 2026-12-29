@@ -201,7 +201,7 @@ $signup_url = \BuddyNext\Core\PageRouter::signup_url( null ); // Carries the vis
 								data-wp-on--change="actions.toggleRemember" />
 							<span><?php esc_html_e( 'Remember me', 'buddynext' ); ?></span>
 						</label>
-						<a class="bn-auth-link" href="<?php echo esc_url( \BuddyNext\Core\PageRouter::reset_url() ); ?>">
+						<a class="bn-auth-link" href="<?php echo esc_url( \BuddyNext\Core\PageRouter::reset_url( $redirect_to ) ); ?>">
 							<?php esc_html_e( 'Forgot password?', 'buddynext' ); ?>
 						</a>
 					</div>

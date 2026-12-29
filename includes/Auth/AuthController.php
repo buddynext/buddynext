@@ -211,9 +211,14 @@ class AuthController {
 				'callback'            => array( $this, 'lost_password' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'user_login' => array(
+					'user_login'  => array(
 						'required' => true,
 						'type'     => 'string',
+					),
+					'redirect_to' => array(
+						'type'      => 'string',
+						'default'   => '',
+						'maxLength' => 2000,
 					),
 				),
 			)
@@ -903,6 +908,27 @@ class AuthController {
 	 */
 	public static function mark_password_known( int $user_id ): void {
 		update_user_meta( $user_id, self::META_PASSWORD_SET, 1 );
+	}
+
+	/**
+	 * Where the reset being requested should return the member, for its email link (lost_password()).
+	 *
+	 * @var string
+	 */
+	private static string $reset_destination = '';
+
+	/**
+	 * The reset's destination: from the REST request, or from the reset form posted
+	 * to wp-login.php when a security plugin blocks REST. Validated by reset_screen_url().
+	 *
+	 * @return string
+	 */
+	private static function reset_destination(): string {
+		if ( '' !== self::$reset_destination ) {
+			return self::$reset_destination;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- core's lost-password form has no nonce; the value is only validated and echoed into the reset link.
+		return isset( $_POST['bn_redirect_to'] ) ? substr( sanitize_url( wp_unslash( (string) $_POST['bn_redirect_to'] ) ), 0, 2000 ) : '';
 	}
 
 	/**
@@ -1991,7 +2017,13 @@ class AuthController {
 		// RegistrationEmailListener), so resets started here, from wp-login.php, or
 		// programmatically all share the same branded shell, subject, From, and
 		// /{auth}/reset/ link.
-		retrieve_password( $login );
+		// The emailed link carries where the member was signing in to (an app's sign-in), validated when the link is built.
+		self::$reset_destination = (string) $request->get_param( 'redirect_to' );
+		try {
+			retrieve_password( $login );
+		} finally {
+			self::$reset_destination = '';
+		}
 
 		return $generic;
 	}
@@ -2022,7 +2054,7 @@ class AuthController {
 				'key'   => rawurlencode( $key ),
 				'login' => rawurlencode( $user_login ),
 			),
-			\BuddyNext\Core\PageRouter::reset_screen_url()
+			\BuddyNext\Core\PageRouter::reset_screen_url( self::reset_destination() )
 		);
 
 		$body = sprintf(

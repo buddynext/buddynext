@@ -4363,9 +4363,7 @@ class PageRouter {
 			}
 		}
 
-		$destination = self::auth_destination( $destination );
-
-		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
+		return self::with_destination( $url, $destination );
 	}
 
 	/**
@@ -4559,28 +4557,50 @@ class PageRouter {
 	 * Serves both steps: the request form (no query args) and the
 	 * set-new-password form (reached with ?key=...&login=... from the email).
 	 *
+	 * @param string|null $destination Where the member goes after signing in, carried
+	 *                                 through the reset and back to the login page.
+	 *                                 '' (default) = none. null = the page being viewed
+	 *                                 (on the auth hub: its own validated redirect_to).
 	 * @return string
 	 */
-	public static function reset_url(): string {
+	public static function reset_url( ?string $destination = '' ): string {
 		/**
 		 * Filter the "Forgot password?" page BuddyNext links to.
 		 *
 		 * The link in the reset email always opens the BuddyNext reset screen
 		 * (reset_screen_url()), because only that screen reads its key.
 		 *
+		 * The destination (redirect_to) is added only while this is BuddyNext's own
+		 * reset screen: elsewhere, such as wp-login.php, redirect_to means something else.
+		 *
 		 * @param string $url Default {auth}/reset/ URL.
 		 */
-		return self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() );
+		$url = self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() );
+
+		return self::reset_screen_url() === $url ? self::reset_screen_url( $destination ) : $url;
 	}
 
 	/**
 	 * The BuddyNext reset screen itself, never filtered: the set-new-password step
 	 * (?key=...&login=... from the email) only works there.
 	 *
+	 * @param string|null $destination As reset_url().
 	 * @return string
 	 */
-	public static function reset_screen_url(): string {
-		return trailingslashit( self::auth_url() ) . 'reset/';
+	public static function reset_screen_url( ?string $destination = '' ): string {
+		return self::with_destination( trailingslashit( self::auth_url() ) . 'reset/', $destination );
+	}
+
+	/**
+	 * Add a validated redirect_to (auth_destination(): same site, never a login screen) to an auth URL.
+	 *
+	 * @param string      $url         Auth URL.
+	 * @param string|null $destination Destination; null = the page being viewed.
+	 * @return string
+	 */
+	private static function with_destination( string $url, ?string $destination ): string {
+		$destination = self::auth_destination( null === $destination ? self::return_destination() : $destination );
+		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
 	}
 
 	/**

@@ -23,7 +23,10 @@ defined( 'ABSPATH' ) || exit;
 
 $rest_root  = esc_url_raw( rest_url( 'buddynext/v1/' ) );
 $rest_nonce = wp_create_nonce( 'wp_rest' );
-$login_url  = \BuddyNext\Core\PageRouter::login_url( '' );
+// Where the member was signing in to (an app's sign-in) rides the whole reset round trip; every
+// URL built from it is validated (PageRouter::auth_destination()), and so is the REST echo.
+$login_url   = \BuddyNext\Core\PageRouter::login_url( null );
+$redirect_to = isset( $_GET['redirect_to'] ) ? sanitize_url( wp_unslash( $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect target, validated server-side.
 
 // Resolve mode: a key+login in the URL means we are on the set-new-password
 // step. Validate the key with WP core up front so an expired/forged link shows
@@ -65,6 +68,8 @@ $bn_core_reset_url = $bn_key_valid
 				'restUrl'        => $rest_root,
 				'resetKey'       => $bn_reset_key,
 				'resetLogin'     => $bn_reset_login,
+				'redirectTo'     => $redirect_to,
+				'loginUrl'       => $login_url,
 				'coreResetUrl'   => esc_url_raw( $bn_core_reset_url ),
 				'blockedMessage' => __( 'Your site\'s security settings blocked the community password reset. Taking you to the standard WordPress form.', 'buddynext' ),
 			)
@@ -82,7 +87,7 @@ $bn_core_reset_url = $bn_key_valid
 					<?php // Invalid / expired link. ?>
 					<h1 class="bn-auth-title"><?php esc_html_e( 'This link has expired', 'buddynext' ); ?></h1>
 					<p class="bn-auth-sub"><?php esc_html_e( 'Password-reset links are valid for a limited time. Request a new one to continue.', 'buddynext' ); ?></p>
-					<a class="bn-btn" data-variant="primary" data-size="lg" href="<?php echo esc_url( \BuddyNext\Core\PageRouter::reset_url() ); ?>">
+					<a class="bn-btn" data-variant="primary" data-size="lg" href="<?php echo esc_url( \BuddyNext\Core\PageRouter::reset_url( null ) ); ?>">
 						<?php esc_html_e( 'Request a new link', 'buddynext' ); ?>
 					</a>
 
@@ -144,6 +149,9 @@ $bn_core_reset_url = $bn_key_valid
 						novalidate
 						data-wp-on--submit="actions.requestReset"
 						data-wp-bind--hidden="state.done">
+						<?php if ( '' !== $redirect_to ) : ?>
+							<input type="hidden" name="bn_redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>">
+						<?php endif; ?>
 						<div class="bn-auth-field">
 							<label class="bn-auth-label" for="bn-reset-login">
 								<?php esc_html_e( 'Email or username', 'buddynext' ); ?>
