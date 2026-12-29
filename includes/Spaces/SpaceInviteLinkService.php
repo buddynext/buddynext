@@ -333,6 +333,10 @@ class SpaceInviteLinkService {
 	 * @return int The space opened last among those joined, or 0 when there was nothing to join.
 	 */
 	public function settle_pending( int $user_id ): int {
+		// A member waiting for deletion joins nothing; the list stays and settles after Cancel deletion.
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id ) ) {
+			return 0;
+		}
 		$pending = get_user_meta( $user_id, self::PENDING_KEY, true );
 		if ( ! is_array( $pending ) || empty( $pending ) ) {
 			return 0;

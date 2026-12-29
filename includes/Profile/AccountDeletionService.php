@@ -372,6 +372,10 @@ class AccountDeletionService {
 		if ( $request_id && self::own_request( $request_id, $user_id ) ) {
 			wp_delete_post( $request_id, true );
 		}
+		// Space invites held back while paused: joined now, unless the welcome wizard still settles them at its end.
+		if ( ! buddynext_service( 'onboarding' )->is_required_for( $user_id ) ) {
+			( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
+		}
 		self::send_cancelled_email( $user_id );
 
 		/**

@@ -327,6 +327,22 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		delete_option( 'buddynext_onboarding_gate_since' );
 	}
 
+	public function test_a_paused_member_joins_no_invited_space_until_cancel(): void {
+		$space   = (int) ( new \BuddyNext\Spaces\SpaceService() )->create( $this->other, array( 'name' => 'Invited', 'slug' => 'invited', 'type' => 'private' ) );
+		$link    = ( new \BuddyNext\Spaces\SpaceInviteLinkService() )->create( $space, $this->other, '7d', 0 );
+		$pending = array( array( 'space_id' => $space, 'token' => $link['token'], 'primed_at' => time() ) );
+		update_user_meta( $this->member, \BuddyNext\Spaces\SpaceInviteLinkService::PENDING_KEY, $pending );
+		$members = new \BuddyNext\Spaces\SpaceMemberService();
+		$this->schedule();
+
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/me/onboarding/skip' )->get_status() );
+		$this->assertNotSame( 'active', $members->get_status( $space, $this->member ), 'Skipping the wizard while paused joins nothing.' );
+		$this->assertSame( $pending, get_user_meta( $this->member, \BuddyNext\Spaces\SpaceInviteLinkService::PENDING_KEY, true ), 'The invite waits.' );
+
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/account/delete/cancel' )->get_status() );
+		$this->assertSame( 'active', $members->get_status( $space, $this->member ), 'After Cancel the invite settles.' );
+	}
+
 	public function test_a_paused_member_is_hidden_and_gets_no_notices(): void {
 		$this->schedule();
 		$privacy = buddynext_service( 'privacy' );
