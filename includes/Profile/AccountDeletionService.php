@@ -80,6 +80,57 @@ class AccountDeletionService {
 		add_action( 'admin_post_buddynext_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
 		add_action( 'admin_post_nopriv_buddynext_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
 		add_filter( 'rest_request_before_callbacks', array( $this, 'paused_gate' ), 9, 3 );
+		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'hide_paused_from_sitemap' ) );
+		add_filter( 'rest_user_query', array( self::class, 'hide_paused_from_rest_users' ) );
+		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
+	}
+
+	/**
+	 * Leave members paused for deletion out of core's REST user list, except for viewers who may list users.
+	 *
+	 * @param array<string, mixed> $args WP_User_Query arguments.
+	 * @return array<string, mixed>
+	 */
+	public static function hide_paused_from_rest_users( $args ): array {
+		return current_user_can( 'list_users' ) ? (array) $args : self::hide_paused_from_sitemap( $args );
+	}
+
+	/**
+	 * Answer GET or HEAD /wp/v2/users/<id> for a paused member as core does for no such user, except to the member
+	 * and to viewers who may list users. Reads the id the controller will use ($request['id']: a ?id= query beats
+	 * the path), after routing.
+	 *
+	 * @param mixed            $response Response so far.
+	 * @param array            $handler  Route handler.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public static function hide_paused_rest_user( $response, $handler, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- rest_request_before_callbacks signature.
+		if ( is_wp_error( $response ) || ! $request instanceof WP_REST_Request || ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true )
+			|| ! preg_match( '#^/wp/v2/users/\d+$#', \BuddyNext\Core\RestRoute::normalize( $request ) ) ) {
+			return $response;
+		}
+		$user_id = (int) $request['id'];
+		if ( get_current_user_id() === $user_id || current_user_can( 'list_users' ) || ! self::is_paused( $user_id ) ) {
+			return $response;
+		}
+		return new WP_Error( 'rest_user_invalid_id', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
+	}
+
+	/**
+	 * Leave members paused for deletion out of WordPress's users sitemap: others can't see them.
+	 *
+	 * @param array<string, mixed> $args WP_User_Query arguments.
+	 * @return array<string, mixed>
+	 */
+	public static function hide_paused_from_sitemap( $args ): array {
+		$args                 = (array) $args;
+		$args['meta_query']   = (array) ( $args['meta_query'] ?? array() ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- NOT EXISTS on one usermeta key.
+		$args['meta_query'][] = array(
+			'key'     => self::pause_meta_key(),
+			'compare' => 'NOT EXISTS',
+		);
+		return $args;
 	}
 
 	/**
