@@ -333,6 +333,14 @@ class SpaceInviteLinkService {
 	 * @return int The space opened last among those joined, or 0 when there was nothing to join.
 	 */
 	public function settle_pending( int $user_id ): int {
+		// A member kept off the community joins nothing: waiting for deletion, suspended, waiting for approval, or
+		// under a community hold (unverified email, forced 2FA, an add-on's hold). The list stays for a later settle.
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id )
+			|| buddynext_service( 'moderation' )->is_suspended( $user_id )
+			|| \BuddyNext\Auth\ApprovalGuard::is_held( $user_id )
+			|| ( new \BuddyNext\Auth\RestHoldGate() )->has_community_hold( $user_id ) ) {
+			return 0;
+		}
 		$pending = get_user_meta( $user_id, self::PENDING_KEY, true );
 		if ( ! is_array( $pending ) || empty( $pending ) ) {
 			return 0;

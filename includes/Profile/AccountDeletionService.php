@@ -64,6 +64,8 @@ class AccountDeletionService {
 		'#^/buddynext/v1/account/delete(?:/cancel)?/?$#' => array( 'POST' ),
 		'#^/buddynext/v1/me/account(?:/erasure-request)?/?$#' => array( 'POST', 'DELETE' ),
 		'#^/buddynext/v1/auth(?:/|$)#'                   => array( 'POST', 'PUT', 'PATCH', 'DELETE' ),
+		// Skipping the welcome wizard only marks it done, so a paused member who never finished it is not stuck in it.
+		'#^/buddynext/v1/me/onboarding/skip/?$#'         => array( 'POST' ),
 		// Signing an app out removes its application password.
 		'#^/wp/v2/users/me/application-passwords(?:/[^/]+)?$#' => array( 'DELETE' ),
 	);
@@ -369,6 +371,10 @@ class AccountDeletionService {
 		$request_id = is_array( $job ) ? (int) ( $job['request'] ?? 0 ) : 0;
 		if ( $request_id && self::own_request( $request_id, $user_id ) ) {
 			wp_delete_post( $request_id, true );
+		}
+		// Space invites held back while paused: joined now, unless the welcome wizard still settles them at its end.
+		if ( ! buddynext_service( 'onboarding' )->is_required_for( $user_id ) ) {
+			( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
 		}
 		self::send_cancelled_email( $user_id );
 

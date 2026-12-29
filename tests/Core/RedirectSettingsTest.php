@@ -86,6 +86,26 @@ class RedirectSettingsTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * "Sign in to confirm" on a privacy request link sends the member back to that link after signing in, through
+	 * wp-login.php and through BuddyNext's own login page; the log out question still gives way to the setting.
+	 */
+	public function test_member_returns_to_a_core_confirmation_link(): void {
+		$member  = $this->member();
+		$confirm = add_query_arg(
+			array(
+				'action'      => 'confirmaction',
+				'request_id'  => 12,
+				'confirm_key' => 'abc',
+			),
+			site_url( 'wp-login.php' )
+		);
+		$this->assertSame( $confirm, RedirectSettings::filter_login_redirect( $confirm, $confirm, $member ), 'wp-login.php keeps the confirmation link' );
+		$this->assertSame( $confirm, \BuddyNext\Auth\AuthController::safe_destination( $confirm, (int) $member->ID ), 'the BuddyNext login page keeps the confirmation link' );
+		$logout = site_url( 'wp-login.php?action=logout' );
+		$this->assertSame( PageRouter::activity_url(), RedirectSettings::filter_login_redirect( $logout, $logout, $member ), 'the log out question still goes to the setting' );
+	}
+
+	/**
 	 * A failed login (WP_Error instead of a user) passes through untouched.
 	 */
 	public function test_non_wp_user_passthrough(): void {

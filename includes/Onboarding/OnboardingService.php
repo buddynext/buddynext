@@ -116,6 +116,11 @@ class OnboardingService {
 			return false;
 		}
 
+		// A member waiting for deletion can only read and Cancel: the wizard's writes are refused, so it would trap them.
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id ) ) {
+			return false;
+		}
+
 		$user_obj = get_userdata( $user_id );
 		if ( ! $user_obj ) {
 			return false;
