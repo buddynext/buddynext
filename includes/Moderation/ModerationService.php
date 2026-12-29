@@ -3509,10 +3509,11 @@ class ModerationService {
 	 * existing content and discoverability intact. Shadow-ban always hides
 	 * content — that is its whole purpose.
 	 *
-	 * @param string $column ID column to filter (e.g. 'user_id', 'following_id').
+	 * @param string $column       ID column to filter (e.g. 'user_id', 'following_id').
+	 * @param bool   $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return string Raw SQL fragment — safe to embed.
 	 */
-	public function moderation_exclude_sql( string $column = 'user_id' ): string {
+	public function moderation_exclude_sql( string $column = 'user_id', bool $ignore_pause = false ): string {
 		global $wpdb;
 
 		// Allow word chars plus a single dot so a table-qualified column
@@ -3530,7 +3531,7 @@ class ModerationService {
 			  )
 			  AND {$column} NOT IN (
 			    SELECT user_id FROM {$wpdb->usermeta}
-			    WHERE " . self::hidden_meta_sql() . '
+			    WHERE " . self::hidden_meta_sql( '', $ignore_pause ) . '
 			  )';
 	}
 
@@ -3556,15 +3557,17 @@ class ModerationService {
 	 * (PostService::filter_visible(), bookmarks). Hidden when a hide_posts
 	 * suspension or a shadow ban applies, except from the author and moderators.
 	 *
-	 * @param int $author_id Post author.
-	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @param int  $author_id    Post author.
+	 * @param int  $viewer_id    Viewer (0 = logged out).
+	 * @param bool $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return bool
 	 */
-	public function hides_author_from( int $author_id, int $viewer_id ): bool {
+	public function hides_author_from( int $author_id, int $viewer_id, bool $ignore_pause = false ): bool {
 		if ( $author_id <= 0 || $author_id === $viewer_id || $this->sees_hidden_authors( $viewer_id ) ) {
 			return false;
 		}
-		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id ) || \BuddyNext\Profile\AccountDeletionService::is_paused( $author_id );
+		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id )
+			|| ( ! $ignore_pause && \BuddyNext\Profile\AccountDeletionService::is_paused( $author_id ) );
 	}
 
 	/**
@@ -3573,12 +3576,14 @@ class ModerationService {
 	 * One predicate for every SQL form of the rule, so a list, a count and the single
 	 * check cannot disagree about who is hidden.
 	 *
-	 * @param string $alias Table alias with its dot, or '' for the bare usermeta table.
+	 * @param string $alias        Table alias with its dot, or '' for the bare usermeta table.
+	 * @param bool   $ignore_pause Leave the pause out: the shadow ban only.
 	 * @return string SQL predicate over meta_key / meta_value.
 	 */
-	private static function hidden_meta_sql( string $alias = '' ): string {
-		$alias = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $alias );
-		return "( ( {$alias}meta_key = 'bn_shadow_banned' AND {$alias}meta_value = '1' ) OR {$alias}meta_key = '"
+	private static function hidden_meta_sql( string $alias = '', bool $ignore_pause = false ): string {
+		$alias  = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $alias );
+		$banned = "( {$alias}meta_key = 'bn_shadow_banned' AND {$alias}meta_value = '1' )";
+		return $ignore_pause ? $banned : "( {$banned} OR {$alias}meta_key = '"
 			. esc_sql( \BuddyNext\Profile\AccountDeletionService::pause_meta_key() ) . "' )";
 	}
 
@@ -3598,10 +3603,11 @@ class ModerationService {
 	 *
 	 * @param string $column     Author column, optionally table-qualified.
 	 * @param int    $viewer_id  Viewer (0 = logged out).
-	 * @param bool   $not_exists Return the bare NOT EXISTS predicate instead.
+	 * @param bool   $not_exists   Return the bare NOT EXISTS predicate instead.
+	 * @param bool   $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return string SQL fragment starting with AND (or bare), or '' for a moderator.
 	 */
-	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false ): string {
+	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false, bool $ignore_pause = false ): string {
 		// A bare column inside the correlated form would bind to the subquery's own
 		// user_id and hide everyone, so it fails closed with a notice.
 		if ( $not_exists && ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
@@ -3622,12 +3628,12 @@ class ModerationService {
 				  )
 				  AND NOT EXISTS (
 				    SELECT 1 FROM {$wpdb->usermeta} bn_hm_sb
-				    WHERE bn_hm_sb.user_id = {$column} AND " . self::hidden_meta_sql( 'bn_hm_sb.' ) . '
+				    WHERE bn_hm_sb.user_id = {$column} AND " . self::hidden_meta_sql( 'bn_hm_sb.', $ignore_pause ) . '
 				  )';
 			return $viewer_id > 0 ? sprintf( '( %s = %d OR ( %s ) )', $column, $viewer_id, $arms ) : "( {$arms} )";
 		}
 
-		$exclude = $this->moderation_exclude_sql( $column );
+		$exclude = $this->moderation_exclude_sql( $column, $ignore_pause );
 		if ( $viewer_id <= 0 ) {
 			return $exclude;
 		}
