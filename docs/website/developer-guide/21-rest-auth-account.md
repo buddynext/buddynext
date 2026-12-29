@@ -26,7 +26,7 @@ All paths below are prefixed with `/wp-json/buddynext/v1`.
 | POST | `/auth/register` | Public | Create a new user account (`email`, `password`, optional `user_login`, `name`, `terms_agreed`, `invite`, and the guard fields from `/auth/register/config`: `reg_token`, `challenge_token`, `challenge_answer`). |
 | POST | `/auth/register/complete` | Public | Finish a parked social sign-up: supply `pending_token` plus the things OAuth cannot (`terms_agreed`, required profile fields), then the account is created. |
 | POST | `/auth/lost-password` | Public | Start a password reset for `user_login` (email or username). Optional `redirect_to` (same site only) rides the emailed link. |
-| POST | `/auth/reset-password` | Public | Complete a reset with `key` + `login` + new `password`. Optional `redirect_to` (same site only) is kept on the returned login URL. |
+| POST | `/auth/reset-password` | Public | Complete a reset with `key` + `login` + new `password`. |
 | POST | `/auth/approve/{id}` | Admin | Approve a pending member (manual-approval registration mode). |
 | POST | `/auth/verify` | Public | Complete email verification with a `token` from the verification email/link. |
 | POST | `/auth/verify/resend` | Logged in | Resend the email-verification message for the current user. |

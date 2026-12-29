@@ -68,7 +68,8 @@ $bn_core_reset_url = $bn_key_valid
 				'restUrl'        => $rest_root,
 				'resetKey'       => $bn_reset_key,
 				'resetLogin'     => $bn_reset_login,
-				'redirectTo'     => esc_url_raw( $redirect_to ),
+				'redirectTo'     => $redirect_to,
+				'loginUrl'       => $login_url,
 				'coreResetUrl'   => esc_url_raw( $bn_core_reset_url ),
 				'blockedMessage' => __( 'Your site\'s security settings blocked the community password reset. Taking you to the standard WordPress form.', 'buddynext' ),
 			)
@@ -148,6 +149,9 @@ $bn_core_reset_url = $bn_key_valid
 						novalidate
 						data-wp-on--submit="actions.requestReset"
 						data-wp-bind--hidden="state.done">
+						<?php if ( '' !== $redirect_to ) : ?>
+							<input type="hidden" name="bn_redirect_to" value="<?php echo esc_attr( $redirect_to ); ?>">
+						<?php endif; ?>
 						<div class="bn-auth-field">
 							<label class="bn-auth-label" for="bn-reset-login">
 								<?php esc_html_e( 'Email or username', 'buddynext' ); ?>

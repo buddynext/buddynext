@@ -22,7 +22,6 @@ use WP_REST_Request;
  * @covers \BuddyNext\Core\PageRouter::reset_url
  * @covers \BuddyNext\Core\PageRouter::reset_screen_url
  * @covers \BuddyNext\Auth\AuthController::lost_password
- * @covers \BuddyNext\Auth\AuthController::reset_password
  */
 class ResetKeepsDestinationTest extends \WP_UnitTestCase {
 
@@ -103,16 +102,22 @@ class ResetKeepsDestinationTest extends \WP_UnitTestCase {
 		$link = html_entity_decode( $m[1] );
 		$this->assertSame( $this->bridge, $this->redirect_of( $link ), 'The emailed link keeps the app sign-in.' );
 
-		parse_str( (string) wp_parse_url( $link, PHP_URL_QUERY ), $args );
-		$reset = new WP_REST_Request( 'POST', '/buddynext/v1/auth/reset-password' );
-		$reset->set_param( 'key', $args['key'] );
-		$reset->set_param( 'login', 'resetter' );
-		$reset->set_param( 'password', 'A-new-strong-passphrase-42' );
-		$reset->set_param( 'redirect_to', $this->bridge );
-		$response = rest_do_request( $reset );
-		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-		$this->assertSame( $this->bridge, $this->redirect_of( (string) $response->get_data()['redirect_to'] ), 'After the reset, sign-in returns to the app.' );
+		// Security plugin blocks REST: the form posts to wp-login.php, and the link still carries it.
+		reset_phpmailer_instance();
+		$_POST['bn_redirect_to'] = $this->bridge;
+		retrieve_password( 'resetter' );
+		unset( $_POST['bn_redirect_to'] );
+		$body = quoted_printable_decode( (string) tests_retrieve_phpmailer_instance()->get_sent( 0 )->body );
+		preg_match( '#href="([^"]*/reset/[^"]*)"#', $body, $m );
+		$this->assertSame( $this->bridge, $this->redirect_of( html_entity_decode( $m[1] ?? '' ) ), 'The wp-login.php fallback keeps it too.' );
 		unset( $user );
+	}
+
+	public function test_a_filtered_reset_page_gets_no_redirect_to(): void {
+		$_GET['redirect_to'] = $this->bridge;
+		$core                = site_url( 'wp-login.php?action=lostpassword' );
+		add_filter( 'buddynext_reset_url', static fn() => $core );
+		$this->assertSame( $core, PageRouter::reset_url( null ), 'redirect_to means something else on wp-login.php.' );
 	}
 
 	public function test_another_site_is_never_carried(): void {

@@ -216,8 +216,9 @@ class AuthController {
 						'type'     => 'string',
 					),
 					'redirect_to' => array(
-						'type'    => 'string',
-						'default' => '',
+						'type'      => 'string',
+						'default'   => '',
+						'maxLength' => 2000,
 					),
 				),
 			)
@@ -231,21 +232,17 @@ class AuthController {
 				'callback'            => array( $this, 'reset_password' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'key'         => array(
+					'key'      => array(
 						'required' => true,
 						'type'     => 'string',
 					),
-					'login'       => array(
+					'login'    => array(
 						'required' => true,
 						'type'     => 'string',
 					),
-					'password'    => array(
+					'password' => array(
 						'required' => true,
 						'type'     => 'string',
-					),
-					'redirect_to' => array(
-						'type'    => 'string',
-						'default' => '',
 					),
 				),
 			)
@@ -919,6 +916,20 @@ class AuthController {
 	 * @var string
 	 */
 	private static string $reset_destination = '';
+
+	/**
+	 * The reset's destination: from the REST request, or from the reset form posted
+	 * to wp-login.php when a security plugin blocks REST. Validated by reset_screen_url().
+	 *
+	 * @return string
+	 */
+	private static function reset_destination(): string {
+		if ( '' !== self::$reset_destination ) {
+			return self::$reset_destination;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- core's lost-password form has no nonce; the value is only validated and echoed into the reset link.
+		return isset( $_POST['bn_redirect_to'] ) ? substr( sanitize_url( wp_unslash( (string) $_POST['bn_redirect_to'] ) ), 0, 2000 ) : '';
+	}
 
 	/**
 	 * Find the real reason a member with the CORRECT password was refused.
@@ -2043,7 +2054,7 @@ class AuthController {
 				'key'   => rawurlencode( $key ),
 				'login' => rawurlencode( $user_login ),
 			),
-			\BuddyNext\Core\PageRouter::reset_screen_url( self::$reset_destination )
+			\BuddyNext\Core\PageRouter::reset_screen_url( self::reset_destination() )
 		);
 
 		$body = sprintf(
@@ -2190,7 +2201,7 @@ class AuthController {
 			array(
 				'success'     => true,
 				'message'     => __( 'Your password has been reset. You can now sign in.', 'buddynext' ),
-				'redirect_to' => \BuddyNext\Core\PageRouter::login_url( (string) $request->get_param( 'redirect_to' ) ),
+				'redirect_to' => \BuddyNext\Core\PageRouter::login_url( '' ),
 			),
 			200
 		);

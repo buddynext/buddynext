@@ -2867,7 +2867,8 @@
                                     },
                                     "redirect_to": {
                                         "type": "string",
-                                        "default": ""
+                                        "default": "",
+                                        "maxLength": 2000
                                     }
                                 },
                                 "required": [
@@ -3118,10 +3119,6 @@
                                     },
                                     "password": {
                                         "type": "string"
-                                    },
-                                    "redirect_to": {
-                                        "type": "string",
-                                        "default": ""
                                     }
                                 },
                                 "required": [

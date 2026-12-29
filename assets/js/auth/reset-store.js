@@ -151,7 +151,6 @@ const resetStore = store( 'buddynext/auth-reset', {
 						key:      c.resetKey || '',
 						login:    c.resetLogin || '',
 						password: c.password || '',
-						redirect_to: c.redirectTo || '',
 					},
 				} );
 				const data = r.data;
@@ -171,7 +170,7 @@ const resetStore = store( 'buddynext/auth-reset', {
 					return;
 				}
 				toast( t( 'passwordUpdated', 'Password updated. Please sign in.' ), 'success' );
-				window.location.href = ( data && data.redirect_to ) || '/login/';
+				window.location.href = c.loginUrl || ( data && data.redirect_to ) || '/login/';
 			} catch ( _e ) {
 				c.submitting = false;
 				c.error = t( 'somethingWentWrong', 'Something went wrong. Try again.' );

@@ -4363,9 +4363,7 @@ class PageRouter {
 			}
 		}
 
-		$destination = self::auth_destination( $destination );
-
-		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
+		return self::with_destination( $url, $destination );
 	}
 
 	/**
@@ -4572,9 +4570,14 @@ class PageRouter {
 		 * The link in the reset email always opens the BuddyNext reset screen
 		 * (reset_screen_url()), because only that screen reads its key.
 		 *
+		 * The destination (redirect_to) is added only while this is BuddyNext's own
+		 * reset screen: elsewhere, such as wp-login.php, redirect_to means something else.
+		 *
 		 * @param string $url Default {auth}/reset/ URL.
 		 */
-		return self::with_destination( self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() ), $destination );
+		$url = self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() );
+
+		return self::reset_screen_url() === $url ? self::reset_screen_url( $destination ) : $url;
 	}
 
 	/**
