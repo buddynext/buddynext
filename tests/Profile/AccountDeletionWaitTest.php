@@ -439,6 +439,50 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertSame( 0, $notices->create( array( 'recipient_id' => $this->other, 'sender_id' => $this->member, 'type' => 'bn.new_follower' ) ) );
 	}
 
+	public function test_a_paused_sender_who_is_also_hidden_otherwise_gets_no_message_bell(): void {
+		add_filter(
+			'buddynext_media_service',
+			static fn( $svc, $key ) => 'messaging' === $key ? new class() {
+				public function get_conversations(): array {
+					return array();
+				}
+			} : $svc,
+			10,
+			2
+		);
+		$notices = new \BuddyNext\Notifications\NotificationService();
+		$third   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$message = fn( int $to, int $conv ): int => $notices->create(
+			array(
+				'recipient_id' => $to,
+				'sender_id'    => $this->member,
+				'type'         => 'bn.new_message',
+				'group_key'    => "dm_{$conv}_{$to}",
+			)
+		);
+		// Rows written before anything hides the sender.
+		$this->assertGreaterThan( 0, $message( $this->other, 1 ) );
+		$this->assertGreaterThan( 0, $message( $third, 2 ) );
+
+		$this->schedule();
+		update_user_meta( $this->member, 'bn_shadow_banned', '1' );
+		buddynext_service( 'blocks' )->block( $third, $this->member );
+		wp_cache_flush();
+
+		// Paused and shadow-banned: the shadow ban still hides them.
+		$this->assertSame( 0, $message( $this->other, 3 ) );
+		$this->assertSame( 0, $notices->unread_count( $this->other ) );
+		$this->assertSame( array(), $notices->list_for_user( $this->other )['items'] );
+
+		// Paused and blocked: the block still hides them.
+		delete_user_meta( $this->member, 'bn_shadow_banned' );
+		wp_cache_flush();
+		$this->assertSame( 0, $message( $third, 4 ) );
+		$this->assertSame( 0, $notices->unread_count( $third ) );
+		$this->assertSame( array(), $notices->list_for_user( $third )['items'] );
+		$this->assertSame( 1, $notices->unread_count( $this->other ), 'Paused only: the message bell shows again.' );
+	}
+
 	public function test_others_cannot_follow_connect_mention_or_send_kudos_to_a_paused_member(): void {
 		$this->schedule();
 		wp_set_current_user( $this->other );
