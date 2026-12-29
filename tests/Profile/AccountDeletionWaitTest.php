@@ -191,6 +191,57 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertSame( 1, $this->pending_steps() );
 	}
 
+	/** Files the member's own email-link request and returns its id (still pending). */
+	private function file_email_request(): int {
+		$this->call( 'POST', '/buddynext/v1/account/delete', array( 'method' => 'email' ) );
+		return (int) get_posts(
+			array(
+				'post_type'   => 'user_request',
+				'post_status' => 'request-pending',
+				'fields'      => 'ids',
+				'numberposts' => 1,
+			)
+		)[0];
+	}
+
+	public function test_the_link_opened_signed_out_asks_to_sign_in_and_starts_nothing(): void {
+		$request_id = $this->file_email_request();
+		wp_set_current_user( 0 );
+
+		try {
+			do_action( 'user_request_action_confirmed', $request_id );
+			$this->fail( 'The link must stop at the sign-in message.' );
+		} catch ( \WPDieException $e ) {
+			$this->assertStringContainsString( 'Sign in', $e->getMessage() );
+		}
+		$this->assertSame( 'request-pending', get_post_status( $request_id ), 'The link must still work after sign-in.' );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertSame( 0, $this->pending_steps() );
+	}
+
+	public function test_the_link_opened_as_someone_else_starts_nothing(): void {
+		$request_id = $this->file_email_request();
+		wp_set_current_user( $this->other );
+
+		try {
+			do_action( 'user_request_action_confirmed', $request_id );
+			$this->fail( 'The link must stop at the sign-in message.' );
+		} catch ( \WPDieException $e ) {
+			$this->assertStringContainsString( 'Sign in', $e->getMessage() );
+		}
+		$this->assertSame( 'request-pending', get_post_status( $request_id ) );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->other ) );
+	}
+
+	public function test_the_link_opened_signed_in_as_the_member_starts_the_wait(): void {
+		$request_id = $this->file_email_request();
+
+		do_action( 'user_request_action_confirmed', $request_id );
+
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+	}
+
 	public function test_a_link_sent_before_an_email_change_starts_nothing(): void {
 		$this->call( 'POST', '/buddynext/v1/account/delete', array( 'method' => 'email' ) );
 		$request_id = (int) get_posts(
