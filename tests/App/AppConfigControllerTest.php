@@ -102,6 +102,23 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The owner's own Appearance logo is the light logo, and no dark logo is sent.
+	 *
+	 * @return void
+	 */
+	public function test_owners_own_logo_is_the_light_logo_with_no_dark_logo(): void {
+		set_theme_mod( 'custom_logo', self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) ) );
+		set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+		update_option( 'buddynext_logo_url', 'https://example.test/own-logo.png' );
+
+		$sent = rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding'];
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/own-logo.png', $sent['logo_url'] );
+		$this->assertSame( 'https://example.test/own-logo.png', $sent['logo_light_url'] );
+		$this->assertSame( '', $sent['logo_dark_url'] );
+	}
+
+	/**
 	 * Tear down filters so one test cannot leak a config into the next.
 	 *
 	 * @return void
