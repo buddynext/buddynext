@@ -104,6 +104,7 @@ The mobile app shows your logo without extra setup.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
 * Fix      - Sign in to confirm on the delete-my-account email link brings the member back to the link after signing in.
+* Fix      - A member waiting for deletion, suspended, waiting for approval or under a sign-up hold joins no space from an invite link until that ends.
 * Fix      - A member waiting for deletion who never finished the welcome steps is no longer held on them, on the website or in the app.
 * Fix      - A member whose account waits to be deleted is left out of the users sitemap and the WordPress users API for everyone but site staff.
 * Fix      - The leaderboard arrow points the way a member moved, no arrow shows when nothing changed, and screen readers hear the change.
