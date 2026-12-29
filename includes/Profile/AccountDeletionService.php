@@ -87,6 +87,8 @@ class AccountDeletionService {
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'hide_paused_from_sitemap' ) );
 		add_filter( 'rest_user_query', array( self::class, 'hide_paused_from_rest_users' ) );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
+		add_action( 'template_redirect', array( self::class, 'hide_paused_author_page' ), 1 );
+		add_action( 'pre_get_posts', array( self::class, 'hide_paused_authors' ) );
 	}
 
 	/**
@@ -119,6 +121,75 @@ class AccountDeletionService {
 			return $response;
 		}
 		return new WP_Error( 'rest_user_invalid_id', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
+	}
+
+	/**
+	 * WordPress's author page and author feed of a member paused for deletion answer as for no such member, except to
+	 * the member and to people who may list users (the same rule as /wp/v2/users/{id}). The author is read from the
+	 * request, not the queried object, so ?author=<id>&cat=<id> is caught too; lists of several authors are narrowed
+	 * by hide_paused_authors().
+	 */
+	public static function hide_paused_author_page(): void {
+		global $wp_query;
+		if ( ! is_author() || ! $wp_query instanceof \WP_Query || self::sees_paused() ) {
+			return;
+		}
+		$name    = (string) $wp_query->get( 'author_name' );
+		$author  = (string) $wp_query->get( 'author' );
+		$user    = '' !== $name ? get_user_by( 'slug', $name ) : false;
+		$user_id = $user ? (int) $user->ID : ( \BuddyNext\Support\Text::is_digits( $author ) ? (int) $author : 0 );
+		if ( ! $user_id || get_current_user_id() === $user_id || ! self::is_paused( $user_id ) ) {
+			return;
+		}
+		$wp_query->set_404();
+		// set_404() keeps is_feed and the posts: the author feed would still print them, with the name.
+		$wp_query->is_feed     = false;
+		$wp_query->posts       = array();
+		$wp_query->post        = null;
+		$wp_query->post_count  = 0;
+		$wp_query->found_posts = 0;
+		status_header( 404 );
+		nocache_headers();
+	}
+
+	/**
+	 * Front-end author lists and feeds (?author=1,<id>, author__in, author with other filters) leave out the members
+	 * paused for deletion. One author on its own is hide_paused_author_page()'s 404.
+	 *
+	 * @param \WP_Query $query Query.
+	 */
+	public static function hide_paused_authors( $query ): void {
+		if ( is_admin() || ! $query instanceof \WP_Query || ! ( $query->is_main_query() || $query->is_feed() ) || $query->is_singular()
+			|| ( ! $query->get( 'author' ) && ! $query->get( 'author__in' ) ) || self::sees_paused() ) {
+			return;
+		}
+		if ( '' !== (string) $query->get( 'author_name' ) || ( \BuddyNext\Support\Text::is_digits( (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) ) {
+			return; // One author: the 404 gate's job.
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- indexed meta_key read, only for author lists.
+		$paused = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", self::pause_meta_key() ) ) );
+		$paused = array_values( array_diff( $paused, array( get_current_user_id() ) ) );
+		if ( ! $paused ) {
+			return;
+		}
+		// Read `author` the way WP_Query does: a list where a minus sign leaves out.
+		$listed = array_map( 'intval', (array) preg_split( '/[,\s]+/', urldecode( (string) $query->get( 'author' ) ), -1, PREG_SPLIT_NO_EMPTY ) );
+		$named  = array_merge( array_filter( $listed, static fn( int $id ): bool => $id > 0 ), array_map( 'intval', (array) $query->get( 'author__in' ) ) );
+		$left   = array_merge( array_map( 'intval', (array) $query->get( 'author__not_in' ) ), array_map( 'abs', array_filter( $listed, static fn( int $id ): bool => $id < 0 ) ) );
+		// WP_Query drops the authors it is asked for once anyone is left out, so it gets one list, never both.
+		$query->set( 'author', '' );
+		$query->set( 'author__in', $named ? ( array_values( array_diff( $named, $paused ) ) ?: array( 0 ) ) : array() );
+		$query->set( 'author__not_in', $named ? array() : array_values( array_unique( array_merge( $left, $paused ) ) ) );
+	}
+
+	/**
+	 * Whether the viewer sees members paused for deletion: people who may list users.
+	 *
+	 * @return bool
+	 */
+	private static function sees_paused(): bool {
+		return current_user_can( 'list_users' );
 	}
 
 	/**
@@ -411,6 +482,21 @@ class AccountDeletionService {
 	 */
 	public static function is_paused( int $user_id ): bool {
 		return self::delete_after( $user_id ) > 0;
+	}
+
+	/**
+	 * The answer to a write aimed at a member paused for deletion (follow, connect): the same "Member not
+	 * found" as for no such member, so nobody learns the account is waiting. Null when the member may be reached.
+	 *
+	 * @param int $target_id Member the write is aimed at.
+	 * @param int $actor_id  Member writing.
+	 * @return WP_Error|null
+	 */
+	public static function unreachable( int $target_id, int $actor_id ): ?WP_Error {
+		if ( $target_id === $actor_id || ! self::is_paused( $target_id ) ) {
+			return null;
+		}
+		return new WP_Error( 'buddynext_user_not_found', __( 'Member not found.', 'buddynext' ), array( 'status' => 404 ) );
 	}
 
 	/**

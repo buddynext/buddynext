@@ -144,6 +144,11 @@ class FollowService {
 			);
 		}
 
+		$unreachable = \BuddyNext\Profile\AccountDeletionService::unreachable( $following_id, $follower_id );
+		if ( $unreachable ) {
+			return $unreachable;
+		}
+
 		// Honour the target's who_can_follow preference (and block) via the
 		// canonical privacy gate — previously this preference was never consulted.
 		$privacy = function_exists( 'buddynext_service' ) ? buddynext_service( 'privacy' ) : null;

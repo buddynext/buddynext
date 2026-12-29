@@ -147,7 +147,7 @@ class WPMediaVerseBridge {
 		// Gate DMs on bn_blocks.
 		add_filter( 'mvs_can_send_message', array( $this, 'check_block' ), 10, 3 );
 		// Say why: a suspended sender is told so, not that they were blocked.
-		add_filter( 'mvs_dm_denial_reason', array( $this, 'suspended_denial_reason' ), 10, 2 );
+		add_filter( 'mvs_dm_denial_reason', array( $this, 'suspended_denial_reason' ), 10, 3 );
 		add_filter( 'mvs_dm_denial_message', array( $this, 'suspended_denial_message' ), 10, 2 );
 
 		// Run DM text through auto-moderation (banned words + Pro rules) so a member
@@ -3925,7 +3925,8 @@ class WPMediaVerseBridge {
 	 * @return bool
 	 */
 	public function check_block( bool $allowed, int $sender_id, int $recipient_id ): bool {
-		if ( ! $allowed ) {
+		// No message reaches a member paused for deletion, in a new or an existing thread, from anyone.
+		if ( ! $allowed || ( $sender_id !== $recipient_id && \BuddyNext\Profile\AccountDeletionService::is_paused( $recipient_id ) ) ) {
 			return false;
 		}
 		if ( user_can( $sender_id, 'manage_options' ) ) {
@@ -3962,16 +3963,21 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Report a suspended sender's refusal under its own reason code.
+	 * Report a suspended sender's refusal under its own reason code, and a recipient waiting for deletion as one that
+	 * does not exist ("That member could not be found."), so the refusal does not reveal the wait.
 	 *
-	 * Hooked on: mvs_dm_denial_reason ($reason, $sender_id).
+	 * Hooked on: mvs_dm_denial_reason ($reason, $sender_id, $recipient_id).
 	 *
-	 * @param string $reason    Reason so far.
-	 * @param int    $sender_id Sender.
+	 * @param string $reason       Reason so far.
+	 * @param int    $sender_id    Sender.
+	 * @param int    $recipient_id Recipient.
 	 * @return string
 	 */
-	public function suspended_denial_reason( $reason, $sender_id = 0 ): string {
-		return $this->sender_is_suspended( (int) $sender_id ) ? 'account_suspended' : (string) $reason;
+	public function suspended_denial_reason( $reason, $sender_id = 0, $recipient_id = 0 ): string {
+		if ( $this->sender_is_suspended( (int) $sender_id ) ) {
+			return 'account_suspended';
+		}
+		return (int) $recipient_id !== (int) $sender_id && \BuddyNext\Profile\AccountDeletionService::is_paused( (int) $recipient_id ) ? 'invalid_recipient' : (string) $reason;
 	}
 
 	/**

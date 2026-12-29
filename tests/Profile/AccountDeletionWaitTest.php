@@ -378,6 +378,93 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		);
 	}
 
+	public function test_others_cannot_follow_connect_mention_message_or_send_kudos_to_a_paused_member(): void {
+		$this->schedule();
+		wp_set_current_user( $this->other );
+
+		// The same answer as for a member who does not exist.
+		foreach ( array( 'follow', 'connect' ) as $action ) {
+			$response = $this->call( 'POST', '/buddynext/v1/users/' . $this->member . '/' . $action );
+			$this->assertSame( 404, $response->get_status(), $action . ': ' . wp_json_encode( $response->get_data() ) );
+			$this->assertSame( 'buddynext_user_not_found', $response->get_data()['code'] );
+		}
+		$this->assertWPError( buddynext_service( 'follows' )->follow( $this->other, $this->member ) );
+		$this->assertWPError( buddynext_service( 'connections' )->send_request( $this->other, $this->member ) );
+		$this->assertFalse( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
+		$this->assertFalse( ( new \BuddyNext\Bridges\WPMediaVerseBridge() )->check_block( true, $this->other, $this->member ) );
+		$bridge = new \BuddyNext\Bridges\WPMediaVerseBridge();
+		$this->assertSame( 'invalid_recipient', $bridge->suspended_denial_reason( 'blocked', $this->other, $this->member ), 'Answers as a member that does not exist.' );
+
+		// Kudos: the same code, status and words as for a member who does not exist.
+		$paused  = \BuddyNext\Profile\GamificationKudos::refusal( $this->other, $this->member );
+		$missing = \BuddyNext\Profile\GamificationKudos::refusal( $this->other, 999999 );
+		$this->assertWPError( $paused );
+		$this->assertWPError( $missing );
+		$this->assertSame( 'invalid_receiver', $paused->get_error_code() );
+		$this->assertSame( array( $missing->get_error_code(), $missing->get_error_data(), $missing->get_error_message() ), array( $paused->get_error_code(), $paused->get_error_data(), $paused->get_error_message() ) );
+
+		// Cancel: reachable again.
+		wp_set_current_user( $this->member );
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/account/delete/cancel' )->get_status() );
+		wp_set_current_user( $this->other );
+		$this->assertSame( 200, $this->call( 'POST', '/buddynext/v1/users/' . $this->member . '/follow' )->get_status() );
+		$this->assertTrue( buddynext_service( 'privacy' )->can_mention( $this->other, $this->member ) );
+	}
+
+	public function test_a_paused_members_author_pages_lists_and_feeds_answer_not_found_or_leave_them_out(): void {
+		$cat    = self::factory()->category->create();
+		$mine   = self::factory()->post->create(
+			array(
+				'post_author'   => $this->member,
+				'post_status'   => 'publish',
+				'post_category' => array( $cat ),
+			)
+		);
+		$theirs = self::factory()->post->create(
+			array(
+				'post_author'   => $this->other,
+				'post_status'   => 'publish',
+				'post_category' => array( $cat ),
+			)
+		);
+		$this->schedule();
+
+		$single = array( '/?author=' . $this->member, '/?author=' . $this->member . '&cat=' . $cat );
+		$list   = '/?author=' . $this->other . ',' . $this->member;
+		foreach ( array( $this->other, 0 ) as $viewer ) {
+			foreach ( array( '', '&feed=rss2' ) as $feed ) {
+				foreach ( $single as $url ) {
+					$this->visit( $viewer, $url . $feed );
+					$this->assertTrue( is_404(), $url . $feed . ' served to ' . $viewer );
+					$this->assertFalse( is_feed() );
+					$this->assertSame( array(), $GLOBALS['wp_query']->posts );
+				}
+				$this->visit( $viewer, $list . $feed );
+				$ids = wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' );
+				$this->assertNotContains( $mine, $ids, $list . $feed . ' listed the paused member to ' . $viewer );
+				$this->assertContains( $theirs, $ids );
+			}
+		}
+		foreach ( array( $this->member, $this->admin ) as $viewer ) {
+			$this->visit( $viewer, '/?author=' . $this->member . '&cat=' . $cat );
+			$this->assertFalse( is_404(), 'Hidden from ' . $viewer );
+			$this->visit( $viewer, $list );
+			$this->assertContains( $mine, wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ), 'Left out for ' . $viewer );
+		}
+	}
+
+	/**
+	 * Open a front-end URL as a viewer and run the author-page gate, as template_redirect would.
+	 *
+	 * @param int    $viewer Viewer.
+	 * @param string $url    URL.
+	 */
+	private function visit( int $viewer, string $url ): void {
+		wp_set_current_user( $viewer );
+		$this->go_to( $url );
+		AccountDeletionService::hide_paused_author_page();
+	}
+
 	public function test_a_paused_member_leaves_the_users_sitemap(): void {
 		self::factory()->post->create( array( 'post_author' => $this->member ) );
 		self::factory()->post->create( array( 'post_author' => $this->other ) );
