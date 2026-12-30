@@ -42,6 +42,18 @@ class SessionIssuer {
 	private static bool $issuing = false;
 
 	/**
+	 * The app-password cookie stop: a request authenticated by an Application Password never sends auth cookies.
+	 *
+	 * A named callback of its own, so another code path's temporary `__return_false` stop and its removal cannot take
+	 * this one off.
+	 *
+	 * @return bool
+	 */
+	public static function block_auth_cookies(): bool {
+		return false;
+	}
+
+	/**
 	 * Is BuddyNext signing this member in itself (its second factor already satisfied)?
 	 *
 	 * @return bool
@@ -70,7 +82,8 @@ class SessionIssuer {
 		add_action(
 			'application_password_did_authenticate',
 			static function (): void {
-				add_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
+				// Its own callback, not __return_false: a temporary stop elsewhere in the request removes only its own.
+				add_filter( 'send_auth_cookies', array( self::class, 'block_auth_cookies' ), PHP_INT_MAX );
 			}
 		);
 	}
