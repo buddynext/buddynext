@@ -69,6 +69,8 @@ final class StateReset implements BeforeTestHook {
 		\BuddyNext\Spaces\AutoJoinBackfill::class          => array( 'depth' => 0 ),
 		// The reset being requested belongs to one request.
 		\BuddyNext\Auth\AuthController::class           => array( 'reset_destination' => '' ),
+		// Set only while BuddyNext writes its own auth cookie, cleared in a finally.
+		\BuddyNext\Auth\SessionIssuer::class            => array( 'issuing' => false ),
 		// The sign-in being judged belongs to one request.
 		\BuddyNext\Auth\ApprovalGuard::class             => array(
 			'destination'   => '',
