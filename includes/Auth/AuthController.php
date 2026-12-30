@@ -761,6 +761,44 @@ class AuthController {
 	}
 
 	/**
+	 * Storage key of a sign-in failure budget.
+	 *
+	 * @param string $action  `login_ip` (per address) or `login` (per login as typed).
+	 * @param string $subject The IP address or the typed login.
+	 * @return string
+	 */
+	private static function login_budget_key( string $action, string $subject ): string {
+		return 'bn_auth_' . md5( $action . '|' . $subject );
+	}
+
+	/**
+	 * Failures one budget tolerates in 15 minutes.
+	 *
+	 * @param string $action  `login_ip` or `login`.
+	 * @param int    $default_max Default cap.
+	 * @return int
+	 */
+	private static function login_budget( string $action, int $default_max ): int {
+		/** This filter is documented in includes/Auth/AuthController.php (rate_limit_guard). */
+		$max = (int) apply_filters( 'buddynext_auth_rate_limit', $default_max, $action );
+
+		return $max > 0 ? $max : PHP_INT_MAX;
+	}
+
+	/**
+	 * The 429 for a locked address or login.
+	 *
+	 * @return WP_Error
+	 */
+	private static function login_locked_error(): WP_Error {
+		return new WP_Error(
+			'bn_auth_rate_limited',
+			__( 'Too many attempts. Please wait a few minutes and try again.', 'buddynext' ),
+			array( 'status' => 429 )
+		);
+	}
+
+	/**
 	 * Rate-limit a raw credential REST endpoint by IP + submitted identifier.
 	 *
 	 * The login / lost-password / reset-password routes are an unmetered brute-force
@@ -775,10 +813,9 @@ class AuthController {
 	 *                            attempts from the IP share one budget — used for
 	 *                            lost/reset-password so an attacker cannot dodge the
 	 *                            limit by rotating the email (enumeration / reset spam).
-	 * @param int    $max_default Default attempts per window before the filter runs.
 	 * @return WP_Error|null 429 error when over the cap, else null.
 	 */
-	private function rate_limit_guard( string $action, string $identifier, bool $per_ip_only = false, int $max_default = 10 ): ?WP_Error {
+	private function rate_limit_guard( string $action, string $identifier, bool $per_ip_only = false ): ?WP_Error {
 		// One resolver for every IP reader (buddynext_client_ip applied, validated). An address that cannot be
 		// resolved shares one 'unknown' budget instead of skipping the limit.
 		$ip = \BuddyNext\Moderation\SafeguardService::client_ip();
@@ -792,7 +829,7 @@ class AuthController {
 		 * @param int    $max    Default cap (10 attempts / 15 min). 0 disables it.
 		 * @param string $action login|login_ip|lost|reset, or admin_reset (reset links one member is sent from the People screen, default 3).
 		 */
-		$max = (int) apply_filters( 'buddynext_auth_rate_limit', $max_default, $action );
+		$max = (int) apply_filters( 'buddynext_auth_rate_limit', 10, $action );
 		if ( $max <= 0 ) {
 			return null;
 		}
@@ -1096,11 +1133,12 @@ class AuthController {
 			);
 		}
 
-		// Every sign-in is one more guess at a password: a per-IP ceiling on TOTAL attempts, app or not, so a slow
-		// probe that never trips the per-login limit is still bounded.
-		$ceiling = $this->rate_limit_guard( 'login_ip', '', true, 30 );
-		if ( $ceiling instanceof WP_Error ) {
-			return $ceiling;
+		// Failed sign-ins lock the IP address (30 in 15 minutes) and the login as typed (5), app or not, and only
+		// those answer 429. A success never adds to either, so members behind one address cannot lock each other
+		// out, and it clears the typed login only. The IP bucket is checked here, the typed one once it is known.
+		$ip_key = self::login_budget_key( 'login_ip', \BuddyNext\Moderation\SafeguardService::client_ip() ?: 'unknown' );
+		if ( RateLimiter::count( $ip_key ) >= self::login_budget( 'login_ip', 30 ) ) {
+			return self::login_locked_error();
 		}
 
 		// empty() on the trimmed value, as core defines a missing password ('0' included):
@@ -1136,11 +1174,11 @@ class AuthController {
 		// The app's session is for the community only, so a held account gets none.
 		ApprovalGuard::heading_to( $is_app ? null : (string) $request->get_param( 'redirect_to' ) );
 
-		// One budget per IP and login AS TYPED, like wp-login.php. A budget per resolved account would answer 429
-		// for an account that exists and 401 for one that does not.
-		$limited = $this->rate_limit_guard( 'login', $user_input );
-		if ( $limited instanceof WP_Error ) {
-			return $limited;
+		// A budget per login AS TYPED, like wp-login.php. A budget per resolved account would answer 429 for an
+		// account that exists and 401 for one that does not.
+		$typed_key = self::login_budget_key( 'login', strtolower( $user_input ) );
+		if ( RateLimiter::count( $typed_key ) >= self::login_budget( 'login', 5 ) ) {
+			return self::login_locked_error();
 		}
 
 		// Verify the password (runs the full authenticate chain, including the
@@ -1176,15 +1214,20 @@ class AuthController {
 				return $lockout;
 			}
 
-			// Genuine credential failure. The message stays deliberately generic
-			// (never "no such user" / "wrong password") so the endpoint cannot be
+			// Genuine credential failure: counts against the IP and the typed login. The message stays
+			// deliberately generic (never "no such user" / "wrong password") so the endpoint cannot be
 			// used to enumerate which emails hold accounts.
+			RateLimiter::hit( $ip_key, 15 * MINUTE_IN_SECONDS );
+			RateLimiter::hit( $typed_key, 15 * MINUTE_IN_SECONDS );
 			return new WP_Error(
 				'rest_login_failed',
 				__( 'That email, username or password is not right.', 'buddynext' ),
 				array( 'status' => 401 )
 			);
 		}
+
+		// A right password clears the typed login's count, never the IP's.
+		RateLimiter::clear( $typed_key );
 
 		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ), (int) $user->ID );
 

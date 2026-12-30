@@ -167,16 +167,40 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 
 	/** An address that cannot be resolved shares one budget instead of skipping the limit. */
 	public function test_an_unresolvable_address_is_still_limited(): void {
-		$user = $this->member( 'subscriber' );
 		add_filter( 'buddynext_client_ip', '__return_empty_string' );
-		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login' === $action ? 2 : $max, 10, 2 );
+		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login_ip' === $action ? 2 : $max, 10, 2 );
 
 		$statuses = array();
-		foreach ( range( 1, 4 ) as $n ) {
-			$statuses[] = $this->app_login( $user->user_login, 'wrong-' . $n )->get_status();
+		foreach ( array( 'u-one', 'u-two', 'u-three' ) as $login ) {
+			$statuses[] = $this->app_login( $login, 'wrong' )->get_status();
 		}
 
-		$this->assertContains( 429, $statuses );
+		$this->assertSame( array( 401, 401, 429 ), $statuses );
+	}
+
+	/** A success never counts: 25 correct sign-ins from one address all succeed, app and cookie. */
+	public function test_correct_sign_ins_never_count_against_the_ip(): void {
+		$user = $this->member( 'subscriber' );
+		foreach ( range( 1, 25 ) as $n ) {
+			$this->assertSame( 200, $this->app_login( $user->user_login, self::PASSWORD, '198.51.100.120' )->get_status(), 'app ' . $n );
+
+			wp_set_current_user( 0 );
+			$request = new \WP_REST_Request( 'POST', '/buddynext/v1/auth/login' );
+			$request->set_param( 'user', $user->user_login );
+			$request->set_param( 'password', self::PASSWORD );
+			$this->assertSame( 200, rest_do_request( $request )->get_status(), 'cookie ' . $n );
+		}
+	}
+
+	/** The IP counts failures only: 30 failures (different logins) lock the 31st. */
+	public function test_thirty_failures_from_one_ip_lock_the_thirty_first(): void {
+		$statuses = array();
+		foreach ( range( 1, 31 ) as $n ) {
+			$statuses[] = $this->app_login( 'ghost' . $n, 'wrong', '198.51.100.121' )->get_status();
+		}
+
+		$this->assertSame( 401, $statuses[29] );
+		$this->assertSame( 429, $statuses[30] );
 	}
 
 	public function test_the_app_path_has_a_per_ip_ceiling(): void {

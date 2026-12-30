@@ -261,7 +261,7 @@ Narrower hooks around report handling, the sign-up and login screens, and onboar
 
 | Hook | Type | Fired when | Parameters |
 |---|---|---|---|
-| `buddynext_auth_rate_limit` | filter | A credential endpoint reads its attempt cap per 15 minutes (default `10`; `0` disables it). | `int $max, string $action` (`login`, `lost`, or `reset`) |
+| `buddynext_auth_rate_limit` | filter | A credential endpoint reads its attempt cap per 15 minutes (default `10`; `0` disables it). | `int $max, string $action` (`login`, `login_ip`, `lost`, or `reset`; the two `login` actions count failed sign-ins only) |
 | `buddynext_gate_unverified` | filter | An unverified member is about to be held on the verify screen (also applied to REST requests). Return `false` to let them through. | `bool $gate, int $user_id` |
 | `buddynext_pending_member_page` | filter | A member who waits for approval is signing in (since 1.3.5). Return a page of your own plugin to let them sign in to it, or `''` (default) to refuse. Not used on a network. Not asked when another plugin's REST or AJAX sign-in box names no destination: that sign-in is refused. | `string $page, int $user_id, string $requested` |
 | `buddynext_pending_member_request` | filter | A member who waits for approval opened a page or REST route (since 1.3.5). Return `true` only when your plugin itself answers it; they are signed in for that request and count as signed out everywhere else. | `bool $own, int $user_id` |
