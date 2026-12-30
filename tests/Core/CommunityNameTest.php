@@ -25,7 +25,8 @@ class CommunityNameTest extends \WP_UnitTestCase {
 	 */
 	private const SITE_TITLE_READERS = array(
 		'includes/Core/HeadMeta.php'                => 1, // Document title: the community name replaces the site part when it differs.
-		'includes/Admin/Settings.php'               => 1, // Community name field default.
+		'includes/Admin/Settings.php'               => 1, // Community name field placeholder.
+		'includes/App/AppConfigController.php'      => 1, // branding.site_name: the Site Title the app shows when app_name is empty.
 		'includes/Onboarding/SetupWizard.php'       => 3, // Community name field default, and keeping the Site Title in step with the community name on save.
 		'includes/Outbound/OutboundWebhookService.php' => 1, // Alert to the site admin, not a member.
 	);
