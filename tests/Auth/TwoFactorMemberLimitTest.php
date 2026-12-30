@@ -174,4 +174,24 @@ class TwoFactorMemberLimitTest extends WP_UnitTestCase {
 		$this->assertTrue( $this->attempt( $user_id, $this->code() ) );
 		$this->assertFalse( $this->lock_held( $user_id ) );
 	}
+
+	/** The lock tells the member to wait, the same words on every door, and never to re-enter the password. */
+	public function test_the_locked_answer_says_to_wait_on_every_door(): void {
+		$user_id = $this->member();
+		foreach ( range( 1, 5 ) as $n ) {
+			$this->attempt( $user_id, $this->wrong() );
+		}
+		$words = 'Too many incorrect codes. Try again in 15 minutes.';
+
+		$service = $this->attempt( $user_id, $this->code() );
+		$this->assertSame( $words, $service->get_error_message(), 'wp-login.php shows this message' );
+		$this->assertStringNotContainsString( 'password', $service->get_error_message() );
+
+		$request = new \WP_REST_Request( 'POST', '/buddynext/v1/auth/2fa' );
+		$request->set_param( 'twofa_token', TwoFactorService::issue_login_challenge( $user_id, false ) );
+		$request->set_param( 'code', $this->code() );
+		$response = rest_do_request( $request );
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertSame( $words, $response->as_error()->get_error_message(), 'the REST answer the community login shows' );
+	}
 }

@@ -144,6 +144,14 @@ class TwoFactorLoginGuard implements ListenerInterface {
 			? esc_url_raw( wp_unslash( (string) ( $_REQUEST['redirect_to'] ?? $_POST['redirect'] ) ) )
 			: '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended
+		// A form with no destination field (WooCommerce My Account): back to the page it was on, when that is on this
+		// site and is not wp-login.php itself.
+		if ( '' === $redirect_to ) {
+			$referer = (string) wp_get_referer();
+			if ( '' !== $referer && ! str_contains( (string) wp_parse_url( $referer, PHP_URL_PATH ), 'wp-login.php' ) ) {
+				$redirect_to = esc_url_raw( wp_validate_redirect( $referer, '' ) );
+			}
+		}
 
 		// The password alone is not a session: destroy the one core just issued and take its cookies back, including
 		// any Set-Cookie already queued on this response.

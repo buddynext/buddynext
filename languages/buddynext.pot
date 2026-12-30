@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T07:02:13+00:00\n"
+"POT-Creation-Date: 2026-12-30T13:19:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -2530,7 +2530,7 @@ msgstr ""
 
 #: includes/Admin/AdminActionsController.php:572
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2718
+#: includes/Auth/AuthController.php:2728
 #: includes/Bridges/JetonomyBridge.php:5174
 #: includes/Bridges/JetonomyBridge.php:5190
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -6121,7 +6121,7 @@ msgid "Could not create the invite. Try again."
 msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1731
+#: includes/Auth/AuthController.php:1741
 #: includes/Core/AssetService.php:2703
 msgid "Please enter a valid email address."
 msgstr ""
@@ -12116,8 +12116,8 @@ msgid "Ask for at most %d strings in one request."
 msgstr ""
 
 #: includes/App/AppConfigController.php:220
-#: includes/Auth/AuthController.php:796
-#: includes/Auth/AuthController.php:860
+#: includes/Auth/AuthController.php:806
+#: includes/Auth/AuthController.php:870
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
@@ -12165,7 +12165,7 @@ msgid "Too many connection attempts. Please wait a while and try again."
 msgstr ""
 
 #: includes/Auth/AuthController.php:611
-#: includes/Auth/AuthController.php:683
+#: includes/Auth/AuthController.php:688
 msgid "Account not found."
 msgstr ""
 
@@ -12187,104 +12187,104 @@ msgstr ""
 msgid "New password must be different from current password."
 msgstr ""
 
-#: includes/Auth/AuthController.php:700
+#: includes/Auth/AuthController.php:705
 #: templates/community-admin.php:766
 #: templates/community-admin.php:767
 msgid "Enter a valid email address."
 msgstr ""
 
-#: includes/Auth/AuthController.php:702
+#: includes/Auth/AuthController.php:707
 msgid "That is already your email."
 msgstr ""
 
-#: includes/Auth/AuthController.php:704
+#: includes/Auth/AuthController.php:709
 msgid "An account with that email already exists."
 msgstr ""
 
-#: includes/Auth/AuthController.php:736
+#: includes/Auth/AuthController.php:741
 #: includes/Core/AssetService.php:2148
 msgid "Check your inbox to confirm."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1030
-#: includes/Auth/AuthController.php:1078
+#: includes/Auth/AuthController.php:1040
+#: includes/Auth/AuthController.php:1088
 msgid "This account cannot sign in right now."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1131
+#: includes/Auth/AuthController.php:1141
 #: includes/Auth/LoginGuard.php:108
 #: includes/Auth/LoginGuard.php:139
 msgid "Sign-in from your network is not allowed."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1150
-#: includes/Auth/AuthController.php:1167
-#: includes/Auth/AuthController.php:1224
+#: includes/Auth/AuthController.php:1160
+#: includes/Auth/AuthController.php:1177
+#: includes/Auth/AuthController.php:1234
 #: includes/Core/AssetService.php:2674
 msgid "That email, username or password is not right."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1156
+#: includes/Auth/AuthController.php:1166
 msgid "Please enter your email or username and your password."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1257
+#: includes/Auth/AuthController.php:1267
 msgid "This site needs another step to sign you in. Use the website to sign in instead."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1437
-#: includes/Auth/AuthController.php:1563
+#: includes/Auth/AuthController.php:1447
+#: includes/Auth/AuthController.php:1573
 msgid "Application passwords are not available on this site."
 msgstr ""
 
 #. translators: %s: community name.
-#: includes/Auth/AuthController.php:1443
+#: includes/Auth/AuthController.php:1453
 #, php-format
 msgid "%s app"
 msgstr ""
 
-#: includes/Auth/AuthController.php:1606
+#: includes/Auth/AuthController.php:1616
 msgid "Your sign-in session expired. Please enter your password again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1622
+#: includes/Auth/AuthController.php:1632
 msgid "Incorrect or expired code."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1669
+#: includes/Auth/AuthController.php:1679
 msgid "If your session is still valid, a code is on its way to your email."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1733
+#: includes/Auth/AuthController.php:1743
 msgid "An account already exists with this email address."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1752
+#: includes/Auth/AuthController.php:1762
 msgid "Username must be at least 3 characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1754
+#: includes/Auth/AuthController.php:1764
 msgid "Username contains invalid characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1756
+#: includes/Auth/AuthController.php:1766
 msgid "This username is already taken."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1760
+#: includes/Auth/AuthController.php:1770
 #: includes/Auth/CoreRegistration.php:644
 msgid "This username is reserved. Please choose another."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1788
-#: includes/Auth/AuthController.php:2019
+#: includes/Auth/AuthController.php:1798
+#: includes/Auth/AuthController.php:2029
 #: includes/Core/AssetService.php:2704
 msgid "You must accept the Terms of Service to continue."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Auth/AuthController.php:1792
-#: includes/Auth/AuthController.php:2023
+#: includes/Auth/AuthController.php:1802
+#: includes/Auth/AuthController.php:2033
 #: includes/Core/AssetService.php:2109
 #: includes/Profile/ProfileController.php:1836
 #: includes/Profile/ProfileController.php:1858
@@ -12294,85 +12294,85 @@ msgstr ""
 msgid "%s is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1804
-#: includes/Auth/AuthController.php:2034
-#: includes/Auth/AuthController.php:2415
+#: includes/Auth/AuthController.php:1814
+#: includes/Auth/AuthController.php:2044
+#: includes/Auth/AuthController.php:2425
 msgid "Please correct the errors below."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1893
-#: includes/Auth/AuthController.php:2063
+#: includes/Auth/AuthController.php:1903
+#: includes/Auth/AuthController.php:2073
 msgid "Your account was created and is awaiting administrator approval."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1985
+#: includes/Auth/AuthController.php:1995
 msgid "Your sign-up session expired. Please start again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2217
+#: includes/Auth/AuthController.php:2227
 msgid "If an account matches that email or username, we have sent a link to reset its password."
 msgstr ""
 
 #. translators: 1: site name, 2: username, 3: reset URL, 4: button colour.
-#: includes/Auth/AuthController.php:2288
+#: includes/Auth/AuthController.php:2298
 #, php-format
 msgid "<p>Someone requested a password reset for your %1$s account (<strong>%2$s</strong>).</p><p>If this was you, set a new password using the button below. If it wasn't, you can ignore this email and your password will stay the same.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">Reset my password</a></p><p style=\"font-size:13px;color:#6b7280;\">Or paste this link into your browser:<br>%3$s</p>"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2297
+#: includes/Auth/AuthController.php:2307
 #, php-format
 msgid "Reset your %s password"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2366
+#: includes/Auth/AuthController.php:2376
 #, php-format
 msgid "Your %s account is ready"
 msgstr ""
 
 #. translators: 1: site name, 2: email address, 3: set-password URL.
-#: includes/Auth/AuthController.php:2371
+#: includes/Auth/AuthController.php:2381
 #, php-format
 msgid "<p>Welcome. An account has been created for you on %1$s with the email address <strong>%2$s</strong>.</p><p>Choose a password to sign in for the first time.</p><p><a href=\"%3$s\">Set your password</a></p><p>If the button does not work, copy this link into your browser:<br>%3$s</p>"
 msgstr ""
 
-#: includes/Auth/AuthController.php:2406
+#: includes/Auth/AuthController.php:2416
 msgid "This password-reset link has expired or is invalid. Please request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2429
+#: includes/Auth/AuthController.php:2439
 msgid "Your password has been reset. You can now sign in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2446
-#: includes/Auth/AuthController.php:2490
+#: includes/Auth/AuthController.php:2456
+#: includes/Auth/AuthController.php:2500
 msgid "Email verification is not enabled on this community."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2461
+#: includes/Auth/AuthController.php:2471
 msgid "Verification email sent."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2499
+#: includes/Auth/AuthController.php:2509
 #: includes/Auth/VerificationService.php:322
 msgid "Your email address is already verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2509
+#: includes/Auth/AuthController.php:2519
 #: includes/Core/AssetService.php:2157
 msgid "Your email address is now marked as verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2554
+#: includes/Auth/AuthController.php:2564
 msgid "A verification token is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2565
+#: includes/Auth/AuthController.php:2575
 msgid "This verification link is no longer valid. Request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2681
+#: includes/Auth/AuthController.php:2691
 #: includes/Bridges/JetonomyBridge.php:5043
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1593
@@ -12385,7 +12385,7 @@ msgstr ""
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2698
+#: includes/Auth/AuthController.php:2708
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -12847,15 +12847,15 @@ msgstr ""
 msgid "Your role requires two-factor authentication. Set it up to continue."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:135
+#: includes/Auth/SessionIssuer.php:157
 msgid "Enter your two-factor code to finish signing in."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:218
+#: includes/Auth/SessionIssuer.php:245
 msgid "Sign-in is not available right now."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:233
+#: includes/Auth/SessionIssuer.php:260
 msgid "That account could not be found."
 msgstr ""
 
@@ -13031,66 +13031,66 @@ msgstr ""
 msgid "Incorrect password."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:101
+#: includes/Auth/TwoFactorLoginGuard.php:110
 msgid "This account uses two-factor authentication and cannot sign in over XML-RPC. Use an application password instead."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:215
+#: includes/Auth/TwoFactorLoginGuard.php:223
 msgid "This account uses two-factor authentication. Sign in on the website to finish."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:245
+#: includes/Auth/TwoFactorLoginGuard.php:258
 msgid "Your site's security settings blocked the community sign-in. Enter your code once more to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:283
+#: includes/Auth/TwoFactorLoginGuard.php:296
 msgid "We emailed a one-time code to the address on your account."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:315
-#: includes/Auth/TwoFactorService.php:603
+#: includes/Auth/TwoFactorLoginGuard.php:328
+#: includes/Auth/TwoFactorService.php:651
 msgid "That code was not correct. Try again, or use a backup code."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:384
+#: includes/Auth/TwoFactorLoginGuard.php:398
 msgid "Two-Factor Verification"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:391
+#: includes/Auth/TwoFactorLoginGuard.php:405
 msgid "Enter the code from your authenticator app, an emailed code, or a backup code to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:393
+#: includes/Auth/TwoFactorLoginGuard.php:407
 #: templates/auth/login.php:286
 msgid "Verification code"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:401
+#: includes/Auth/TwoFactorLoginGuard.php:415
 #: templates/parts/settings-account-fields.php:228
 msgid "Verify"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:405
+#: includes/Auth/TwoFactorLoginGuard.php:419
 #: templates/auth/login.php:320
 msgid "Email me a code instead"
 msgstr ""
 
-#: includes/Auth/TwoFactorService.php:252
+#: includes/Auth/TwoFactorService.php:263
 msgid "Start the setup again: the previous attempt expired."
 msgstr ""
 
-#: includes/Auth/TwoFactorService.php:255
+#: includes/Auth/TwoFactorService.php:267
 msgid "That code did not match. Check your authenticator app and try again."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/TwoFactorService.php:425
+#: includes/Auth/TwoFactorService.php:440
 #, php-format
 msgid "Your %s sign-in code"
 msgstr ""
 
 #. translators: 1: 6-digit code, 2: minutes until expiry.
-#: includes/Auth/TwoFactorService.php:430
+#: includes/Auth/TwoFactorService.php:445
 #, php-format
 msgid ""
 "Your verification code is: %1$s\n"
@@ -13098,8 +13098,8 @@ msgid ""
 "It expires in %2$d minutes. If you did not try to sign in, you can ignore this email."
 msgstr ""
 
-#: includes/Auth/TwoFactorService.php:588
-msgid "Too many incorrect codes. Please enter your password again to restart sign-in."
+#: includes/Auth/TwoFactorService.php:626
+msgid "Too many incorrect codes. Try again in 15 minutes."
 msgstr ""
 
 #. translators: %s: site name

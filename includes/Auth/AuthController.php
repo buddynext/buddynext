@@ -1620,7 +1620,7 @@ class AuthController {
 
 		$verified = TwoFactorService::verify_login_challenge( $token, $ticket['user'], $code );
 		if ( is_wp_error( $verified ) ) {
-			// 'bn_2fa_locked' once the per-ticket attempt cap is hit (429), otherwise
+			// 'bn_2fa_locked' once the per-ticket or per-member attempt cap is hit (429), otherwise
 			// a wrong-code rejection (422). The throttle is shared with the wp-login
 			// bn_2fa path so brute-force enforcement is identical on both surfaces.
 			$locked = 'bn_2fa_locked' === $verified->get_error_code();

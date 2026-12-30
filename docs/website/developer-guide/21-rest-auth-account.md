@@ -91,7 +91,7 @@ Social login itself runs over browser rewrite routes (`/oauth/{provider}/` and `
 
 A successful login with 2FA off returns the session result. With 2FA on, the response carries a `twofa_token` and the client must follow up with `POST /auth/2fa`.
 
-`POST /auth/2fa` answers `422 rest_2fa_failed` for a wrong code and `429 rest_2fa_locked` after 5 wrong codes on one sign-in, or 5 wrong codes for the member within 15 minutes across sign-ins (a fresh password does not reset it; the lock ends 15 minutes after the first wrong code, and a right code clears the count). The same limit applies on the wp-login.php code screen. An authenticator code is accepted once: the same code, or an earlier one, is refused after it has been used.
+`POST /auth/2fa` answers `422 rest_2fa_failed` for a wrong code and `429 rest_2fa_locked` after 5 wrong codes on one sign-in, or 5 wrong codes for the member within 15 minutes across sign-ins (a fresh password does not reset it; the lock ends 15 minutes after the first wrong code, and a right code clears the count). The locked answer reads "Too many incorrect codes. Try again in 15 minutes." on every door. The same limit applies on the wp-login.php code screen. An authenticator code is accepted once: the same code, or an earlier one, is refused after it has been used.
 
 ```bash
 curl -X POST https://example.com/wp-json/buddynext/v1/auth/login \
