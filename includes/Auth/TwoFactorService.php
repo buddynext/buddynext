@@ -28,6 +28,9 @@
  *   bn_2fa_email_{user}    Hashed email one-time code.
  *   bn_2fa_try_{hash}      Failed-verification counter for one challenge ticket.
  *   bn_2fa_fail_{user}     Failed codes for one member across tickets → [n, until].
+ *
+ * Options:
+ *   bn_2fa_lock_{user}     Held while one code check runs for the member (time taken).
  *   bn_2fa_rsnd_{hash}     Email-code resend cooldown marker for one ticket.
  *
  * Filters:
@@ -70,6 +73,8 @@ class TwoFactorService {
 	private const FAIL_PREFIX     = 'bn_2fa_fail_'; // Failed codes per member, across tickets.
 	private const FAIL_MAX        = 5;              // Failures before the member's code step locks.
 	private const FAIL_WINDOW     = 900;            // Seconds from the first failure the member lock lasts.
+	private const LOCK_PREFIX     = 'bn_2fa_lock_'; // Option row held while one code check runs, per member.
+	private const LOCK_STALE      = 10;             // Seconds after which a held lock counts as abandoned.
 	private const RESEND_PREFIX   = 'bn_2fa_rsnd_'; // Email-code resend cooldown, per ticket.
 	private const RESEND_COOLDOWN = 60;             // Seconds between email-code resends.
 
@@ -487,7 +492,7 @@ class TwoFactorService {
 	public static function verify_login_code( int $user_id, string $code ): bool {
 		$secret = (string) get_user_meta( $user_id, self::META_SECRET, true );
 		$step   = '' !== $secret ? self::totp_step( $secret, $code ) : null;
-		// ponytail: read-then-write on user meta, so two requests in the same instant can both pass; an atomic compare-and-set would close it.
+		// Read, compare and write run under verify_login_challenge()'s per-member lock, so a step is spent once.
 		if ( null !== $step && $step > (int) get_user_meta( $user_id, self::META_STEP, true ) ) {
 			update_user_meta( $user_id, self::META_STEP, $step );
 			return true;
@@ -598,50 +603,106 @@ class TwoFactorService {
 	 *                       (code 'bn_2fa_locked' once the attempt cap is hit).
 	 */
 	public static function verify_login_challenge( string $token, int $user_id, string $code ): bool|WP_Error {
-		$key = self::throttle_key( $token );
-
-		// NB: this counter intentionally stays in the DB transient, NOT the
-		// object-cache RateLimiter. It is a security lockout on 2FA code guesses,
-		// so "fail open" is not acceptable — an object-cache flush mid-attack must
-		// not reset the attacker's attempt count and hand them a fresh window.
-		$member     = self::FAIL_PREFIX . $user_id;
-		$failures   = get_transient( $member );
-		$failures   = is_array( $failures ) ? $failures : array();
-		$fail_count = (int) ( $failures['n'] ?? 0 );
-
-		// Checked before the code, so a right guess during the lock does not get through either.
-		if ( (int) get_transient( $key ) >= self::TRY_MAX || $fail_count >= self::FAIL_MAX ) {
-			return new WP_Error(
-				'bn_2fa_locked',
-				__( 'Too many incorrect codes. Please enter your password again to restart sign-in.', 'buddynext' )
-			);
+		// One code check per member at a time: the counters and the last-used step are read, checked and written
+		// under this lock, so parallel requests cannot all read a count under the limit or both spend one step.
+		// A request that finds the lock taken tests no code and counts as a wrong one.
+		if ( ! self::take_lock( $user_id ) ) {
+			self::count_failure( $token, $user_id );
+			return self::failed();
 		}
 
-		if ( self::verify_login_code( $user_id, $code ) ) {
-			delete_transient( $key );
-			delete_transient( $member );
-			return true;
+		try {
+			// NB: these counters intentionally stay in the DB transient, NOT the
+			// object-cache RateLimiter. It is a security lockout on 2FA code guesses,
+			// so "fail open" is not acceptable — an object-cache flush mid-attack must
+			// not reset the attacker's attempt count and hand them a fresh window.
+			$failures = get_transient( self::FAIL_PREFIX . $user_id );
+
+			// Checked before the code, so a right guess during the lock does not get through either.
+			if ( (int) get_transient( self::throttle_key( $token ) ) >= self::TRY_MAX || (int) ( is_array( $failures ) ? ( $failures['n'] ?? 0 ) : 0 ) >= self::FAIL_MAX ) {
+				return new WP_Error(
+					'bn_2fa_locked',
+					__( 'Too many incorrect codes. Please enter your password again to restart sign-in.', 'buddynext' )
+				);
+			}
+
+			if ( self::verify_login_code( $user_id, $code ) ) {
+				delete_transient( self::throttle_key( $token ) );
+				delete_transient( self::FAIL_PREFIX . $user_id );
+				return true;
+			}
+
+			self::count_failure( $token, $user_id );
+			return self::failed();
+		} finally {
+			delete_option( self::LOCK_PREFIX . $user_id );
 		}
+	}
 
-		// Count this failure against the ticket; the window matches the ticket TTL
-		// so a stalled attempt clears itself without leaving the account locked.
-		// ponytail: both counters are get-then-set, so a burst of parallel guesses can overshoot by the burst size; an atomic counter would close it.
-		set_transient( $key, (int) get_transient( $key ) + 1, self::LOGIN_TTL );
-		// And against the member, in a fixed window from their first wrong code.
-		$until = (int) ( $failures['until'] ?? 0 ) > time() ? (int) $failures['until'] : time() + self::FAIL_WINDOW;
-		set_transient(
-			$member,
-			array(
-				'n'     => $fail_count + 1,
-				'until' => $until,
-			),
-			max( 1, $until - time() )
-		);
-
+	/**
+	 * The wrong-code answer.
+	 *
+	 * @return WP_Error
+	 */
+	private static function failed(): WP_Error {
 		return new WP_Error(
 			'bn_2fa_failed',
 			__( 'That code was not correct. Try again, or use a backup code.', 'buddynext' )
 		);
+	}
+
+	/**
+	 * Count a wrong code against the ticket (window = the ticket TTL, so a stalled attempt clears itself) and against
+	 * the member (a fixed window from their first wrong code).
+	 *
+	 * @param string $token   Challenge ticket token.
+	 * @param int    $user_id Member.
+	 * @return void
+	 */
+	private static function count_failure( string $token, int $user_id ): void {
+		$key = self::throttle_key( $token );
+		set_transient( $key, (int) get_transient( $key ) + 1, self::LOGIN_TTL );
+
+		$failures = get_transient( self::FAIL_PREFIX . $user_id );
+		$failures = is_array( $failures ) ? $failures : array();
+		$until    = (int) ( $failures['until'] ?? 0 ) > time() ? (int) $failures['until'] : time() + self::FAIL_WINDOW;
+		set_transient(
+			self::FAIL_PREFIX . $user_id,
+			array(
+				'n'     => (int) ( $failures['n'] ?? 0 ) + 1,
+				'until' => $until,
+			),
+			max( 1, $until - time() )
+		);
+	}
+
+	/**
+	 * Take the member's code-check lock, as core's WP_Upgrader::create_lock() does.
+	 *
+	 * INSERT IGNORE on the unique option_name is the atomic step: exactly one request inserts the row. (add_option()
+	 * cannot be used: it upserts, so two requests a second apart would both succeed.) A lock older than LOCK_STALE
+	 * seconds is left by a request that died; it is cleared and taken once more.
+	 *
+	 * @param int  $user_id Member.
+	 * @param bool $retry   Whether a stale lock may be cleared and retried.
+	 * @return bool True when this request holds the lock.
+	 */
+	private static function take_lock( int $user_id, bool $retry = true ): bool {
+		global $wpdb;
+		$name = self::LOCK_PREFIX . $user_id;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- an atomic lock must hit the table, as core's upgrader lock does.
+		if ( $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO `{$wpdb->options}` ( `option_name`, `option_value`, `autoload` ) VALUES ( %s, %s, 'off' ) /* LOCK */", $name, (string) time() ) ) ) {
+			return true;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- read past the options cache: the row is written above without it.
+		$since = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM `{$wpdb->options}` WHERE option_name = %s", $name ) );
+		if ( $retry && $since > 0 && $since < time() - self::LOCK_STALE ) {
+			delete_option( $name );
+			return self::take_lock( $user_id, false );
+		}
+		return false;
 	}
 
 	/**
