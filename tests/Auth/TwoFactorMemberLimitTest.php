@@ -139,4 +139,39 @@ class TwoFactorMemberLimitTest extends WP_UnitTestCase {
 		$this->assertFalse( get_transient( 'bn_2fa_login_' . $ticket ) );
 		$this->assertSame( array( 'user' => $user_id, 'remember' => true ), TwoFactorService::peek_login_challenge( $ticket ) );
 	}
+
+	/** A request holding the member's lock: a second request in parallel tests no code and counts as wrong. */
+	private function hold_lock( int $user_id, int $since ): void {
+		global $wpdb;
+		$wpdb->insert( $wpdb->options, array( 'option_name' => 'bn_2fa_lock_' . $user_id, 'option_value' => (string) $since, 'autoload' => 'off' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+	}
+
+	private function lock_held( int $user_id ): bool {
+		global $wpdb;
+		return null !== $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'bn_2fa_lock_' . $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function test_a_parallel_attempt_is_refused_and_counted(): void {
+		$user_id = $this->member();
+		$this->hold_lock( $user_id, time() );
+
+		// Five parallel requests while another holds the lock: even the right code is refused, and each counts.
+		foreach ( range( 1, 5 ) as $n ) {
+			$this->assertSame( 'bn_2fa_failed', $this->attempt( $user_id, $this->code() )->get_error_code() );
+		}
+		$this->assertTrue( $this->lock_held( $user_id ), 'the other request keeps its lock' );
+
+		// Once it is released, the five count: the member is locked out.
+		delete_option( 'bn_2fa_lock_' . $user_id );
+		$this->assertSame( 'bn_2fa_locked', $this->attempt( $user_id, $this->code() )->get_error_code() );
+		$this->assertFalse( $this->lock_held( $user_id ), 'and every check releases its lock' );
+	}
+
+	public function test_a_stale_lock_is_cleared_and_the_code_checked(): void {
+		$user_id = $this->member();
+		$this->hold_lock( $user_id, time() - 60 );
+
+		$this->assertTrue( $this->attempt( $user_id, $this->code() ) );
+		$this->assertFalse( $this->lock_held( $user_id ) );
+	}
 }
