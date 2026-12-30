@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T06:33:43+00:00\n"
+"POT-Creation-Date: 2026-12-30T07:02:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -12105,17 +12105,17 @@ msgstr ""
 msgid "This server cannot check uploaded files because the PHP fileinfo extension is missing. Ask your host to enable it, then import again."
 msgstr ""
 
-#: includes/App/AppConfigController.php:123
+#: includes/App/AppConfigController.php:125
 msgid "This community has not turned on the app."
 msgstr ""
 
 #. translators: %d: most strings one request may ask for.
-#: includes/App/AppConfigController.php:210
+#: includes/App/AppConfigController.php:212
 #, php-format
 msgid "Ask for at most %d strings in one request."
 msgstr ""
 
-#: includes/App/AppConfigController.php:218
+#: includes/App/AppConfigController.php:220
 #: includes/Auth/AuthController.php:796
 #: includes/Auth/AuthController.php:860
 msgid "Too many attempts. Please wait a few minutes and try again."
@@ -12847,15 +12847,15 @@ msgstr ""
 msgid "Your role requires two-factor authentication. Set it up to continue."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:150
+#: includes/Auth/SessionIssuer.php:135
 msgid "Enter your two-factor code to finish signing in."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:233
+#: includes/Auth/SessionIssuer.php:218
 msgid "Sign-in is not available right now."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:248
+#: includes/Auth/SessionIssuer.php:233
 msgid "That account could not be found."
 msgstr ""
 
@@ -13031,42 +13031,46 @@ msgstr ""
 msgid "Incorrect password."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:102
+#: includes/Auth/TwoFactorLoginGuard.php:101
 msgid "This account uses two-factor authentication and cannot sign in over XML-RPC. Use an application password instead."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:165
+#: includes/Auth/TwoFactorLoginGuard.php:215
+msgid "This account uses two-factor authentication. Sign in on the website to finish."
+msgstr ""
+
+#: includes/Auth/TwoFactorLoginGuard.php:245
 msgid "Your site's security settings blocked the community sign-in. Enter your code once more to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:202
+#: includes/Auth/TwoFactorLoginGuard.php:283
 msgid "We emailed a one-time code to the address on your account."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:234
+#: includes/Auth/TwoFactorLoginGuard.php:315
 #: includes/Auth/TwoFactorService.php:603
 msgid "That code was not correct. Try again, or use a backup code."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:303
+#: includes/Auth/TwoFactorLoginGuard.php:384
 msgid "Two-Factor Verification"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:310
+#: includes/Auth/TwoFactorLoginGuard.php:391
 msgid "Enter the code from your authenticator app, an emailed code, or a backup code to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:312
+#: includes/Auth/TwoFactorLoginGuard.php:393
 #: templates/auth/login.php:286
 msgid "Verification code"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:320
+#: includes/Auth/TwoFactorLoginGuard.php:401
 #: templates/parts/settings-account-fields.php:228
 msgid "Verify"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:324
+#: includes/Auth/TwoFactorLoginGuard.php:405
 #: templates/auth/login.php:320
 msgid "Email me a code instead"
 msgstr ""
