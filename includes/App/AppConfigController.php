@@ -897,6 +897,10 @@ class AppConfigController {
 
 			'app_passwords_available' => wp_is_application_passwords_available(),
 
+			// Whether the app's password form can work: the route's own conditions (the app is on, and the site is on
+			// https so core issues Application Passwords). Otherwise the app would show a form that only answers 403.
+			'password'                => self::app_enabled() && wp_is_application_passwords_available(),
+
 			// The browser bridge: open connect_url in an auth session, sign in
 			// by any method, approve, receive the credential on an allowlisted
 			// scheme. The query contract is documented on AppConnectService.

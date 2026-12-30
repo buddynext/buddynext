@@ -232,4 +232,24 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 
 		$this->assertSame( array( 401, 401, 429 ), $statuses );
 	}
+
+	/** A success mid-run does not reset the IP (29 wrong, 1 right, 1 wrong: the next try is 429), and it clears the typed login. */
+	public function test_a_success_mid_run_does_not_reset_the_ip_and_clears_the_typed_login(): void {
+		$user = $this->member( 'subscriber' );
+		foreach ( range( 1, 29 ) as $n ) {
+			$this->app_login( 'ghost' . $n, 'wrong', '198.51.100.140' );
+		}
+		$this->assertSame( 200, $this->app_login( $user->user_login, self::PASSWORD, '198.51.100.140' )->get_status() );
+		$this->assertSame( 401, $this->app_login( 'ghost30', 'wrong', '198.51.100.140' )->get_status() );
+		$this->assertSame( 429, $this->app_login( 'ghost31', 'wrong', '198.51.100.140' )->get_status() );
+
+		$other = $this->member( 'subscriber' );
+		foreach ( range( 1, 4 ) as $n ) {
+			$this->app_login( $other->user_login, 'wrong' . $n, '198.51.100.' . ( 150 + $n ) );
+		}
+		$this->assertSame( 200, $this->app_login( $other->user_login, self::PASSWORD, '198.51.100.160' )->get_status() );
+		foreach ( range( 1, 4 ) as $n ) {
+			$this->assertSame( 401, $this->app_login( $other->user_login, 'wrong' . $n, '198.51.100.' . ( 160 + $n ) )->get_status(), 'cleared: ' . $n );
+		}
+	}
 }

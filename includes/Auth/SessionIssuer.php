@@ -32,6 +32,40 @@ defined( 'ABSPATH' ) || exit;
 class SessionIssuer {
 
 	/**
+	 * True only while BuddyNext itself issues an auth cookie, after its gates and second factor have run.
+	 *
+	 * TwoFactorLoginGuard refuses every other cookie for a member with a second factor.
+	 *
+	 * @var bool
+	 */
+	private static bool $issuing = false;
+
+	/**
+	 * Is BuddyNext issuing this cookie itself (its second factor already satisfied)?
+	 *
+	 * @return bool
+	 */
+	public static function is_issuing(): bool {
+		return self::$issuing;
+	}
+
+	/**
+	 * Issue the auth cookie as BuddyNext's own session step.
+	 *
+	 * @param int  $user_id  Member.
+	 * @param bool $remember Long-lived cookie.
+	 * @return void
+	 */
+	private static function issue_cookie( int $user_id, bool $remember ): void {
+		self::$issuing = true;
+		try {
+			wp_set_auth_cookie( $user_id, $remember, is_ssl() );
+		} finally {
+			self::$issuing = false;
+		}
+	}
+
+	/**
 	 * Query arg on the first page after a sign-in.
 	 *
 	 * @var string
@@ -180,7 +214,7 @@ class SessionIssuer {
 	 * @return void
 	 */
 	public static function reissue_cookie( int $user_id ): void {
-		wp_set_auth_cookie( $user_id, false, is_ssl() );
+		self::issue_cookie( $user_id, false );
 	}
 
 	/**
@@ -233,7 +267,7 @@ class SessionIssuer {
 	 */
 	public function sign_in( WP_User $user, bool $remember ): void {
 		wp_set_current_user( $user->ID );
-		wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
+		self::issue_cookie( $user->ID, $remember );
 
 		/** This action is documented in wp-includes/user.php (wp_signon). */
 		do_action( 'wp_login', $user->user_login, $user );
