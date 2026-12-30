@@ -131,4 +131,31 @@ class ReissueCookieTest extends \WP_UnitTestCase {
 
 		$this->assertSame( 0, $this->sessions( $member ), 'no cookie is issued for the member the app password authenticated' );
 	}
+
+	/** A token or sign-in step that adds and removes its own cookie stop must not take the app-password guard off. */
+	public function test_a_temporary_stop_elsewhere_does_not_lift_the_app_password_guard(): void {
+		$user = $this->member();
+		remove_all_filters( 'send_auth_cookies' );
+		wp_set_current_user( $user->ID );
+		do_action( 'application_password_did_authenticate', $user, array() );
+
+		// Another step in the same request stops cookies for itself and then lets go.
+		add_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
+		remove_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
+
+		$seen = array();
+		add_action(
+			'set_logged_in_cookie',
+			static function ( $cookie, $expire, $expiration, $user_id, $scheme, $token ) use ( &$seen ) {
+				$seen[] = apply_filters( 'send_auth_cookies', true, $expire, $expiration, $user_id, $scheme, $token );
+			},
+			10,
+			6
+		);
+
+		wp_update_user( array( 'ID' => $user->ID, 'user_pass' => 'another-new-password-321!' ) );
+
+		$this->assertNotEmpty( $seen, 'core re-issued the cookie on the password change' );
+		$this->assertSame( array_fill( 0, count( $seen ), false ), $seen, 'and the guard still stopped it' );
+	}
 }
