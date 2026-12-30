@@ -24,6 +24,8 @@ class ReissueCookieTest extends \WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		Installer::run();
+		// Every real request has one, and core's cookie check reads it; several other tests unset it.
+		$_SERVER['REQUEST_METHOD'] = 'POST';
 	}
 
 	public function tear_down(): void {

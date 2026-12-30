@@ -90,7 +90,7 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'] );
+		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'], $_SERVER['HTTP_REFERER'] );
 		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
 		// Restored, not unset: core's nonce check reads it in later tests.
 		$_SERVER['REQUEST_METHOD'] = 'GET';
@@ -274,5 +274,21 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 		$this->assertSame( array( true, false ), $seen );
 		$this->assertFalse( \BuddyNext\Auth\SessionIssuer::is_issuing( $member->ID ), 'and ends with the sign-in' );
 		$this->assertSame( 1, $this->sessions( $member ), 'BuddyNext\'s own sign-in is not interposed' );
+	}
+
+	/** A form with no destination field (WooCommerce My Account) returns to the page it was on, never off-site or to wp-login.php. */
+	public function test_a_form_without_a_destination_returns_to_its_own_page(): void {
+		$GLOBALS['pagenow']      = 'index.php';
+		$cases                   = array(
+			home_url( '/my-account/orders/' )   => true,
+			'https://evil.example/phish'         => false,
+			site_url( 'wp-login.php?loggedout' ) => false,
+		);
+		foreach ( $cases as $referer => $kept ) {
+			$_SERVER['HTTP_REFERER'] = $referer;
+			list( , $location )      = $this->signon( $this->member( true ) );
+			parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+			$this->assertSame( $kept ? $referer : '', rawurldecode( (string) ( $query['redirect_to'] ?? '' ) ), $referer );
+		}
 	}
 }

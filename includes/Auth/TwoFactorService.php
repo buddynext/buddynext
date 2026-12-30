@@ -622,7 +622,8 @@ class TwoFactorService {
 			if ( (int) get_transient( self::throttle_key( $token ) ) >= self::TRY_MAX || (int) ( is_array( $failures ) ? ( $failures['n'] ?? 0 ) : 0 ) >= self::FAIL_MAX ) {
 				return new WP_Error(
 					'bn_2fa_locked',
-					__( 'Too many incorrect codes. Please enter your password again to restart sign-in.', 'buddynext' )
+					// One answer for both locks: a ticket's 5th wrong code is also the member's, so either lock lasts the window.
+					__( 'Too many incorrect codes. Try again in 15 minutes.', 'buddynext' )
 				);
 			}
 
