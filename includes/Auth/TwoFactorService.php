@@ -21,11 +21,13 @@
  *   bn_2fa_secret          Base32 TOTP shared secret (active).
  *   bn_2fa_pending_secret  Base32 secret during enrolment, before first verify.
  *   bn_2fa_backup          Array of hashed, single-use backup codes.
+ *   bn_2fa_last_step       Last TOTP time step accepted at sign-in (no replay).
  *
  * Transients:
- *   bn_2fa_login_{id}      One-time login-challenge ticket → [user, remember].
+ *   bn_2fa_login_{hash}    One-time login-challenge ticket → [user, remember].
  *   bn_2fa_email_{user}    Hashed email one-time code.
  *   bn_2fa_try_{hash}      Failed-verification counter for one challenge ticket.
+ *   bn_2fa_fail_{user}     Failed codes for one member across tickets → [n, until].
  *   bn_2fa_rsnd_{hash}     Email-code resend cooldown marker for one ticket.
  *
  * Filters:
@@ -53,6 +55,7 @@ class TwoFactorService {
 	private const META_SECRET  = 'bn_2fa_secret';
 	private const META_PENDING = 'bn_2fa_pending_secret';
 	private const META_BACKUP  = 'bn_2fa_backup';
+	private const META_STEP    = 'bn_2fa_last_step';
 
 	private const PERIOD       = 30;   // TOTP step, seconds.
 	private const DIGITS       = 6;
@@ -64,6 +67,9 @@ class TwoFactorService {
 
 	private const TRY_PREFIX      = 'bn_2fa_try_';  // Failed-attempt counter, per ticket.
 	private const TRY_MAX         = 5;              // Failures before the ticket locks out.
+	private const FAIL_PREFIX     = 'bn_2fa_fail_'; // Failed codes per member, across tickets.
+	private const FAIL_MAX        = 5;              // Failures before the member's code step locks.
+	private const FAIL_WINDOW     = 900;            // Seconds from the first failure the member lock lasts.
 	private const RESEND_PREFIX   = 'bn_2fa_rsnd_'; // Email-code resend cooldown, per ticket.
 	private const RESEND_COOLDOWN = 60;             // Seconds between email-code resends.
 
@@ -251,10 +257,13 @@ class TwoFactorService {
 		if ( '' === $pending ) {
 			return new WP_Error( 'bn_2fa_no_pending', __( 'Start the setup again: the previous attempt expired.', 'buddynext' ) );
 		}
-		if ( ! self::verify_totp( $pending, $code ) ) {
+		$step = self::totp_step( $pending, $code );
+		if ( null === $step ) {
 			return new WP_Error( 'bn_2fa_bad_code', __( 'That code did not match. Check your authenticator app and try again.', 'buddynext' ) );
 		}
 
+		// The code that turned two-step on is spent: it cannot also finish a sign-in.
+		update_user_meta( $user_id, self::META_STEP, $step );
 		update_user_meta( $user_id, self::META_SECRET, $pending );
 		update_user_meta( $user_id, self::META_ENABLED, '1' );
 		delete_user_meta( $user_id, self::META_PENDING );
@@ -282,6 +291,7 @@ class TwoFactorService {
 		delete_user_meta( $user_id, self::META_SECRET );
 		delete_user_meta( $user_id, self::META_PENDING );
 		delete_user_meta( $user_id, self::META_BACKUP );
+		delete_user_meta( $user_id, self::META_STEP );
 
 		/**
 		 * Fires when a user turns off two-factor authentication.
@@ -466,13 +476,20 @@ class TwoFactorService {
 	 * Verify a code at login against any active factor: TOTP, then emailed code,
 	 * then a single-use backup code.
 	 *
+	 * An authenticator code is accepted once: its time step must be later than the
+	 * last one accepted for this member, so a code seen over someone's shoulder or
+	 * on the wire cannot be used again while it is still valid.
+	 *
 	 * @param int    $user_id User ID.
 	 * @param string $code    Code as entered.
 	 * @return bool
 	 */
 	public static function verify_login_code( int $user_id, string $code ): bool {
 		$secret = (string) get_user_meta( $user_id, self::META_SECRET, true );
-		if ( '' !== $secret && self::verify_totp( $secret, $code ) ) {
+		$step   = '' !== $secret ? self::totp_step( $secret, $code ) : null;
+		// ponytail: read-then-write on user meta, so two requests in the same instant can both pass; an atomic compare-and-set would close it.
+		if ( null !== $step && $step > (int) get_user_meta( $user_id, self::META_STEP, true ) ) {
+			update_user_meta( $user_id, self::META_STEP, $step );
 			return true;
 		}
 		if ( self::verify_email_code( $user_id, $code ) ) {
@@ -495,7 +512,7 @@ class TwoFactorService {
 	public static function issue_login_challenge( int $user_id, bool $remember ): string {
 		$token = wp_generate_password( 32, false, false );
 		set_transient(
-			'bn_2fa_login_' . $token,
+			self::ticket_key( $token ),
 			array(
 				'user'     => $user_id,
 				'remember' => $remember,
@@ -512,7 +529,7 @@ class TwoFactorService {
 	 * @return array{user:int, remember:bool}|null
 	 */
 	public static function peek_login_challenge( string $token ): ?array {
-		$data = get_transient( 'bn_2fa_login_' . $token );
+		$data = get_transient( self::ticket_key( $token ) );
 		if ( ! is_array( $data ) || empty( $data['user'] ) ) {
 			return null;
 		}
@@ -548,7 +565,7 @@ class TwoFactorService {
 	public static function consume_login_challenge( string $token ): ?array {
 		$data = self::peek_login_challenge( $token );
 		if ( null !== $data ) {
-			delete_transient( 'bn_2fa_login_' . $token );
+			delete_transient( self::ticket_key( $token ) );
 		}
 		return $data;
 	}
@@ -566,6 +583,11 @@ class TwoFactorService {
 	 * closes the unlimited-guess window on the 6-digit code without ever
 	 * weakening the constant-time checks in verify_login_code().
 	 *
+	 * Each correct password mints a fresh ticket, so the ticket count alone would let
+	 * someone holding the password keep guessing. A second count follows the member:
+	 * FAIL_MAX wrong codes within FAIL_WINDOW of the first lock the code step for that
+	 * member, whatever the ticket, until the window ends. A right code clears both.
+	 *
 	 * Both the REST /auth/2fa flow and the wp-login bn_2fa flow call this, so the
 	 * lockout is enforced identically on every native sign-in path.
 	 *
@@ -582,7 +604,13 @@ class TwoFactorService {
 		// object-cache RateLimiter. It is a security lockout on 2FA code guesses,
 		// so "fail open" is not acceptable — an object-cache flush mid-attack must
 		// not reset the attacker's attempt count and hand them a fresh window.
-		if ( (int) get_transient( $key ) >= self::TRY_MAX ) {
+		$member     = self::FAIL_PREFIX . $user_id;
+		$failures   = get_transient( $member );
+		$failures   = is_array( $failures ) ? $failures : array();
+		$fail_count = (int) ( $failures['n'] ?? 0 );
+
+		// Checked before the code, so a right guess during the lock does not get through either.
+		if ( (int) get_transient( $key ) >= self::TRY_MAX || $fail_count >= self::FAIL_MAX ) {
 			return new WP_Error(
 				'bn_2fa_locked',
 				__( 'Too many incorrect codes. Please enter your password again to restart sign-in.', 'buddynext' )
@@ -591,12 +619,24 @@ class TwoFactorService {
 
 		if ( self::verify_login_code( $user_id, $code ) ) {
 			delete_transient( $key );
+			delete_transient( $member );
 			return true;
 		}
 
 		// Count this failure against the ticket; the window matches the ticket TTL
 		// so a stalled attempt clears itself without leaving the account locked.
+		// ponytail: both counters are get-then-set, so a burst of parallel guesses can overshoot by the burst size; an atomic counter would close it.
 		set_transient( $key, (int) get_transient( $key ) + 1, self::LOGIN_TTL );
+		// And against the member, in a fixed window from their first wrong code.
+		$until = (int) ( $failures['until'] ?? 0 ) > time() ? (int) $failures['until'] : time() + self::FAIL_WINDOW;
+		set_transient(
+			$member,
+			array(
+				'n'     => $fail_count + 1,
+				'until' => $until,
+			),
+			max( 1, $until - time() )
+		);
 
 		return new WP_Error(
 			'bn_2fa_failed',
@@ -621,6 +661,16 @@ class TwoFactorService {
 		}
 		set_transient( $key, 1, self::RESEND_COOLDOWN );
 		return true;
+	}
+
+	/**
+	 * Transient key for a login-challenge ticket: the token itself is never stored.
+	 *
+	 * @param string $token Challenge ticket token.
+	 * @return string
+	 */
+	private static function ticket_key( string $token ): string {
+		return 'bn_2fa_login_' . self::throttle_hash( $token );
 	}
 
 	/**
@@ -685,28 +735,28 @@ class TwoFactorService {
 	}
 
 	/**
-	 * Verify a TOTP code against a secret, tolerating ± WINDOW steps of skew.
+	 * The time step a TOTP code matches, within ± WINDOW steps of now.
 	 *
 	 * @param string $secret Base32 secret.
 	 * @param string $code   Submitted code.
-	 * @return bool
+	 * @return int|null The matched step, or null when the code does not match.
 	 */
-	public static function verify_totp( string $secret, string $code ): bool {
+	private static function totp_step( string $secret, string $code ): ?int {
 		$code = preg_replace( '/\D/', '', $code );
 		if ( strlen( (string) $code ) !== self::DIGITS ) {
-			return false;
+			return null;
 		}
 		$key = self::base32_decode( $secret );
 		if ( '' === $key ) {
-			return false;
+			return null;
 		}
 		$counter = (int) floor( time() / self::PERIOD );
 		for ( $offset = -self::WINDOW; $offset <= self::WINDOW; $offset++ ) {
 			if ( hash_equals( self::hotp( $key, $counter + $offset ), (string) $code ) ) {
-				return true;
+				return $counter + $offset;
 			}
 		}
-		return false;
+		return null;
 	}
 
 	/**

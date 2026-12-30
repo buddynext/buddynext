@@ -1514,6 +1514,7 @@ class PrivacyTools implements ListenerInterface {
 			'bn_presence_',
 			'bn_2fa_secret',
 			'bn_2fa_pending_secret',
+			'bn_2fa_last_step',
 		);
 
 		foreach ( $prefixes as $prefix ) {

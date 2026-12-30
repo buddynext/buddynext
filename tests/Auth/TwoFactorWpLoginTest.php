@@ -90,8 +90,10 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'] );
-		unset( $_SERVER['REQUEST_METHOD'], $_COOKIE[ LOGGED_IN_COOKIE ] );
+		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'] );
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+		// Restored, not unset: core's nonce check reads it in later tests.
+		$_SERVER['REQUEST_METHOD'] = 'GET';
 		parent::tear_down();
 	}
 
@@ -113,7 +115,7 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 	 *
 	 * @return array{0: string, 1: string} Output, redirect location.
 	 */
-	private function signon( \WP_User $user ): array {
+	private function signon( \WP_User $user, bool $remember = false ): array {
 		$location = '';
 		$capture  = static function ( $to ) use ( &$location ) {
 			$location = (string) $to;
@@ -122,7 +124,7 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 		add_filter( 'wp_redirect', $capture );
 		ob_start();
 		try {
-			wp_signon( array( 'user_login' => $user->user_login, 'user_password' => self::PASSWORD ) );
+			wp_signon( array( 'user_login' => $user->user_login, 'user_password' => self::PASSWORD, 'remember' => $remember ) );
 		} catch ( \RuntimeException $e ) {
 			unset( $e );
 		}
@@ -217,5 +219,60 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 		wp_update_user( array( 'ID' => $user->ID, 'user_pass' => 'a-new-password-456!' ) );
 
 		$this->assertNotNull( $manager->get( $token ), 'the live session survives the password change' );
+	}
+
+	public function test_the_guard_runs_first_on_wp_login(): void {
+		$this->assertSame( 1, has_action( 'wp_login', array( $this->guard, 'interpose_challenge' ) ) );
+
+		// So a later listener never sees a password-only sign-in of a two-step member.
+		$seen = 0;
+		add_action(
+			'wp_login',
+			static function () use ( &$seen ) {
+				++$seen;
+			},
+			5
+		);
+		$GLOBALS['pagenow'] = 'index.php';
+		$this->signon( $this->member( true ) );
+		$this->assertSame( 0, $seen );
+	}
+
+	public function test_a_programmatic_remember_and_a_woocommerce_redirect_carry_through_the_code_step(): void {
+		$user               = $this->member( true );
+		$GLOBALS['pagenow'] = 'index.php';
+		$_POST['redirect']  = home_url( '/my-account/orders/' );
+
+		list( , $location ) = $this->signon( $user, true );
+
+		$this->assertStringContainsString( rawurlencode( home_url( '/my-account/orders/' ) ), $location, 'the Woo destination rides along' );
+		parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+		$ticket = TwoFactorService::peek_login_challenge( rawurldecode( (string) $query['bn_2fa_token'] ) );
+		$this->assertTrue( $ticket['remember'], 'wp_signon was asked to remember' );
+
+		// Negative: without remember the ticket says so.
+		unset( $_POST['redirect'] );
+		list( , $location ) = $this->signon( $this->member( true ), false );
+		parse_str( (string) wp_parse_url( $location, PHP_URL_QUERY ), $query );
+		$this->assertFalse( TwoFactorService::peek_login_challenge( rawurldecode( (string) $query['bn_2fa_token'] ) )['remember'] );
+	}
+
+	public function test_the_issuing_marker_covers_only_the_member_being_signed_in(): void {
+		$member = $this->member( true );
+		$other  = $this->member( true );
+		$seen   = array();
+		add_action(
+			'wp_login',
+			static function () use ( &$seen, $member, $other ) {
+				$seen = array( \BuddyNext\Auth\SessionIssuer::is_issuing( $member->ID ), \BuddyNext\Auth\SessionIssuer::is_issuing( $other->ID ) );
+			},
+			0
+		);
+
+		( new \BuddyNext\Auth\SessionIssuer() )->sign_in( $member, false );
+
+		$this->assertSame( array( true, false ), $seen );
+		$this->assertFalse( \BuddyNext\Auth\SessionIssuer::is_issuing( $member->ID ), 'and ends with the sign-in' );
+		$this->assertSame( 1, $this->sessions( $member ), 'BuddyNext\'s own sign-in is not interposed' );
 	}
 }

@@ -8,9 +8,8 @@
  *   - Admin approval. The hold is a `wp_authenticate_user` filter (Core\Plugin),
  *     so it only fires for callers that go through the core authenticate chain.
  *     A raw cookie never touches that chain, so a pending member got a session.
- *   - Two-factor. TwoFactorLoginGuard interposes on `wp_login`, but bails unless
- *     $pagenow is wp-login.php. The OAuth callback runs on template_redirect, so
- *     the guard returned immediately — and the cookie was already set anyway.
+ *   - Two-factor. A raw cookie never fires `wp_login`, where TwoFactorLoginGuard
+ *     interposes, so the OAuth callback handed out a session with no code step.
  *
  * Centralising issuance means a door cannot sign somebody in without the gates.
  *
@@ -32,14 +31,14 @@ defined( 'ABSPATH' ) || exit;
 class SessionIssuer {
 
 	/**
-	 * True only while BuddyNext itself signs a member in, after its gates and second factor have run.
+	 * The member BuddyNext itself is signing in, after its gates and second factor have run; 0 otherwise.
 	 *
-	 * TwoFactorLoginGuard leaves the wp_login this sign-in fires alone; every other wp_login for a member with a
-	 * second factor is interposed.
+	 * TwoFactorLoginGuard leaves the wp_login this sign-in fires alone, for this member only; every other wp_login
+	 * for a member with a second factor is interposed.
 	 *
-	 * @var bool
+	 * @var int
 	 */
-	private static bool $issuing = false;
+	private static int $issuing = 0;
 
 	/**
 	 * The app-password cookie stop: a request authenticated by an Application Password never sends auth cookies.
@@ -56,10 +55,11 @@ class SessionIssuer {
 	/**
 	 * Is BuddyNext signing this member in itself (its second factor already satisfied)?
 	 *
+	 * @param int $user_id Member the wp_login is for.
 	 * @return bool
 	 */
-	public static function is_issuing(): bool {
-		return self::$issuing;
+	public static function is_issuing( int $user_id ): bool {
+		return $user_id > 0 && self::$issuing === $user_id;
 	}
 
 	/**
@@ -279,14 +279,14 @@ class SessionIssuer {
 	 */
 	public function sign_in( WP_User $user, bool $remember ): void {
 		wp_set_current_user( $user->ID );
-		self::$issuing = true;
+		self::$issuing = (int) $user->ID;
 		try {
 			wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
 
 			/** This action is documented in wp-includes/user.php (wp_signon). */
 			do_action( 'wp_login', $user->user_login, $user );
 		} finally {
-			self::$issuing = false;
+			self::$issuing = 0;
 		}
 	}
 }
