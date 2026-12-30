@@ -90,7 +90,7 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'], $_SERVER['HTTP_REFERER'] );
+		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'], $_SERVER['HTTP_REFERER'], $_SERVER['REQUEST_URI'] );
 		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
 		// Restored, not unset: core's nonce check reads it in later tests.
 		$_SERVER['REQUEST_METHOD'] = 'GET';
@@ -279,6 +279,8 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 	/** A form with no destination field (WooCommerce My Account) returns to the page it was on, never off-site or to wp-login.php. */
 	public function test_a_form_without_a_destination_returns_to_its_own_page(): void {
 		$GLOBALS['pagenow']      = 'index.php';
+		// The My Account form posts to the page it is on, so the referer equals the current URL.
+		$_SERVER['REQUEST_URI']  = '/my-account/orders/';
 		$cases                   = array(
 			home_url( '/my-account/orders/' )   => true,
 			'https://evil.example/phish'         => false,
