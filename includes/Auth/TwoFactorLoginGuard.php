@@ -52,6 +52,13 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	private array $tokens = array();
 
 	/**
+	 * Whether the cookie core just issued was a remembered one, by member: what wp_signon() was asked for, from any form.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $remember = array();
+
+	/**
 	 * Register the native-login guards.
 	 *
 	 * @return void
@@ -60,7 +67,8 @@ class TwoFactorLoginGuard implements ListenerInterface {
 		// Late on the chain so $user is the resolved WP_User (password verified).
 		add_filter( 'authenticate', array( $this, 'block_xmlrpc' ), 100, 1 );
 		add_action( 'set_logged_in_cookie', array( $this, 'note_session_token' ), 10, 6 );
-		add_action( 'wp_login', array( $this, 'interpose_challenge' ), 10, 2 );
+		// First on wp_login, so no later listener (a last-login stamp, a welcome redirect) acts on a password-only sign-in.
+		add_action( 'wp_login', array( $this, 'interpose_challenge' ), 1, 2 );
 		add_action( 'login_form_' . self::ACTION, array( $this, 'handle_challenge' ) );
 	}
 
@@ -78,6 +86,7 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	public function note_session_token( $cookie, $expire = 0, $expiration = 0, $user_id = 0, $scheme = '', $token = '' ): void {
 		if ( (int) $user_id > 0 && '' !== (string) $token ) {
 			$this->tokens[ (int) $user_id ][] = (string) $token;
+			$this->remember[ (int) $user_id ] = (int) $expire > 0; // Core sends a session cookie (expire 0) unless remembered.
 		}
 	}
 
@@ -105,21 +114,20 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	}
 
 	/**
-	 * Interpose the interim 2FA form on a wp-login.php sign-in.
+	 * Interpose the interim 2FA form on any sign-in that fires wp_login.
 	 *
 	 * Fires on wp_login, where wp_signon has already verified the password and
-	 * set the auth cookie. For a 2FA account we clear that cookie and present the
-	 * challenge instead, so no usable session exists until a code verifies. The
-	 * pagenow guard keeps this scoped to wp-login.php — the REST flow (which also
-	 * fires wp_login after its own 2FA step) and other programmatic logins are
-	 * left untouched.
+	 * set the auth cookie. For a 2FA account we destroy that session and present the
+	 * challenge instead, so no usable session exists until a code verifies: the form
+	 * itself on wp-login.php, a redirect to it from any other page, a 409 for a JSON
+	 * client. BuddyNext's own sign-ins (SessionIssuer, after its code step) are left alone.
 	 *
 	 * @param string       $user_login Username.
 	 * @param WP_User|null $user       Authenticated user.
 	 * @return void
 	 */
 	public function interpose_challenge( $user_login, $user = null ): void {
-		if ( ! $user instanceof WP_User || SessionIssuer::is_issuing() ) {
+		if ( ! $user instanceof WP_User || SessionIssuer::is_issuing( (int) $user->ID ) ) {
 			return;
 		}
 		if ( ! TwoFactorService::is_enabled( (int) $user->ID ) ) {
@@ -130,9 +138,10 @@ class TwoFactorLoginGuard implements ListenerInterface {
 		// action fired, so reading the submitted remember/redirect values here is
 		// safe; we only echo them back after sanitising.
 		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended
-		$remember    = ! empty( $_POST['rememberme'] );
-		$redirect_to = isset( $_REQUEST['redirect_to'] )
-			? esc_url_raw( wp_unslash( (string) $_REQUEST['redirect_to'] ) )
+		$remember = $this->remember[ (int) $user->ID ] ?? ! empty( $_POST['rememberme'] );
+		// WooCommerce's login form names its destination `redirect`; complete() validates whichever arrives.
+		$redirect_to = isset( $_REQUEST['redirect_to'] ) || isset( $_POST['redirect'] )
+			? esc_url_raw( wp_unslash( (string) ( $_REQUEST['redirect_to'] ?? $_POST['redirect'] ) ) )
 			: '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended
 
@@ -142,7 +151,7 @@ class TwoFactorLoginGuard implements ListenerInterface {
 		foreach ( $this->tokens[ (int) $user->ID ] ?? array() as $session_token ) {
 			$manager->destroy( $session_token );
 		}
-		unset( $this->tokens[ (int) $user->ID ] );
+		unset( $this->tokens[ (int) $user->ID ], $this->remember[ (int) $user->ID ] );
 		$this->drop_queued_auth_cookies();
 		wp_clear_auth_cookie();
 
@@ -209,14 +218,18 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	 * @return void
 	 */
 	protected function refuse_json(): void {
-		wp_send_json(
-			array(
-				'code'    => 'bn_second_factor',
-				'message' => __( 'This account uses two-factor authentication. Sign in on the website to finish.', 'buddynext' ),
-				'data'    => array( 'status' => 409 ),
-			),
-			409
+		$body = array(
+			'code'    => 'bn_second_factor',
+			'message' => __( 'This account uses two-factor authentication. Sign in on the website to finish.', 'buddynext' ),
+			'data'    => array( 'status' => 409 ),
 		);
+		// What wp_send_json() sends, without its doing-it-wrong notice when this fires inside a REST request.
+		if ( ! headers_sent() ) {
+			status_header( 409 );
+			header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
+		}
+		echo wp_json_encode( $body );
+		$this->halt();
 	}
 
 	/**
@@ -324,8 +337,7 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	/**
 	 * Establish the session once the second factor has verified, then redirect.
 	 *
-	 * Opens the session through SessionIssuer, after removing this guard's own
-	 * wp_login hook so completing the login does not re-trigger the challenge.
+	 * Opens the session through SessionIssuer, whose wp_login this guard leaves alone.
 	 *
 	 * @param int    $user_id     Verified user ID.
 	 * @param bool   $remember    Persistent cookie.
@@ -333,9 +345,6 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	 * @return void
 	 */
 	private function complete( int $user_id, bool $remember, string $redirect_to ): void {
-		// Must come off before the session opens, which fires wp_login.
-		remove_action( 'wp_login', array( $this, 'interpose_challenge' ), 10 );
-
 		// SessionIssuer replays the approval and blocked-network gates: the ticket
 		// can be minutes old, so the member may have been held since it was issued.
 		$session = buddynext_service( 'session' )->finish_second_factor( $user_id, $remember );
@@ -375,6 +384,11 @@ class TwoFactorLoginGuard implements ListenerInterface {
 			),
 			site_url( 'wp-login.php', 'login' )
 		);
+
+		// The ticket can be in this page's address: never hand it to another site in a Referer.
+		if ( ! headers_sent() ) {
+			header( 'Referrer-Policy: no-referrer' );
+		}
 
 		$wp_error = new WP_Error();
 		if ( '' !== $error ) {
