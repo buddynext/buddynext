@@ -181,6 +181,13 @@ final class Field {
 	public array $show_if;
 
 	/**
+	 * Optional callable returning the text input's placeholder, resolved at render time.
+	 *
+	 * @var callable|null
+	 */
+	public $placeholder_callback;
+
+	/**
 	 * Feature slug the row belongs to: not drawn while buddynext_feature_enabled()
 	 * says the feature is off, and its stored value is kept on save.
 	 *
@@ -194,26 +201,27 @@ final class Field {
 	 * @param array{key:string,type:string,label?:string,hint?:string,default?:mixed,resettable?:bool,choices?:array<int|string,string>,min?:int,max?:int,sanitize?:callable|string} $args Descriptor.
 	 */
 	public function __construct( array $args ) {
-		$this->key               = (string) $args['key'];
-		$this->type              = (string) $args['type'];
-		$this->label             = (string) ( $args['label'] ?? '' );
-		$this->hint              = (string) ( $args['hint'] ?? '' );
-		$this->default           = $args['default'] ?? '';
-		$this->default_callback  = $args['default_callback'] ?? null;
-		$this->has_default       = array_key_exists( 'default', $args ) || null !== $this->default_callback;
-		$this->resettable        = (bool) ( $args['resettable'] ?? true );
-		$this->choices           = (array) ( $args['choices'] ?? array() );
-		$this->toggle_label      = (string) ( $args['toggle_label'] ?? '' );
-		$this->min               = isset( $args['min'] ) ? (int) $args['min'] : null;
-		$this->max               = isset( $args['max'] ) ? (int) $args['max'] : null;
-		$this->sanitize          = $args['sanitize'] ?? null;
-		$this->choices_callback  = $args['choices_callback'] ?? null;
-		$this->value_callback    = $args['value_callback'] ?? null;
-		$this->hint_callback     = $args['hint_callback'] ?? null;
-		$this->disabled_callback = $args['disabled_callback'] ?? null;
-		$this->render_callback   = $args['render_callback'] ?? null;
-		$this->show_if           = (array) ( $args['show_if'] ?? array() );
-		$this->feature           = (string) ( $args['feature'] ?? '' );
+		$this->key                  = (string) $args['key'];
+		$this->type                 = (string) $args['type'];
+		$this->label                = (string) ( $args['label'] ?? '' );
+		$this->hint                 = (string) ( $args['hint'] ?? '' );
+		$this->default              = $args['default'] ?? '';
+		$this->default_callback     = $args['default_callback'] ?? null;
+		$this->has_default          = array_key_exists( 'default', $args ) || null !== $this->default_callback;
+		$this->resettable           = (bool) ( $args['resettable'] ?? true );
+		$this->choices              = (array) ( $args['choices'] ?? array() );
+		$this->toggle_label         = (string) ( $args['toggle_label'] ?? '' );
+		$this->min                  = isset( $args['min'] ) ? (int) $args['min'] : null;
+		$this->max                  = isset( $args['max'] ) ? (int) $args['max'] : null;
+		$this->sanitize             = $args['sanitize'] ?? null;
+		$this->choices_callback     = $args['choices_callback'] ?? null;
+		$this->value_callback       = $args['value_callback'] ?? null;
+		$this->hint_callback        = $args['hint_callback'] ?? null;
+		$this->disabled_callback    = $args['disabled_callback'] ?? null;
+		$this->render_callback      = $args['render_callback'] ?? null;
+		$this->placeholder_callback = $args['placeholder_callback'] ?? null;
+		$this->show_if              = (array) ( $args['show_if'] ?? array() );
+		$this->feature              = (string) ( $args['feature'] ?? '' );
 
 		// A row that needs another plugin: disabled, with one standard hint naming it.
 		if ( isset( $args['requires_plugin'] ) && null === $this->disabled_callback ) {
@@ -228,6 +236,15 @@ final class Field {
 				$label
 			);
 		}
+	}
+
+	/**
+	 * The text input's placeholder, '' when none.
+	 *
+	 * @return string
+	 */
+	public function placeholder(): string {
+		return null === $this->placeholder_callback ? '' : (string) call_user_func( $this->placeholder_callback );
 	}
 
 	/**
