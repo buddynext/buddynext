@@ -31,6 +31,9 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 	public function tear_down(): void {
 		remove_all_filters( 'buddynext_app_enabled' );
 		remove_all_filters( 'buddynext_app_password_requires_interactive' );
+		remove_all_filters( 'buddynext_auth_rate_limit' );
+		remove_all_filters( 'buddynext_client_ip' );
+		delete_option( 'buddynext_2fa_required' );
 		remove_filter( 'wp_is_application_passwords_available', '__return_true' );
 		wp_set_current_user( 0 );
 		parent::tear_down();
@@ -41,8 +44,11 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 		return get_userdata( $id );
 	}
 
-	private function app_login( string $user, string $password = self::PASSWORD ): \WP_REST_Response {
+	private function app_login( string $user, string $password = self::PASSWORD, string $ip = '' ): \WP_REST_Response {
 		wp_set_current_user( 0 );
+		if ( '' !== $ip ) {
+			$_SERVER['REMOTE_ADDR'] = $ip;
+		}
 		$request = new \WP_REST_Request( 'POST', '/buddynext/v1/auth/login' );
 		$request->set_param( 'user', $user );
 		$request->set_param( 'password', $password );
@@ -103,5 +109,103 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 			'double'      => array( 'bnmember%4%4&a;11' ),
 			'too long'    => array( str_repeat( 'a', 101 ) ),
 		);
+	}
+
+	public function test_the_app_path_keeps_no_web_session_and_the_credential_is_not_cacheable(): void {
+		$user     = $this->member( 'subscriber' );
+		$response = $this->app_login( $user->user_login );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertCount( 0, \WP_Session_Tokens::get_instance( $user->ID )->get_all(), 'no web session for the app' );
+		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] );
+	}
+
+	public function test_a_failed_mint_is_an_error_not_a_200(): void {
+		$user = $this->member( 'subscriber' );
+		add_filter( 'wp_is_application_passwords_available_for_user', '__return_false' );
+		$response = $this->app_login( $user->user_login );
+		remove_filter( 'wp_is_application_passwords_available_for_user', '__return_false' );
+
+		$this->assertGreaterThanOrEqual( 400, $response->get_status() );
+	}
+
+	public function test_a_role_that_must_enrol_a_second_factor_signs_in_on_the_website(): void {
+		$user = $this->member( 'subscriber' );
+		update_option( 'buddynext_2fa_required', 'all' );
+		$response = $this->app_login( $user->user_login );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user->ID ) );
+	}
+
+	public function test_blank_input_gets_the_uniform_401_on_the_app_path(): void {
+		$user = $this->member( 'subscriber' );
+		foreach ( array( array( '', self::PASSWORD ), array( $user->user_login, '' ), array( $user->user_login, '   ' ) ) as $pair ) {
+			$response = $this->app_login( $pair[0], $pair[1] );
+			$this->assertSame( 401, $response->get_status() );
+			$this->assertSame( 'rest_login_failed', $response->as_error()->get_error_code() );
+		}
+	}
+
+	/** The login budget is per IP and typed login: an account that exists and one that does not answer alike. */
+	public function test_the_login_budget_does_not_tell_an_account_from_a_ghost(): void {
+		$user = $this->member( 'subscriber' );
+		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login' === $action ? 3 : $max, 10, 2 );
+
+		$seen = array();
+		foreach ( array( $user->user_login, 'nobody-by-that-name' ) as $login ) {
+			$statuses = array();
+			foreach ( range( 1, 5 ) as $n ) {
+				$statuses[] = $this->app_login( $login, 'wrong-' . $n, '203.0.113.' . ( 'nobody-by-that-name' === $login ? 20 : 10 ) )->get_status();
+			}
+			$seen[] = $statuses;
+		}
+
+		$this->assertSame( array( 401, 401, 401, 429, 429 ), $seen[0] );
+		$this->assertSame( $seen[0], $seen[1] );
+	}
+
+	/** An address that cannot be resolved shares one budget instead of skipping the limit. */
+	public function test_an_unresolvable_address_is_still_limited(): void {
+		$user = $this->member( 'subscriber' );
+		add_filter( 'buddynext_client_ip', '__return_empty_string' );
+		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login' === $action ? 2 : $max, 10, 2 );
+
+		$statuses = array();
+		foreach ( range( 1, 4 ) as $n ) {
+			$statuses[] = $this->app_login( $user->user_login, 'wrong-' . $n )->get_status();
+		}
+
+		$this->assertContains( 429, $statuses );
+	}
+
+	public function test_the_app_path_has_a_per_ip_ceiling(): void {
+		$user = $this->member( 'subscriber' );
+		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login_ip' === $action ? 2 : $max, 10, 2 );
+
+		$statuses = array();
+		foreach ( array( 'a-one', 'a-two', 'a-three' ) as $login ) {
+			$statuses[] = $this->app_login( $login, 'wrong', '198.51.100.77' )->get_status();
+		}
+
+		$this->assertSame( array( 401, 401, 429 ), $statuses );
+		$this->assertCount( 0, \WP_Application_Passwords::get_user_application_passwords( $user->ID ) );
+	}
+
+	/** The ceiling covers every login on the route, not only the app's. */
+	public function test_a_cookie_login_hits_the_per_ip_ceiling(): void {
+		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login_ip' === $action ? 2 : $max, 10, 2 );
+
+		$statuses = array();
+		foreach ( array( 'c-one', 'c-two', 'c-three' ) as $login ) {
+			wp_set_current_user( 0 );
+			$_SERVER['REMOTE_ADDR'] = '198.51.100.88';
+			$request                = new \WP_REST_Request( 'POST', '/buddynext/v1/auth/login' );
+			$request->set_param( 'user', $login );
+			$request->set_param( 'password', 'wrong' );
+			$statuses[] = rest_do_request( $request )->get_status();
+		}
+
+		$this->assertSame( array( 401, 401, 429 ), $statuses );
 	}
 }
