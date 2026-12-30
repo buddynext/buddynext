@@ -241,7 +241,7 @@ Top-level response keys:
 | Key | Type | Meaning |
 |---|---|---|
 | `contract_version` | int | Payload shape version. Bumped only when a field's meaning changes, never for additive fields; the app refuses a contract it does not understand. |
-| `app_enabled` | bool | Whether the app may run here. Fails closed - unlocks on `=== true` and nothing else. True only while BuddyNext Pro is active and its licence is valid, read from the stored licence state, with no grace period. Plugin features never check the licence; this is app access only. |
+| `app_enabled` | bool | Whether the app may run here. Fails closed - unlocks on `=== true` and nothing else. True while BuddyNext Pro is active and its licence is valid, read from the stored licence state. A licence past its saved date stays on for 7 days while the store has not answered; expired, disabled or invalid turns it off at once. Plugin features never check the licence; this is app access only. |
 | `disabled` | object\|null | Why the app is refused, as `{ code, message }` the app shows as-is (`app_disabled_no_license`, "This community has not turned on the app."); `null` when `app_enabled` is true. Since 1.3.5. |
 | `pro_active` | bool | Whether BuddyNext Pro is active on the site. |
 | `min_app_version` | string | Lowest app version this site will serve, `1.0.0` by default; raise it with the `buddynext_min_app_version` filter. Fails open - empty or unparseable means "no floor". |
