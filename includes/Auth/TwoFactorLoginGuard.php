@@ -72,6 +72,13 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	 * @return bool
 	 */
 	public function hold_cookies( $send, $expire = 0, $expiration = 0, $user_id = 0, $scheme = '', $token = '' ) {
+		// A member changing their own password: core re-issues their cookie with the session token they already
+		// hold. That is not a sign-in, so it must neither be held back nor destroy the live session.
+		$member = (int) $user_id;
+		$held   = (string) $token;
+		if ( $member > 0 && get_current_user_id() === $member && '' !== $held && wp_get_session_token() === $held ) {
+			return $send;
+		}
 		if ( (int) $user_id <= 0 || SessionIssuer::is_issuing() || ! TwoFactorService::is_enabled( (int) $user_id ) ) {
 			return $send;
 		}

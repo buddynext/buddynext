@@ -84,4 +84,19 @@ class TwoFactorCookieHoldTest extends \WP_UnitTestCase {
 		$this->assertFalse( $off, 'app off' );
 		$this->assertFalse( $no_https, 'no https' );
 	}
+
+	/** A signed-in second-factor member changing their own password keeps their session (core re-issues the same token). */
+	public function test_a_two_factor_member_changing_their_own_password_stays_signed_in(): void {
+		$user    = $this->two_factor_member();
+		$manager = \WP_Session_Tokens::get_instance( $user->ID );
+		$expires = time() + HOUR_IN_SECONDS;
+		$token   = $manager->create( $expires );
+		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $user->ID, $expires, 'logged_in', $token );
+		wp_set_current_user( $user->ID );
+
+		wp_update_user( array( 'ID' => $user->ID, 'user_pass' => 'a-new-password-456!' ) );
+
+		$this->assertNotNull( $manager->get( $token ), 'the live session survives the password change' );
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+	}
 }
