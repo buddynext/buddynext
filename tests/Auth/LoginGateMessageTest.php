@@ -129,6 +129,8 @@ class LoginGateMessageTest extends WP_UnitTestCase {
 	 */
 	public function test_unlisted_gates_stay_generic_until_opted_in(): void {
 		$this->account( 'qafix_gated' );
+		// Each refusal here is a failed attempt; this test is about the message, not the lockout.
+		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login' === $action ? 100 : $max, 10, 2 );
 
 		$gate = static fn( $user ) => $user instanceof \WP_User && 'qafix_gated' === $user->user_login
 			? new WP_Error( 'other_plugin_unverified', '<b>Confirm your account first.</b>' )
