@@ -90,8 +90,10 @@ class AppConfigController {
 	 *
 	 * `/app/config` reports it as `app_enabled`, and every door that mints an app credential
 	 * (POST /auth/login with issue_app_password, POST /auth/app-password, POST /auth/app-connect)
-	 * refuses with app_disabled_error() when it is false. Fails closed: Free alone answers false;
-	 * Pro answers true while its licence is valid, with no grace period. Web sign-in never reads it.
+	 * refuses with app_disabled_error() when it is false. Fails closed: Free alone answers false.
+	 * Pro answers true while Pro is active and its licence is valid. A licence past its saved date stays on
+	 * for 7 days while the store has not answered; expired, disabled or invalid turns it off at once. Web
+	 * sign-in never reads it.
 	 *
 	 * @since 1.3.5
 	 *
