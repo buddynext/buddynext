@@ -108,4 +108,27 @@ class ReissueCookieTest extends \WP_UnitTestCase {
 
 		$this->assertFalse( apply_filters( 'send_auth_cookies', true, 0, 0, $user->ID, 'auth', '' ) );
 	}
+
+	/** The stop wins over any other filter on the cookie, so it is registered last. */
+	public function test_the_app_password_stop_wins_over_a_later_filter(): void {
+		$user = $this->member();
+		remove_all_filters( 'send_auth_cookies' );
+		add_filter( 'send_auth_cookies', '__return_true', 99999 );
+
+		do_action( 'application_password_did_authenticate', $user, array() );
+
+		$this->assertFalse( apply_filters( 'send_auth_cookies', true, 0, 0, $user->ID, 'auth', '' ) );
+	}
+
+	/** A cookie for someone else on the request is not a browser session for the member the request authenticated as. */
+	public function test_another_members_cookie_does_not_make_the_request_a_browser_session(): void {
+		$other  = $this->member();
+		$member = $this->member();
+		$this->authenticate( $other, true );
+		wp_set_current_user( $member->ID );
+
+		rest_do_request( new \WP_REST_Request( 'POST', '/buddynext/v1/auth/sign-out-everywhere' ) );
+
+		$this->assertSame( 0, $this->sessions( $member ), 'no cookie is issued for the member the app password authenticated' );
+	}
 }

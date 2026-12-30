@@ -70,7 +70,7 @@ class SessionIssuer {
 		add_action(
 			'application_password_did_authenticate',
 			static function (): void {
-				add_filter( 'send_auth_cookies', '__return_false' );
+				add_filter( 'send_auth_cookies', '__return_false', PHP_INT_MAX );
 			}
 		);
 	}
