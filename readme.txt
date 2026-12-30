@@ -103,6 +103,7 @@ The mobile app shows your logo without extra setup.
 * Improve  - A site moderator can read a reported post while its report is open.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - The mobile app follows your Site Title until you set a Community name of your own; the settings field no longer fills in a copy of the Site Title.
 * Fix      - The mobile app's password sign-in no longer skips a second factor from another plugin: administrators, editors and members with a second factor from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield are sent to the website, logins with entities or over 100 characters are refused before the attempt limit is looked up, and the app's sign-in keeps no website session and has its own per-IP limit.
 * Fix      - The mobile app shows its password form only when the app is on and the site is on https, and two-factor authentication now applies to every sign-in form that uses WordPress's own login (wp-login.php, My Account, custom forms): the password alone gives no session and the member is sent to the code screen first.
 * Fix      - Sign in to confirm on the delete-my-account email link brings the member back to the link after signing in.

@@ -957,12 +957,13 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 				array(
 					new Field(
 						array(
-							'key'            => 'buddynext_site_name',
-							'resettable'     => false,
-							'type'           => 'text',
-							'label'          => __( 'Community name', 'buddynext' ),
-							'hint'           => __( 'Displayed in the site header, emails, and browser title.', 'buddynext' ),
-							'value_callback' => static fn() => (string) get_option( 'buddynext_site_name', get_bloginfo( 'name' ) ),
+							'key'                  => 'buddynext_site_name',
+							'resettable'           => false,
+							'type'                 => 'text',
+							'label'                => __( 'Community name', 'buddynext' ),
+							'hint'                 => __( 'Displayed in the site header, emails, browser title and the mobile app. Leave empty to use your Site Title.', 'buddynext' ),
+							'value_callback'       => static fn() => buddynext_app_name(),
+							'placeholder_callback' => static fn() => (string) get_bloginfo( 'name' ),
 						)
 					),
 					new Field(

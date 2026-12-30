@@ -240,6 +240,44 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * app_name is the owner's own name, '' when none: a stored copy of the Site Title (the old pre-filled field) is
+	 * none, so the app follows a later Site Title change. The Site Title travels as site_name.
+	 */
+	public function test_app_name_is_empty_until_the_owner_names_the_community(): void {
+		update_option( 'blogname', 'Harbour Site' );
+		$name = static function (): array {
+			$b = rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding'];
+			return array( $b['app_name'], $b['site_name'] ?? null );
+		};
+
+		delete_option( 'buddynext_site_name' );
+		$this->assertSame( array( '', 'Harbour Site' ), $name(), 'Nothing saved: no app name.' );
+
+		update_option( 'buddynext_site_name', 'Harbour Site' );
+		$this->assertSame( array( '', 'Harbour Site' ), $name(), 'A stored copy of the Site Title is not a name.' );
+		$this->assertSame( 'Harbour Site', buddynext_site_name(), 'The website shows the same name as before.' );
+
+		update_option( 'buddynext_site_name', 'Harbour Club' );
+		$this->assertSame( array( 'Harbour Club', 'Harbour Site' ), $name() );
+		delete_option( 'buddynext_site_name' );
+	}
+
+	/**
+	 * Settings > General shows the field empty with the Site Title as its hint, so a save stores no copy of it.
+	 */
+	public function test_community_name_field_is_empty_with_the_site_title_as_placeholder(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		update_option( 'blogname', 'Harbour Site' );
+		update_option( 'buddynext_site_name', 'Harbour Site' );
+		ob_start();
+		( new \ReflectionMethod( \BuddyNext\Admin\Settings::class, 'render_tab_general' ) )->invoke( new \BuddyNext\Admin\Settings() );
+		$html = (string) ob_get_clean();
+		delete_option( 'buddynext_site_name' );
+
+		$this->assertMatchesRegularExpression( '/name="buddynext_site_name"\s+value=""\s+placeholder="Harbour Site"/', $html );
+	}
+
 	public function test_unset_accent_is_emitted_empty_not_defaulted(): void {
 		$data = $this->get_config();
 

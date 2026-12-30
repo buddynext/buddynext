@@ -2009,6 +2009,20 @@ function buddynext_site_name(): string {
 }
 
 /**
+ * The app name the owner set, or '' when none: the apps then show the Site Title.
+ *
+ * Before 1.3.6 the Community name field came pre-filled with the Site Title (and the setup wizard still offers it),
+ * so a save stored a copy. A stored name equal to the Site Title is that copy, not a name of its own; reading it as
+ * unset keeps the app in step if the Site Title changes later. Nothing is rewritten in the database.
+ *
+ * @since 1.3.6
+ */
+function buddynext_app_name(): string {
+	$name = trim( (string) get_option( 'buddynext_site_name', '' ) );
+	return trim( (string) get_option( 'blogname', '' ) ) === $name ? '' : $name;
+}
+
+/**
  * Pick a per-load display set from the TOP of a ranked candidate pool.
  *
  * Suggestion widgets (who-to-follow, space suggestions) rank a bounded, cached

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T06:01:44+00:00\n"
+"POT-Creation-Date: 2026-12-30T07:02:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -223,7 +223,7 @@ msgstr ""
 #: bootstrap.php:1538
 #: includes/Admin/ActivityAdmin.php:358
 #: includes/Admin/ActivityAdmin.php:442
-#: includes/Admin/AdminPageBase.php:993
+#: includes/Admin/AdminPageBase.php:998
 #: includes/Admin/EmailEditor.php:1301
 #: includes/Admin/EmailEditor.php:1346
 #: includes/Admin/Members.php:2478
@@ -361,39 +361,39 @@ msgstr ""
 msgid "Offline"
 msgstr ""
 
-#: bootstrap.php:2495
+#: bootstrap.php:2509
 #: includes/Admin/ModerationQueue.php:1555
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr ""
 
-#: bootstrap.php:2496
+#: bootstrap.php:2510
 #: includes/Admin/ModerationQueue.php:1556
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr ""
 
-#: bootstrap.php:2497
+#: bootstrap.php:2511
 #: includes/Admin/ModerationQueue.php:1557
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr ""
 
-#: bootstrap.php:2498
+#: bootstrap.php:2512
 msgid "Strong Language"
 msgstr ""
 
-#: bootstrap.php:2500
+#: bootstrap.php:2514
 msgid "Sensitive content"
 msgstr ""
 
-#: bootstrap.php:2738
+#: bootstrap.php:2752
 #: includes/Core/AssetService.php:1284
 msgid "just now"
 msgstr ""
 
 #. translators: %d: number of minutes.
-#: bootstrap.php:2744
+#: bootstrap.php:2758
 #: includes/Core/AssetService.php:1286
 #, php-format
 msgid "%dm ago"
@@ -402,7 +402,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of hours.
-#: bootstrap.php:2750
+#: bootstrap.php:2764
 #: includes/Core/AssetService.php:1288
 #: includes/Core/AssetService.php:2503
 #, php-format
@@ -412,7 +412,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days.
-#: bootstrap.php:2756
+#: bootstrap.php:2770
 #: includes/Core/AssetService.php:1290
 #, php-format
 msgid "%dd ago"
@@ -1928,7 +1928,7 @@ msgid "Delete"
 msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:252
-#: includes/Admin/Settings.php:3846
+#: includes/Admin/Settings.php:3847
 #: includes/Core/AssetService.php:2652
 #: templates/auth/login.php:188
 #: templates/auth/signup.php:507
@@ -2006,8 +2006,8 @@ msgstr ""
 #: includes/Admin/Members.php:2100
 #: includes/Admin/Members.php:2235
 #: includes/Admin/Members/InviteManager.php:456
-#: includes/Admin/Settings.php:4056
-#: includes/Admin/Settings.php:4098
+#: includes/Admin/Settings.php:4057
+#: includes/Admin/Settings.php:4099
 #: includes/Privacy/PrivacyTools.php:720
 #: includes/Privacy/PrivacyTools.php:773
 #: includes/Privacy/PrivacyTools.php:831
@@ -2039,8 +2039,8 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:255
 #: includes/Admin/ModerationQueue.php:401
 #: includes/Admin/ModerationQueue.php:740
-#: includes/Admin/Settings.php:4058
-#: includes/Admin/Settings.php:4108
+#: includes/Admin/Settings.php:4059
+#: includes/Admin/Settings.php:4109
 #: includes/Admin/Spaces.php:561
 #: includes/Admin/Spaces.php:681
 #: includes/Admin/Spaces.php:856
@@ -2072,8 +2072,8 @@ msgstr ""
 #: includes/Admin/Members.php:2214
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
-#: includes/Admin/Settings.php:3960
-#: includes/Admin/Settings.php:4084
+#: includes/Admin/Settings.php:3961
+#: includes/Admin/Settings.php:4085
 #: includes/Admin/Spaces.php:654
 #: includes/Admin/Spaces.php:882
 msgid "Show more details"
@@ -2145,7 +2145,7 @@ msgstr ""
 
 #. translators: %s: the word to type, e.g. DELETE
 #: includes/Admin/ActivityAdmin.php:441
-#: includes/Admin/AdminPageBase.php:964
+#: includes/Admin/AdminPageBase.php:969
 #: includes/Admin/AppearanceTab.php:178
 #: includes/Admin/EmailEditor.php:1073
 #: includes/Admin/EmailEditor.php:1201
@@ -2202,11 +2202,11 @@ msgstr ""
 
 #. translators: %s: title of the attached file.
 #: includes/Admin/ActivityAdmin.php:493
-#: includes/Admin/AdminPageBase.php:576
+#: includes/Admin/AdminPageBase.php:581
 #: includes/Admin/Members/AvatarSettings.php:88
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
-#: includes/Admin/Settings.php:4137
+#: includes/Admin/Settings.php:4138
 #: includes/Core/AssetService.php:1949
 #: includes/Core/AssetService.php:2017
 #: includes/Core/AssetService.php:2114
@@ -2530,7 +2530,7 @@ msgstr ""
 
 #: includes/Admin/AdminActionsController.php:572
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2699
+#: includes/Auth/AuthController.php:2718
 #: includes/Bridges/JetonomyBridge.php:5174
 #: includes/Bridges/JetonomyBridge.php:5190
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -2633,7 +2633,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:1386
 #: includes/Admin/NavManager.php:2920
 #: includes/Admin/RolesTab.php:58
-#: includes/Admin/Settings.php:2644
+#: includes/Admin/Settings.php:2645
 #: includes/Admin/SetupVideosScreen.php:36
 #: includes/Admin/Spaces.php:204
 #: includes/Admin/Spaces.php:427
@@ -2672,7 +2672,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:1403
 #: includes/Admin/NavManager.php:2947
 #: includes/Admin/Settings.php:113
-#: includes/Admin/Settings.php:2645
+#: includes/Admin/Settings.php:2646
 #: includes/Core/CoreHubs.php:81
 #: includes/Core/FeatureRegistry.php:461
 #: includes/Core/PageRouter.php:1347
@@ -2695,7 +2695,7 @@ msgstr ""
 #: includes/Admin/EmailEditor.php:258
 #: includes/Admin/EmailLog.php:522
 #: includes/Admin/RolesTab.php:71
-#: includes/Admin/Settings.php:2647
+#: includes/Admin/Settings.php:2648
 #: includes/Core/FeatureRegistry.php:473
 #: includes/Core/PageRouter.php:1418
 #: includes/Nav/Providers/SpaceNav.php:343
@@ -2724,8 +2724,8 @@ msgstr ""
 #: includes/Admin/IntegrationControlsAdmin.php:54
 #: includes/Admin/NavManager.php:1853
 #: includes/Admin/NavManager.php:1860
-#: includes/Admin/Settings.php:2798
-#: includes/Admin/Settings.php:3610
+#: includes/Admin/Settings.php:2799
+#: includes/Admin/Settings.php:3611
 msgid "Integration Settings"
 msgstr ""
 
@@ -2774,7 +2774,7 @@ msgstr ""
 #: includes/Admin/AdminHub.php:1856
 #: includes/Admin/IntegrationControlsAdmin.php:86
 #: includes/Admin/Settings.php:116
-#: includes/Admin/Settings.php:2648
+#: includes/Admin/Settings.php:2649
 #: includes/Onboarding/SetupWizard.php:167
 msgid "Add-ons"
 msgstr ""
@@ -2911,31 +2911,31 @@ msgid "Help and resources"
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Admin/AdminPageBase.php:503
+#: includes/Admin/AdminPageBase.php:508
 #, php-format
 msgid "%s picker"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:553
+#: includes/Admin/AdminPageBase.php:558
 #: includes/Admin/Members/AvatarSettings.php:85
-#: includes/Admin/Settings.php:3226
+#: includes/Admin/Settings.php:3227
 #: assets/js/admin/media-picker.js:58
 msgid "Select image"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:991
+#: includes/Admin/AdminPageBase.php:996
 #: assets/js/admin/bn-admin-dialogs.js:625
 #: assets/js/admin/bn-admin-dialogs.js:647
 msgid "Restore default settings?"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:992
-#: includes/Admin/AdminPageBase.php:1011
+#: includes/Admin/AdminPageBase.php:997
+#: includes/Admin/AdminPageBase.php:1016
 #: assets/js/admin/bn-admin-dialogs.js:651
 msgid "Restore defaults"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:994
+#: includes/Admin/AdminPageBase.php:999
 #: includes/Admin/EmailEditor.php:1276
 #: includes/Admin/EmailEditor.php:1333
 #: includes/Admin/Members/ApprovalManager.php:417
@@ -2968,40 +2968,40 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:995
+#: includes/Admin/AdminPageBase.php:1000
 msgid "These settings on this tab will return to their defaults:"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:996
+#: includes/Admin/AdminPageBase.php:1001
 msgid "now"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:997
+#: includes/Admin/AdminPageBase.php:1002
 msgid "default"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:998
+#: includes/Admin/AdminPageBase.php:1003
 msgid "This tab already uses the default settings. Nothing to restore."
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:1046
+#: includes/Admin/AdminPageBase.php:1051
 #: templates/parts/pagination.php:48
 msgid "Pagination"
 msgstr ""
 
 #. translators: 1: first row number, 2: last row number, 3: total rows.
-#: includes/Admin/AdminPageBase.php:1062
+#: includes/Admin/AdminPageBase.php:1067
 #, php-format
 msgid "Showing %1$s-%2$s of %3$s"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:1092
 #: includes/Admin/AdminPageBase.php:1097
+#: includes/Admin/AdminPageBase.php:1102
 msgid "Prev"
 msgstr ""
 
-#: includes/Admin/AdminPageBase.php:1123
 #: includes/Admin/AdminPageBase.php:1128
+#: includes/Admin/AdminPageBase.php:1133
 #: includes/Admin/Members/ApprovalManager.php:462
 #: templates/community-admin.php:611
 #: templates/community-admin.php:684
@@ -3096,12 +3096,12 @@ msgstr ""
 #: includes/Admin/AnnouncementsAdmin.php:232
 #: includes/Admin/Members.php:1945
 #: includes/Admin/Members.php:2241
-#: includes/Admin/Settings.php:3467
-#: includes/Admin/Settings.php:3657
-#: includes/Admin/Settings.php:3668
-#: includes/Admin/Settings.php:3671
-#: includes/Admin/Settings.php:3768
-#: includes/Admin/Settings.php:4101
+#: includes/Admin/Settings.php:3468
+#: includes/Admin/Settings.php:3658
+#: includes/Admin/Settings.php:3669
+#: includes/Admin/Settings.php:3672
+#: includes/Admin/Settings.php:3769
+#: includes/Admin/Settings.php:4102
 #: includes/Onboarding/SetupWizard.php:1668
 #: includes/Onboarding/SetupWizard.php:1715
 #: templates/spaces/directory.php:207
@@ -3307,13 +3307,13 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:125
 #: includes/Admin/Settings.php:111
-#: includes/Admin/Settings.php:2643
+#: includes/Admin/Settings.php:2644
 msgid "Social"
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:127
 #: includes/Admin/EmailLog.php:185
-#: includes/Admin/Settings.php:1764
+#: includes/Admin/Settings.php:1765
 #: includes/Notifications/NotificationMessageService.php:688
 #: includes/Notifications/NotificationPrefCatalogue.php:114
 msgid "New follower"
@@ -3333,7 +3333,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:137
 #: includes/Admin/EmailLog.php:187
-#: includes/Admin/Settings.php:4163
+#: includes/Admin/Settings.php:4164
 #: includes/Notifications/NotificationMessageService.php:703
 #: includes/Notifications/NotificationPrefCatalogue.php:138
 msgid "Connection accepted"
@@ -3485,7 +3485,7 @@ msgid "When a space join request is approved"
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:205
-#: includes/Admin/Settings.php:4164
+#: includes/Admin/Settings.php:4165
 msgid "Space joined"
 msgstr ""
 
@@ -3675,7 +3675,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:270
 #: includes/Admin/EmailLog.php:195
-#: includes/Admin/Settings.php:4154
+#: includes/Admin/Settings.php:4155
 msgid "Member suspended"
 msgstr ""
 
@@ -4002,12 +4002,12 @@ msgid "Filter templates…"
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:1005
-#: includes/Admin/Settings.php:1858
+#: includes/Admin/Settings.php:1859
 msgid "Enabled"
 msgstr ""
 
 #: includes/Admin/EmailEditor.php:1006
-#: includes/Admin/Settings.php:4103
+#: includes/Admin/Settings.php:4104
 msgid "Disabled"
 msgstr ""
 
@@ -4025,7 +4025,7 @@ msgstr ""
 
 #: includes/Admin/EmailEditor.php:1064
 #: includes/Admin/EmailEditor.php:1304
-#: includes/Admin/Settings.php:4124
+#: includes/Admin/Settings.php:4125
 msgid "Send test"
 msgstr ""
 
@@ -4148,7 +4148,7 @@ msgid "Membership"
 msgstr ""
 
 #: includes/Admin/EmailLog.php:186
-#: includes/Admin/Settings.php:1773
+#: includes/Admin/Settings.php:1774
 #: includes/Notifications/NotificationMessageService.php:698
 #: includes/Notifications/NotificationPrefCatalogue.php:130
 msgid "Connection request"
@@ -4168,7 +4168,7 @@ msgid "Space join request"
 msgstr ""
 
 #: includes/Admin/EmailLog.php:196
-#: includes/Admin/Settings.php:4155
+#: includes/Admin/Settings.php:4156
 msgid "Member unsuspended"
 msgstr ""
 
@@ -4280,7 +4280,7 @@ msgstr ""
 #: includes/Admin/Members/MemberExport.php:101
 #: includes/Admin/Members/ProfileFieldsManager.php:84
 #: includes/Admin/Settings.php:114
-#: includes/Admin/Settings.php:2646
+#: includes/Admin/Settings.php:2647
 #: includes/Privacy/PrivacyTools.php:1058
 #: includes/Profile/FieldType.php:117
 #: templates/auth/signup.php:399
@@ -4761,7 +4761,7 @@ msgid "Comments"
 msgstr ""
 
 #: includes/Admin/Insights.php:117
-#: includes/Admin/Settings.php:1384
+#: includes/Admin/Settings.php:1385
 #: includes/Core/FeatureRegistry.php:481
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:107
 #: templates/notifications/index.php:350
@@ -4772,7 +4772,7 @@ msgstr ""
 #: includes/Admin/Insights.php:121
 #: includes/Admin/NavManager.php:1230
 #: includes/Admin/RolesTab.php:64
-#: includes/Admin/Settings.php:1213
+#: includes/Admin/Settings.php:1214
 #: includes/Bridges/WPMediaVerseBridge.php:3247
 #: includes/Core/AssetService.php:1476
 #: includes/Core/AssetService.php:2188
@@ -4915,7 +4915,7 @@ msgstr ""
 
 #: includes/Admin/IntegrationControlsAdmin.php:175
 #: includes/Admin/IntegrationControlsAdmin.php:235
-#: includes/Admin/Settings.php:3671
+#: includes/Admin/Settings.php:3672
 #: includes/Core/AssetService.php:1184
 #: includes/Core/AssetService.php:1545
 #: includes/Core/AssetService.php:2130
@@ -5221,8 +5221,8 @@ msgstr ""
 #: includes/Admin/Members/MemberDisplay.php:96
 #: includes/Admin/ModerationQueue.php:736
 #: includes/Admin/ModerationQueue.php:816
-#: includes/Admin/Settings.php:3947
-#: includes/Admin/Settings.php:3964
+#: includes/Admin/Settings.php:3948
+#: includes/Admin/Settings.php:3965
 #: includes/Core/AssetService.php:1291
 #: includes/Core/AssetService.php:1734
 #: includes/Core/AssetService.php:1880
@@ -6121,7 +6121,7 @@ msgid "Could not create the invite. Try again."
 msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1712
+#: includes/Auth/AuthController.php:1731
 #: includes/Core/AssetService.php:2703
 msgid "Please enter a valid email address."
 msgstr ""
@@ -6572,7 +6572,7 @@ msgstr ""
 #: includes/Admin/Members/MemberTypesManager.php:249
 #: includes/Admin/Members/ProfileFieldsManager.php:1851
 #: includes/Admin/Members/ProfileFieldsManager.php:1972
-#: includes/Admin/Settings.php:2843
+#: includes/Admin/Settings.php:2844
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:2044
 #: includes/Privacy/PrivacyTools.php:1327
@@ -6583,7 +6583,7 @@ msgstr ""
 
 #: includes/Admin/Members/MemberTypesManager.php:251
 #: includes/Admin/Members/ProfileFieldsManager.php:1896
-#: includes/Admin/Settings.php:2843
+#: includes/Admin/Settings.php:2844
 #: includes/Admin/Settings/SettingsDriver.php:260
 #: includes/Core/AssetService.php:2045
 #: templates/messages/native.php:48
@@ -6764,7 +6764,7 @@ msgid "Not deleted - the confirmation text did not match. Type the exact name (o
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1600
-#: includes/Admin/Settings.php:1140
+#: includes/Admin/Settings.php:1141
 #: includes/Bridges/WPMediaVerseBridge.php:3244
 #: includes/Core/AssetService.php:1473
 #: includes/Core/AssetService.php:1654
@@ -6789,19 +6789,19 @@ msgid "Members only"
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1602
-#: includes/Admin/Settings.php:1141
+#: includes/Admin/Settings.php:1142
 #: templates/partials/post-card.php:394
 msgid "Followers only"
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1603
-#: includes/Admin/Settings.php:1142
+#: includes/Admin/Settings.php:1143
 #: templates/partials/post-card.php:395
 msgid "Connections only"
 msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1604
-#: includes/Admin/Settings.php:1143
+#: includes/Admin/Settings.php:1144
 #: includes/Bridges/WPMediaVerseBridge.php:3248
 #: includes/Core/AssetService.php:1477
 #: includes/Core/AssetService.php:2189
@@ -7240,7 +7240,7 @@ msgstr ""
 
 #: includes/Admin/ModerationQueue.php:254
 #: includes/Admin/ModerationQueue.php:902
-#: includes/Admin/Settings.php:3945
+#: includes/Admin/Settings.php:3946
 msgid "When"
 msgstr ""
 
@@ -7470,8 +7470,8 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:904
 #: includes/Admin/ModerationQueue.php:1199
 #: includes/Admin/RolesTab.php:168
-#: includes/Admin/Settings.php:3946
-#: includes/Admin/Settings.php:3963
+#: includes/Admin/Settings.php:3947
+#: includes/Admin/Settings.php:3964
 msgid "Action"
 msgstr ""
 
@@ -7693,8 +7693,8 @@ msgid "WordPress page for %s"
 msgstr ""
 
 #: includes/Admin/NavManager.php:276
-#: includes/Admin/Settings.php:1490
-#: includes/Admin/Settings.php:3246
+#: includes/Admin/Settings.php:1491
+#: includes/Admin/Settings.php:3247
 #: includes/Spaces/CoreSpaceFields.php:277
 #: templates/parts/space-hero.php:256
 #: templates/parts/space-settings-panel-notifications.php:91
@@ -8132,7 +8132,7 @@ msgstr ""
 
 #. translators: %s: required plugin name
 #: includes/Admin/NavManager.php:1895
-#: includes/Admin/Settings.php:2951
+#: includes/Admin/Settings.php:2952
 #, php-format
 msgid "Requires the %s plugin"
 msgstr ""
@@ -8357,8 +8357,8 @@ msgid "Discussions the member has started."
 msgstr ""
 
 #: includes/Admin/NavManager.php:2860
-#: includes/Admin/Settings.php:4055
-#: includes/Admin/Settings.php:4087
+#: includes/Admin/Settings.php:4056
+#: includes/Admin/Settings.php:4088
 #: includes/Notifications/IntegrationNotificationListener.php:658
 #: templates/search/results.php:70
 msgid "Events"
@@ -8720,7 +8720,7 @@ msgid "Review the Webhooks settings"
 msgstr ""
 
 #: includes/Admin/Settings.php:108
-#: includes/Admin/Settings.php:2640
+#: includes/Admin/Settings.php:2641
 #: includes/Onboarding/SetupWizard.php:1448
 #: templates/parts/profile/discussions-panel.php:86
 #: templates/parts/space-settings-panel-general.php:115
@@ -8729,9 +8729,9 @@ msgid "General"
 msgstr ""
 
 #: includes/Admin/Settings.php:109
-#: includes/Admin/Settings.php:2384
-#: includes/Admin/Settings.php:2641
-#: includes/Admin/Settings.php:3157
+#: includes/Admin/Settings.php:2385
+#: includes/Admin/Settings.php:2642
+#: includes/Admin/Settings.php:3158
 #: includes/Admin/Settings/OwnStoreSettings.php:121
 msgid "Features"
 msgstr ""
@@ -8750,12 +8750,12 @@ msgid "Controls"
 msgstr ""
 
 #: includes/Admin/Settings.php:117
-#: includes/Admin/Settings.php:2649
+#: includes/Admin/Settings.php:2650
 msgid "Privacy & Data"
 msgstr ""
 
 #: includes/Admin/Settings.php:118
-#: includes/Admin/Settings.php:2650
+#: includes/Admin/Settings.php:2651
 msgid "Webhooks"
 msgstr ""
 
@@ -9012,1336 +9012,1336 @@ msgid "Community name"
 msgstr ""
 
 #: includes/Admin/Settings.php:964
-msgid "Displayed in the site header, emails, and browser title."
-msgstr ""
-
-#: includes/Admin/Settings.php:973
-msgid "Community description"
+msgid "Displayed in the site header, emails, browser title and the mobile app. Leave empty to use your Site Title."
 msgstr ""
 
 #: includes/Admin/Settings.php:974
+msgid "Community description"
+msgstr ""
+
+#: includes/Admin/Settings.php:975
 msgid "Short description shown on the community landing page and in meta tags."
 msgstr ""
 
-#: includes/Admin/Settings.php:981
+#: includes/Admin/Settings.php:982
 msgid "Discovery"
 msgstr ""
 
-#: includes/Admin/Settings.php:988
+#: includes/Admin/Settings.php:989
 msgid "Public explore feed"
 msgstr ""
 
-#: includes/Admin/Settings.php:989
+#: includes/Admin/Settings.php:990
 msgid "Allow guests to browse the explore feed without logging in."
 msgstr ""
 
-#: includes/Admin/Settings.php:997
+#: includes/Admin/Settings.php:998
 msgid "Media links"
 msgstr ""
 
-#: includes/Admin/Settings.php:1000
+#: includes/Admin/Settings.php:1001
 msgid "Open the activity it was posted in"
 msgstr ""
 
-#: includes/Admin/Settings.php:1001
+#: includes/Admin/Settings.php:1002
 msgid "Open a dedicated media page"
 msgstr ""
 
-#: includes/Admin/Settings.php:1008
+#: includes/Admin/Settings.php:1009
 msgid "Members post media as activity updates. \"Open the activity\" keeps every media link inside the feed: its /media/ page redirects to the post it was shared in, so media is not exposed as a separate public URL. \"Open a dedicated media page\" keeps a standalone page per item, for gallery-style sites."
 msgstr ""
 
-#: includes/Admin/Settings.php:1010
+#: includes/Admin/Settings.php:1011
 msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr ""
 
-#: includes/Admin/Settings.php:1020
+#: includes/Admin/Settings.php:1021
 #: includes/Bridges/WPMediaVerseBridge.php:944
 msgid "Stories"
 msgstr ""
 
-#: includes/Admin/Settings.php:1035
+#: includes/Admin/Settings.php:1036
 msgid "Direct Messaging"
 msgstr ""
 
-#: includes/Admin/Settings.php:1058
+#: includes/Admin/Settings.php:1059
 msgid "Directory columns"
 msgstr ""
 
-#: includes/Admin/Settings.php:1064
+#: includes/Admin/Settings.php:1065
 msgid "Member directory columns (desktop)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1068
+#: includes/Admin/Settings.php:1069
 msgid "How many member cards per row on desktop. A fixed value caps the row and still steps down to fewer columns on tablet and mobile; Auto fits as many as the width allows."
 msgstr ""
 
-#: includes/Admin/Settings.php:1075
+#: includes/Admin/Settings.php:1076
 msgid "Space directory columns (desktop)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1079
+#: includes/Admin/Settings.php:1080
 msgid "How many space cards per row on desktop in the Spaces directory. A fixed value caps the row and still steps down on tablet and mobile; Auto fits as many as the width allows."
 msgstr ""
 
-#: includes/Admin/Settings.php:1086
+#: includes/Admin/Settings.php:1087
 #: templates/shell/hub-shell.php:125
 msgid "Community menu"
 msgstr ""
 
-#: includes/Admin/Settings.php:1092
+#: includes/Admin/Settings.php:1093
 msgid "Community navigation (theme menu, rail and mobile bar)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1094
+#: includes/Admin/Settings.php:1095
 msgid "Drops the Feed / Members / Spaces menu into your theme and shows the desktop rail and mobile bottom bar. Turn off to use only your theme's own menu: the rail and bottom bar go too. To rename, reorder, or hide individual items, use the Navigation tab."
 msgstr ""
 
-#: includes/Admin/Settings.php:1102
+#: includes/Admin/Settings.php:1103
 msgid "Show the desktop sidebar rail"
 msgstr ""
 
-#: includes/Admin/Settings.php:1104
+#: includes/Admin/Settings.php:1105
 msgid "The left navigation rail on desktop hub pages. Turn off to hide the desktop rail while keeping the mobile bottom bar. Only applies when community navigation (above) is on."
 msgstr ""
 
-#: includes/Admin/Settings.php:1112
+#: includes/Admin/Settings.php:1113
 msgid "Show the mobile bottom tab bar"
 msgstr ""
 
-#: includes/Admin/Settings.php:1114
+#: includes/Admin/Settings.php:1115
 msgid "The bottom navigation bar on mobile hub pages. Turn off to hide the mobile bar while keeping the desktop rail. Only applies when community navigation (above) is on."
 msgstr ""
 
-#: includes/Admin/Settings.php:1131
+#: includes/Admin/Settings.php:1132
 #: includes/Admin/Settings/OwnStoreSettings.php:297
 #: includes/Core/PageRouter.php:1342
 #: assets/js/blocks.js:538
 msgid "Activity Feed"
 msgstr ""
 
-#: includes/Admin/Settings.php:1137
+#: includes/Admin/Settings.php:1138
 msgid "Default post visibility"
 msgstr ""
 
-#: includes/Admin/Settings.php:1145
+#: includes/Admin/Settings.php:1146
 msgid "Members can override this in their own post composer."
 msgstr ""
 
-#: includes/Admin/Settings.php:1152
+#: includes/Admin/Settings.php:1153
 msgid "Enable link previews"
 msgstr ""
 
-#: includes/Admin/Settings.php:1154
+#: includes/Admin/Settings.php:1155
 msgid "When a post contains a URL, fetch and display its Open Graph preview (title, image, description)."
 msgstr ""
 
-#: includes/Admin/Settings.php:1161
+#: includes/Admin/Settings.php:1162
 msgid "Enable emoji picker"
 msgstr ""
 
-#: includes/Admin/Settings.php:1163
+#: includes/Admin/Settings.php:1164
 msgid "Show the emoji picker button in the post composer and comment editor."
 msgstr ""
 
-#: includes/Admin/Settings.php:1170
+#: includes/Admin/Settings.php:1171
 msgid "Show new-posts indicator"
 msgstr ""
 
-#: includes/Admin/Settings.php:1172
+#: includes/Admin/Settings.php:1173
 msgid "Show a \"new posts\" pill on the activity feed when fresh posts arrive. While the feed tab is open it checks for new posts about once a minute (paused when the tab is hidden); turn this off to stop those background checks entirely. Developers can tune the cadence with the buddynext_feed_new_count_interval filter."
 msgstr ""
 
-#: includes/Admin/Settings.php:1179
+#: includes/Admin/Settings.php:1180
 msgid "Close the edit window after a while"
 msgstr ""
 
-#: includes/Admin/Settings.php:1180
+#: includes/Admin/Settings.php:1181
 msgid "Post edit window (minutes)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1183
+#: includes/Admin/Settings.php:1184
 msgid "How many minutes after posting a member can edit their post."
 msgstr ""
 
-#: includes/Admin/Settings.php:1190
+#: includes/Admin/Settings.php:1191
 msgid "Members-only teaser length (%)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1198
+#: includes/Admin/Settings.php:1199
 msgid "How much of a members-only post a non-member sees as a preview, as a percentage of its length. Capped at 95% so the gate always keeps something back; 0 shows only the lock notice. Posts under 40 words show no preview."
 msgstr ""
 
-#: includes/Admin/Settings.php:1219
+#: includes/Admin/Settings.php:1220
 msgid "Ask for a note when connecting"
 msgstr ""
 
-#: includes/Admin/Settings.php:1233
+#: includes/Admin/Settings.php:1234
 msgid "Off (default): one click sends the connection request, like Facebook. On: the member is asked to add a short note with their request, like LinkedIn - and the note is shown to the recipient in their connection-request inbox, next to Accept and Decline."
 msgstr ""
 
-#: includes/Admin/Settings.php:1256
-#: includes/Admin/Settings.php:2929
+#: includes/Admin/Settings.php:1257
+#: includes/Admin/Settings.php:2930
 msgid "Change in MediaVerse"
 msgstr ""
 
-#: includes/Admin/Settings.php:1268
+#: includes/Admin/Settings.php:1269
 msgid "Stories in the home feed"
 msgstr ""
 
-#: includes/Admin/Settings.php:1270
+#: includes/Admin/Settings.php:1271
 msgid "Stories need MediaVerse Pro. Activate it to let members post stories from the home feed."
 msgstr ""
 
 #. translators: %s: how long a story stays up, e.g. "24 hours".
-#: includes/Admin/Settings.php:1275
+#: includes/Admin/Settings.php:1276
 #, php-format
 msgid "On. Stories show in the home feed and last %s. Set in MediaVerse."
 msgstr ""
 
-#: includes/Admin/Settings.php:1276
+#: includes/Admin/Settings.php:1277
 msgid "Off. Turn Stories on in MediaVerse to show them in the home feed."
 msgstr ""
 
-#: includes/Admin/Settings.php:1289
+#: includes/Admin/Settings.php:1290
 msgid "Who can message members"
 msgstr ""
 
-#: includes/Admin/Settings.php:1291
+#: includes/Admin/Settings.php:1292
 msgid "Direct messages need MediaVerse. Activate it to set who can message members."
 msgstr ""
 
-#: includes/Admin/Settings.php:1291
-#: includes/Admin/Settings.php:2925
+#: includes/Admin/Settings.php:1292
+#: includes/Admin/Settings.php:2926
 #: templates/messages/native.php:62
 msgid "Install MediaVerse"
 msgstr ""
 
 #. translators: %s: the site-wide "who can message you" level, e.g. "Everyone".
-#: includes/Admin/Settings.php:1295
+#: includes/Admin/Settings.php:1296
 #, php-format
 msgid "Set in MediaVerse: %s. Members can choose this or stricter in their privacy settings."
 msgstr ""
 
-#: includes/Admin/Settings.php:1305
+#: includes/Admin/Settings.php:1306
 msgid "Chat bubble"
 msgstr ""
 
-#: includes/Admin/Settings.php:1305
+#: includes/Admin/Settings.php:1306
 msgid "To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages."
 msgstr ""
 
-#: includes/Admin/Settings.php:1315
+#: includes/Admin/Settings.php:1316
 msgid "Who can create spaces"
 msgstr ""
 
-#: includes/Admin/Settings.php:1315
+#: includes/Admin/Settings.php:1316
 msgid "Set under People > Roles & Capabilities."
 msgstr ""
 
-#: includes/Admin/Settings.php:1315
+#: includes/Admin/Settings.php:1316
 msgid "Change in Roles & Capabilities"
 msgstr ""
 
-#: includes/Admin/Settings.php:1325
+#: includes/Admin/Settings.php:1326
 msgid "Set in MediaVerse: everyone. A member can still hide their own status in their privacy settings."
 msgstr ""
 
-#: includes/Admin/Settings.php:1326
+#: includes/Admin/Settings.php:1327
 msgid "Set in MediaVerse: followers only. A member can still hide their own status in their privacy settings."
 msgstr ""
 
-#: includes/Admin/Settings.php:1327
+#: includes/Admin/Settings.php:1328
 msgid "Set in MediaVerse: nobody. Online dots and read marks are off for the whole community."
 msgstr ""
 
-#: includes/Admin/Settings.php:1329
+#: includes/Admin/Settings.php:1330
 msgid "Who can see online status"
 msgstr ""
 
 #. translators: %s: privacy level, e.g. "Public".
-#: includes/Admin/Settings.php:1347
+#: includes/Admin/Settings.php:1348
 #, php-format
 msgid "Set to \"%s\" in MediaVerse. Members can change it for each upload. A photo or file in a post follows the post instead."
 msgstr ""
 
 #. translators: %s: privacy level, e.g. "Public".
-#: includes/Admin/Settings.php:1349
+#: includes/Admin/Settings.php:1350
 #, php-format
 msgid "Set to \"%s\" in MediaVerse, and members cannot change it. A photo or file in a post follows the post instead."
 msgstr ""
 
-#: includes/Admin/Settings.php:1350
+#: includes/Admin/Settings.php:1351
 msgid "Who can see a new upload"
 msgstr ""
 
-#: includes/Admin/Settings.php:1361
-#: includes/Admin/Settings.php:1369
+#: includes/Admin/Settings.php:1362
+#: includes/Admin/Settings.php:1370
 msgid "Photo and file reports"
 msgstr ""
 
-#: includes/Admin/Settings.php:1361
+#: includes/Admin/Settings.php:1362
 msgid "Off in MediaVerse. Members see no Report option on photos and files."
 msgstr ""
 
 #. translators: %s: number of reports.
-#: includes/Admin/Settings.php:1367
+#: includes/Admin/Settings.php:1368
 #, php-format
 msgid "On in MediaVerse. A photo or file is hidden after %s report, counted separately from the number above."
 msgid_plural "On in MediaVerse. A photo or file is hidden after %s reports, counted separately from the number above."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Settings.php:1368
+#: includes/Admin/Settings.php:1369
 msgid "On in MediaVerse. Photos and files are never hidden automatically."
 msgstr ""
 
-#: includes/Admin/Settings.php:1369
+#: includes/Admin/Settings.php:1370
 msgid "A report on a photo comment is handled in MediaVerse."
 msgstr ""
 
-#: includes/Admin/Settings.php:1385
+#: includes/Admin/Settings.php:1386
 msgid "Choose which reactions members can use on posts and comments, including your custom reactions. If you untick them all, every reaction stays on: to switch reactions off, use Platform → Features."
 msgstr ""
 
-#: includes/Admin/Settings.php:1417
+#: includes/Admin/Settings.php:1418
 msgid "Creation & limits"
 msgstr ""
 
-#: includes/Admin/Settings.php:1432
+#: includes/Admin/Settings.php:1433
 msgid "Cap how many spaces a member can create"
 msgstr ""
 
-#: includes/Admin/Settings.php:1433
+#: includes/Admin/Settings.php:1434
 msgid "Max spaces per member"
 msgstr ""
 
-#: includes/Admin/Settings.php:1435
+#: includes/Admin/Settings.php:1436
 msgid "Maximum number of top-level spaces a single member can create. Sub-spaces inside their own space do not count. Admins are exempt."
 msgstr ""
 
-#: includes/Admin/Settings.php:1442
+#: includes/Admin/Settings.php:1443
 msgid "Allow sub-spaces"
 msgstr ""
 
-#: includes/Admin/Settings.php:1445
+#: includes/Admin/Settings.php:1446
 msgid "Let space owners create spaces nested inside their own. Turn off to keep every space top-level."
 msgstr ""
 
-#: includes/Admin/Settings.php:1454
+#: includes/Admin/Settings.php:1455
 msgid "Cap sub-spaces per space"
 msgstr ""
 
-#: includes/Admin/Settings.php:1455
+#: includes/Admin/Settings.php:1456
 msgid "Max sub-spaces per space"
 msgstr ""
 
-#: includes/Admin/Settings.php:1457
+#: includes/Admin/Settings.php:1458
 msgid "Maximum number of sub-spaces a space owner can create inside their space. Applies only while Allow sub-spaces is on."
 msgstr ""
 
-#: includes/Admin/Settings.php:1464
+#: includes/Admin/Settings.php:1465
 msgid "New-space defaults"
 msgstr ""
 
-#: includes/Admin/Settings.php:1470
+#: includes/Admin/Settings.php:1471
 msgid "Default visibility for new spaces"
 msgstr ""
 
-#: includes/Admin/Settings.php:1479
+#: includes/Admin/Settings.php:1480
 msgid "The visibility a space starts with when created. Owners can still change it per space."
 msgstr ""
 
-#: includes/Admin/Settings.php:1486
+#: includes/Admin/Settings.php:1487
 msgid "Default category for new spaces"
 msgstr ""
 
-#: includes/Admin/Settings.php:1499
+#: includes/Admin/Settings.php:1500
 msgid "New spaces without a chosen category are filed here. Manage the list under Spaces → Directory → Categories."
 msgstr ""
 
-#: includes/Admin/Settings.php:1515
+#: includes/Admin/Settings.php:1516
 msgid "Online status and uploads"
 msgstr ""
 
-#: includes/Admin/Settings.php:1543
+#: includes/Admin/Settings.php:1544
 msgid "Photos and files"
 msgstr ""
 
-#: includes/Admin/Settings.php:1582
+#: includes/Admin/Settings.php:1583
 msgid "Auto-moderation thresholds"
 msgstr ""
 
-#: includes/Admin/Settings.php:1588
+#: includes/Admin/Settings.php:1589
 msgid "Auto-hide after N reports"
 msgstr ""
 
-#: includes/Admin/Settings.php:1600
+#: includes/Admin/Settings.php:1601
 msgid "Content is hidden automatically once it reaches this number of reports, and waits in the moderation queue. Reports from accounts younger than 7 days do not count, and an automatic flag (a new member's post, a duplicate, a rule) counts as one. Set to 0 to turn automatic hiding off."
 msgstr ""
 
-#: includes/Admin/Settings.php:1607
+#: includes/Admin/Settings.php:1608
 msgid "Email admins when the queue builds up"
 msgstr ""
 
-#: includes/Admin/Settings.php:1608
+#: includes/Admin/Settings.php:1609
 msgid "Queue alert threshold"
 msgstr ""
 
-#: includes/Admin/Settings.php:1615
+#: includes/Admin/Settings.php:1616
 msgid "Send a daily email to admins when the moderation queue exceeds this many unreviewed items."
 msgstr ""
 
-#: includes/Admin/Settings.php:1623
+#: includes/Admin/Settings.php:1624
 msgid "Strike system"
 msgstr ""
 
-#: includes/Admin/Settings.php:1629
+#: includes/Admin/Settings.php:1630
 msgid "Strikes before warning"
 msgstr ""
 
-#: includes/Admin/Settings.php:1632
+#: includes/Admin/Settings.php:1633
 msgid "From this many active strikes, the notice a member gets with each strike also warns that their account is at risk of suspension."
 msgstr ""
 
-#: includes/Admin/Settings.php:1639
+#: includes/Admin/Settings.php:1640
 msgid "Strikes before suspension"
 msgstr ""
 
-#: includes/Admin/Settings.php:1642
+#: includes/Admin/Settings.php:1643
 msgid "The member is automatically suspended after this many active strikes."
 msgstr ""
 
-#: includes/Admin/Settings.php:1649
+#: includes/Admin/Settings.php:1650
 msgid "Permanently ban after enough strikes"
 msgstr ""
 
-#: includes/Admin/Settings.php:1650
+#: includes/Admin/Settings.php:1651
 msgid "Strikes before permanent ban"
 msgstr ""
 
-#: includes/Admin/Settings.php:1653
+#: includes/Admin/Settings.php:1654
 msgid "The member is permanently banned after this many active strikes (reversed strikes do not count), even if they are already suspended."
 msgstr ""
 
-#: includes/Admin/Settings.php:1660
+#: includes/Admin/Settings.php:1661
 msgid "Content safeguards"
 msgstr ""
 
-#: includes/Admin/Settings.php:1667
+#: includes/Admin/Settings.php:1668
 #: includes/Spaces/CoreSpaceFields.php:244
 #: templates/parts/space-settings-panel-moderation.php:78
 msgid "Banned words"
 msgstr ""
 
-#: includes/Admin/Settings.php:1668
+#: includes/Admin/Settings.php:1669
 msgid "One word or phrase per line. A post using any of them is rejected. Whole words only, so \"art\" does not block \"start\" or \"particle\". Add * to catch variants: \"spam*\" also blocks \"spammer\"."
 msgstr ""
 
-#: includes/Admin/Settings.php:1677
+#: includes/Admin/Settings.php:1678
 msgid "Banned hashtags"
 msgstr ""
 
-#: includes/Admin/Settings.php:1678
+#: includes/Admin/Settings.php:1679
 msgid "One hashtag per line (without the # sign). Posts using these tags are rejected."
 msgstr ""
 
-#: includes/Admin/Settings.php:1686
+#: includes/Admin/Settings.php:1687
 msgid "Blocked link domains"
 msgstr ""
 
-#: includes/Admin/Settings.php:1687
+#: includes/Admin/Settings.php:1688
 msgid "One domain per line (for example spam.example.com). Posts linking to these domains are rejected."
 msgstr ""
 
-#: includes/Admin/Settings.php:1695
+#: includes/Admin/Settings.php:1696
 msgid "Blocked IP addresses"
 msgstr ""
 
-#: includes/Admin/Settings.php:1697
+#: includes/Admin/Settings.php:1698
 msgid "One IP address per line (IPv4 or IPv6). These addresses cannot sign in, register, post, or comment - including on accounts they already hold. Your own address cannot be added. Invalid entries are dropped on save."
 msgstr ""
 
-#: includes/Admin/Settings.php:1704
+#: includes/Admin/Settings.php:1705
 msgid "Rate-limit posting"
 msgstr ""
 
-#: includes/Admin/Settings.php:1705
+#: includes/Admin/Settings.php:1706
 msgid "Post rate limit (per minute)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1708
+#: includes/Admin/Settings.php:1709
 msgid "Maximum number of posts a member can create per minute."
 msgstr ""
 
-#: includes/Admin/Settings.php:1715
+#: includes/Admin/Settings.php:1716
 msgid "Rate-limit commenting"
 msgstr ""
 
-#: includes/Admin/Settings.php:1716
+#: includes/Admin/Settings.php:1717
 msgid "Comment rate limit (per minute)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1719
+#: includes/Admin/Settings.php:1720
 msgid "Maximum number of comments a member can post per minute."
 msgstr ""
 
-#: includes/Admin/Settings.php:1726
+#: includes/Admin/Settings.php:1727
 msgid "Flag duplicate posts"
 msgstr ""
 
-#: includes/Admin/Settings.php:1727
+#: includes/Admin/Settings.php:1728
 msgid "Duplicate post window (minutes)"
 msgstr ""
 
-#: includes/Admin/Settings.php:1730
+#: includes/Admin/Settings.php:1731
 msgid "When the member has already posted identical content within this many minutes, the post publishes immediately and files a report in Moderation > Reports."
 msgstr ""
 
-#: includes/Admin/Settings.php:1737
+#: includes/Admin/Settings.php:1738
 msgid "Flag posts from new members"
 msgstr ""
 
-#: includes/Admin/Settings.php:1738
+#: includes/Admin/Settings.php:1739
 msgid "New member review threshold"
 msgstr ""
 
-#: includes/Admin/Settings.php:1741
+#: includes/Admin/Settings.php:1742
 msgid "Posts by members with fewer than this many published posts publish immediately and file a report in Moderation > Reports."
 msgstr ""
 
-#: includes/Admin/Settings.php:1758
+#: includes/Admin/Settings.php:1759
 msgid "Default notification preferences"
 msgstr ""
 
-#: includes/Admin/Settings.php:1766
+#: includes/Admin/Settings.php:1767
 msgid "Notify members by default when someone follows them."
 msgstr ""
 
-#: includes/Admin/Settings.php:1775
+#: includes/Admin/Settings.php:1776
 msgid "Notify members by default when they receive a connection request."
 msgstr ""
 
-#: includes/Admin/Settings.php:1783
+#: includes/Admin/Settings.php:1784
 msgid "Reaction on post"
 msgstr ""
 
-#: includes/Admin/Settings.php:1785
+#: includes/Admin/Settings.php:1786
 msgid "Notify members by default when someone reacts to their post."
 msgstr ""
 
-#: includes/Admin/Settings.php:1793
+#: includes/Admin/Settings.php:1794
 msgid "Comment on post"
 msgstr ""
 
-#: includes/Admin/Settings.php:1795
+#: includes/Admin/Settings.php:1796
 msgid "Notify members by default when someone comments on their post."
 msgstr ""
 
-#: includes/Admin/Settings.php:1802
+#: includes/Admin/Settings.php:1803
 msgid "@mention in post or comment"
 msgstr ""
 
-#: includes/Admin/Settings.php:1804
+#: includes/Admin/Settings.php:1805
 msgid "Notify members by default when they are mentioned."
 msgstr ""
 
-#: includes/Admin/Settings.php:1811
+#: includes/Admin/Settings.php:1812
 #: includes/Notifications/NotificationMessageService.php:738
 msgid "New space member"
 msgstr ""
 
-#: includes/Admin/Settings.php:1813
+#: includes/Admin/Settings.php:1814
 msgid "Notify space owners by default when someone joins their space."
 msgstr ""
 
-#: includes/Admin/Settings.php:1820
+#: includes/Admin/Settings.php:1821
 msgid "Email digest"
 msgstr ""
 
-#: includes/Admin/Settings.php:1826
+#: includes/Admin/Settings.php:1827
 msgid "Digest emails"
 msgstr ""
 
-#: includes/Admin/Settings.php:1859
+#: includes/Admin/Settings.php:1860
 msgid "Disabled: no digest emails"
 msgstr ""
 
-#: includes/Admin/Settings.php:1861
+#: includes/Admin/Settings.php:1862
 msgid "Whether BuddyNext sends digests of unread notifications at all. Each member chooses daily or weekly in their own notification preferences."
 msgstr ""
 
-#: includes/Admin/Settings.php:1868
+#: includes/Admin/Settings.php:1869
 msgid "Admin alerts"
 msgstr ""
 
-#: includes/Admin/Settings.php:1875
+#: includes/Admin/Settings.php:1876
 msgid "Admin alert email"
 msgstr ""
 
-#: includes/Admin/Settings.php:1878
+#: includes/Admin/Settings.php:1879
 msgid "Receives the daily alert when the moderation queue is long. Leave it empty to use the WordPress admin email."
 msgstr ""
 
-#: includes/Admin/Settings.php:1895
+#: includes/Admin/Settings.php:1896
 msgid "Sender identity"
 msgstr ""
 
-#: includes/Admin/Settings.php:1902
+#: includes/Admin/Settings.php:1903
 msgid "From name"
 msgstr ""
 
-#: includes/Admin/Settings.php:1904
+#: includes/Admin/Settings.php:1905
 msgid "Display name shown in the \"From:\" field of all community emails. Defaults to your site name."
 msgstr ""
 
-#: includes/Admin/Settings.php:1912
+#: includes/Admin/Settings.php:1913
 msgid "From address"
 msgstr ""
 
-#: includes/Admin/Settings.php:1915
+#: includes/Admin/Settings.php:1916
 msgid "Sending address for all BuddyNext system emails. Defaults to your admin email; use a verified domain for best deliverability."
 msgstr ""
 
-#: includes/Admin/Settings.php:1923
+#: includes/Admin/Settings.php:1924
 msgid "Reply-To address"
 msgstr ""
 
-#: includes/Admin/Settings.php:1925
+#: includes/Admin/Settings.php:1926
 msgid "Optional. If set, replies to community emails go here instead of the From address. Applied to every BuddyNext email."
 msgstr ""
 
-#: includes/Admin/Settings.php:1932
+#: includes/Admin/Settings.php:1933
 msgid "Email footer"
 msgstr ""
 
-#: includes/Admin/Settings.php:1939
+#: includes/Admin/Settings.php:1940
 msgid "Footer text"
 msgstr ""
 
-#: includes/Admin/Settings.php:1940
+#: includes/Admin/Settings.php:1941
 msgid "Appended to the bottom of every BuddyNext email. Plain text, plus the placeholders {{site_name}}, {{site_url}}, and {{current_year}}."
 msgstr ""
 
-#: includes/Admin/Settings.php:1956
+#: includes/Admin/Settings.php:1957
 msgid "Open: anyone can register"
 msgstr ""
 
-#: includes/Admin/Settings.php:1957
+#: includes/Admin/Settings.php:1958
 msgid "Invite Only: requires an invitation"
 msgstr ""
 
-#: includes/Admin/Settings.php:1958
+#: includes/Admin/Settings.php:1959
 msgid "Admin Approval: admin reviews each request"
 msgstr ""
 
-#: includes/Admin/Settings.php:1959
+#: includes/Admin/Settings.php:1960
 msgid "Closed: nobody can create an account"
 msgstr ""
 
-#: includes/Admin/Settings.php:1972
+#: includes/Admin/Settings.php:1973
 msgid "Restricted: they can look around, but cannot post or comment until they confirm"
 msgstr ""
 
-#: includes/Admin/Settings.php:1973
+#: includes/Admin/Settings.php:1974
 msgid "Full: they cannot use the community at all until they confirm"
 msgstr ""
 
-#: includes/Admin/Settings.php:1984
+#: includes/Admin/Settings.php:1985
 msgid "Nobody: members can still switch it on themselves"
 msgstr ""
 
-#: includes/Admin/Settings.php:1985
+#: includes/Admin/Settings.php:1986
 msgid "Administrators"
 msgstr ""
 
-#: includes/Admin/Settings.php:1986
+#: includes/Admin/Settings.php:1987
 msgid "Administrators and editors"
 msgstr ""
 
-#: includes/Admin/Settings.php:1987
+#: includes/Admin/Settings.php:1988
 #: templates/parts/settings-privacy-fields.php:55
 #: templates/parts/settings-privacy-fields.php:59
 msgid "Everyone"
 msgstr ""
 
-#: includes/Admin/Settings.php:2007
-#: includes/Admin/Settings.php:3033
+#: includes/Admin/Settings.php:2008
+#: includes/Admin/Settings.php:3034
 msgid "Registration settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:2015
-#: includes/Admin/Settings.php:3072
+#: includes/Admin/Settings.php:2016
+#: includes/Admin/Settings.php:3073
 #: includes/Onboarding/SetupWizard.php:1203
 msgid "Registration mode"
 msgstr ""
 
-#: includes/Admin/Settings.php:2016
-#: includes/Admin/Settings.php:3055
+#: includes/Admin/Settings.php:2017
+#: includes/Admin/Settings.php:3056
 msgid "Controls who can create a new account on your community."
 msgstr ""
 
-#: includes/Admin/Settings.php:2024
-#: includes/Admin/Settings.php:3126
+#: includes/Admin/Settings.php:2025
+#: includes/Admin/Settings.php:3127
 #: includes/Onboarding/SetupWizard.php:1233
 msgid "Require email verification"
 msgstr ""
 
-#: includes/Admin/Settings.php:2025
+#: includes/Admin/Settings.php:2026
 msgid "Ask new members to confirm their email address. Choose how strictly it is enforced below."
 msgstr ""
 
-#: includes/Admin/Settings.php:2035
-#: includes/Admin/Settings.php:3141
+#: includes/Admin/Settings.php:2036
+#: includes/Admin/Settings.php:3142
 msgid "How strictly to enforce verification"
 msgstr ""
 
-#: includes/Admin/Settings.php:2036
+#: includes/Admin/Settings.php:2037
 msgid "Restricted (recommended): members can look around but cannot post or comment until they confirm. Full: they cannot use the community at all until they confirm."
-msgstr ""
-
-#: includes/Admin/Settings.php:2045
-#: includes/Admin/Settings.php:3090
-msgid "Require members to accept your terms"
 msgstr ""
 
 #: includes/Admin/Settings.php:2046
 #: includes/Admin/Settings.php:3091
-msgid "Shows a consent checkbox on every sign-up route, linked to the Terms page chosen under Legal pages below."
+msgid "Require members to accept your terms"
 msgstr ""
 
-#: includes/Admin/Settings.php:2054
-#: includes/Admin/Settings.php:3103
-msgid "Ask new members for their name"
+#: includes/Admin/Settings.php:2047
+#: includes/Admin/Settings.php:3092
+msgid "Shows a consent checkbox on every sign-up route, linked to the Terms page chosen under Legal pages below."
 msgstr ""
 
 #: includes/Admin/Settings.php:2055
 #: includes/Admin/Settings.php:3104
-msgid "On by default. This is the name other members see. Turn it off only if your community wants handles rather than names."
+msgid "Ask new members for their name"
 msgstr ""
 
-#: includes/Admin/Settings.php:2063
-#: includes/Admin/Settings.php:3110
-msgid "Let members choose their own username"
+#: includes/Admin/Settings.php:2056
+#: includes/Admin/Settings.php:3105
+msgid "On by default. This is the name other members see. Turn it off only if your community wants handles rather than names."
 msgstr ""
 
 #: includes/Admin/Settings.php:2064
 #: includes/Admin/Settings.php:3111
-msgid "Off by default: a username is generated from their email so nobody has to invent one to join, and they can change it later in Settings. Turn this on to ask for one at sign-up."
+msgid "Let members choose their own username"
 msgstr ""
 
-#: includes/Admin/Settings.php:2072
-#: includes/Admin/Settings.php:3117
-msgid "Also allow the WordPress sign-up form"
+#: includes/Admin/Settings.php:2065
+#: includes/Admin/Settings.php:3112
+msgid "Off by default: a username is generated from their email so nobody has to invent one to join, and they can change it later in Settings. Turn this on to ask for one at sign-up."
 msgstr ""
 
 #: includes/Admin/Settings.php:2073
 #: includes/Admin/Settings.php:3118
+msgid "Also allow the WordPress sign-up form"
+msgstr ""
+
+#: includes/Admin/Settings.php:2074
+#: includes/Admin/Settings.php:3119
 msgid "Off by default: wp-login.php sign-ups are sent to your BuddyNext sign-up page instead. Turn this on if another plugin relies on the WordPress form. It is protected by your settings either way."
 msgstr ""
 
-#: includes/Admin/Settings.php:2080
-#: includes/Admin/Settings.php:3164
+#: includes/Admin/Settings.php:2081
+#: includes/Admin/Settings.php:3165
 msgid "Login &amp; Sign-up Panel"
 msgstr ""
 
-#: includes/Admin/Settings.php:2087
-#: includes/Admin/Settings.php:3168
+#: includes/Admin/Settings.php:2088
+#: includes/Admin/Settings.php:3169
 msgid "Show the branding panel"
 msgstr ""
 
-#: includes/Admin/Settings.php:2088
+#: includes/Admin/Settings.php:2089
 msgid "Displays a branded side panel next to the login and sign-up forms."
 msgstr ""
 
-#: includes/Admin/Settings.php:2097
-#: includes/Admin/Settings.php:3182
+#: includes/Admin/Settings.php:2098
+#: includes/Admin/Settings.php:3183
 msgid "Panel heading"
 msgstr ""
 
-#: includes/Admin/Settings.php:2106
-#: includes/Admin/Settings.php:3195
+#: includes/Admin/Settings.php:2107
+#: includes/Admin/Settings.php:3196
 msgid "Panel tagline"
 msgstr ""
 
-#: includes/Admin/Settings.php:2115
-#: includes/Admin/Settings.php:3209
+#: includes/Admin/Settings.php:2116
+#: includes/Admin/Settings.php:3210
 msgid "Featured quote"
 msgstr ""
 
-#: includes/Admin/Settings.php:2124
-#: includes/Admin/Settings.php:3223
+#: includes/Admin/Settings.php:2125
+#: includes/Admin/Settings.php:3224
 msgid "Panel banner image"
 msgstr ""
 
-#: includes/Admin/Settings.php:2132
-#: includes/Admin/Settings.php:3234
+#: includes/Admin/Settings.php:2133
+#: includes/Admin/Settings.php:3235
 msgid "Sign-up form subtitle"
 msgstr ""
 
-#: includes/Admin/Settings.php:2133
+#: includes/Admin/Settings.php:2134
 msgid "Shown under \"Join the community\" on the sign-up form."
 msgstr ""
 
-#: includes/Admin/Settings.php:2140
-#: includes/Admin/Settings.php:3241
+#: includes/Admin/Settings.php:2141
+#: includes/Admin/Settings.php:3242
 msgid "Legal pages"
 msgstr ""
 
-#: includes/Admin/Settings.php:2147
-#: includes/Admin/Settings.php:3253
+#: includes/Admin/Settings.php:2148
+#: includes/Admin/Settings.php:3254
 msgid "Terms of Service page"
 msgstr ""
 
-#: includes/Admin/Settings.php:2149
+#: includes/Admin/Settings.php:2150
 msgid "Linked from the sign-up consent line. The ID of the page; 0 for none."
 msgstr ""
 
-#: includes/Admin/Settings.php:2154
+#: includes/Admin/Settings.php:2155
 msgid "There is no page with that ID for the Terms of Service."
 msgstr ""
 
-#: includes/Admin/Settings.php:2158
-#: includes/Admin/Settings.php:3288
+#: includes/Admin/Settings.php:2159
+#: includes/Admin/Settings.php:3289
 msgid "Spam &amp; Abuse Protection"
 msgstr ""
 
-#: includes/Admin/Settings.php:2166
-#: includes/Admin/Settings.php:3297
+#: includes/Admin/Settings.php:2167
+#: includes/Admin/Settings.php:3298
 msgid "Require two-factor authentication"
 msgstr ""
 
-#: includes/Admin/Settings.php:2167
+#: includes/Admin/Settings.php:2168
 msgid "Members are always free to switch two-factor on themselves. This makes it mandatory for the roles you choose."
 msgstr ""
 
-#: includes/Admin/Settings.php:2175
-#: includes/Admin/Settings.php:3305
+#: includes/Admin/Settings.php:2176
+#: includes/Admin/Settings.php:3306
 msgid "Protect the sign-up form"
 msgstr ""
 
-#: includes/Admin/Settings.php:2176
+#: includes/Admin/Settings.php:2177
 msgid "In-house rate limit, honeypot, and time-trap. On by default."
 msgstr ""
 
-#: includes/Admin/Settings.php:2185
-#: includes/Admin/Settings.php:3316
+#: includes/Admin/Settings.php:2186
+#: includes/Admin/Settings.php:3317
 msgid "Show a human-verification question"
 msgstr ""
 
-#: includes/Admin/Settings.php:2186
+#: includes/Admin/Settings.php:2187
 msgid "Adds an accessible verification question to the sign-up form."
 msgstr ""
 
-#: includes/Admin/Settings.php:2194
-#: includes/Admin/Settings.php:3330
+#: includes/Admin/Settings.php:2195
+#: includes/Admin/Settings.php:3331
 msgid "Rate-limit sign-ups per IP"
 msgstr ""
 
-#: includes/Admin/Settings.php:2195
-#: includes/Admin/Settings.php:3328
+#: includes/Admin/Settings.php:2196
+#: includes/Admin/Settings.php:3329
 msgid "Sign-ups per hour per IP"
 msgstr ""
 
-#: includes/Admin/Settings.php:2198
+#: includes/Admin/Settings.php:2199
 msgid "Maximum sign-up attempts from one IP per hour."
 msgstr ""
 
-#: includes/Admin/Settings.php:2205
-#: includes/Admin/Settings.php:3336
+#: includes/Admin/Settings.php:2206
+#: includes/Admin/Settings.php:3337
 msgid "Access restrictions"
 msgstr ""
 
-#: includes/Admin/Settings.php:2212
-#: includes/Admin/Settings.php:3340
+#: includes/Admin/Settings.php:2213
+#: includes/Admin/Settings.php:3341
 msgid "Allowed email domains"
 msgstr ""
 
-#: includes/Admin/Settings.php:2213
+#: includes/Admin/Settings.php:2214
 msgid "One domain per line. When set, only these domains can register."
 msgstr ""
 
-#: includes/Admin/Settings.php:2221
-#: includes/Admin/Settings.php:3355
+#: includes/Admin/Settings.php:2222
+#: includes/Admin/Settings.php:3356
 msgid "Blocked email domains"
 msgstr ""
 
-#: includes/Admin/Settings.php:2222
+#: includes/Admin/Settings.php:2223
 msgid "One domain per line. Addresses from these domains cannot register."
 msgstr ""
 
-#: includes/Admin/Settings.php:2229
-#: includes/Admin/Settings.php:3387
+#: includes/Admin/Settings.php:2230
+#: includes/Admin/Settings.php:3388
 msgid "Redirects"
 msgstr ""
 
-#: includes/Admin/Settings.php:2237
+#: includes/Admin/Settings.php:2238
 msgid "After login"
 msgstr ""
 
-#: includes/Admin/Settings.php:2238
+#: includes/Admin/Settings.php:2239
 msgid "Where members go after logging in: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who was sent to log in from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here."
 msgstr ""
 
-#: includes/Admin/Settings.php:2247
+#: includes/Admin/Settings.php:2248
 msgid "After logout"
 msgstr ""
 
-#: includes/Admin/Settings.php:2248
+#: includes/Admin/Settings.php:2249
 msgid "Where members go after logging out: a page on your site, for example /welcome/, or a full address. Leave empty for the login page."
 msgstr ""
 
-#: includes/Admin/Settings.php:2258
+#: includes/Admin/Settings.php:2259
 msgid "After onboarding"
 msgstr ""
 
-#: includes/Admin/Settings.php:2259
+#: includes/Admin/Settings.php:2260
 msgid "Where new members go after onboarding: a page on your site, for example /spaces/, or a full address. Leave empty for the activity feed. A member who signed up from a specific page, such as a Space, a post or a profile, goes back to that page instead; from the home page or a main directory they come here. A pending Space invite comes first."
 msgstr ""
 
-#: includes/Admin/Settings.php:2266
-#: includes/Admin/Settings.php:2275
-#: includes/Admin/Settings.php:3408
+#: includes/Admin/Settings.php:2267
+#: includes/Admin/Settings.php:2276
+#: includes/Admin/Settings.php:3409
 #: includes/Admin/Settings/OwnStoreSettings.php:368
 msgid "Social login"
 msgstr ""
 
-#: includes/Admin/Settings.php:2276
+#: includes/Admin/Settings.php:2277
 msgid "Sign in with Google, Facebook, and more."
 msgstr ""
 
-#: includes/Admin/Settings.php:2296
+#: includes/Admin/Settings.php:2297
 msgid "Webhook secret"
 msgstr ""
 
-#: includes/Admin/Settings.php:2303
-#: includes/Admin/Settings.php:3832
+#: includes/Admin/Settings.php:2304
+#: includes/Admin/Settings.php:3833
 msgid "Shared secret"
 msgstr ""
 
-#: includes/Admin/Settings.php:2304
+#: includes/Admin/Settings.php:2305
 msgid "Verifies inbound access requests only. Outgoing webhooks are signed with the per-endpoint secret set under Outbound endpoints."
 msgstr ""
 
-#: includes/Admin/Settings.php:2311
+#: includes/Admin/Settings.php:2312
 msgid "Signature verification"
-msgstr ""
-
-#: includes/Admin/Settings.php:2324
-#: includes/Admin/Settings.php:3881
-msgid "Require replay-proof webhook signatures"
 msgstr ""
 
 #: includes/Admin/Settings.php:2325
 #: includes/Admin/Settings.php:3882
-msgid "On by default: only the timestamped signature scheme (with an X-BuddyNext-Timestamp header) is accepted and the older body-only scheme is rejected. The body-only scheme cannot be replay-checked, so a captured request stays valid indefinitely. Turn this OFF only while migrating a service that still sends body-only signatures, and re-enable it once every caller sends a timestamp."
+msgid "Require replay-proof webhook signatures"
 msgstr ""
 
-#: includes/Admin/Settings.php:2333
-#: includes/Admin/Settings.php:3888
-msgid "Allow role changes from outside"
+#: includes/Admin/Settings.php:2326
+#: includes/Admin/Settings.php:3883
+msgid "On by default: only the timestamped signature scheme (with an X-BuddyNext-Timestamp header) is accepted and the older body-only scheme is rejected. The body-only scheme cannot be replay-checked, so a captured request stays valid indefinitely. Turn this OFF only while migrating a service that still sends body-only signatures, and re-enable it once every caller sends a timestamp."
 msgstr ""
 
 #: includes/Admin/Settings.php:2334
 #: includes/Admin/Settings.php:3889
-msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
+msgid "Allow role changes from outside"
 msgstr ""
 
-#: includes/Admin/Settings.php:2342
-#: includes/Admin/Settings.php:3895
-msgid "Create an account for a new buyer"
+#: includes/Admin/Settings.php:2335
+#: includes/Admin/Settings.php:3890
+msgid "Off by default. When on, a signed request can set a member to community admin, moderator or member. Leave it off unless a service you run needs it: your shared secret authorises every action, and this is the most powerful one. Plans, abilities and credits work either way."
 msgstr ""
 
 #: includes/Admin/Settings.php:2343
 #: includes/Admin/Settings.php:3896
+msgid "Create an account for a new buyer"
+msgstr ""
+
+#: includes/Admin/Settings.php:2344
+#: includes/Admin/Settings.php:3897
 msgid "Off by default. When on, a signed request that gives a plan, an ability or credits to an email address with no account creates the member (as a new member, never an administrator) and emails them a link to set their password. Use it when you take payment in another tool and connect it with Make or Zapier. Accounts are only created from requests signed with your secret."
 msgstr ""
 
-#: includes/Admin/Settings.php:2537
+#: includes/Admin/Settings.php:2538
 msgid "The pasted Apple .p8 private key could not be read, so the previous key was kept. Paste the full file contents, including the BEGIN and END lines."
 msgstr ""
 
-#: includes/Admin/Settings.php:2605
+#: includes/Admin/Settings.php:2606
 msgid "BuddyNext Settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:2614
+#: includes/Admin/Settings.php:2615
 msgid "Configure your community platform"
 msgstr ""
 
-#: includes/Admin/Settings.php:2642
+#: includes/Admin/Settings.php:2643
 #: includes/Onboarding/SetupWizard.php:182
 msgid "Registration"
 msgstr ""
 
-#: includes/Admin/Settings.php:2660
+#: includes/Admin/Settings.php:2661
 msgid "Search BuddyNext settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:2666
+#: includes/Admin/Settings.php:2667
 msgid "Search settings (Cmd/Ctrl + K)…"
 msgstr ""
 
-#: includes/Admin/Settings.php:2766
+#: includes/Admin/Settings.php:2767
 msgid "Core (always on)"
 msgstr ""
 
-#: includes/Admin/Settings.php:2767
+#: includes/Admin/Settings.php:2768
 msgid "Community features"
 msgstr ""
 
-#: includes/Admin/Settings.php:2768
+#: includes/Admin/Settings.php:2769
 msgid "Power-user integrations"
 msgstr ""
 
-#: includes/Admin/Settings.php:2778
+#: includes/Admin/Settings.php:2779
 msgid "You can enable or disable everything except core features from this tab - changes apply immediately on save."
 msgstr ""
 
-#: includes/Admin/Settings.php:2788
+#: includes/Admin/Settings.php:2789
 msgid "Search features..."
 msgstr ""
 
-#: includes/Admin/Settings.php:2789
+#: includes/Admin/Settings.php:2790
 msgid "Search features"
 msgstr ""
 
-#: includes/Admin/Settings.php:2791
+#: includes/Admin/Settings.php:2792
 msgid "No features match your search."
 msgstr ""
 
 #. translators: %s: link to the Integration Settings tab.
-#: includes/Admin/Settings.php:2797
+#: includes/Admin/Settings.php:2798
 #, php-format
 msgid "Choose where connected apps appear under %s."
 msgstr ""
 
-#: includes/Admin/Settings.php:2835
+#: includes/Admin/Settings.php:2836
 msgid "Always on"
 msgstr ""
 
-#: includes/Admin/Settings.php:2861
+#: includes/Admin/Settings.php:2862
 msgid "Default: on"
 msgstr ""
 
-#: includes/Admin/Settings.php:2861
+#: includes/Admin/Settings.php:2862
 msgid "Default: off"
 msgstr ""
 
 #. translators: %s: required plugin name
-#: includes/Admin/Settings.php:2868
+#: includes/Admin/Settings.php:2869
 #, php-format
 msgid "Requires the %s plugin: install and activate it to enable this integration."
 msgstr ""
 
 #. translators: %s: list of required feature names
-#: includes/Admin/Settings.php:2883
+#: includes/Admin/Settings.php:2884
 #, php-format
 msgid "Requires: %s"
 msgstr ""
 
 #. translators: %s: list of feature names that are switched off
-#: includes/Admin/Settings.php:2890
+#: includes/Admin/Settings.php:2891
 #, php-format
 msgid "Off until %s is turned on again."
 msgstr ""
 
 #. translators: %s: list of feature names that need this one
-#: includes/Admin/Settings.php:2902
+#: includes/Admin/Settings.php:2903
 #, php-format
 msgid "Needed by: %s. Turning this off turns those off too."
 msgstr ""
 
-#: includes/Admin/Settings.php:2918
+#: includes/Admin/Settings.php:2919
 msgid "Open its settings"
 msgstr ""
 
-#: includes/Admin/Settings.php:2927
+#: includes/Admin/Settings.php:2928
 msgid "Turn on"
 msgstr ""
 
-#: includes/Admin/Settings.php:2932
+#: includes/Admin/Settings.php:2933
 msgid "This feature is always on and cannot be disabled."
 msgstr ""
 
 #. translators: %s: list of feature names that are switched off
-#: includes/Admin/Settings.php:2953
+#: includes/Admin/Settings.php:2954
 #, php-format
 msgid "Turn on %s first"
 msgstr ""
 
 #. translators: %s: feature label
-#: includes/Admin/Settings.php:2956
+#: includes/Admin/Settings.php:2957
 #, php-format
 msgid "%s (unavailable, required plugin not active)"
 msgstr ""
 
 #. translators: 1: feature label, 2: list of feature names that are switched off
-#: includes/Admin/Settings.php:2958
+#: includes/Admin/Settings.php:2959
 #, php-format
 msgid "%1$s (off until %2$s is turned on)"
 msgstr ""
 
 #. translators: %s: number of members.
-#: includes/Admin/Settings.php:3060
+#: includes/Admin/Settings.php:3061
 #, php-format
 msgid "%s member is waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgid_plural "%s members are waiting for approval. Changing the mode does not approve them: they stay in People > Members directory > Pending and cannot sign in until you decide."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Settings.php:3127
+#: includes/Admin/Settings.php:3128
 msgid "Ask new members to confirm their email address."
 msgstr ""
 
-#: includes/Admin/Settings.php:3147
+#: includes/Admin/Settings.php:3148
 msgid "Restricted is recommended: a hard gate costs you sign-ups, because confirmation emails land in spam folders more often than you would like."
 msgstr ""
 
 #. translators: %s: link to the Features settings tab
-#: includes/Admin/Settings.php:3156
+#: includes/Admin/Settings.php:3157
 #, php-format
 msgid "Email verification is turned off under %s. Enable the Email Verification feature there to require it for new registrations."
 msgstr ""
 
-#: includes/Admin/Settings.php:3169
+#: includes/Admin/Settings.php:3170
 msgid "Displays a branded side panel next to the login and sign-up forms. Turn off for a centered form only."
 msgstr ""
 
-#: includes/Admin/Settings.php:3184
+#: includes/Admin/Settings.php:3185
 msgid "Shown large on the branding panel. Defaults to your site title."
 msgstr ""
 
-#: includes/Admin/Settings.php:3197
+#: includes/Admin/Settings.php:3198
 msgid "A short line beneath the heading. Defaults to your site tagline."
 msgstr ""
 
-#: includes/Admin/Settings.php:3211
+#: includes/Admin/Settings.php:3212
 msgid "A short quote shown prominently on the panel (for example a welcome line or member testimonial)."
 msgstr ""
 
-#: includes/Admin/Settings.php:3225
+#: includes/Admin/Settings.php:3226
 msgid "A full-bleed banner image behind the panel. Pick one from the media library or paste an image URL. Defaults to the built-in network-textured gradient."
 msgstr ""
 
-#: includes/Admin/Settings.php:3236
+#: includes/Admin/Settings.php:3237
 msgid "Shown under \"Join the community\" on the sign-up form. Reword it if joining your community is not free - for example when you only sell paid plans."
 msgstr ""
 
-#: includes/Admin/Settings.php:3256
+#: includes/Admin/Settings.php:3257
 msgid "Linked from the \"I agree to the Terms of Service\" line on the sign-up form. First create a page (Pages → Add New) with your terms, then choose it here: no code, no URL to paste. Leave as None to show the wording without a link."
 msgstr ""
 
-#: includes/Admin/Settings.php:3263
+#: includes/Admin/Settings.php:3264
 msgid "No Privacy Policy page is set yet."
 msgstr ""
 
 #. translators: %s: the current Privacy Policy page title
-#: includes/Admin/Settings.php:3267
+#: includes/Admin/Settings.php:3268
 #, php-format
 msgid "Currently using \"%s\"."
 msgstr ""
 
-#: includes/Admin/Settings.php:3273
+#: includes/Admin/Settings.php:3274
 msgid "That page is not published yet: publish it so members can open the link."
 msgstr ""
 
-#: includes/Admin/Settings.php:3276
+#: includes/Admin/Settings.php:3277
 msgid "Privacy Policy page"
 msgstr ""
 
 #. translators: 1: current privacy page status sentence, 2: link to the WordPress Privacy settings screen
-#: includes/Admin/Settings.php:3280
+#: includes/Admin/Settings.php:3281
 #, php-format
 msgid "The \"Privacy Policy\" link uses your site's Privacy Policy page. %1$s Set or change it under %2$s."
 msgstr ""
 
-#: includes/Admin/Settings.php:3282
+#: includes/Admin/Settings.php:3283
 msgid "Settings → Privacy"
 msgstr ""
 
-#: includes/Admin/Settings.php:3300
+#: includes/Admin/Settings.php:3301
 msgid "Anyone in a required role is asked to set two-factor up the next time they sign in, and cannot use the community until they do."
 msgstr ""
 
-#: includes/Admin/Settings.php:3306
+#: includes/Admin/Settings.php:3307
 msgid "In-house, no third-party service: a per-IP rate limit, a honeypot field, and a time-trap that rejects implausibly fast or forged submissions. On by default."
 msgstr ""
 
-#: includes/Admin/Settings.php:3317
+#: includes/Admin/Settings.php:3318
 msgid "Adds an accessible \"what is three plus five?\" question to the sign-up form, verified with a signed token. No images, no cookies, no external captcha. Requires spam protection to be on."
 msgstr ""
 
-#: includes/Admin/Settings.php:3331
+#: includes/Admin/Settings.php:3332
 msgid "Maximum sign-up attempts allowed from one IP address per hour."
 msgstr ""
 
-#: includes/Admin/Settings.php:3342
+#: includes/Admin/Settings.php:3343
 msgid "One domain per line (for example mycompany.com). When set, only addresses from these domains can register. Leave blank to allow all domains."
 msgstr ""
 
-#: includes/Admin/Settings.php:3357
+#: includes/Admin/Settings.php:3358
 msgid "One domain per line. Addresses from these domains cannot register. Use this to shut out a single abusive domain without having to allow-list every other domain on earth."
 msgstr ""
 
-#: includes/Admin/Settings.php:3366
+#: includes/Admin/Settings.php:3367
 msgid "Invite management"
 msgstr ""
 
-#: includes/Admin/Settings.php:3375
+#: includes/Admin/Settings.php:3376
 msgid "Manage invitations"
 msgstr ""
 
-#: includes/Admin/Settings.php:3380
+#: includes/Admin/Settings.php:3381
 msgid "Create, resend, and revoke invitations. Active in Invite Only mode."
 msgstr ""
 
-#: includes/Admin/Settings.php:3412
+#: includes/Admin/Settings.php:3413
 msgid "Let people sign in with an account they already have. For each network you want, create a free \"developer app\" on their site, paste the two keys it gives you (a Client ID and a Client Secret), and copy the redirect link below back into their app. Once enabled, a button appears on your Login and Sign-up screens. No coding required."
 msgstr ""
 
-#: includes/Admin/Settings.php:3421
+#: includes/Admin/Settings.php:3422
 msgid "Apple requires Sign in with Apple in an iPhone app that offers other social sign-in buttons (App Store rule 4.8). Apple is not set up yet, so set it up before the mobile app goes to members."
 msgstr ""
 
-#: includes/Admin/Settings.php:3422
+#: includes/Admin/Settings.php:3423
 msgid "Set up Apple"
 msgstr ""
 
-#: includes/Admin/Settings.php:3438
+#: includes/Admin/Settings.php:3439
 #: includes/Admin/Settings/OwnStoreSettings.php:328
 msgid "Client ID"
 msgstr ""
 
-#: includes/Admin/Settings.php:3442
+#: includes/Admin/Settings.php:3443
 #: includes/Admin/Settings/OwnStoreSettings.php:330
 msgid "Client secret"
 msgstr ""
 
-#: includes/Admin/Settings.php:3470
+#: includes/Admin/Settings.php:3471
 msgid "Configured (off)"
 msgstr ""
 
-#: includes/Admin/Settings.php:3473
+#: includes/Admin/Settings.php:3474
 msgid "Not set up"
 msgstr ""
 
-#: includes/Admin/Settings.php:3485
+#: includes/Admin/Settings.php:3486
 msgid "Show this button"
 msgstr ""
 
 #. translators: %s: provider name (e.g. Apple).
-#: includes/Admin/Settings.php:3493
+#: includes/Admin/Settings.php:3494
 #, php-format
 msgid "%s sign-in returns to your site over a secure cross-site request, so it only works on HTTPS. This site is not using HTTPS, so the button will stay hidden even when configured."
 msgstr ""
 
-#: includes/Admin/Settings.php:3500
+#: includes/Admin/Settings.php:3501
 msgid "Keys and setup"
 msgstr ""
 
-#: includes/Admin/Settings.php:3518
+#: includes/Admin/Settings.php:3519
 msgid "Saved. Leave blank to keep it, or paste a new one to replace it."
 msgstr ""
 
 #. translators: %s: credential field label (e.g. Client ID).
-#: includes/Admin/Settings.php:3520
+#: includes/Admin/Settings.php:3521
 #, php-format
 msgid "Paste the %s here"
 msgstr ""
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3543
+#: includes/Admin/Settings.php:3544
 #, php-format
 msgid "Redirect link (paste this into %s)"
 msgstr ""
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3548
+#: includes/Admin/Settings.php:3549
 #, php-format
 msgid "Copy the redirect link for %s"
 msgstr ""
 
 #. translators: %s: provider name (e.g. Google).
-#: includes/Admin/Settings.php:3548
-#: includes/Admin/Settings.php:3851
-#: includes/Admin/Settings.php:3919
-#: includes/Admin/Settings.php:4241
+#: includes/Admin/Settings.php:3549
+#: includes/Admin/Settings.php:3852
+#: includes/Admin/Settings.php:3920
+#: includes/Admin/Settings.php:4242
 #: templates/parts/space-settings-panel-invite.php:153
 msgid "Copy"
 msgstr ""
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3557
+#: includes/Admin/Settings.php:3558
 #, php-format
 msgid "How to get your %s keys"
 msgstr ""
 
 #. translators: %s: provider name.
-#: includes/Admin/Settings.php:3569
+#: includes/Admin/Settings.php:3570
 #, php-format
 msgid "Open the %s developer site"
 msgstr ""
 
 #. translators: %s: link to the Integration Settings screen.
-#: includes/Admin/Settings.php:3609
+#: includes/Admin/Settings.php:3610
 #, php-format
 msgid "Install companions here; choose where each one appears under %s."
 msgstr ""
 
-#: includes/Admin/Settings.php:3621
+#: includes/Admin/Settings.php:3622
 msgid "Installing..."
 msgstr ""
 
-#: includes/Admin/Settings.php:3622
+#: includes/Admin/Settings.php:3623
 msgid "Installed - reloading..."
 msgstr ""
 
-#: includes/Admin/Settings.php:3623
+#: includes/Admin/Settings.php:3624
 #: assets/js/admin/settings.js:351
 msgid "Install failed."
 msgstr ""
 
-#: includes/Admin/Settings.php:3624
+#: includes/Admin/Settings.php:3625
 msgid "Install failed - network error."
 msgstr ""
 
-#: includes/Admin/Settings.php:3629
+#: includes/Admin/Settings.php:3630
 msgid "On this site"
 msgstr ""
 
-#: includes/Admin/Settings.php:3630
+#: includes/Admin/Settings.php:3631
 msgid "Add to your site"
 msgstr ""
 
-#: includes/Admin/Settings.php:3674
-#: includes/Admin/Settings.php:3768
+#: includes/Admin/Settings.php:3675
+#: includes/Admin/Settings.php:3769
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/Admin/Settings.php:3677
+#: includes/Admin/Settings.php:3678
 msgid "Not installed"
 msgstr ""
 
 #. translators: %s: what the integration adds, e.g. "Job posts as activity cards in the feed."
-#: includes/Admin/Settings.php:3695
+#: includes/Admin/Settings.php:3696
 #, php-format
 msgid "With BuddyNext Pro: %s"
 msgstr ""
 
-#: includes/Admin/Settings.php:3706
-#: includes/Admin/Settings.php:3711
+#: includes/Admin/Settings.php:3707
+#: includes/Admin/Settings.php:3712
 #: includes/Integrations/CompanionRegistry.php:381
 msgid "Activate"
 msgstr ""
 
-#: includes/Admin/Settings.php:3706
-#: includes/Admin/Settings.php:3714
-#: includes/Admin/Settings.php:3786
+#: includes/Admin/Settings.php:3707
+#: includes/Admin/Settings.php:3715
+#: includes/Admin/Settings.php:3787
 msgid "Install free"
 msgstr ""
 
-#: includes/Admin/Settings.php:3725
+#: includes/Admin/Settings.php:3726
 #: includes/Admin/Spaces.php:341
 #: includes/Spaces/SpaceTypeRegistry.php:72
 #: templates/parts/hashtag-posts-list.php:167
@@ -10349,57 +10349,57 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: includes/Admin/Settings.php:3731
-#: includes/Admin/Settings.php:3788
+#: includes/Admin/Settings.php:3732
+#: includes/Admin/Settings.php:3789
 msgid "Learn more"
 msgstr ""
 
-#: includes/Admin/Settings.php:3749
+#: includes/Admin/Settings.php:3750
 msgid "Every product above is a standalone Wbcom plugin. BuddyNext detects each one and lights up the matching features automatically when it is active."
 msgstr ""
 
-#: includes/Admin/Settings.php:3755
+#: includes/Admin/Settings.php:3756
 msgid "Free community theme. BuddyNext follows its colors and its dark mode."
 msgstr ""
 
-#: includes/Admin/Settings.php:3756
+#: includes/Admin/Settings.php:3757
 msgid "Everything in BuddyX, with more header, layout and color choices."
 msgstr ""
 
-#: includes/Admin/Settings.php:3757
+#: includes/Admin/Settings.php:3758
 msgid "Premium community theme with ready-made designs you can start from."
 msgstr ""
 
-#: includes/Admin/Settings.php:3760
+#: includes/Admin/Settings.php:3761
 msgid "Recommended themes"
 msgstr ""
 
-#: includes/Admin/Settings.php:3766
+#: includes/Admin/Settings.php:3767
 msgid "Free"
 msgstr ""
 
-#: includes/Admin/Settings.php:3766
+#: includes/Admin/Settings.php:3767
 msgid "Premium"
 msgstr ""
 
-#: includes/Admin/Settings.php:3782
+#: includes/Admin/Settings.php:3783
 msgid "Customize"
 msgstr ""
 
-#: includes/Admin/Settings.php:3784
+#: includes/Admin/Settings.php:3785
 msgid "Preview and activate"
 msgstr ""
 
-#: includes/Admin/Settings.php:3822
+#: includes/Admin/Settings.php:3823
 msgid "Inbound access webhook (always active)"
 msgstr ""
 
-#: includes/Admin/Settings.php:3825
+#: includes/Admin/Settings.php:3826
 msgid "These settings secure the inbound POST buddynext/v1/webhook/access endpoint. They stay active whether or not the Webhooks feature is enabled: that toggle governs only the outbound endpoints below."
 msgstr ""
 
-#: includes/Admin/Settings.php:3845
-#: includes/Admin/Settings.php:3847
+#: includes/Admin/Settings.php:3846
+#: includes/Admin/Settings.php:3848
 #: includes/Core/AssetService.php:2653
 #: templates/auth/login.php:187
 #: templates/auth/login.php:190
@@ -10411,109 +10411,109 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: includes/Admin/Settings.php:3856
+#: includes/Admin/Settings.php:3857
 #: assets/js/admin/settings.js:445
 msgid "New secret generated. Click Save Settings to apply, then copy it into your receiving service."
 msgstr ""
 
-#: includes/Admin/Settings.php:3857
+#: includes/Admin/Settings.php:3858
 msgid "Rotate"
 msgstr ""
 
-#: includes/Admin/Settings.php:3857
+#: includes/Admin/Settings.php:3858
 msgid "Generate"
 msgstr ""
 
-#: includes/Admin/Settings.php:3864
+#: includes/Admin/Settings.php:3865
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Rotate for a new strong secret, then Save; the old value stops working immediately, so update whatever calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr ""
 
-#: includes/Admin/Settings.php:3866
+#: includes/Admin/Settings.php:3867
 msgid "Verifies INBOUND requests to POST buddynext/v1/webhook/access, which is the only thing this secret does. Outgoing webhooks are signed with the secret you set on each endpoint under Outbound endpoints, not with this one - do not copy this value into Slack or Zapier. Click Generate, then Save, and give the value to whatever service calls that endpoint. Left blank, the inbound endpoint refuses every request."
 msgstr ""
 
-#: includes/Admin/Settings.php:3916
-#: includes/Admin/Settings.php:4054
-#: includes/Admin/Settings.php:4079
+#: includes/Admin/Settings.php:3917
+#: includes/Admin/Settings.php:4055
+#: includes/Admin/Settings.php:4080
 msgid "Endpoint"
 msgstr ""
 
-#: includes/Admin/Settings.php:3921
+#: includes/Admin/Settings.php:3922
 msgid "POST JSON here. Sign \"{timestamp}.{body}\" with HMAC-SHA256 and the shared secret, then send the timestamp in X-BuddyNext-Timestamp and the hex signature in X-BuddyNext-Signature. Make and Zapier can do this with their built-in functions."
 msgstr ""
 
-#: includes/Admin/Settings.php:3924
+#: includes/Admin/Settings.php:3925
 msgid "Example: give a plan after a payment"
 msgstr ""
 
-#: includes/Admin/Settings.php:3927
+#: includes/Admin/Settings.php:3928
 msgid "Copy example"
 msgstr ""
 
-#: includes/Admin/Settings.php:3929
+#: includes/Admin/Settings.php:3930
 msgid "Use extend_plan with a new expires_at when a renewal is paid, and cancel_plan when the buyer cancels (access lasts to the end of the period; send \"at_period_end\": false to end it now). reference, amount and currency are kept on the member's plan so you can match the payment; they are not counted as revenue. Plans need BuddyNext Pro."
 msgstr ""
 
-#: includes/Admin/Settings.php:3936
+#: includes/Admin/Settings.php:3937
 msgid "Recent requests"
 msgstr ""
 
-#: includes/Admin/Settings.php:3938
+#: includes/Admin/Settings.php:3939
 msgid "No requests yet. Requests show here as they arrive, newest first."
-msgstr ""
-
-#: includes/Admin/Settings.php:3948
-#: includes/Admin/Settings.php:3965
-#: assets/js/blocks.js:330
-msgid "From"
 msgstr ""
 
 #: includes/Admin/Settings.php:3949
 #: includes/Admin/Settings.php:3966
+#: assets/js/blocks.js:330
+msgid "From"
+msgstr ""
+
+#: includes/Admin/Settings.php:3950
+#: includes/Admin/Settings.php:3967
 msgid "Result"
 msgstr ""
 
-#: includes/Admin/Settings.php:3964
+#: includes/Admin/Settings.php:3965
 msgid "Removed member"
 msgstr ""
 
-#: includes/Admin/Settings.php:3966
+#: includes/Admin/Settings.php:3967
 #: includes/Admin/SetupChecklist.php:564
 #: includes/Onboarding/SetupWizard.php:202
 msgid "Done"
 msgstr ""
 
-#: includes/Admin/Settings.php:3966
+#: includes/Admin/Settings.php:3967
 msgid "Refused"
 msgstr ""
 
-#: includes/Admin/Settings.php:3998
-#: includes/Admin/Settings.php:4019
+#: includes/Admin/Settings.php:3999
+#: includes/Admin/Settings.php:4020
 msgid "Outbound endpoints (requires Webhooks feature)"
 msgstr ""
 
 #. translators: %s: link to the Features settings tab.
-#: includes/Admin/Settings.php:4003
+#: includes/Admin/Settings.php:4004
 #, php-format
 msgid "Webhooks are turned off. Enable the Webhooks feature in %s to register and manage endpoints."
 msgstr ""
 
-#: includes/Admin/Settings.php:4004
+#: includes/Admin/Settings.php:4005
 msgid "Platform → Features"
 msgstr ""
 
 #. translators: %d: limit count.
-#: includes/Admin/Settings.php:4031
+#: includes/Admin/Settings.php:4032
 #, php-format
 msgid "You have %d endpoint registered (Free limit). Pro lifts this cap via the buddynext_outbound_webhook_limit filter."
 msgstr ""
 
-#: includes/Admin/Settings.php:4035
+#: includes/Admin/Settings.php:4036
 msgid "Each endpoint has its own signing secret. The host receives JSON with `event`, `timestamp` and `data`, and an `X-BuddyNext-Signature` header to verify it."
 msgstr ""
 
-#: includes/Admin/Settings.php:4057
-#: includes/Admin/Settings.php:4107
+#: includes/Admin/Settings.php:4058
+#: includes/Admin/Settings.php:4108
 #: includes/Admin/Spaces.php:560
 #: includes/Admin/Spaces.php:680
 #: includes/Onboarding/SetupWizard.php:1576
@@ -10522,102 +10522,102 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: includes/Admin/Settings.php:4066
+#: includes/Admin/Settings.php:4067
 msgid "No webhooks registered yet"
 msgstr ""
 
-#: includes/Admin/Settings.php:4067
+#: includes/Admin/Settings.php:4068
 msgid "Add an endpoint below to start receiving events."
 msgstr ""
 
-#: includes/Admin/Settings.php:4117
+#: includes/Admin/Settings.php:4118
 msgid "Re-enable"
 msgstr ""
 
-#: includes/Admin/Settings.php:4131
+#: includes/Admin/Settings.php:4132
 msgid "View log"
 msgstr ""
 
-#: includes/Admin/Settings.php:4152
+#: includes/Admin/Settings.php:4153
 msgid "New member registered"
 msgstr ""
 
-#: includes/Admin/Settings.php:4153
+#: includes/Admin/Settings.php:4154
 msgid "Member email verified"
 msgstr ""
 
-#: includes/Admin/Settings.php:4156
+#: includes/Admin/Settings.php:4157
 msgid "Member ability granted"
 msgstr ""
 
-#: includes/Admin/Settings.php:4157
+#: includes/Admin/Settings.php:4158
 msgid "Member ability revoked"
 msgstr ""
 
-#: includes/Admin/Settings.php:4158
+#: includes/Admin/Settings.php:4159
 msgid "New post created"
 msgstr ""
 
-#: includes/Admin/Settings.php:4159
+#: includes/Admin/Settings.php:4160
 msgid "Post deleted"
 msgstr ""
 
-#: includes/Admin/Settings.php:4160
+#: includes/Admin/Settings.php:4161
 msgid "New comment created"
 msgstr ""
 
-#: includes/Admin/Settings.php:4161
+#: includes/Admin/Settings.php:4162
 msgid "Reaction added"
 msgstr ""
 
-#: includes/Admin/Settings.php:4162
+#: includes/Admin/Settings.php:4163
 msgid "New follow"
 msgstr ""
 
-#: includes/Admin/Settings.php:4165
+#: includes/Admin/Settings.php:4166
 msgid "Space left"
 msgstr ""
 
-#: includes/Admin/Settings.php:4180
+#: includes/Admin/Settings.php:4181
 msgid "New endpoint URL"
 msgstr ""
 
-#: includes/Admin/Settings.php:4187
+#: includes/Admin/Settings.php:4188
 msgid "HTTPS endpoint that receives the JSON payload."
 msgstr ""
 
-#: includes/Admin/Settings.php:4191
+#: includes/Admin/Settings.php:4192
 msgid "Events to forward"
 msgstr ""
 
-#: includes/Admin/Settings.php:4218
+#: includes/Admin/Settings.php:4219
 msgid "Register endpoint"
 msgstr ""
 
-#: includes/Admin/Settings.php:4230
+#: includes/Admin/Settings.php:4231
 msgid "Signing secret for the new endpoint"
 msgstr ""
 
-#: includes/Admin/Settings.php:4243
+#: includes/Admin/Settings.php:4244
 msgid "Copy it now and save it in the receiving service. It verifies the X-BuddyNext-Signature header on every request and is not shown again."
 msgstr ""
 
-#: includes/Admin/Settings.php:4245
+#: includes/Admin/Settings.php:4246
 msgid "Done, I have copied it"
 msgstr ""
 
 #. translators: %s: plugin name, e.g. WPMediaVerse.
-#: includes/Admin/Settings/Field.php:227
+#: includes/Admin/Settings/Field.php:235
 #, php-format
 msgid "Needs %s. Install or activate it to use this."
 msgstr ""
 
-#: includes/Admin/Settings/Field.php:495
+#: includes/Admin/Settings/Field.php:512
 msgid "That choice is not available, so the setting was not changed."
 msgstr ""
 
 #. translators: %s: the text that was typed.
-#: includes/Admin/Settings/Field.php:519
+#: includes/Admin/Settings/Field.php:536
 #, php-format
 msgid "\"%s\" is not a valid email address, so the setting was not changed."
 msgstr ""
@@ -12105,17 +12105,17 @@ msgstr ""
 msgid "This server cannot check uploaded files because the PHP fileinfo extension is missing. Ask your host to enable it, then import again."
 msgstr ""
 
-#: includes/App/AppConfigController.php:123
+#: includes/App/AppConfigController.php:125
 msgid "This community has not turned on the app."
 msgstr ""
 
 #. translators: %d: most strings one request may ask for.
-#: includes/App/AppConfigController.php:210
+#: includes/App/AppConfigController.php:212
 #, php-format
 msgid "Ask for at most %d strings in one request."
 msgstr ""
 
-#: includes/App/AppConfigController.php:218
+#: includes/App/AppConfigController.php:220
 #: includes/Auth/AuthController.php:796
 #: includes/Auth/AuthController.php:860
 msgid "Too many attempts. Please wait a few minutes and try again."
@@ -12232,59 +12232,59 @@ msgstr ""
 msgid "This site needs another step to sign you in. Use the website to sign in instead."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1418
-#: includes/Auth/AuthController.php:1544
+#: includes/Auth/AuthController.php:1437
+#: includes/Auth/AuthController.php:1563
 msgid "Application passwords are not available on this site."
 msgstr ""
 
 #. translators: %s: community name.
-#: includes/Auth/AuthController.php:1424
+#: includes/Auth/AuthController.php:1443
 #, php-format
 msgid "%s app"
 msgstr ""
 
-#: includes/Auth/AuthController.php:1587
+#: includes/Auth/AuthController.php:1606
 msgid "Your sign-in session expired. Please enter your password again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1603
+#: includes/Auth/AuthController.php:1622
 msgid "Incorrect or expired code."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1650
+#: includes/Auth/AuthController.php:1669
 msgid "If your session is still valid, a code is on its way to your email."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1714
+#: includes/Auth/AuthController.php:1733
 msgid "An account already exists with this email address."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1733
+#: includes/Auth/AuthController.php:1752
 msgid "Username must be at least 3 characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1735
+#: includes/Auth/AuthController.php:1754
 msgid "Username contains invalid characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1737
+#: includes/Auth/AuthController.php:1756
 msgid "This username is already taken."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1741
+#: includes/Auth/AuthController.php:1760
 #: includes/Auth/CoreRegistration.php:644
 msgid "This username is reserved. Please choose another."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1769
-#: includes/Auth/AuthController.php:2000
+#: includes/Auth/AuthController.php:1788
+#: includes/Auth/AuthController.php:2019
 #: includes/Core/AssetService.php:2704
 msgid "You must accept the Terms of Service to continue."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Auth/AuthController.php:1773
-#: includes/Auth/AuthController.php:2004
+#: includes/Auth/AuthController.php:1792
+#: includes/Auth/AuthController.php:2023
 #: includes/Core/AssetService.php:2109
 #: includes/Profile/ProfileController.php:1836
 #: includes/Profile/ProfileController.php:1858
@@ -12294,85 +12294,85 @@ msgstr ""
 msgid "%s is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1785
-#: includes/Auth/AuthController.php:2015
-#: includes/Auth/AuthController.php:2396
+#: includes/Auth/AuthController.php:1804
+#: includes/Auth/AuthController.php:2034
+#: includes/Auth/AuthController.php:2415
 msgid "Please correct the errors below."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1874
-#: includes/Auth/AuthController.php:2044
+#: includes/Auth/AuthController.php:1893
+#: includes/Auth/AuthController.php:2063
 msgid "Your account was created and is awaiting administrator approval."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1966
+#: includes/Auth/AuthController.php:1985
 msgid "Your sign-up session expired. Please start again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2198
+#: includes/Auth/AuthController.php:2217
 msgid "If an account matches that email or username, we have sent a link to reset its password."
 msgstr ""
 
 #. translators: 1: site name, 2: username, 3: reset URL, 4: button colour.
-#: includes/Auth/AuthController.php:2269
+#: includes/Auth/AuthController.php:2288
 #, php-format
 msgid "<p>Someone requested a password reset for your %1$s account (<strong>%2$s</strong>).</p><p>If this was you, set a new password using the button below. If it wasn't, you can ignore this email and your password will stay the same.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">Reset my password</a></p><p style=\"font-size:13px;color:#6b7280;\">Or paste this link into your browser:<br>%3$s</p>"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2278
+#: includes/Auth/AuthController.php:2297
 #, php-format
 msgid "Reset your %s password"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2347
+#: includes/Auth/AuthController.php:2366
 #, php-format
 msgid "Your %s account is ready"
 msgstr ""
 
 #. translators: 1: site name, 2: email address, 3: set-password URL.
-#: includes/Auth/AuthController.php:2352
+#: includes/Auth/AuthController.php:2371
 #, php-format
 msgid "<p>Welcome. An account has been created for you on %1$s with the email address <strong>%2$s</strong>.</p><p>Choose a password to sign in for the first time.</p><p><a href=\"%3$s\">Set your password</a></p><p>If the button does not work, copy this link into your browser:<br>%3$s</p>"
 msgstr ""
 
-#: includes/Auth/AuthController.php:2387
+#: includes/Auth/AuthController.php:2406
 msgid "This password-reset link has expired or is invalid. Please request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2410
+#: includes/Auth/AuthController.php:2429
 msgid "Your password has been reset. You can now sign in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2427
-#: includes/Auth/AuthController.php:2471
+#: includes/Auth/AuthController.php:2446
+#: includes/Auth/AuthController.php:2490
 msgid "Email verification is not enabled on this community."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2442
+#: includes/Auth/AuthController.php:2461
 msgid "Verification email sent."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2480
+#: includes/Auth/AuthController.php:2499
 #: includes/Auth/VerificationService.php:322
 msgid "Your email address is already verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2490
+#: includes/Auth/AuthController.php:2509
 #: includes/Core/AssetService.php:2157
 msgid "Your email address is now marked as verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2535
+#: includes/Auth/AuthController.php:2554
 msgid "A verification token is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2546
+#: includes/Auth/AuthController.php:2565
 msgid "This verification link is no longer valid. Request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2662
+#: includes/Auth/AuthController.php:2681
 #: includes/Bridges/JetonomyBridge.php:5043
 #: includes/Hashtags/HashtagController.php:281
 #: includes/Moderation/ModerationController.php:1593
@@ -12385,7 +12385,7 @@ msgstr ""
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2679
+#: includes/Auth/AuthController.php:2698
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -12847,15 +12847,15 @@ msgstr ""
 msgid "Your role requires two-factor authentication. Set it up to continue."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:116
+#: includes/Auth/SessionIssuer.php:135
 msgid "Enter your two-factor code to finish signing in."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:199
+#: includes/Auth/SessionIssuer.php:218
 msgid "Sign-in is not available right now."
 msgstr ""
 
-#: includes/Auth/SessionIssuer.php:214
+#: includes/Auth/SessionIssuer.php:233
 msgid "That account could not be found."
 msgstr ""
 
@@ -13031,42 +13031,46 @@ msgstr ""
 msgid "Incorrect password."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:73
+#: includes/Auth/TwoFactorLoginGuard.php:101
 msgid "This account uses two-factor authentication and cannot sign in over XML-RPC. Use an application password instead."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:136
+#: includes/Auth/TwoFactorLoginGuard.php:215
+msgid "This account uses two-factor authentication. Sign in on the website to finish."
+msgstr ""
+
+#: includes/Auth/TwoFactorLoginGuard.php:245
 msgid "Your site's security settings blocked the community sign-in. Enter your code once more to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:173
+#: includes/Auth/TwoFactorLoginGuard.php:283
 msgid "We emailed a one-time code to the address on your account."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:205
+#: includes/Auth/TwoFactorLoginGuard.php:315
 #: includes/Auth/TwoFactorService.php:603
 msgid "That code was not correct. Try again, or use a backup code."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:274
+#: includes/Auth/TwoFactorLoginGuard.php:384
 msgid "Two-Factor Verification"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:281
+#: includes/Auth/TwoFactorLoginGuard.php:391
 msgid "Enter the code from your authenticator app, an emailed code, or a backup code to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:283
+#: includes/Auth/TwoFactorLoginGuard.php:393
 #: templates/auth/login.php:286
 msgid "Verification code"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:291
+#: includes/Auth/TwoFactorLoginGuard.php:401
 #: templates/parts/settings-account-fields.php:228
 msgid "Verify"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:295
+#: includes/Auth/TwoFactorLoginGuard.php:405
 #: templates/auth/login.php:320
 msgid "Email me a code instead"
 msgstr ""

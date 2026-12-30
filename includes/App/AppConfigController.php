@@ -554,7 +554,9 @@ class AppConfigController {
 		}
 
 		return array(
-			'app_name'             => buddynext_site_name(),
+			// The owner's own name, '' when none; the app then shows site_name (the same rule in every Wbcom app).
+			'app_name'             => buddynext_app_name(),
+			'site_name'            => (string) get_bloginfo( 'name' ),
 			'accent_color'         => $accent,
 			'logo_url'             => $logo_url,
 			'login_bg_url'         => '',
