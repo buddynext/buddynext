@@ -147,7 +147,8 @@ class TwoFactorLoginGuard implements ListenerInterface {
 		// A form with no destination field (WooCommerce My Account): back to the page it was on, when that is on this
 		// site and is not wp-login.php itself.
 		if ( '' === $redirect_to ) {
-			$referer = (string) wp_get_referer();
+			// Raw: wp_get_referer() drops a referer equal to the current URL, and this form posts to its own page.
+			$referer = (string) wp_get_raw_referer();
 			if ( '' !== $referer && ! str_contains( (string) wp_parse_url( $referer, PHP_URL_PATH ), 'wp-login.php' ) ) {
 				$redirect_to = esc_url_raw( wp_validate_redirect( $referer, '' ) );
 			}
