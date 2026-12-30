@@ -32,37 +32,22 @@ defined( 'ABSPATH' ) || exit;
 class SessionIssuer {
 
 	/**
-	 * True only while BuddyNext itself issues an auth cookie, after its gates and second factor have run.
+	 * True only while BuddyNext itself signs a member in, after its gates and second factor have run.
 	 *
-	 * TwoFactorLoginGuard refuses every other cookie for a member with a second factor.
+	 * TwoFactorLoginGuard leaves the wp_login this sign-in fires alone; every other wp_login for a member with a
+	 * second factor is interposed.
 	 *
 	 * @var bool
 	 */
 	private static bool $issuing = false;
 
 	/**
-	 * Is BuddyNext issuing this cookie itself (its second factor already satisfied)?
+	 * Is BuddyNext signing this member in itself (its second factor already satisfied)?
 	 *
 	 * @return bool
 	 */
 	public static function is_issuing(): bool {
 		return self::$issuing;
-	}
-
-	/**
-	 * Issue the auth cookie as BuddyNext's own session step.
-	 *
-	 * @param int  $user_id  Member.
-	 * @param bool $remember Long-lived cookie.
-	 * @return void
-	 */
-	private static function issue_cookie( int $user_id, bool $remember ): void {
-		self::$issuing = true;
-		try {
-			wp_set_auth_cookie( $user_id, $remember, is_ssl() );
-		} finally {
-			self::$issuing = false;
-		}
 	}
 
 	/**
@@ -214,7 +199,7 @@ class SessionIssuer {
 	 * @return void
 	 */
 	public static function reissue_cookie( int $user_id ): void {
-		self::issue_cookie( $user_id, false );
+		wp_set_auth_cookie( $user_id, false, is_ssl() );
 	}
 
 	/**
@@ -267,9 +252,14 @@ class SessionIssuer {
 	 */
 	public function sign_in( WP_User $user, bool $remember ): void {
 		wp_set_current_user( $user->ID );
-		self::issue_cookie( $user->ID, $remember );
+		self::$issuing = true;
+		try {
+			wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
 
-		/** This action is documented in wp-includes/user.php (wp_signon). */
-		do_action( 'wp_login', $user->user_login, $user );
+			/** This action is documented in wp-includes/user.php (wp_signon). */
+			do_action( 'wp_login', $user->user_login, $user );
+		} finally {
+			self::$issuing = false;
+		}
 	}
 }

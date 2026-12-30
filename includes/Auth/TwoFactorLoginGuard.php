@@ -9,9 +9,12 @@
  * still be signed in with just a password through those paths. That is the
  * bypass this guard closes:
  *
- *   - wp-login.php : after the password verifies, the cookie core just set is
- *     cleared and an interim TOTP/email/backup-code form is interposed; the
- *     session is only re-established once a code verifies.
+ *   - wp_login : every form that signs in with wp_signon (wp-login.php, My Account, a custom form)
+ *     fires it after the password verifies. For a 2FA member the session token core just
+ *     issued is destroyed, its cookies are taken back and the member goes to an interim
+ *     TOTP/email/backup-code screen (the form itself on wp-login.php, a redirect to it
+ *     elsewhere, a 409 for a JSON client); the session is only issued once a code verifies.
+ *     Flows that do not fire wp_login are left alone, as the core-team Two Factor plugin does.
  *   - XML-RPC      : an interactive second factor is impossible over XML-RPC, so
  *     password auth is refused for 2FA accounts (use an application password).
  *
@@ -42,6 +45,13 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	private const ACTION = 'bn_2fa';
 
 	/**
+	 * Session tokens issued on this request, by member.
+	 *
+	 * @var array<int, string[]>
+	 */
+	private array $tokens = array();
+
+	/**
 	 * Register the native-login guards.
 	 *
 	 * @return void
@@ -49,44 +59,26 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	public function register(): void {
 		// Late on the chain so $user is the resolved WP_User (password verified).
 		add_filter( 'authenticate', array( $this, 'block_xmlrpc' ), 100, 1 );
-		add_filter( 'send_auth_cookies', array( $this, 'hold_cookies' ), 10, 6 );
+		add_action( 'set_logged_in_cookie', array( $this, 'note_session_token' ), 10, 6 );
 		add_action( 'wp_login', array( $this, 'interpose_challenge' ), 10, 2 );
 		add_action( 'login_form_' . self::ACTION, array( $this, 'handle_challenge' ) );
 	}
 
 	/**
-	 * No auth cookie, and no session token, for a member with a second factor unless BuddyNext opens the session.
+	 * Remember the session token core just issued, so a two-step member's first, password-only session can be destroyed.
 	 *
-	 * Core's wp_signon() queues valid auth cookies before it fires wp_login, so on wp-login.php (and for any other
-	 * wp_signon() caller: a login form, My Account) a password alone would hand the member, or whoever holds the
-	 * password, a full session; clearing the cookie afterwards leaves the first Set-Cookie pair usable. The cookies
-	 * are held back here, and the session token core already created is destroyed. BuddyNext's own session step
-	 * (after the challenge) is let through.
-	 *
-	 * @param bool   $send       Whether to send the cookies.
-	 * @param int    $expire     Expiry of the auth cookie.
-	 * @param int    $expiration Expiry of the session.
+	 * @param string $cookie     Logged-in cookie value.
+	 * @param int    $expire     Cookie expiry.
+	 * @param int    $expiration Session expiry.
 	 * @param int    $user_id    Member.
 	 * @param string $scheme     Cookie scheme.
-	 * @param string $token      Session token core just created.
-	 * @return bool
+	 * @param string $token      Session token.
+	 * @return void
 	 */
-	public function hold_cookies( $send, $expire = 0, $expiration = 0, $user_id = 0, $scheme = '', $token = '' ) {
-		// A member changing their own password: core re-issues their cookie with the session token they already
-		// hold. That is not a sign-in, so it must neither be held back nor destroy the live session.
-		$member = (int) $user_id;
-		$held   = (string) $token;
-		if ( $member > 0 && get_current_user_id() === $member && '' !== $held && wp_get_session_token() === $held ) {
-			return $send;
+	public function note_session_token( $cookie, $expire = 0, $expiration = 0, $user_id = 0, $scheme = '', $token = '' ): void {
+		if ( (int) $user_id > 0 && '' !== (string) $token ) {
+			$this->tokens[ (int) $user_id ][] = (string) $token;
 		}
-		if ( (int) $user_id <= 0 || SessionIssuer::is_issuing() || ! TwoFactorService::is_enabled( (int) $user_id ) ) {
-			return $send;
-		}
-		if ( '' !== (string) $token ) {
-			\WP_Session_Tokens::get_instance( (int) $user_id )->destroy( (string) $token );
-		}
-
-		return false;
 	}
 
 	/**
@@ -127,10 +119,7 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	 * @return void
 	 */
 	public function interpose_challenge( $user_login, $user = null ): void {
-		if ( ! $user instanceof WP_User ) {
-			return;
-		}
-		if ( 'wp-login.php' !== ( $GLOBALS['pagenow'] ?? '' ) ) {
+		if ( ! $user instanceof WP_User || SessionIssuer::is_issuing() ) {
 			return;
 		}
 		if ( ! TwoFactorService::is_enabled( (int) $user->ID ) ) {
@@ -147,11 +136,95 @@ class TwoFactorLoginGuard implements ListenerInterface {
 			: '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.NonceVerification.Recommended
 
+		// The password alone is not a session: destroy the one core just issued and take its cookies back, including
+		// any Set-Cookie already queued on this response.
+		$manager = \WP_Session_Tokens::get_instance( (int) $user->ID );
+		foreach ( $this->tokens[ (int) $user->ID ] ?? array() as $session_token ) {
+			$manager->destroy( $session_token );
+		}
+		unset( $this->tokens[ (int) $user->ID ] );
+		$this->drop_queued_auth_cookies();
 		wp_clear_auth_cookie();
 
 		$token = TwoFactorService::issue_login_challenge( (int) $user->ID, $remember );
 
-		$this->render_form( $token, $redirect_to, '', self::blocked_notice() );
+		if ( wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || wp_is_json_request() || ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) {
+			// Nothing to redirect: a client of this route cannot show the challenge, so it is refused.
+			$this->refuse_json();
+			return;
+		}
+
+		if ( 'wp-login.php' === ( $GLOBALS['pagenow'] ?? '' ) ) {
+			$this->render_form( $token, $redirect_to, '', self::blocked_notice() );
+			$this->halt();
+			return;
+		}
+
+		// Any other form that signs in with wp_signon (My Account, a custom form): the challenge screen.
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'action'       => self::ACTION,
+					'bn_2fa_token' => rawurlencode( $token ),
+					'redirect_to'  => rawurlencode( $redirect_to ),
+				),
+				site_url( 'wp-login.php', 'login' )
+			)
+		);
+		$this->halt();
+	}
+
+	/**
+	 * Remove the auth cookies already queued on this response, leaving every other Set-Cookie alone.
+	 *
+	 * @return void
+	 */
+	private function drop_queued_auth_cookies(): void {
+		if ( headers_sent() ) {
+			return;
+		}
+		$names = array( constant( 'AUTH_COOKIE' ), constant( 'SECURE_AUTH_COOKIE' ), constant( 'LOGGED_IN_COOKIE' ) );
+		$keep  = array();
+		foreach ( headers_list() as $header ) {
+			if ( 0 !== stripos( $header, 'Set-Cookie:' ) ) {
+				continue;
+			}
+			$value = ltrim( substr( $header, 11 ) );
+			foreach ( $names as $name ) {
+				if ( 0 === strpos( $value, $name . '=' ) ) {
+					continue 2;
+				}
+			}
+			$keep[] = $header;
+		}
+		header_remove( 'Set-Cookie' );
+		foreach ( $keep as $header ) {
+			header( $header, false );
+		}
+	}
+
+	/**
+	 * Answer a request that cannot show the challenge: 409, in JSON.
+	 *
+	 * @return void
+	 */
+	protected function refuse_json(): void {
+		wp_send_json(
+			array(
+				'code'    => 'bn_second_factor',
+				'message' => __( 'This account uses two-factor authentication. Sign in on the website to finish.', 'buddynext' ),
+				'data'    => array( 'status' => 409 ),
+			),
+			409
+		);
+	}
+
+	/**
+	 * Stop the request after a redirect or a rendered form.
+	 *
+	 * @return void
+	 */
+	protected function halt(): void {
 		exit;
 	}
 
@@ -191,7 +264,8 @@ class TwoFactorLoginGuard implements ListenerInterface {
 		$ticket = '' !== $token ? TwoFactorService::peek_login_challenge( $token ) : null;
 		if ( null === $ticket ) {
 			wp_safe_redirect( add_query_arg( 'bn_2fa', 'expired', wp_login_url( $redirect_to ) ) );
-			exit;
+			$this->halt();
+			return;
 		}
 
 		// Email-code fallback: mail a one-time code, then re-show the form. The
@@ -208,7 +282,7 @@ class TwoFactorLoginGuard implements ListenerInterface {
 				'',
 				__( 'We emailed a one-time code to the address on your account.', 'buddynext' )
 			);
-			exit;
+			$this->halt();
 		}
 
 		$is_post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
@@ -240,11 +314,11 @@ class TwoFactorLoginGuard implements ListenerInterface {
 					? $verified->get_error_message()
 					: __( 'That code was not correct. Try again, or use a backup code.', 'buddynext' )
 			);
-			exit;
+			$this->halt();
 		}
 
 		$this->render_form( $token, $redirect_to );
-		exit;
+		$this->halt();
 	}
 
 	/**
@@ -278,7 +352,7 @@ class TwoFactorLoginGuard implements ListenerInterface {
 
 		$dest = '' !== $redirect_to ? $redirect_to : admin_url();
 		wp_safe_redirect( wp_validate_redirect( $dest, admin_url() ) );
-		exit;
+		$this->halt();
 	}
 
 	/**
@@ -332,6 +406,6 @@ class TwoFactorLoginGuard implements ListenerInterface {
 		</p>
 		<?php
 		login_footer( 'bn_2fa_code' );
-		exit;
+		$this->halt();
 	}
 }
