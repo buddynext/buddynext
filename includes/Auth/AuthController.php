@@ -649,12 +649,17 @@ class AuthController {
 			);
 		}
 
+		// Whether this request carries a valid login cookie for this member, judged BEFORE the sessions are destroyed.
+		$browser = wp_validate_auth_cookie( '', 'logged_in' ) === $user_id;
+
 		wp_set_password( $candidate, $user_id );
 		self::mark_password_known( $user_id );
 
-		// wp_set_password() destroys all session tokens — re-authenticate so the
-		// current request's cookie stays valid for the response/redirect chain.
-		SessionIssuer::reissue_cookie( $user_id );
+		// wp_set_password() destroys all session tokens — re-authenticate a browser so its cookie stays valid for the
+		// response/redirect chain. A request authenticated any other way (an app password) gets no cookie.
+		if ( $browser ) {
+			SessionIssuer::reissue_cookie( $user_id );
+		}
 
 		return new WP_REST_Response(
 			array( 'saved' => true ),
@@ -748,11 +753,16 @@ class AuthController {
 	public function sign_out_everywhere(): WP_REST_Response {
 		$user_id = get_current_user_id();
 
+		// Whether this request carries a valid login cookie for this member, judged BEFORE the sessions are destroyed.
+		$browser = wp_validate_auth_cookie( '', 'logged_in' ) === $user_id;
+
 		\WP_Session_Tokens::get_instance( $user_id )->destroy_all();
 
-		// Re-issue a cookie for the current device so the user can see the
-		// confirmation toast without being booted on the response.
-		SessionIssuer::reissue_cookie( $user_id );
+		// Re-issue a cookie for the current device so the user can see the confirmation toast without being booted
+		// on the response. A request authenticated any other way (an app password) gets no cookie.
+		if ( $browser ) {
+			SessionIssuer::reissue_cookie( $user_id );
+		}
 
 		return new WP_REST_Response(
 			array( 'signed_out' => true ),
