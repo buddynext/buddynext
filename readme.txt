@@ -104,6 +104,7 @@ The mobile app shows your logo without extra setup.
 * Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
 * Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
 * Fix      - The mobile app's password sign-in no longer skips a second factor from another plugin: administrators, editors and members with a second factor from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield are sent to the website, logins with entities or over 100 characters are refused before the attempt limit is looked up, and the app's sign-in keeps no website session and has its own per-IP limit.
+* Fix      - The mobile app shows its password form only when the app is on and the site is on https, and a member with two-factor authentication no longer gets a session from a bare password on wp-login.php or any other sign-in form.
 * Fix      - Sign in to confirm on the delete-my-account email link brings the member back to the link after signing in.
 * Fix      - A member waiting for deletion, suspended, waiting for approval or under a sign-up hold joins no space from an invite link until that ends.
 * Fix      - Nobody can follow, connect with, mention or send kudos to a member waiting for deletion; they answer as not found until Cancel.

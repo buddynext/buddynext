@@ -1306,17 +1306,36 @@ class AuthController {
 		$id   = (int) $user->ID;
 		$asks = array(
 			static fn(): bool => TwoFactorService::is_enabled( $id ) || TwoFactorService::is_required_for( $user ),
-			static fn(): bool => is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) && (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id ),
-			static function () use ( $user ): bool {
-				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) || ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+			// A plugin whose class is here but whose expected method is not callable is a version we cannot ask: count it as yes.
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'Two_Factor_Core' ) ) {
 					return false;
 				}
-				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
-				return ( is_callable( array( $wf, 'has_2fa_active' ) ) && (bool) $wf->has_2fa_active( $user ) )
-					|| ( is_callable( array( $wf, 'requires_2fa' ) ) && (bool) $wf->requires_2fa( $user ) );
+				return ! is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) || (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id );
 			},
-			static fn(): bool => ( is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) && (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id ) )
-				|| ( is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) && (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true ) ),
+			static function () use ( $user ): bool {
+				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+					return true;
+				}
+				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
+				if ( ! is_callable( array( $wf, 'has_2fa_active' ) ) || ! is_callable( array( $wf, 'requires_2fa' ) ) ) {
+					return true;
+				}
+				return (bool) $wf->has_2fa_active( $user ) || (bool) $wf->requires_2fa( $user );
+			},
+			static function () use ( $id ): bool {
+				if ( ! class_exists( '\\WP2FA\\Admin\\Helpers\\User_Helper' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) || ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) ) {
+					return true;
+				}
+				return (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
+					|| (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true );
+			},
 			static function () use ( $id ): bool {
 				if ( ! class_exists( 'ITSEC_Two_Factor' ) || ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
 					return false;

@@ -49,8 +49,37 @@ class TwoFactorLoginGuard implements ListenerInterface {
 	public function register(): void {
 		// Late on the chain so $user is the resolved WP_User (password verified).
 		add_filter( 'authenticate', array( $this, 'block_xmlrpc' ), 100, 1 );
+		add_filter( 'send_auth_cookies', array( $this, 'hold_cookies' ), 10, 6 );
 		add_action( 'wp_login', array( $this, 'interpose_challenge' ), 10, 2 );
 		add_action( 'login_form_' . self::ACTION, array( $this, 'handle_challenge' ) );
+	}
+
+	/**
+	 * No auth cookie, and no session token, for a member with a second factor unless BuddyNext opens the session.
+	 *
+	 * Core's wp_signon() queues valid auth cookies before it fires wp_login, so on wp-login.php (and for any other
+	 * wp_signon() caller: a login form, My Account) a password alone would hand the member, or whoever holds the
+	 * password, a full session; clearing the cookie afterwards leaves the first Set-Cookie pair usable. The cookies
+	 * are held back here, and the session token core already created is destroyed. BuddyNext's own session step
+	 * (after the challenge) is let through.
+	 *
+	 * @param bool   $send       Whether to send the cookies.
+	 * @param int    $expire     Expiry of the auth cookie.
+	 * @param int    $expiration Expiry of the session.
+	 * @param int    $user_id    Member.
+	 * @param string $scheme     Cookie scheme.
+	 * @param string $token      Session token core just created.
+	 * @return bool
+	 */
+	public function hold_cookies( $send, $expire = 0, $expiration = 0, $user_id = 0, $scheme = '', $token = '' ) {
+		if ( (int) $user_id <= 0 || SessionIssuer::is_issuing() || ! TwoFactorService::is_enabled( (int) $user_id ) ) {
+			return $send;
+		}
+		if ( '' !== (string) $token ) {
+			\WP_Session_Tokens::get_instance( (int) $user_id )->destroy( (string) $token );
+		}
+
+		return false;
 	}
 
 	/**
