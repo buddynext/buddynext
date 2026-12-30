@@ -64,6 +64,15 @@ class SessionIssuer {
 	 */
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'keep_first_page_out_of_caches' ), 1 );
+
+		// A request authenticated by an Application Password never sends auth cookies, whichever code path (core's
+		// wp_update_user() on a password change included) would otherwise issue one.
+		add_action(
+			'application_password_did_authenticate',
+			static function (): void {
+				add_filter( 'send_auth_cookies', '__return_false' );
+			}
+		);
 	}
 
 	/**
@@ -199,6 +208,11 @@ class SessionIssuer {
 	 * @return void
 	 */
 	public static function reissue_cookie( int $user_id ): void {
+		// A request authenticated by an Application Password or Basic auth has no session token, so no browser
+		// session to renew: it must never be handed a login cookie.
+		if ( '' === wp_get_session_token() ) {
+			return;
+		}
 		wp_set_auth_cookie( $user_id, false, is_ssl() );
 	}
 
