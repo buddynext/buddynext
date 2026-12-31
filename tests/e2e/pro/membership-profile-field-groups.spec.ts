@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { wp, ensureUser } from '../_fixtures/wp';
+import { wp, ensureUser, snapshotOption } from '../_fixtures/wp';
 import { bnApi } from '../_fixtures/spaces-rest';
 
 /**
@@ -41,7 +41,13 @@ test.describe('pro / gate profile field groups behind a plan', () => {
     let restrictedId = 0;
     let defaultId = 0;
 
+    let gateway: Awaited<ReturnType<typeof snapshotOption>>;
+
     test.beforeAll(async () => {
+        // With no way to pay, nothing is on sale and the upgrade links below are left out by design.
+        gateway = await snapshotOption('buddynextpro_test_gateway_enabled');
+        await wp(['option', 'update', 'buddynextpro_test_gateway_enabled', '1']);
+
         // A real, non-system, lockable group - whichever this site actually has,
         // rather than a name that may not exist on every install. It must hold an
         // active field: an empty group draws nothing on Edit Profile, locked or not.
@@ -87,6 +93,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
     });
 
     test.afterAll(async () => {
+        await gateway?.restore();
         await wp([
             'eval',
             `global $wpdb; $wpdb->delete( $wpdb->prefix . 'bn_subscriptions', array( 'tier_id' => ${tierId} ) );` +
