@@ -1,6 +1,7 @@
 import { test, expect } from '../_fixtures/auth.fixture';
 import { urls } from '../_fixtures/selectors';
 import { dbCount, tablePrefix, userId, wp } from '../_fixtures/wp';
+import { activePartners, installPartnerSwitch, setPartnersOff } from '../_fixtures/partners';
 
 /**
  * J-909-composer-article-tab.
@@ -16,7 +17,8 @@ import { dbCount, tablePrefix, userId, wp } from '../_fixtures/wp';
  * The acting session is the admin, who can always write (Member Blog when it is
  * active, else the WordPress editor). Effects are read back from the database:
  * no feed post is created by switching tabs, and the My drafts / My articles
- * pills equal the author's draft and publish + private counts.
+ * pills equal the author's draft and publish + private counts. Pending runs with
+ * Member Blog on and off: its own dashboard when on, the WordPress posts screen when off.
  */
 
 const ADMIN_LOGIN = process.env.BN_TEST_USER ?? 'varundubey';
@@ -97,24 +99,37 @@ test.describe('feed / composer Post and Article tabs', () => {
         await field.fill(title);
         await Promise.all([page.waitForURL((url) => url.searchParams.get(name) === title), panel.getByRole('button', { name: 'Write article' }).click()]);
     });
-    test('Pending shows only while a post waits for review, and counts it', async ({ authenticatedPage: page }) => {
-        const uid = await userId(ADMIN_LOGIN);
-        const p = await tablePrefix();
-        const waiting = await dbCount(`SELECT COUNT(*) FROM ${p}posts WHERE post_author=${uid} AND post_type='post' AND post_status='pending'`);
-        const pill = (): ReturnType<typeof page.locator> => page.locator('.bn-composer-switch__link', { hasText: 'Pending' });
 
-        await page.goto(urls.feed);
-        await expect(pill()).toHaveCount(waiting > 0 ? 1 : 0);
+    for (const memberBlog of ['on', 'off'] as const) {
+        test(`Pending shows only while a post waits for review, and counts it (Member Blog ${memberBlog})`, async ({ authenticatedPage: page, baseURL }) => {
+            test.skip('on' === memberBlog && !(await activePartners()).includes('buddypress-member-blog'), 'Member Blog is not active on this site');
+            const removeSwitch = installPartnerSwitch('composer');
+            const uid = await userId(ADMIN_LOGIN);
+            const p = await tablePrefix();
+            const waiting = await dbCount(`SELECT COUNT(*) FROM ${p}posts WHERE post_author=${uid} AND post_type='post' AND post_status='pending'`);
+            const pill = (): ReturnType<typeof page.locator> => page.locator('.bn-composer-switch__link', { hasText: 'Pending' });
+            let id = 0;
 
-        const id = Number(await wp(['post', 'create', `--post_title=Pending journey ${Date.now().toString().slice(-6)}`, '--post_status=pending', `--post_author=${uid}`, '--porcelain']));
-        try {
-            await page.goto(urls.feed);
-            await expect(pill().locator('.bn-composer-switch__count')).toHaveText(String(waiting + 1));
-            await expect(pill()).toHaveAttribute('href', /tab=pending/);
-        } finally {
-            await wp(['post', 'delete', String(id), '--force']).catch(() => undefined);
-        }
-        await page.goto(urls.feed);
-        await expect(pill()).toHaveCount(waiting > 0 ? 1 : 0);
-    });
+            try {
+                await setPartnersOff(page.context(), baseURL as string, 'off' === memberBlog ? ['buddypress-member-blog'] : []);
+                await page.goto(urls.feed);
+                await expect(pill()).toHaveCount(waiting > 0 ? 1 : 0);
+
+                id = Number(await wp(['post', 'create', `--post_title=Pending journey ${Date.now().toString().slice(-6)}`, '--post_status=pending', `--post_author=${uid}`, '--porcelain']));
+                await page.goto(urls.feed);
+                await expect(pill().locator('.bn-composer-switch__count')).toHaveText(String(waiting + 1));
+                await expect(pill()).toHaveAttribute('href', 'on' === memberBlog ? /tab=pending/ : /\/wp-admin\/edit\.php\?post_status=pending/);
+
+                await wp(['post', 'delete', String(id), '--force']);
+                id = 0;
+                await page.goto(urls.feed);
+                await expect(pill()).toHaveCount(waiting > 0 ? 1 : 0);
+            } finally {
+                if (id) {
+                    await wp(['post', 'delete', String(id), '--force']).catch(() => undefined);
+                }
+                removeSwitch();
+            }
+        });
+    }
 });
