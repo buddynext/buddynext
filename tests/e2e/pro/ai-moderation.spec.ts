@@ -1,5 +1,5 @@
 import { test, expect } from '../_fixtures/auth.fixture';
-import { wp } from '../_fixtures/wp';
+import { snapshotOption, wp } from '../_fixtures/wp';
 import { softSkip } from '../_fixtures/precondition';
 
 /**
@@ -13,43 +13,25 @@ import { softSkip } from '../_fixtures/precondition';
  * `buddynextpro_ai_mod_scan_posts_enabled` ("Also monitor all new posts"), built by
  * `AdminPageBase::render_toggle_row()` as `#bn-toggle-buddynextpro_ai_mod_scan_posts_enabled`.
  *
- * The Settings > AI tab registers only while the `ai` or `ai-moderation` FEATURE TOGGLE is on, so the
- * harness switches `ai-moderation` on itself. The section is inert (not editable) until a provider is
+ * `ai-moderation` depends on the `ai` feature, and the section shows only while both are on, so the
+ * harness switches both on itself. The section is inert (not editable) until a provider is
  * connected, so this spec needs a connected provider on the site it runs against.
  */
 test.describe('pro / ai moderation', () => {
     test.fixme(process.env.BN_PRO !== '1', 'AI moderation lands in Pro only.');
 
-    let previouslyEnabled: boolean | null = null;
+    let features: Awaited<ReturnType<typeof snapshotOption>> | undefined;
 
     test.beforeAll(async () => {
         if (process.env.BN_PRO !== '1') {
             return;
         }
-        const out = (
-            await wp([
-                'eval',
-                `$opt = get_option( 'buddynext_features', array() );` +
-                    ` echo wp_json_encode( array_key_exists( 'ai-moderation', $opt ) ? (bool) $opt['ai-moderation'] : null );` +
-                    ` $opt['ai-moderation'] = true;` +
-                    ` update_option( 'buddynext_features', $opt );`,
-            ])
-        ).trim();
-        previouslyEnabled = JSON.parse(out) as boolean | null;
+        features = await snapshotOption('buddynext_features');
+        await wp(['eval', `update_option( 'buddynext_features', array_merge( (array) get_option( 'buddynext_features', array() ), array( 'ai' => true, 'ai-moderation' => true ) ) );`]);
     });
 
     test.afterAll(async () => {
-        if (process.env.BN_PRO !== '1') {
-            return;
-        }
-        await wp([
-            'eval',
-            `$opt = get_option( 'buddynext_features', array() );` +
-                (null === previouslyEnabled
-                    ? ` unset( $opt['ai-moderation'] );`
-                    : ` $opt['ai-moderation'] = ${previouslyEnabled ? 'true' : 'false'};`) +
-                ` update_option( 'buddynext_features', $opt );`,
-        ]).catch(() => undefined);
+        await features?.restore();
     });
 
     test('AI moderation toggle visible in settings', async ({ authenticatedPage: page }, testInfo) => {
