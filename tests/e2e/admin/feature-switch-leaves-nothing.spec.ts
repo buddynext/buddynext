@@ -149,9 +149,9 @@ test.describe('admin / a switched-off feature leaves nothing behind', () => {
                 await bnApi(page, 'DELETE', `/posts/${postId}`).catch(() => undefined);
             }
             await deleteConversations(convs);
-            await dbScalar(
+            await dbExec(
                 `DELETE ph FROM ${p}bn_post_hashtags ph JOIN ${p}bn_hashtags h ON h.id = ph.hashtag_id WHERE h.slug = '${tag}'; DELETE FROM ${p}bn_hashtags WHERE slug = '${tag}';`
-            ).catch(() => '');
+            ).catch(() => undefined);
             await dbScalar(`DELETE FROM ${p}bn_notifications WHERE recipient_id = ${memberId} OR sender_id = ${memberId}`).catch(() => '');
             await wp(['user', 'delete', String(memberId), '--yes']).catch(() => '');
             expect(restored, 'buddynext_features left as found').toBe(true);

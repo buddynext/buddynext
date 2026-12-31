@@ -4,7 +4,7 @@
  * rows are the ones a real send writes; only the thread's status and age are set
  * directly, to give a spec a deterministic, already-accepted inbox order.
  */
-import { dbScalar, tablePrefix, wp } from './wp';
+import { dbExec, tablePrefix, wp } from './wp';
 
 /** Whether direct messaging is available (MediaVerse active), as the Messages hub decides. */
 export async function messagingAvailable(): Promise<boolean> {
@@ -38,10 +38,10 @@ export async function deleteConversations(ids: number[]): Promise<void> {
     }
     const p = await tablePrefix();
     const list = ids.map(Number).join(',');
-    await dbScalar(
+    await dbExec(
         `DELETE r FROM ${p}mvs_message_reactions r JOIN ${p}mvs_messages m ON m.id = r.message_id WHERE m.conversation_id IN (${list});` +
             ` DELETE FROM ${p}mvs_messages WHERE conversation_id IN (${list});` +
             ` DELETE FROM ${p}mvs_conversation_participants WHERE conversation_id IN (${list});` +
             ` DELETE FROM ${p}mvs_conversations WHERE id IN (${list});`
-    ).catch(() => '');
+    ).catch(() => undefined);
 }
