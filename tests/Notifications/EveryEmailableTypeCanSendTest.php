@@ -140,7 +140,8 @@ class EveryEmailableTypeCanSendTest extends WP_UnitTestCase {
 	public function test_every_emailable_type_has_a_template(): void {
 		Installer::run();
 
-		$missing = array_values( array_diff( $this->emailable_types(), $this->seeded_types() ) );
+		// WPMediaVerse sends the words of its photo mention with the notice, so it needs no template.
+		$missing = array_values( array_diff( $this->emailable_types(), $this->seeded_types(), array( 'mediaverse.media_mention' ) ) );
 		sort( $missing );
 
 		$this->assertSame(

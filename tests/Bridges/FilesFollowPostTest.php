@@ -67,6 +67,18 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		return $id;
 	}
 
+	/** A post from before 1.3.6, when a file could go into a second post for different people. */
+	private function older_post( array $media, array $extra ): int {
+		global $wpdb;
+		$id = $this->post( array(), array( 'type' => 'text' ) + $extra );
+		$wpdb->update( $wpdb->prefix . 'bn_posts', array( 'type' => 'photo', 'media_ids' => wp_json_encode( $media ) ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( $media as $file ) {
+			$wpdb->insert( $wpdb->prefix . 'bn_post_media', array( 'post_id' => $id, 'media_id' => $file ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		PostService::flush_cache( $id );
+		return $id;
+	}
+
 	private function document_post( int $doc, string $status = 'published', int $space = 0 ): int {
 		global $wpdb;
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -98,7 +110,7 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 	public function test_what_is_left_comes_in_to_the_smallest_audience(): void {
 		$photo = $this->file();
 		$open  = $this->post( array( $photo ) );
-		$this->post( array( $photo ), array( 'privacy' => 'followers' ) );
+		$this->older_post( array( $photo ), array( 'privacy' => 'followers' ) );
 		$this->repo->set( $photo, 'privacy', 'public' );
 		$this->assertTrue( ( new PostService() )->delete( $open, $this->author ) );
 		$this->assertSame( 'followers', $this->level( $photo ) );
@@ -107,8 +119,8 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 	public function test_two_different_crowds_leave_the_photo_to_its_owner(): void {
 		$photo = $this->file();
 		$open  = $this->post( array( $photo ) );
-		$this->post( array( $photo ), array( 'privacy' => 'followers' ) );
-		$this->post( array( $photo ), array( 'privacy' => 'connections' ) );
+		$this->older_post( array( $photo ), array( 'privacy' => 'followers' ) );
+		$this->older_post( array( $photo ), array( 'privacy' => 'connections' ) );
 		$this->repo->set( $photo, 'privacy', 'public' );
 		$this->assertTrue( ( new PostService() )->delete( $open, $this->author ) );
 		$this->assertSame( 'private', $this->level( $photo ) );
@@ -268,8 +280,8 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$two   = $this->space( 'secret' );
 		$photo = $this->file();
 		$this->post( array( $photo ), array( 'space_id' => $one, 'privacy' => 'space_members' ) );
-		$this->post( array( $photo ), array( 'space_id' => $two, 'privacy' => 'space_members' ) );
-		$this->assertSame( $two, (int) $this->repo->get( $photo, 'drive_id' ) );
+		$this->older_post( array( $photo ), array( 'space_id' => $two, 'privacy' => 'space_members' ) );
+		$this->repo->set( $photo, 'drive_id', $two );
 		foreach ( array( 'secret', 'open' ) as $type ) {
 			$this->assertTrue( buddynext_service( 'spaces' )->update( $one, $this->author, array( 'type' => $type ) ) );
 			do_action( WPMediaVerseBridge::RESYNC_SPACE_HOOK, $one, 0 );
@@ -293,7 +305,7 @@ class FilesFollowPostTest extends \WP_UnitTestCase {
 		$space  = $this->space( 'private' );
 		$shared = $this->file();
 		$first  = $this->post( array( $shared ), array( 'privacy' => 'followers' ) );
-		$this->post( array( $shared ), array( 'privacy' => 'private' ) );
+		$this->older_post( array( $shared ), array( 'privacy' => 'private' ) );
 		$this->repo->set( $shared, 'privacy', 'public' );
 		$tab = $this->file( 'public', 'image', array( 'drive_type' => 'space', 'drive_id' => $space ) );
 

@@ -184,7 +184,7 @@ class NavManager extends AdminPageBase {
 				<div class="bn-ss-header"><span class="bn-ss-title"><?php esc_html_e( 'Community hubs', 'buddynext' ); ?></span></div>
 				<div class="bn-ss-body">
 					<p class="bn-field-hint">
-						<?php esc_html_e( 'Each hub is reachable at your site URL plus its slug. Changing a slug changes the address, and links to the old address redirect to the new one while the hub has a WordPress page. Hubs are virtual routes: assign a WordPress page if you want a page-builder layout, a real menu entry, page-level SEO, or old links kept after a rename.', 'buddynext' ); ?>
+						<?php esc_html_e( 'Each hub is reachable at your site URL plus its slug. Changing a slug changes the address, and links to the old address redirect to the new one while the hub has a WordPress page. Hubs are virtual routes: assign a WordPress page if you want a real menu entry, page-level SEO, or old links kept after a rename. The hub always shows in place of that page\'s own content.', 'buddynext' ); ?>
 					</p>
 					<!--
 					Scroll host on the WRAPPER, never the table (admin table contract, rule 3):

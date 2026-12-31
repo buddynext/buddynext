@@ -57,6 +57,16 @@ class DemoServiceTest extends AbilityParityTestCase {
 		return $counts;
 	}
 
+	/** Run the background jobs in which WPMediaVerse clears a deleted member's messages and media. */
+	private function run_media_cleanup(): void {
+		$due = array( 'hook' => 'mvs_erase_user', 'status' => 'pending', 'per_page' => 50 );
+		for ( $i = 0; $i < 10 && $ids = as_get_scheduled_actions( $due, 'ids' ); $i++ ) {
+			foreach ( $ids as $id ) {
+				\ActionScheduler::runner()->process_action( (int) $id, 'phpunit' );
+			}
+		}
+	}
+
 	/** Call seed-demo until it is done, as an AI client does. */
 	private function build( array $input = array() ): array {
 		$steps = array();
@@ -125,6 +135,7 @@ class DemoServiceTest extends AbilityParityTestCase {
 		$removed = $this->run_ability( $this->owner, 'buddynext/remove-demo', array( 'confirm' => true ) );
 		$this->assertFalse( $removed['present'] );
 		$this->assertSame( 12, $removed['removed']['members'] );
+		$this->run_media_cleanup();
 		$this->assertSame( $before, $this->counts() );
 	}
 
@@ -138,6 +149,7 @@ class DemoServiceTest extends AbilityParityTestCase {
 		$this->assertSame( $before['bn_notifications'], $this->counts()['bn_notifications'], 'A real account got a notice.' );
 
 		( new DemoService() )->remove();
+		$this->run_media_cleanup();
 		$this->assertSame( $before, $this->counts() );
 	}
 
@@ -156,6 +168,7 @@ class DemoServiceTest extends AbilityParityTestCase {
 		$wrong = ( new DemoService() )->seed( array( 'step' => 'albums' ) );
 		$this->assertWPError( $wrong );
 		( new DemoDataService() )->cleanup();
+		$this->run_media_cleanup();
 		$this->assertSame( $before, $this->counts() );
 	}
 
@@ -189,6 +202,7 @@ class DemoServiceTest extends AbilityParityTestCase {
 		) as $input ) {
 			$this->assertWPError( ( new DemoService() )->seed( $input ), wp_json_encode( $input ) );
 		}
+		$this->run_media_cleanup();
 		$this->assertSame( $before, $this->counts() );
 		$this->assertFalse( get_option( 'bn_demo_manifest' ) );
 	}
@@ -224,7 +238,7 @@ class DemoServiceTest extends AbilityParityTestCase {
 		);
 		$this->build( array( 'profile' => array( 'business' => 'bakery' ), 'kinds' => array( 'members' => 2, 'spaces' => 0 ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		global $wpdb;
-		$this->assertSame( array( 'Fresh sourdough at seven.' ), $wpdb->get_col( "SELECT content FROM {$wpdb->prefix}bn_posts" ) );
+		$this->assertSame( array( 'Fresh sourdough at seven.' ), $wpdb->get_col( "SELECT content FROM {$wpdb->prefix}bn_posts WHERE type = 'text'" ) );
 	}
 
 	public function test_describe_names_the_kinds_and_settings_groups(): void {

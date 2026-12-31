@@ -1186,6 +1186,7 @@ class AuthController {
 
 		// A budget per login AS TYPED, like wp-login.php. A budget per resolved account would answer 429 for an
 		// account that exists and 401 for one that does not.
+		// shortcut: counted, then hit, so tries sent at the same moment can pass the limit by a few; make it atomic if that is abused.
 		$typed_key = self::login_budget_key( 'login', strtolower( $user_input ) );
 		if ( RateLimiter::count( $typed_key ) >= self::login_budget( 'login', 5 ) ) {
 			return self::login_locked_error();
@@ -1245,8 +1246,8 @@ class AuthController {
 		// hand back a one-time challenge ticket; the cookie is only set once a
 		// code verifies at /auth/2fa.
 		if ( TwoFactorService::is_enabled( (int) $user->ID ) ) {
-			$token = TwoFactorService::issue_login_challenge( (int) $user->ID, $remember );
-			return new WP_REST_Response(
+			$token    = TwoFactorService::issue_login_challenge( (int) $user->ID, $remember );
+			$response = new WP_REST_Response(
 				array(
 					'success'        => true,
 					'twofa_required' => true,
@@ -1256,6 +1257,9 @@ class AuthController {
 				),
 				200
 			);
+			$response->header( 'Cache-Control', 'no-store' ); // The ticket stands for a checked password.
+
+			return $response;
 		}
 
 		// The app's password form never mints for a member who must sign in on the website: staff, and members whose
@@ -1347,17 +1351,26 @@ class AuthController {
 					|| (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true );
 			},
 			static function () use ( $id ): bool {
-				if ( ! class_exists( 'ITSEC_Two_Factor' ) || ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+				if ( ! class_exists( 'ITSEC_Two_Factor' ) ) {
 					return false;
 				}
+				if ( ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+					return true;
+				}
 				$solid = call_user_func( array( 'ITSEC_Two_Factor', 'get_instance' ) );
-				return ( is_callable( array( $solid, 'is_user_using_two_factor' ) ) && (bool) $solid->is_user_using_two_factor( $id ) )
+				return ! is_callable( array( $solid, 'is_user_using_two_factor' ) ) || (bool) $solid->is_user_using_two_factor( $id )
 					|| ( is_callable( array( $solid, 'user_requires_two_factor' ) ) && (bool) $solid->user_requires_two_factor( $id ) );
 			},
 			static function () use ( $id ): bool {
 				$simba = $GLOBALS['simba_two_factor_authentication'] ?? null;
-				return is_object( $simba ) && is_callable( array( $simba, 'is_activated_for_user' ) ) && (bool) $simba->is_activated_for_user( $id )
-					&& ( ( is_callable( array( $simba, 'is_activated_by_user' ) ) && (bool) $simba->is_activated_by_user( $id ) )
+				if ( ! is_object( $simba ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( $simba, 'is_activated_for_user' ) ) || ! is_callable( array( $simba, 'is_activated_by_user' ) ) ) {
+					return true;
+				}
+				return (bool) $simba->is_activated_for_user( $id )
+					&& ( (bool) $simba->is_activated_by_user( $id )
 						|| ( is_callable( array( $simba, 'is_required_for_user' ) ) && (bool) $simba->is_required_for_user( $id ) ) );
 			},
 			static function () use ( $user ): bool {
@@ -2212,8 +2225,8 @@ class AuthController {
 	 * The reset email's link is rewritten to the branded /{auth}/reset/ screen
 	 * via the retrieve_password_message filter (registered in register()).
 	 *
-	 * Always returns the same generic success message whether or not the
-	 * account exists — no account enumeration.
+	 * Always returns the same answer whether or not the account exists — no
+	 * account enumeration.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
@@ -2241,6 +2254,22 @@ class AuthController {
 					'message' => $limited->get_error_message(),
 				),
 				429
+			);
+		}
+
+		// A CAPTCHA or login-limit plugin refuses every reset it did not see its own field in. Asked with a made-up
+		// login first, so the answer never depends on the account. The page then posts the same field to the
+		// WordPress form, where that plugin's own check shows.
+		$probe = retrieve_password( 'bn-' . wp_generate_password( 24, false ) );
+		$core  = array( 'empty_username', 'invalid_email', 'invalidcombo', 'no_password_reset', 'retrieve_password_email_failure' );
+		if ( is_wp_error( $probe ) && array_diff( $probe->get_error_codes(), $core ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'code'    => 'bn_reset_on_website',
+					'message' => __( 'This site needs another step to reset a password. Use the website\'s lost password form.', 'buddynext' ),
+				),
+				403
 			);
 		}
 

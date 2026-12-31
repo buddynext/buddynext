@@ -29,6 +29,7 @@ class ReissueCookieTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
+		$_SERVER['REQUEST_METHOD'] = 'GET';
 		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
 		wp_set_current_user( 0 );
 		parent::tear_down();

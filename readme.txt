@@ -86,13 +86,13 @@ The mobile app shows your logo without extra setup.
 
 * New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted; other plugins on the site keep working for the member during the wait.
 * New      - Users in the admin lists members waiting to be deleted, with the date and a Cancel deletion link.
-* New      - Site moderators can shadow-ban a member and lift it from Members in the admin and in Community Admin, with a filter that lists who is shadow-banned.
+* New      - Site moderators can shadow-ban a member and lift it in Community Admin, and administrators also from Members in the admin, with a filter that lists who is shadow-banned.
 * Improve  - A message has one delete choice for everyone, next to Remove for me.
 * Improve  - A reported message shows its words to moderators, and nothing else from that conversation.
 * Improve  - Your newest message shows when the other member read it. Hiding your online status hides this too, both ways.
 * Improve  - One rule decides who sees a member online: the member's own choice and MediaVerse's site setting count everywhere.
 * Improve  - A message or member reported in MediaVerse appears in the report queue too, and closing a report in one plugin closes it in the other.
-* Improve  - The email about a direct message waits 15 minutes, is skipped when the chat was read by then, and is sent once per unread chat.
+* Improve  - The email about a direct message waits 15 minutes, is skipped when the chat was read, the sender blocked or muted, or the email switched off by then, and is sent once per unread chat.
 * Improve  - A post waits for its photos and files when WPMediaVerse Pro checks uploads first, and the Pending queue shows them.
 * Improve  - Attach a file in Messages names the types and size it takes, and a file in a message shows its type and size. Documents need WPMediaVerse Pro 2.8.3.
 * Improve  - Messages and Space chat offer Edit and Remove for me on a message. Both need WPMediaVerse Pro 2.8.3.
@@ -138,6 +138,14 @@ The mobile app shows your logo without extra setup.
 * Fix      - Remove on a report another moderator already closed no longer removes the content.
 * Fix      - The photo viewer's More menu stays inside the screen when Save and Share are not shown.
 * Fix      - A photo that belongs to one Space cannot be attached to a post in another Space through the API, where its members could not open it.
+* Fix      - A member made an administrator during the wait keeps the account and everything in it, and with no administrator on the site nothing is erased until there is one.
+* Fix      - The email link that cancels an account deletion no longer says it worked when the deletion had already started.
+* Fix      - A scheduled or held post does not go live in an archived Space: a scheduled post goes back to drafts and its author is told, and a held post waits until the Space is restored.
+* Fix      - A Space cannot be moved under an archived Space.
+* Fix      - Editing only who can see a post no longer reopens an automatic report that a moderator dismissed.
+* Fix      - A post waiting for a photo's approval goes live when that photo is deleted or trashed and the rest of the post is ready.
+* Fix      - Forgot password works on a site whose CAPTCHA plugin protects the WordPress form: the member continues there instead of waiting for an email that never comes.
+* Fix      - The Feed switch of an integration says that posts already in the feed stay when it is switched off.
 * Fix      - An edit that trips a flagging rule goes back to the reports queue, also when the first report was already closed. Reports on messages, comments and profiles name the rule and word that matched.
 * Fix      - Word rules cover edited captions and photo comments, and album, collection, document and folder names. A flagged one, or a flagged Space name, Space field or forum post, now files a report.
 * Fix      - Editing a photo comment in the viewer updates its copy in the activity feed.

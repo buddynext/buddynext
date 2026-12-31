@@ -90,9 +90,10 @@ class TwoFactorWpLoginTest extends \WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'], $_SERVER['HTTP_REFERER'], $_SERVER['REQUEST_URI'] );
+		unset( $GLOBALS['pagenow'], $_REQUEST['redirect_to'], $_REQUEST['bn_2fa_token'], $_POST['bn_2fa_code'], $_POST['redirect'], $_SERVER['HTTP_REFERER'] );
 		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
-		// Restored, not unset: core's nonce check reads it in later tests.
+		// Restored, not unset: core reads both in later tests.
+		$_SERVER['REQUEST_URI']    = '';
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 		parent::tear_down();
 	}

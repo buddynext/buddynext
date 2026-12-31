@@ -3170,7 +3170,7 @@ class PostService {
 		// in the moderation queue for after-the-fact review — the same reactive
 		// treatment create() gives a flagged post.
 		if ( '' !== $edit_flag_reason ) {
-			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id, $edit_flag_filed );
+			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id, $edit_flag_filed, array() !== array_intersect( $changed, array( 'content', 'link_url', 'link_meta' ) ) );
 		}
 
 		// An edit that adds an @mention tells that member, as create() would have.
@@ -5495,9 +5495,13 @@ class PostService {
 	 * scheduled_at is a post the scheduling layer still believes is pending.
 	 *
 	 * @param int $post_id Post to publish.
-	 * @return bool True when the row was updated.
+	 * @return bool True when the row was updated. False also when the author may no longer post there.
 	 */
 	public function publish_scheduled_now( int $post_id ): bool {
+		$post = (array) $this->get( $post_id );
+		if ( ! ScheduledPostsPublisher::author_may_publish( (int) ( $post['user_id'] ?? 0 ), (int) ( $post['space_id'] ?? 0 ) ) ) {
+			return false;
+		}
 		if ( ! $this->approve_files( $post_id ) ) {
 			return false;
 		}
@@ -5581,6 +5585,20 @@ class PostService {
 	}
 
 	/**
+	 * Whether a post belongs to an archived Space, which takes no new posts.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post id.
+	 * @return bool
+	 */
+	public function in_archived_space( int $post_id ): bool {
+		$space_id = (int) ( $this->get( $post_id )['space_id'] ?? 0 );
+
+		return $space_id > 0 && buddynext_service( 'spaces' )->is_archived( $space_id );
+	}
+
+	/**
 	 * Approve a held ('pending') post: publish it now and run the live
 	 * side-effects (feed fan-out, notifications, indexing, mentions) that were
 	 * deferred at creation. The post is timestamped to the approval moment so it
@@ -5588,10 +5606,10 @@ class PostService {
 	 *
 	 * @param int  $post_id Post id.
 	 * @param bool $read    False when only its files were approved, so nobody has read the words yet.
-	 * @return bool True when a pending post was approved.
+	 * @return bool True when a pending post was approved. False also while its Space is archived: the post waits.
 	 */
 	public function approve_pending( int $post_id, bool $read = true ): bool {
-		if ( $post_id <= 0 ) {
+		if ( $post_id <= 0 || $this->in_archived_space( $post_id ) ) {
 			return false;
 		}
 

@@ -103,12 +103,29 @@ class EmailDispatchListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function on_send_notification_email( int $user_id, string $notification_type, array $data ): void {
-		// The chat was read since.
-		if ( 'bn.new_message' === $notification_type && isset( $data['notification_id'] ) && ! ( new NotificationService() )->is_unread( (int) $data['notification_id'] ) ) {
-			return;
+		$data = $this->still_due( $user_id, $notification_type, $data );
+		if ( null !== $data ) {
+			$this->sender->send_now( $user_id, $notification_type, $data );
 		}
+	}
 
-		$this->sender->send_now( $user_id, $notification_type, $data );
+	/**
+	 * A message email waits before it goes: ask again whether the reader wants it, as things may have changed since.
+	 *
+	 * @param int    $user_id           Recipient user ID.
+	 * @param string $notification_type Notification type key.
+	 * @param array  $data              Notification data payload.
+	 * @return array|null The payload to send, or null when the email must not go.
+	 */
+	private function still_due( int $user_id, string $notification_type, array $data ): ?array {
+		if ( 'bn.new_message' !== $notification_type || ! isset( $data['notification_id'] ) ) {
+			return $data;
+		}
+		$sender_id = $this->pref_service->email_wanted( $user_id, $notification_type )
+			? ( new NotificationService() )->unread_message_sender( (int) $data['notification_id'], $user_id )
+			: 0;
+
+		return $sender_id > 0 ? array( 'sender_id' => $sender_id ) + $data : null;
 	}
 
 	/**
@@ -124,7 +141,10 @@ class EmailDispatchListener implements ListenerInterface {
 	 * @return void
 	 */
 	public function on_retry_notification_email( int $user_id, string $notification_type, array $data ): void {
-		$this->sender->send_now( $user_id, $notification_type, $data, true );
+		$data = $this->still_due( $user_id, $notification_type, $data );
+		if ( null !== $data ) {
+			$this->sender->send_now( $user_id, $notification_type, $data, true );
+		}
 	}
 
 	/**

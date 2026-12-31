@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T13:19:00+00:00\n"
+"POT-Creation-Date: 2026-12-31T10:29:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: buddynext\n"
@@ -362,19 +362,19 @@ msgid "Offline"
 msgstr ""
 
 #: bootstrap.php:2509
-#: includes/Admin/ModerationQueue.php:1555
+#: includes/Admin/ModerationQueue.php:1557
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr ""
 
 #: bootstrap.php:2510
-#: includes/Admin/ModerationQueue.php:1556
+#: includes/Admin/ModerationQueue.php:1558
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr ""
 
 #: bootstrap.php:2511
-#: includes/Admin/ModerationQueue.php:1557
+#: includes/Admin/ModerationQueue.php:1559
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr ""
@@ -2263,7 +2263,7 @@ msgstr ""
 #: includes/Admin/Members/ProfileFieldsManager.php:1251
 #: includes/Admin/Members/ProfileFieldsManager.php:1456
 #: includes/Admin/Members/ProfileFieldsManager.php:1491
-#: includes/Admin/ModerationQueue.php:1747
+#: includes/Admin/ModerationQueue.php:1749
 #: includes/Admin/NavManager.php:394
 #: includes/Admin/NavManager.php:2378
 #: includes/Admin/RolesTab.php:331
@@ -2337,8 +2337,8 @@ msgid "Post"
 msgstr ""
 
 #: includes/Admin/ActivityAdmin.php:754
-#: includes/Bridges/WPMediaVerseBridge.php:1518
-#: includes/Bridges/WPMediaVerseBridge.php:1519
+#: includes/Bridges/WPMediaVerseBridge.php:1557
+#: includes/Bridges/WPMediaVerseBridge.php:1558
 #: includes/Feed/IntegrationActivity.php:919
 #: includes/Feed/IntegrationActivity.php:920
 msgid "Photo"
@@ -2348,10 +2348,10 @@ msgstr ""
 #: includes/Admin/NavManager.php:1198
 #: includes/Admin/NavManager.php:1277
 #: includes/Admin/NavManager.php:2857
-#: includes/Bridges/WPMediaVerseBridge.php:549
-#: includes/Bridges/WPMediaVerseBridge.php:3671
-#: includes/Bridges/WPMediaVerseBridge.php:3698
-#: includes/Bridges/WPMediaVerseBridge.php:3710
+#: includes/Bridges/WPMediaVerseBridge.php:563
+#: includes/Bridges/WPMediaVerseBridge.php:3718
+#: includes/Bridges/WPMediaVerseBridge.php:3745
+#: includes/Bridges/WPMediaVerseBridge.php:3757
 #: includes/Core/ObjectLabels.php:55
 #: includes/Core/PageRouter.php:1430
 #: includes/Core/Plugin.php:1044
@@ -2468,7 +2468,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:1314
 #: includes/Auth/CoreRegistration.php:524
 #: includes/CommunityAdmin/OverviewController.php:57
-#: includes/Moderation/ModerationController.php:1841
+#: includes/Moderation/ModerationController.php:1844
 #: includes/REST/BaseRestController.php:253
 #: includes/REST/BaseRestController.php:329
 msgid "You do not have permission to do that."
@@ -2530,7 +2530,7 @@ msgstr ""
 
 #: includes/Admin/AdminActionsController.php:572
 #: includes/Admin/Members/MemberEditForm.php:73
-#: includes/Auth/AuthController.php:2728
+#: includes/Auth/AuthController.php:2757
 #: includes/Bridges/JetonomyBridge.php:5174
 #: includes/Bridges/JetonomyBridge.php:5190
 #: includes/Bridges/MemberBlogRestController.php:74
@@ -2542,7 +2542,7 @@ msgstr ""
 #: includes/Outbound/AccessWebhookController.php:359
 #: includes/Outbound/AccessWebhookController.php:826
 #: includes/Profile/AccountDeletionService.php:121
-#: includes/Profile/AccountDeletionService.php:497
+#: includes/Profile/AccountDeletionService.php:507
 #: includes/Profile/GamificationAchievements.php:515
 #: includes/Profile/ProfileController.php:1139
 #: includes/Profile/ProfileController.php:1150
@@ -2585,7 +2585,7 @@ msgstr ""
 #: includes/Admin/SetupVideosScreen.php:37
 #: includes/Admin/Spaces.php:557
 #: includes/Admin/Spaces.php:662
-#: includes/Bridges/WPMediaVerseBridge.php:3245
+#: includes/Bridges/WPMediaVerseBridge.php:3292
 #: includes/Core/AssetService.php:2186
 #: includes/Core/CoreHubs.php:78
 #: includes/Core/ObjectLabels.php:50
@@ -4773,7 +4773,7 @@ msgstr ""
 #: includes/Admin/NavManager.php:1230
 #: includes/Admin/RolesTab.php:64
 #: includes/Admin/Settings.php:1214
-#: includes/Bridges/WPMediaVerseBridge.php:3247
+#: includes/Bridges/WPMediaVerseBridge.php:3294
 #: includes/Core/AssetService.php:1476
 #: includes/Core/AssetService.php:2188
 #: includes/Nav/Providers/ProfileNav.php:113
@@ -4948,7 +4948,7 @@ msgid "Feed"
 msgstr ""
 
 #: includes/Admin/IntegrationControlsAdmin.php:197
-msgid "Posts its new activity to the community feed."
+msgid "Posts its new activity to the community feed. Switching off stops new posts; those already in the feed stay."
 msgstr ""
 
 #: includes/Admin/IntegrationControlsAdmin.php:198
@@ -5367,7 +5367,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/Members.php:1896
-#: includes/Admin/ModerationQueue.php:1787
+#: includes/Admin/ModerationQueue.php:1789
 #: includes/Core/AssetService.php:2275
 msgid "Member suspended."
 msgstr ""
@@ -5638,7 +5638,7 @@ msgstr ""
 
 #: includes/Admin/Members.php:2310
 #: includes/Admin/Members/MemberEditForm.php:328
-#: includes/Admin/ModerationQueue.php:1647
+#: includes/Admin/ModerationQueue.php:1649
 #: includes/Core/AssetService.php:2261
 msgid "Suspend this member?"
 msgstr ""
@@ -5646,7 +5646,7 @@ msgstr ""
 #. translators: %s: member display name.
 #: includes/Admin/Members.php:2311
 #: includes/Admin/Members/MemberEditForm.php:329
-#: includes/Admin/ModerationQueue.php:1650
+#: includes/Admin/ModerationQueue.php:1652
 #, php-format
 msgid "Suspend %s? They lose posting access and see the reason you choose on their account page and in the suspension email."
 msgstr ""
@@ -5655,8 +5655,8 @@ msgstr ""
 #: includes/Admin/Members.php:2312
 #: includes/Admin/Members/MemberEditForm.php:330
 #: includes/Admin/Members/MemberEditForm.php:336
-#: includes/Admin/ModerationQueue.php:1640
-#: includes/Admin/ModerationQueue.php:1653
+#: includes/Admin/ModerationQueue.php:1642
+#: includes/Admin/ModerationQueue.php:1655
 #: templates/community-admin.php:1206
 msgid "Suspend member"
 msgstr ""
@@ -6121,7 +6121,7 @@ msgid "Could not create the invite. Try again."
 msgstr ""
 
 #: includes/Admin/Members/InviteManager.php:352
-#: includes/Auth/AuthController.php:1741
+#: includes/Auth/AuthController.php:1754
 #: includes/Core/AssetService.php:2703
 msgid "Please enter a valid email address."
 msgstr ""
@@ -6765,7 +6765,7 @@ msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1600
 #: includes/Admin/Settings.php:1141
-#: includes/Bridges/WPMediaVerseBridge.php:3244
+#: includes/Bridges/WPMediaVerseBridge.php:3291
 #: includes/Core/AssetService.php:1473
 #: includes/Core/AssetService.php:1654
 #: includes/Core/AssetService.php:2185
@@ -6802,7 +6802,7 @@ msgstr ""
 
 #: includes/Admin/Members/ProfileFieldsManager.php:1604
 #: includes/Admin/Settings.php:1144
-#: includes/Bridges/WPMediaVerseBridge.php:3248
+#: includes/Bridges/WPMediaVerseBridge.php:3295
 #: includes/Core/AssetService.php:1477
 #: includes/Core/AssetService.php:2189
 #: templates/partials/composer.php:874
@@ -7354,7 +7354,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:639
 #: includes/Admin/Settings.php:563
 #: includes/Core/PageRouter.php:2138
-#: includes/Notifications/EmailDispatchListener.php:209
+#: includes/Notifications/EmailDispatchListener.php:229
 #: templates/community-admin.php:1132
 #: templates/parts/notification-row.php:158
 #: templates/spaces/moderation.php:416
@@ -7529,102 +7529,107 @@ msgstr ""
 msgid "Choose approve or deny."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1493
+#: includes/Admin/ModerationQueue.php:1494
+#: includes/Moderation/ModerationController.php:1206
+msgid "This space is archived. Restore it before approving its posts."
+msgstr ""
+
+#: includes/Admin/ModerationQueue.php:1495
 msgid "Could not update that post. It may already have been handled."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1558
+#: includes/Admin/ModerationQueue.php:1560
 #: templates/parts/moderation-cw-control.php:36
 msgid "Strong language"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1571
+#: includes/Admin/ModerationQueue.php:1573
 #: templates/parts/moderation-cw-control.php:39
 msgid "Content warning type"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1579
+#: includes/Admin/ModerationQueue.php:1581
 #: templates/parts/moderation-cw-control.php:51
 msgid "Update warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1579
+#: includes/Admin/ModerationQueue.php:1581
 #: templates/parts/moderation-cw-control.php:50
 msgid "Add warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1592
+#: includes/Admin/ModerationQueue.php:1594
 #: templates/parts/moderation-cw-control.php:54
 msgid "Clear warning"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1616
+#: includes/Admin/ModerationQueue.php:1618
 #: templates/community-admin.php:1190
 msgid "Strike member"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1616
+#: includes/Admin/ModerationQueue.php:1618
 #: templates/community-admin.php:1190
 msgid "Strike author"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1625
+#: includes/Admin/ModerationQueue.php:1627
 #: templates/community-admin.php:1203
 msgid "Already suspended"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1640
+#: includes/Admin/ModerationQueue.php:1642
 #: templates/community-admin.php:1206
 msgid "Suspend author"
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1780
+#: includes/Admin/ModerationQueue.php:1782
 msgid "Report dismissed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1781
+#: includes/Admin/ModerationQueue.php:1783
 msgid "Report resolved."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1782
+#: includes/Admin/ModerationQueue.php:1784
 msgid "Content removed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1783
+#: includes/Admin/ModerationQueue.php:1785
 msgid "Report escalated."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1784
+#: includes/Admin/ModerationQueue.php:1786
 msgid "Content warning added."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1785
+#: includes/Admin/ModerationQueue.php:1787
 msgid "Content warning removed."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1786
+#: includes/Admin/ModerationQueue.php:1788
 #: includes/Core/AssetService.php:2251
 msgid "Strike issued."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1788
+#: includes/Admin/ModerationQueue.php:1790
 #: includes/Core/AssetService.php:2282
 msgid "Suspension lifted."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1789
+#: includes/Admin/ModerationQueue.php:1791
 msgid "Appeal decided."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1790
+#: includes/Admin/ModerationQueue.php:1792
 msgid "Post approved."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1791
+#: includes/Admin/ModerationQueue.php:1793
 msgid "Post rejected."
 msgstr ""
 
-#: includes/Admin/ModerationQueue.php:1793
+#: includes/Admin/ModerationQueue.php:1795
 msgid "Done."
 msgstr ""
 
@@ -7651,7 +7656,7 @@ msgid "Community hubs"
 msgstr ""
 
 #: includes/Admin/NavManager.php:187
-msgid "Each hub is reachable at your site URL plus its slug. Changing a slug changes the address, and links to the old address redirect to the new one while the hub has a WordPress page. Hubs are virtual routes: assign a WordPress page if you want a page-builder layout, a real menu entry, page-level SEO, or old links kept after a rename."
+msgid "Each hub is reachable at your site URL plus its slug. Changing a slug changes the address, and links to the old address redirect to the new one while the hub has a WordPress page. Hubs are virtual routes: assign a WordPress page if you want a real menu entry, page-level SEO, or old links kept after a rename. The hub always shows in place of that page's own content."
 msgstr ""
 
 #: includes/Admin/NavManager.php:199
@@ -7857,7 +7862,7 @@ msgid "Posts the member has liked"
 msgstr ""
 
 #: includes/Admin/NavManager.php:1214
-#: includes/Bridges/WPMediaVerseBridge.php:3246
+#: includes/Bridges/WPMediaVerseBridge.php:3293
 #: includes/Core/AssetService.php:1475
 #: includes/Core/AssetService.php:2187
 #: includes/Nav/Providers/ProfileNav.php:94
@@ -8510,7 +8515,7 @@ msgid "Deleted on"
 msgstr ""
 
 #: includes/Admin/PendingDeletions.php:123
-#: includes/Profile/AccountDeletionService.php:607
+#: includes/Profile/AccountDeletionService.php:617
 #: templates/parts/settings-privacy-fields.php:229
 msgid "Cancel deletion"
 msgstr ""
@@ -9056,7 +9061,7 @@ msgid "Needs MediaVerse. Activate it to choose how media links open."
 msgstr ""
 
 #: includes/Admin/Settings.php:1021
-#: includes/Bridges/WPMediaVerseBridge.php:944
+#: includes/Bridges/WPMediaVerseBridge.php:983
 msgid "Stories"
 msgstr ""
 
@@ -12219,7 +12224,7 @@ msgstr ""
 
 #: includes/Auth/AuthController.php:1160
 #: includes/Auth/AuthController.php:1177
-#: includes/Auth/AuthController.php:1234
+#: includes/Auth/AuthController.php:1235
 #: includes/Core/AssetService.php:2674
 msgid "That email, username or password is not right."
 msgstr ""
@@ -12228,63 +12233,63 @@ msgstr ""
 msgid "Please enter your email or username and your password."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1267
+#: includes/Auth/AuthController.php:1271
 msgid "This site needs another step to sign you in. Use the website to sign in instead."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1447
-#: includes/Auth/AuthController.php:1573
+#: includes/Auth/AuthController.php:1460
+#: includes/Auth/AuthController.php:1586
 msgid "Application passwords are not available on this site."
 msgstr ""
 
 #. translators: %s: community name.
-#: includes/Auth/AuthController.php:1453
+#: includes/Auth/AuthController.php:1466
 #, php-format
 msgid "%s app"
 msgstr ""
 
-#: includes/Auth/AuthController.php:1616
+#: includes/Auth/AuthController.php:1629
 msgid "Your sign-in session expired. Please enter your password again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1632
+#: includes/Auth/AuthController.php:1645
 msgid "Incorrect or expired code."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1679
+#: includes/Auth/AuthController.php:1692
 msgid "If your session is still valid, a code is on its way to your email."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1743
+#: includes/Auth/AuthController.php:1756
 msgid "An account already exists with this email address."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1762
+#: includes/Auth/AuthController.php:1775
 msgid "Username must be at least 3 characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1764
+#: includes/Auth/AuthController.php:1777
 msgid "Username contains invalid characters."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1766
+#: includes/Auth/AuthController.php:1779
 msgid "This username is already taken."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1770
+#: includes/Auth/AuthController.php:1783
 #: includes/Auth/CoreRegistration.php:644
 msgid "This username is reserved. Please choose another."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1798
-#: includes/Auth/AuthController.php:2029
+#: includes/Auth/AuthController.php:1811
+#: includes/Auth/AuthController.php:2042
 #: includes/Core/AssetService.php:2704
 msgid "You must accept the Terms of Service to continue."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/Auth/AuthController.php:1802
-#: includes/Auth/AuthController.php:2033
+#: includes/Auth/AuthController.php:1815
+#: includes/Auth/AuthController.php:2046
 #: includes/Core/AssetService.php:2109
 #: includes/Profile/ProfileController.php:1836
 #: includes/Profile/ProfileController.php:1858
@@ -12294,90 +12299,94 @@ msgstr ""
 msgid "%s is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1814
-#: includes/Auth/AuthController.php:2044
-#: includes/Auth/AuthController.php:2425
+#: includes/Auth/AuthController.php:1827
+#: includes/Auth/AuthController.php:2057
+#: includes/Auth/AuthController.php:2454
 msgid "Please correct the errors below."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1903
-#: includes/Auth/AuthController.php:2073
+#: includes/Auth/AuthController.php:1916
+#: includes/Auth/AuthController.php:2086
 msgid "Your account was created and is awaiting administrator approval."
 msgstr ""
 
-#: includes/Auth/AuthController.php:1995
+#: includes/Auth/AuthController.php:2008
 msgid "Your sign-up session expired. Please start again."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2227
+#: includes/Auth/AuthController.php:2240
 msgid "If an account matches that email or username, we have sent a link to reset its password."
 msgstr ""
 
+#: includes/Auth/AuthController.php:2270
+msgid "This site needs another step to reset a password. Use the website's lost password form."
+msgstr ""
+
 #. translators: 1: site name, 2: username, 3: reset URL, 4: button colour.
-#: includes/Auth/AuthController.php:2298
+#: includes/Auth/AuthController.php:2327
 #, php-format
 msgid "<p>Someone requested a password reset for your %1$s account (<strong>%2$s</strong>).</p><p>If this was you, set a new password using the button below. If it wasn't, you can ignore this email and your password will stay the same.</p><p><a href=\"%3$s\" style=\"display:inline-block;background:%4$s;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:600;\">Reset my password</a></p><p style=\"font-size:13px;color:#6b7280;\">Or paste this link into your browser:<br>%3$s</p>"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2307
+#: includes/Auth/AuthController.php:2336
 #, php-format
 msgid "Reset your %s password"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Auth/AuthController.php:2376
+#: includes/Auth/AuthController.php:2405
 #, php-format
 msgid "Your %s account is ready"
 msgstr ""
 
 #. translators: 1: site name, 2: email address, 3: set-password URL.
-#: includes/Auth/AuthController.php:2381
+#: includes/Auth/AuthController.php:2410
 #, php-format
 msgid "<p>Welcome. An account has been created for you on %1$s with the email address <strong>%2$s</strong>.</p><p>Choose a password to sign in for the first time.</p><p><a href=\"%3$s\">Set your password</a></p><p>If the button does not work, copy this link into your browser:<br>%3$s</p>"
 msgstr ""
 
-#: includes/Auth/AuthController.php:2416
+#: includes/Auth/AuthController.php:2445
 msgid "This password-reset link has expired or is invalid. Please request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2439
+#: includes/Auth/AuthController.php:2468
 msgid "Your password has been reset. You can now sign in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2456
-#: includes/Auth/AuthController.php:2500
+#: includes/Auth/AuthController.php:2485
+#: includes/Auth/AuthController.php:2529
 msgid "Email verification is not enabled on this community."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2471
+#: includes/Auth/AuthController.php:2500
 msgid "Verification email sent."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2509
+#: includes/Auth/AuthController.php:2538
 #: includes/Auth/VerificationService.php:322
 msgid "Your email address is already verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2519
+#: includes/Auth/AuthController.php:2548
 #: includes/Core/AssetService.php:2157
 msgid "Your email address is now marked as verified."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2564
+#: includes/Auth/AuthController.php:2593
 msgid "A verification token is required."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2575
+#: includes/Auth/AuthController.php:2604
 msgid "This verification link is no longer valid. Request a new one."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2691
+#: includes/Auth/AuthController.php:2720
 #: includes/Bridges/JetonomyBridge.php:5043
 #: includes/Hashtags/HashtagController.php:281
-#: includes/Moderation/ModerationController.php:1593
-#: includes/Moderation/ModerationController.php:1619
-#: includes/Moderation/ModerationController.php:1648
+#: includes/Moderation/ModerationController.php:1596
+#: includes/Moderation/ModerationController.php:1622
+#: includes/Moderation/ModerationController.php:1651
 #: includes/Onboarding/InviteController.php:102
 #: includes/Onboarding/OnboardingController.php:549
 #: includes/Realtime/RealtimeController.php:108
@@ -12385,7 +12394,7 @@ msgstr ""
 msgid "You must be logged in."
 msgstr ""
 
-#: includes/Auth/AuthController.php:2708
+#: includes/Auth/AuthController.php:2737
 msgid "You do not have permission to do this."
 msgstr ""
 
@@ -13035,42 +13044,42 @@ msgstr ""
 msgid "This account uses two-factor authentication and cannot sign in over XML-RPC. Use an application password instead."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:223
+#: includes/Auth/TwoFactorLoginGuard.php:232
 msgid "This account uses two-factor authentication. Sign in on the website to finish."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:258
+#: includes/Auth/TwoFactorLoginGuard.php:267
 msgid "Your site's security settings blocked the community sign-in. Enter your code once more to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:296
+#: includes/Auth/TwoFactorLoginGuard.php:305
 msgid "We emailed a one-time code to the address on your account."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:328
+#: includes/Auth/TwoFactorLoginGuard.php:337
 #: includes/Auth/TwoFactorService.php:651
 msgid "That code was not correct. Try again, or use a backup code."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:398
+#: includes/Auth/TwoFactorLoginGuard.php:407
 msgid "Two-Factor Verification"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:405
+#: includes/Auth/TwoFactorLoginGuard.php:414
 msgid "Enter the code from your authenticator app, an emailed code, or a backup code to finish signing in."
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:407
+#: includes/Auth/TwoFactorLoginGuard.php:416
 #: templates/auth/login.php:286
 msgid "Verification code"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:415
+#: includes/Auth/TwoFactorLoginGuard.php:424
 #: templates/parts/settings-account-fields.php:228
 msgid "Verify"
 msgstr ""
 
-#: includes/Auth/TwoFactorLoginGuard.php:419
+#: includes/Auth/TwoFactorLoginGuard.php:428
 #: templates/auth/login.php:320
 msgid "Email me a code instead"
 msgstr ""
@@ -13747,70 +13756,70 @@ msgstr ""
 msgid "WB Member Blog is not active, so there are no articles to place in Spaces. Activate it to use this setting."
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:553
-#: includes/Bridges/WPMediaVerseBridge.php:6007
-#: includes/Bridges/WPMediaVerseBridge.php:6087
+#: includes/Bridges/WPMediaVerseBridge.php:567
+#: includes/Bridges/WPMediaVerseBridge.php:6067
+#: includes/Bridges/WPMediaVerseBridge.php:6147
 msgid "Document"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:1516
+#: includes/Bridges/WPMediaVerseBridge.php:1555
 #: includes/Feed/IntegrationActivity.php:921
 #: includes/Media/MediaRenderer.php:542
 msgid "Video"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:1517
+#: includes/Bridges/WPMediaVerseBridge.php:1556
 #: includes/Feed/IntegrationActivity.php:922
 #: includes/Media/MediaRenderer.php:365
 #: includes/Media/MediaRenderer.php:542
 msgid "Audio"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3166
+#: includes/Bridges/WPMediaVerseBridge.php:3213
 msgid "Connections: people you are connected with"
 msgstr ""
 
 #. translators: %s: audience, e.g. "Only me".
-#: includes/Bridges/WPMediaVerseBridge.php:3266
+#: includes/Bridges/WPMediaVerseBridge.php:3313
 #, php-format
 msgid "With photos or videos, the widest audience is: %s. The site owner sets this."
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3391
+#: includes/Bridges/WPMediaVerseBridge.php:3438
 msgid "shared a video"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3393
+#: includes/Bridges/WPMediaVerseBridge.php:3440
 msgid "shared an audio clip"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3395
+#: includes/Bridges/WPMediaVerseBridge.php:3442
 msgid "shared a file"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3601
+#: includes/Bridges/WPMediaVerseBridge.php:3648
 #: templates/partials/media-lightbox.php:201
 msgid "Comments are turned off for this item."
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3713
+#: includes/Bridges/WPMediaVerseBridge.php:3760
 #: templates/partials/media-tab.php:137
 #: templates/partials/media-tab.php:230
 msgid "Albums"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:3988
-#: includes/Bridges/WPMediaVerseBridge.php:4010
+#: includes/Bridges/WPMediaVerseBridge.php:4035
+#: includes/Bridges/WPMediaVerseBridge.php:4056
 msgid "Your account is suspended and cannot send messages."
 msgstr ""
 
 #. translators: %s: the reason the member picked in the report form.
-#: includes/Bridges/WPMediaVerseBridge.php:4389
+#: includes/Bridges/WPMediaVerseBridge.php:4449
 #, php-format
 msgid "Reported as: %s"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:6014
+#: includes/Bridges/WPMediaVerseBridge.php:6074
 #: includes/Integrations/CompanionGithubUi.php:110
 #: templates/partials/media-lightbox.php:77
 #: templates/partials/media-lightbox.php:139
@@ -13818,12 +13827,12 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:6069
+#: includes/Bridges/WPMediaVerseBridge.php:6129
 #: includes/Profile/FieldType.php:99
 msgid "Text"
 msgstr ""
 
-#: includes/Bridges/WPMediaVerseBridge.php:6113
+#: includes/Bridges/WPMediaVerseBridge.php:6173
 msgid "This document isn’t available to you."
 msgstr ""
 
@@ -14866,12 +14875,12 @@ msgid "Members can vote until %1$s, site time (%2$s)."
 msgstr ""
 
 #: includes/Core/AssetService.php:1463
-#: includes/Feed/PostService.php:6392
+#: includes/Feed/PostService.php:6410
 msgid "Pick a poll end time in the future."
 msgstr ""
 
 #: includes/Core/AssetService.php:1464
-#: includes/Feed/PostService.php:6447
+#: includes/Feed/PostService.php:6465
 msgid "The poll would end before the post is published. Pick a later end time or an earlier publish time."
 msgstr ""
 
@@ -18969,10 +18978,10 @@ msgstr ""
 #: includes/Feed/PostService.php:2984
 #: includes/Feed/PostService.php:5001
 #: includes/Feed/PostService.php:5120
-#: includes/Feed/PostService.php:6190
+#: includes/Feed/PostService.php:6208
 #: includes/Feed/ShareService.php:75
-#: includes/Moderation/ModerationController.php:1456
-#: includes/Moderation/ModerationController.php:2072
+#: includes/Moderation/ModerationController.php:1459
+#: includes/Moderation/ModerationController.php:2075
 #: includes/REST/BaseRestController.php:453
 msgid "Post not found."
 msgstr ""
@@ -19085,7 +19094,7 @@ msgid "Only a scheduled post can be rescheduled."
 msgstr ""
 
 #: includes/Feed/PostService.php:2944
-#: includes/Feed/PostService.php:6417
+#: includes/Feed/PostService.php:6435
 msgid "That is not a valid date and time."
 msgstr ""
 
@@ -19107,7 +19116,7 @@ msgstr ""
 
 #: includes/Feed/PostService.php:4976
 #: includes/Feed/PostService.php:5127
-#: includes/Feed/PostService.php:6199
+#: includes/Feed/PostService.php:6217
 msgid "You are not the owner of this post."
 msgstr ""
 
@@ -19123,35 +19132,35 @@ msgid_plural "You have reached the maximum of %d pinned posts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Feed/PostService.php:6064
+#: includes/Feed/PostService.php:6082
 msgid "Announcements are turned off for this community."
 msgstr ""
 
-#: includes/Feed/PostService.php:6083
+#: includes/Feed/PostService.php:6101
 msgid "You do not have permission to create this announcement."
 msgstr ""
 
-#: includes/Feed/PostService.php:6304
+#: includes/Feed/PostService.php:6322
 msgid "You do not have permission to moderate this post."
 msgstr ""
 
-#: includes/Feed/PostService.php:6384
+#: includes/Feed/PostService.php:6402
 msgid "That poll end time is not a valid date and time."
 msgstr ""
 
-#: includes/Feed/PostService.php:6420
+#: includes/Feed/PostService.php:6438
 msgid "Choose a publish time in the future."
 msgstr ""
 
-#: includes/Feed/PostService.php:6426
+#: includes/Feed/PostService.php:6444
 msgid "The announcement must end after it is published."
 msgstr ""
 
-#: includes/Feed/PostService.php:7212
+#: includes/Feed/PostService.php:7230
 msgid "The link redirected somewhere we will not follow."
 msgstr ""
 
-#: includes/Feed/PostService.php:7219
+#: includes/Feed/PostService.php:7237
 msgid "The link redirected too many times."
 msgstr ""
 
@@ -19833,51 +19842,51 @@ msgstr ""
 msgid "You can only view the reports of a space you moderate."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1206
+#: includes/Moderation/ModerationController.php:1209
 msgid "The files in this post need a site moderator. The post appears once they approve them."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1208
-#: includes/Moderation/ModerationController.php:1236
+#: includes/Moderation/ModerationController.php:1211
+#: includes/Moderation/ModerationController.php:1239
 msgid "This post is not awaiting approval."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1263
+#: includes/Moderation/ModerationController.php:1266
 msgid "You cannot moderate this post."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1288
+#: includes/Moderation/ModerationController.php:1291
 msgid "You cannot moderate this report."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1448
+#: includes/Moderation/ModerationController.php:1451
 msgid "content_warning_type must be one of: nsfw, spoilers, violence, language."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1462
+#: includes/Moderation/ModerationController.php:1465
 msgid "Failed to update content warning."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1604
+#: includes/Moderation/ModerationController.php:1607
 msgid "You do not have permission to view the moderation queue."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1632
+#: includes/Moderation/ModerationController.php:1635
 msgid "You must be a space owner or moderator."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1677
+#: includes/Moderation/ModerationController.php:1680
 msgid "You cannot warn this member."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:1709
-#: includes/Moderation/ModerationController.php:1743
+#: includes/Moderation/ModerationController.php:1712
+#: includes/Moderation/ModerationController.php:1746
 #: includes/Moderation/ModerationService.php:4846
 #: includes/Moderation/ModerationService.php:5198
 msgid "Invalid user ID."
 msgstr ""
 
-#: includes/Moderation/ModerationController.php:2098
+#: includes/Moderation/ModerationController.php:2101
 msgid "No active ban was found to lift for this member."
 msgstr ""
 
@@ -20475,15 +20484,15 @@ msgstr ""
 msgid "Register"
 msgstr ""
 
-#: includes/Notifications/EmailDispatchListener.php:201
+#: includes/Notifications/EmailDispatchListener.php:221
 msgid "You're unsubscribed - we won't email you about this anymore."
 msgstr ""
 
-#: includes/Notifications/EmailDispatchListener.php:202
+#: includes/Notifications/EmailDispatchListener.php:222
 msgid "This unsubscribe link is invalid or has expired."
 msgstr ""
 
-#: includes/Notifications/EmailDispatchListener.php:207
+#: includes/Notifications/EmailDispatchListener.php:227
 msgid "Manage email preferences"
 msgstr ""
 
@@ -21392,11 +21401,11 @@ msgstr ""
 msgid "You cannot mark this notification as read."
 msgstr ""
 
-#: includes/Notifications/NotificationService.php:1158
+#: includes/Notifications/NotificationService.php:1163
 msgid "You cannot mark this notification as unread."
 msgstr ""
 
-#: includes/Notifications/NotificationService.php:1201
+#: includes/Notifications/NotificationService.php:1206
 msgid "You cannot delete this notification."
 msgstr ""
 
@@ -22259,98 +22268,98 @@ msgstr ""
 msgid "No deletion is scheduled for this account."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:461
+#: includes/Profile/AccountDeletionService.php:446
 msgid "Your account is no longer scheduled for deletion."
 msgstr ""
 
 #. translators: %s: the date the account is deleted.
-#: includes/Profile/AccountDeletionService.php:520
+#: includes/Profile/AccountDeletionService.php:530
 #, php-format
 msgid "Your account will be deleted on %s, with everything you posted here: your posts, comments, reactions, follows, connections, space memberships and profile. Spaces you own go to their longest-serving moderator or a site administrator. Payment records are kept for accounting. Until then it is paused: you can read but not post, and others can't see you. Changed your mind? Choose Cancel deletion before that date."
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Profile/AccountDeletionService.php:527
+#: includes/Profile/AccountDeletionService.php:537
 #, php-format
 msgid "Your account is paused at once and deleted %d day later, with everything you posted here: your posts, comments, reactions, follows, connections, space memberships and profile. Spaces you own go to their longest-serving moderator or a site administrator. Payment records are kept for accounting. You can cancel any time before then."
 msgid_plural "Your account is paused at once and deleted %d days later, with everything you posted here: your posts, comments, reactions, follows, connections, space memberships and profile. Spaces you own go to their longest-serving moderator or a site administrator. Payment records are kept for accounting. You can cancel any time before then."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Profile/AccountDeletionService.php:585
+#: includes/Profile/AccountDeletionService.php:595
 msgid "Your account is waiting to be deleted, so it can't post or change anything. Choose Cancel deletion to use it again."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:602
+#: includes/Profile/AccountDeletionService.php:612
 msgid "This link no longer cancels anything: the deletion was already cancelled or has started."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:606
+#: includes/Profile/AccountDeletionService.php:616
 msgid "Keep your account? This cancels its deletion."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:610
+#: includes/Profile/AccountDeletionService.php:620
 msgid "Cancel account deletion"
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:617
+#: includes/Profile/AccountDeletionService.php:627
 msgid "You can only cancel your own account deletion."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:622
+#: includes/Profile/AccountDeletionService.php:635
 msgid "Your account deletion is cancelled. Your account works again."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:622
+#: includes/Profile/AccountDeletionService.php:635
 msgid "Deletion cancelled"
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:837
+#: includes/Profile/AccountDeletionService.php:865
 #: includes/Profile/Handle.php:491
 #: includes/Profile/Handle.php:937
 msgid "No account found."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:840
+#: includes/Profile/AccountDeletionService.php:868
 msgid "Account deletion is not available on this community."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:843
+#: includes/Profile/AccountDeletionService.php:871
 msgid "Administrators cannot delete their own account here."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:872
+#: includes/Profile/AccountDeletionService.php:900
 msgid "The site owner is already handling a request to erase this account's data."
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:926
+#: includes/Profile/AccountDeletionService.php:954
 msgid "Too many tries. Please wait an hour and try again."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Profile/AccountDeletionService.php:949
+#: includes/Profile/AccountDeletionService.php:977
 #, php-format
 msgid "Your %s account will be deleted"
 msgstr ""
 
 #. translators: %s: cancel link.
-#: includes/Profile/AccountDeletionService.php:952
+#: includes/Profile/AccountDeletionService.php:980
 #, php-format
 msgid "To keep your account, cancel the deletion: %s"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/Profile/AccountDeletionService.php:976
+#: includes/Profile/AccountDeletionService.php:1004
 #, php-format
 msgid "Your %s account deletion was cancelled"
 msgstr ""
 
-#: includes/Profile/AccountDeletionService.php:977
+#: includes/Profile/AccountDeletionService.php:1005
 msgid "Your account deletion was cancelled. Your account and everything you posted stay as they were."
 msgstr ""
 
 #. translators: %s: lost password link.
-#: includes/Profile/AccountDeletionService.php:979
+#: includes/Profile/AccountDeletionService.php:1007
 #, php-format
 msgid "If this wasn't you, change your password now: %s"
 msgstr ""
@@ -24030,11 +24039,12 @@ msgid "Sub-spaces are disabled on this community."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:538
+#: includes/Spaces/SpaceService.php:4114
 msgid "This space is archived. Restore it before adding a sub-space."
 msgstr ""
 
 #: includes/Spaces/SpaceService.php:551
-#: includes/Spaces/SpaceService.php:4114
+#: includes/Spaces/SpaceService.php:4119
 msgid "Spaces may only be nested two levels deep."
 msgstr ""
 
@@ -24125,16 +24135,16 @@ msgstr[1] ""
 msgid "A space cannot be its own parent."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:4120
+#: includes/Spaces/SpaceService.php:4125
 msgid "Move or remove this space's sub-spaces before nesting it under another space."
 msgstr ""
 
-#: includes/Spaces/SpaceService.php:4124
+#: includes/Spaces/SpaceService.php:4129
 msgid "You can only move a space under one you manage."
 msgstr ""
 
 #. translators: %d: maximum number of sub-spaces allowed per parent.
-#: includes/Spaces/SpaceService.php:4133
+#: includes/Spaces/SpaceService.php:4138
 #, php-format
 msgid "This space already has the maximum of %d sub-spaces."
 msgstr ""

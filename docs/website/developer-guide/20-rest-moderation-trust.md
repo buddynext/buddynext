@@ -48,7 +48,7 @@ These sit alongside the report queue and share the same queue-access plan.
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
 | GET | `/moderation/pending` | Queue | Posts awaiting pre-moderation approval (paginated: `page`, `per_page`, default 20, max 100). |
-| POST | `/posts/{id}/approve` | Queue | Approve a pending post. |
+| POST | `/posts/{id}/approve` | Queue | Approve a pending post. `403 space_archived` while its Space is archived: the post keeps waiting. |
 | POST | `/posts/{id}/reject` | Queue | Reject a pending post (optional reason). |
 | GET | `/moderation/log` | Moderator or queue | Moderation action log (paginated, filterable). Query: `space_id`, `user_id`, `action`, `since_days`, `page`, `per_page` (default 20, max 100). Moderators see the whole log; a space owner/moderator passes through the queue gate and is scoped to their spaces. |
 | GET | `/moderation/suspension-reasons` | Moderator | The reason list the suspend dialogs use: `{ items: [ { code, label, note_required } ], note_max }`. |

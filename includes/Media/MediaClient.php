@@ -307,7 +307,7 @@ class MediaClient {
 	/**
 	 * Which of these files wait for a moderator before anybody else may see them.
 	 *
-	 * MediaVerse decides that and keeps the state; BuddyNext only reads it.
+	 * MediaVerse decides that and keeps the state; BuddyNext only reads it. A file in the trash waits for nobody.
 	 *
 	 * @since 1.3.6
 	 *
@@ -318,7 +318,7 @@ class MediaClient {
 		$repo = $media_ids ? self::repo() : null;
 
 		return is_object( $repo ) && method_exists( $repo, 'get' )
-			? array_values( array_filter( $media_ids, static fn( int $id ): bool => 'pending' === (string) $repo->get( $id, 'moderation_status' ) ) )
+			? array_values( array_filter( $media_ids, static fn( int $id ): bool => 'pending' === (string) $repo->get( $id, 'moderation_status' ) && 'trash' !== (string) $repo->get( $id, 'status' ) ) )
 			: array();
 	}
 

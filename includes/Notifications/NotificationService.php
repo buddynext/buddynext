@@ -1116,18 +1116,23 @@ class NotificationService {
 	}
 
 	/**
-	 * Whether a notification is still unread.
+	 * Who a waiting message email is from: the newest writer, or 0 when the email must not go (the chat was read, or
+	 * that writer is blocked, muted, restricted or hidden by now).
 	 *
 	 * @since 1.3.6
 	 *
-	 * @param int $notif_id Notification.
-	 * @return bool
+	 * @param int $notif_id     Notification.
+	 * @param int $recipient_id Reader.
+	 * @return int Member id, or 0.
 	 */
-	public function is_unread( int $notif_id ): bool {
+	public function unread_message_sender( int $notif_id, int $recipient_id ): int {
 		global $wpdb;
 
+		// shortcut: the row keeps the newest writer only, so a group chat whose newest writer was just blocked sends no email for the others; keep every writer on the row if that is missed.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}bn_notifications WHERE id = %d AND is_read = 0", $notif_id ) );
+		$sender_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT sender_id FROM {$wpdb->prefix}bn_notifications WHERE id = %d AND is_read = 0", $notif_id ) );
+
+		return $sender_id > 0 && ! $this->sender_silenced( $sender_id, $recipient_id, false ) ? $sender_id : 0;
 	}
 
 	/**

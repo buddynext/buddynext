@@ -25,7 +25,7 @@ All paths below are prefixed with `/wp-json/buddynext/v1`.
 | GET | `/auth/register/config` | Public | The signup contract plus a fresh guard bundle. **Call this before `/auth/register`.** See below. |
 | POST | `/auth/register` | Public | Create a new user account (`email`, `password`, optional `user_login`, `name`, `terms_agreed`, `invite`, and the guard fields from `/auth/register/config`: `reg_token`, `challenge_token`, `challenge_answer`). |
 | POST | `/auth/register/complete` | Public | Finish a parked social sign-up: supply `pending_token` plus the things OAuth cannot (`terms_agreed`, required profile fields), then the account is created. |
-| POST | `/auth/lost-password` | Public | Start a password reset for `user_login` (email or username). Optional `redirect_to` (same site only) rides the emailed link. |
+| POST | `/auth/lost-password` | Public | Start a password reset for `user_login` (email or username). Optional `redirect_to` (same site only) rides the emailed link. The answer is the same whether or not the account exists. `403` with code `bn_reset_on_website` means a CAPTCHA or login-limit plugin wants its own step: open the website's lost password form (BuddyNext's own page does this by itself). WordPress's `lostpassword_post` hook runs twice per request, so a plugin that counts attempts counts two. |
 | POST | `/auth/reset-password` | Public | Complete a reset with `key` + `login` + new `password`. |
 | POST | `/auth/approve/{id}` | Admin | Approve a pending member (manual-approval registration mode). |
 | POST | `/auth/verify` | Public | Complete email verification with a `token` from the verification email/link. |

@@ -793,4 +793,67 @@ class AccountDeletionWaitTest extends \WP_UnitTestCase {
 		$this->assertArrayHasKey( 'bn_cancel_deletion', $actions );
 		$this->assertArrayNotHasKey( 'bn_cancel_deletion', $admin_view->row_actions( array(), get_userdata( $this->other ) ) );
 	}
+
+	private function end_the_wait(): void {
+		$this->schedule();
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+		add_filter( 'buddynext_account_delete_gap', '__return_zero' );
+	}
+
+	public function test_a_member_made_administrator_keeps_the_account_and_everything_in_it(): void {
+		global $wpdb;
+		$this->seed_member_content( 3, 2, 0 );
+		$this->end_the_wait();
+		get_userdata( $this->member )->set_role( 'administrator' );
+		$unpaused = did_action( 'buddynext_account_unpaused' );
+
+		$this->run_due_steps();
+
+		$this->assertTrue( $this->user_exists( $this->member ) );
+		$this->assertSame( 3, $this->count_rows( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = {$this->member}" ) );
+		$this->assertFalse( AccountDeletionService::is_paused( $this->member ), 'A paused administrator would have no way back.' );
+		$this->assertSame( $unpaused + 1, did_action( 'buddynext_account_unpaused' ) );
+	}
+
+	public function test_with_no_administrator_nothing_is_erased_and_the_job_waits_a_day(): void {
+		global $wpdb;
+		$this->seed_member_content( 3, 2, 0 );
+		$this->end_the_wait();
+		foreach ( get_users( array( 'role' => 'administrator' ) ) as $admin ) {
+			$admin->set_role( 'editor' );
+		}
+		foreach ( range( 1, 5 ) as $unused ) {
+			do_action( AccountDeletionService::STEP_HOOK, $this->member, get_current_blog_id() );
+		}
+
+		$this->assertSame( 3, $this->count_rows( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_posts WHERE user_id = {$this->member}" ) );
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertSame( 1, $this->pending_steps(), 'It is never given up.' );
+
+		get_userdata( $this->admin )->set_role( 'administrator' );
+		$this->run_due_steps();
+		$this->assertFalse( $this->user_exists( $this->member ), 'It finishes once there is an administrator.' );
+	}
+
+	public function test_a_cancel_link_used_too_late_does_not_say_it_worked(): void {
+		$this->schedule();
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+		parse_str( (string) wp_parse_url( AccountDeletionService::cancel_url( $this->member ), PHP_URL_QUERY ), $query );
+		wp_set_current_user( 0 );
+		$_REQUEST                  = $query;
+		$_GET                      = $query;
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$said                      = '';
+		try {
+			( new AccountDeletionService() )->handle_cancel_post();
+		} catch ( \WPDieException $e ) {
+			$said = $e->getMessage();
+		}
+		$_REQUEST                  = array();
+		$_GET                      = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertStringContainsString( 'can no longer be cancelled', $said );
+	}
 }

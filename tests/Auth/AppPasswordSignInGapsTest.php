@@ -203,7 +203,7 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 		$this->assertSame( 429, $statuses[30] );
 	}
 
-	public function test_the_app_path_has_a_per_ip_ceiling(): void {
+	public function test_the_per_ip_ceiling_filter_applies_to_the_app(): void {
 		$user = $this->member( 'subscriber' );
 		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login_ip' === $action ? 2 : $max, 10, 2 );
 
@@ -217,7 +217,7 @@ class AppPasswordSignInGapsTest extends \WP_UnitTestCase {
 	}
 
 	/** The ceiling covers every login on the route, not only the app's. */
-	public function test_a_cookie_login_hits_the_per_ip_ceiling(): void {
+	public function test_the_per_ip_ceiling_filter_applies_to_the_website_login(): void {
 		add_filter( 'buddynext_auth_rate_limit', static fn( $max, $action ) => 'login_ip' === $action ? 2 : $max, 10, 2 );
 
 		$statuses = array();

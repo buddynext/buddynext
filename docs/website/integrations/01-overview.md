@@ -96,7 +96,7 @@ Enabling an integration decides *that* it runs; **Integration Settings** (under 
 If a sub-tab needs something the partner cannot provide right now, its switch shows disabled with the reason and the one action that fixes it. Your choice is kept for when the partner can serve it again. For example, Learnomy's **Certifications** sub-tab follows Learnomy's Certificates module: with the module off, the switch shows **Turn on Certificates**.
 
 - **Navigation** - adds (or removes) the integration's tab in member navigation.
-- **Feed** - whether that integration's events (new discussions, new listings, new media, and so on) appear in the community feed.
+- **Feed** - whether that integration's events (new discussions, new listings, new media, and so on) are posted to the community feed. Switching it off stops new posts; the ones already in the feed stay.
 - **Search** - whether members can find that integration's content in community search. Offered by the integrations that have content worth searching (discussions, jobs, listings, events).
 - **Option switches** - a few integrations add one more full-width switch under the three above. WB Member Blog has **Articles in Spaces**, which decides whether articles can be written for and listed in Spaces (see [WB Member Blog](09-member-blog.md)).
 - **Navigation sub-tabs** - integrations that add several member tabs (for example WP Career Board's Jobs and Resume, or Learnomy's Learning, Certifications and Teaching) let you switch each sub-tab individually.

@@ -102,6 +102,20 @@ class WPMediaVerseBridge {
 	private string $pending_dm_flag = '';
 
 	/**
+	 * Space whose chat the flagged message is in, 0 for a direct message.
+	 *
+	 * @var int
+	 */
+	private int $pending_dm_space = 0;
+
+	/**
+	 * File being deleted that waited for approval, 0 when none (see note_waiting_file()).
+	 *
+	 * @var int
+	 */
+	private int $deleted_while_waiting = 0;
+
+	/**
 	 * What the word check answered about words MediaVerse is saving, by kind, until they are saved:
 	 * the flag verdict (or null) and the text it was about.
 	 *
@@ -153,7 +167,7 @@ class WPMediaVerseBridge {
 		// Run DM text through auto-moderation (banned words + Pro rules) so a member
 		// can't plant blocked content in a direct message — posts/comments/profile
 		// are guarded; DMs were not.
-		add_filter( 'mvs_message_content_check', array( $this, 'moderate_dm_content' ), 10, 3 );
+		add_filter( 'mvs_message_content_check', array( $this, 'moderate_dm_content' ), 10, 4 );
 		// Captions, album, collection, document and folder names, and photo comments (WPMediaVerse 2.8.3).
 		add_filter( 'mvs_member_text_check', array( $this, 'check_media_text' ), 10, 6 );
 		add_action( 'mvs_member_text_saved', array( $this, 'on_media_text_saved' ), 10, 2 );
@@ -592,6 +606,7 @@ class WPMediaVerseBridge {
 		// preview), which is strictly more correct than a blunt privacy-change
 		// withdrawal that would also hide a members-scoped upload from the members
 		// who may still see it.
+		add_action( 'mvs_media_before_delete', array( $this, 'note_waiting_file' ) );
 		add_action( 'mvs_media_trashed', array( $this, 'on_media_trashed' ), 10, 3 );
 		add_action( 'mvs_media_restored', array( $this, 'on_media_restored' ), 10, 3 );
 
@@ -745,21 +760,45 @@ class WPMediaVerseBridge {
 		}
 		$posts = buddynext_service( 'post_service' );
 		foreach ( $this->posts_waiting_for( (int) $media_id ) as $post_id ) {
-			$post  = (array) $posts->get( $post_id );
-			$files = PostService::file_ids( $post );
-			if ( MediaClient::awaiting_approval( $files ) ) {
-				continue;
-			}
-			if ( self::nothing_to_show( $post ) ) {
+			$post = (array) $posts->get( $post_id );
+			if ( ! MediaClient::awaiting_approval( PostService::file_ids( $post ) ) && self::nothing_to_show( $post ) ) {
 				$posts->reject_pending( $post_id );
-			} elseif ( ! ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( (int) ( $post['user_id'] ?? 0 ), $post ) ) {
-				if ( \BuddyNext\Feed\ScheduledPostsPublisher::author_may_publish( (int) ( $post['user_id'] ?? 0 ), (int) ( $post['space_id'] ?? 0 ) ) ) {
-					$posts->approve_pending( $post_id, false );
-				} else {
-					\BuddyNext\Feed\ScheduledPostsPublisher::return_to_draft( $post_id );
-				}
+			} else {
+				self::publish_if_settled( $post_id );
 			}
 		}
+	}
+
+	/**
+	 * Publish a waiting post once no file in it waits any more, if it has something to show and its author may post.
+	 *
+	 * @param int $post_id Held post.
+	 * @return void
+	 */
+	private static function publish_if_settled( int $post_id ): void {
+		$posts = buddynext_service( 'post_service' );
+		$post  = (array) $posts->get( $post_id );
+		if ( MediaClient::awaiting_approval( PostService::file_ids( $post ) ) || self::nothing_to_show( $post )
+			|| ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( (int) ( $post['user_id'] ?? 0 ), $post ) ) {
+			return;
+		}
+		if ( \BuddyNext\Feed\ScheduledPostsPublisher::author_may_publish( (int) ( $post['user_id'] ?? 0 ), (int) ( $post['space_id'] ?? 0 ) ) ) {
+			$posts->approve_pending( $post_id, false );
+		} else {
+			\BuddyNext\Feed\ScheduledPostsPublisher::return_to_draft( $post_id );
+		}
+	}
+
+	/**
+	 * Remember that a file about to be deleted was waiting for approval: its row is gone when sync_photo_posts() runs.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id Media id.
+	 * @return void
+	 */
+	public function note_waiting_file( $media_id ): void {
+		$this->deleted_while_waiting = MediaClient::awaiting_approval( array( (int) $media_id ) ) ? (int) $media_id : 0;
 	}
 
 	/**
@@ -1695,6 +1734,8 @@ class WPMediaVerseBridge {
 	 *             the trashed one.
 	 * - restored: posts withdrawn that way come back in place.
 	 * - deleted:  the id is dropped; a post left with no media is deleted.
+	 * A post that waited for the file's approval goes live without it, unless
+	 * nothing is left to show: then it waits for a restore or the final delete.
 	 *
 	 * @param int    $media_id Media id.
 	 * @param string $event    'trashed', 'restored' or 'deleted'.
@@ -1721,12 +1762,18 @@ class WPMediaVerseBridge {
 					$posts->set_media_withdrawn( $post_id, true );
 				}
 			}
+			$repo = MediaClient::repo();
+			if ( is_object( $repo ) && 'pending' === (string) $repo->get( $media_id, 'moderation_status' ) ) {
+				array_map( array( self::class, 'publish_if_settled' ), $posts->ids_with_media( $media_id, 'pending' ) );
+			}
 			return;
 		}
 
 		foreach ( $posts->ids_with_media( $media_id, 'published', 'draft', 'pending', 'scheduled', 'under_review' ) as $post_id ) {
 			if ( empty( $posts->remove_media_id( $post_id, $media_id ) ) ) {
 				$posts->delete( $post_id, $posts->get_author_id( $post_id ) );
+			} elseif ( $media_id === $this->deleted_while_waiting && 'pending' === (string) ( $posts->get( $post_id )['status'] ?? '' ) ) {
+				self::publish_if_settled( $post_id );
 			}
 		}
 	}
@@ -3994,16 +4041,15 @@ class WPMediaVerseBridge {
 	 * mvs_message_content_check). Runs the message through the same content
 	 * safeguard as posts/comments; a WP_Error rejects the send.
 	 *
-	 * The engine passes a 4th arg (conversation id) that content moderation does
-	 * not need — banned-word checks are conversation-agnostic — so the callback
-	 * simply does not declare it (WordPress passes it; PHP ignores the extra arg).
+	 * A Space's chat also meets that Space's own word list, as its posts do.
 	 *
-	 * @param true|\WP_Error $result    Running result (WP_Error already blocks).
-	 * @param string         $content   Message text.
-	 * @param int            $sender_id Sender user ID.
+	 * @param true|\WP_Error $result          Running result (WP_Error already blocks).
+	 * @param string         $content         Message text.
+	 * @param int            $sender_id       Sender user ID.
+	 * @param int            $conversation_id Conversation.
 	 * @return true|\WP_Error
 	 */
-	public function moderate_dm_content( $result, string $content, int $sender_id ) {
+	public function moderate_dm_content( $result, string $content, int $sender_id, $conversation_id = 0 ) {
 		// Group sends never pass mvs_can_send_message, so this is their suspension gate.
 		if ( ! is_wp_error( $result ) && $this->sender_is_suspended( $sender_id ) ) {
 			return ModerationService::suspension_error(
@@ -4016,20 +4062,34 @@ class WPMediaVerseBridge {
 
 		$guard = buddynext_service( 'safeguard' );
 		if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) ) {
-			$verdict = $guard->check_content( $content, '', $sender_id, 0, 'create', 'direct message' );
+			$space_id = self::chat_space_id( (int) $conversation_id );
+			$verdict  = $guard->check_content( $content, '', $sender_id, $space_id, 'create', 'direct message' );
 
 			// A flag lets the message send and files a report once it has an ID (see
 			// on_message_sent) — the reactive model, same as posts and comments. Only
 			// a hard block stops the send. This used to reject on both, so a
 			// severity=flag rule silently refused the DM.
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
-				$this->pending_dm_flag = SafeguardService::flag_reason( $verdict );
+				$this->pending_dm_flag  = SafeguardService::flag_reason( $verdict );
+				$this->pending_dm_space = $space_id;
 			} elseif ( is_wp_error( $verdict ) ) {
 				return $verdict;
 			}
 		}
 
 		return $result;
+	}
+
+	/**
+	 * The Space a conversation is the chat of, or 0.
+	 *
+	 * @param int $conversation_id Conversation.
+	 * @return int
+	 */
+	private static function chat_space_id( int $conversation_id ): int {
+		$place = $conversation_id > 0 && is_callable( array( '\WPMediaVerse\Messaging\Channels', 'place_of' ) ) ? \WPMediaVerse\Messaging\Channels::place_of( $conversation_id ) : null;
+
+		return is_array( $place ) && 'bn_space' === $place['type'] ? (int) $place['id'] : 0;
 	}
 
 	/**
@@ -6159,7 +6219,7 @@ class WPMediaVerseBridge {
 	 */
 	public function file_pending_dm_flag( int $message_id ): void {
 		if ( '' !== $this->pending_dm_flag ) {
-			ModerationService::auto_flag( 'message', $message_id, $this->pending_dm_flag );
+			ModerationService::auto_flag( 'message', $message_id, $this->pending_dm_flag, $this->pending_dm_space );
 			$this->pending_dm_flag = '';
 		}
 	}

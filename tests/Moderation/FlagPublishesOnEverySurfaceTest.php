@@ -268,4 +268,21 @@ class FlagPublishesOnEverySurfaceTest extends WP_UnitTestCase {
 			'A HARD BLOCK on a comment was published. Widening the flag branch must never swallow a genuine rejection.'
 		);
 	}
+
+	/** Changing only who sees a post does not bring back a report a moderator closed; changing its words does. */
+	public function test_a_dismissed_report_comes_back_only_for_new_words(): void {
+		global $wpdb;
+		$user_id = self::factory()->user->create();
+		$service = new PostService();
+		$this->flag_on( 'spamword' );
+		$post_id = $service->create( $user_id, array( 'content' => 'buy spamword now' ) );
+		$wpdb->update( $wpdb->prefix . 'bn_reports', array( 'status' => 'dismissed' ), array( 'object_id' => $post_id, 'object_type' => 'post' ) );
+		$open = static fn(): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id = %d AND status = 'pending'", $post_id ) );
+
+		$this->assertTrue( $service->update( $post_id, $user_id, array( 'content' => 'buy spamword now', 'privacy' => 'followers' ) ) );
+		$this->assertSame( 0, $open(), 'same words' );
+
+		$this->assertTrue( $service->update( $post_id, $user_id, array( 'content' => 'buy more spamword now' ) ) );
+		$this->assertSame( 1, $open(), 'new words' );
+	}
 }

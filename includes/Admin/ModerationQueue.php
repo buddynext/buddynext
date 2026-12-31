@@ -1490,7 +1490,9 @@ class ModerationQueue {
 		// false (post already handled / not found) must surface as a failure
 		// instead of being logged and redirected as a phantom success.
 		if ( false === $result ) {
-			$result = new \WP_Error( 'premod_action_failed', __( 'Could not update that post. It may already have been handled.', 'buddynext' ) );
+			$result = 'approve' === $op && $service->in_archived_space( $post_id )
+				? new \WP_Error( 'space_archived', __( 'This space is archived. Restore it before approving its posts.', 'buddynext' ) )
+				: new \WP_Error( 'premod_action_failed', __( 'Could not update that post. It may already have been handled.', 'buddynext' ) );
 		}
 
 		if ( ! is_wp_error( $result ) && '' !== $op_action ) {

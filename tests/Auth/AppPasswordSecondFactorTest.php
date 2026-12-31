@@ -101,6 +101,9 @@ class AppPasswordSecondFactorTest extends \WP_UnitTestCase {
 					}
 				};
 			} ),
+			'aios, a version we cannot ask' => array( static function (): void {
+				$GLOBALS['simba_two_factor_authentication'] = new \stdClass();
+			} ),
 			'buddynext required' => array( static function (): void {
 				update_option( 'buddynext_2fa_required', 'all' );
 			} ),

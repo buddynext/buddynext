@@ -436,16 +436,28 @@ class AccountDeletionService {
 		self::cancel_job( $user_id );
 		$job = get_option( self::job_key( $user_id ) );
 		delete_option( self::job_key( $user_id ) );
-		delete_user_option( $user_id, self::PAUSE_OPTION );
 		$request_id = is_array( $job ) ? (int) ( $job['request'] ?? 0 ) : 0;
 		if ( $request_id && self::own_request( $request_id, $user_id ) ) {
 			wp_delete_post( $request_id, true );
 		}
+		self::unpause( $user_id );
+		self::send_cancelled_email( $user_id );
+
+		return array_merge( $this->status( $user_id ), array( 'message' => __( 'Your account is no longer scheduled for deletion.', 'buddynext' ) ) );
+	}
+
+	/**
+	 * Give a paused member their account back.
+	 *
+	 * @param int $user_id Member.
+	 * @return void
+	 */
+	private static function unpause( int $user_id ): void {
+		delete_user_option( $user_id, self::PAUSE_OPTION );
 		// Space invites held back while paused: joined now, unless the welcome wizard still settles them at its end.
 		if ( ! buddynext_service( 'onboarding' )->is_required_for( $user_id ) ) {
 			( new \BuddyNext\Spaces\SpaceInviteLinkService() )->settle_pending( $user_id );
 		}
-		self::send_cancelled_email( $user_id );
 
 		/**
 		 * Fires when a member's account is no longer paused for deletion.
@@ -457,8 +469,6 @@ class AccountDeletionService {
 		 * @param int $user_id Member.
 		 */
 		do_action( 'buddynext_account_unpaused', $user_id );
-
-		return array_merge( $this->status( $user_id ), array( 'message' => __( 'Your account is no longer scheduled for deletion.', 'buddynext' ) ) );
 	}
 
 	/**
@@ -619,6 +629,9 @@ class AccountDeletionService {
 		}
 		$result = $this->cancel( $user_id );
 		if ( '' !== $key ) {
+			if ( is_wp_error( $result ) ) {
+				wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 409 ) );
+			}
 			wp_die( esc_html__( 'Your account deletion is cancelled. Your account works again.', 'buddynext' ), esc_html__( 'Deletion cancelled', 'buddynext' ), array( 'response' => 200 ) );
 		}
 		if ( is_wp_error( $result ) ) {
@@ -716,6 +729,21 @@ class AccountDeletionService {
 		if ( time() < $after ) {
 			self::queue_at( $after, $user_id );
 			return;
+		}
+		// Asked before every step, so nothing more is erased from an account finish() would refuse to delete.
+		if ( get_userdata( $user_id ) ) {
+			if ( ProfileController::is_self_delete_refused( $user_id ) ) {
+				delete_option( self::job_key( $user_id ) );
+				self::unpause( $user_id );
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				error_log( "BuddyNext account deletion of user {$user_id} stopped: they are an administrator now, and an administrator is never deleted this way. The account is unpaused and nothing more is deleted." );
+				return;
+			}
+			if ( ! self::first_admin_id( $user_id ) ) {
+				self::queue_at( time() + DAY_IN_SECONDS, $user_id );
+				self::log( $user_id, 'there is no administrator to hand the site content to. Tried again in a day' );
+				return;
+			}
 		}
 		if ( (int) $state['tries'] >= self::STEP_TRIES || (int) $state['step'] > self::MAX_STEPS ) {
 			delete_option( self::job_key( $user_id ) );
