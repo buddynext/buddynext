@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { urls } from '../_fixtures/selectors';
 import { bnApi } from '../_fixtures/spaces-rest';
 import { restList } from '../_fixtures/effects';
-import { dbScalar, drainQueue, ensureUser, snapshotOption, tablePrefix, userId, wp } from '../_fixtures/wp';
+import { dbExec, dbScalar, drainQueue, ensureUser, snapshotOption, tablePrefix, userId, wp } from '../_fixtures/wp';
 import { deleteConversations, messagingAvailable, seedDirectConversation } from '../_fixtures/messages';
 import { settingsSaved } from '../_fixtures/settings-saved';
 
@@ -105,6 +105,11 @@ test.describe('admin / a switched-off feature leaves nothing behind', () => {
             expect(seed.status, `seed tagged post failed: ${JSON.stringify(seed.data)}`).toBe(201);
             postId = Number((seed.data as { id?: number }).id);
             await drainQueue(['buddynext_async_index_hashtags', 'buddynext_async_index_post']);
+            // One use cannot outrank a busy site's tags: link it to recent posts too (the cleanup below removes every link).
+            await dbExec(
+                `INSERT IGNORE INTO ${p}bn_post_hashtags (post_id, object_type, hashtag_id, created_at) SELECT r.id, 'post', h.id, UTC_TIMESTAMP() FROM (SELECT id FROM ${p}bn_posts ORDER BY id DESC LIMIT 100) r JOIN ${p}bn_hashtags h ON h.slug = '${tag}'`
+            );
+            await wp(['option', 'update', 'buddynext_trending_cache_version', stamp]); // drop the cached ranking
             if (dm) {
                 convs.push(await seedDirectConversation(memberId, me, `Are you bringing the folding chairs tomorrow? ${stamp}`, 0));
             }

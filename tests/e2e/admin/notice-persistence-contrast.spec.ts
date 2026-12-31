@@ -62,7 +62,7 @@ test.describe('Admin notices', () => {
     test.beforeAll(async () => {
         // A ready non-Apple provider is what makes the 4.8 warning render.
         original = await wp(['option', 'get', 'buddynext_social_login', '--format=json']).catch(() => ''); // never saved on a new site
-        const social = original ? JSON.parse(original) : {};
+        const social = original ? { ...JSON.parse(original) } : {}; // an empty PHP array arrives as [], which keeps no keys
         social.google = { enabled: '1', client_id: 'e2e-google', client_secret: 'e2e-secret' };
         if (social.apple) {
             social.apple.enabled = false;
