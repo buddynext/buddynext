@@ -30,6 +30,12 @@ Someone who is not signed in sees the public posts without these tabs. On a comm
 Each tab carries a live count so members can see where new activity is. Switching tabs reloads that slice without leaving the page.
 
 
+### The Show menu
+
+When the site runs a connected plugin that posts cards (events, jobs, discussions, courses and so on), a **Show** menu sits above the posts on Home, Explore, profiles and Spaces. Choose one kind to see only those cards; choose **Everything** to go back. The choice is in the page address, so it can be bookmarked or shared. A site with no connected plugin has no menu.
+
+The site owner decides which plugins' cards also appear in the mixed feed, with **Show in the main feed** on [Integration Settings](../integrations/01-overview.md). A kind that is left out is still in the menu.
+
 ### The "N new posts" pill
 
 While a member is reading, the feed quietly checks for new activity in the background (about once a minute, and only while the browser tab is in view to avoid wasted requests). When new posts have arrived above the current scroll position, a "N new posts" pill appears at the top. Clicking it loads the new posts into view. Members are never interrupted mid-read; they choose when to pull in what is new.

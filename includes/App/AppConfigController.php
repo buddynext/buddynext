@@ -362,6 +362,8 @@ class AppConfigController {
 			'integrations'     => $this->integrations(),
 			// Typed feed cards partners publish (post type => label, icon). Additive.
 			'card_types'       => (object) \BuddyNext\Feed\IntegrationActivity::card_types(),
+			// The partner card types a feed can be narrowed to with ?card_type=, in menu order. Additive.
+			'card_filters'     => self::card_filters(),
 			'limits'           => $this->limits(),
 			'time'             => $this->time(),
 			'locale'           => $this->locale(),
@@ -615,6 +617,23 @@ class AppConfigController {
 		}
 
 		return $flags;
+	}
+
+	/**
+	 * The partner card types a feed can be narrowed to, as an ordered list.
+	 *
+	 * @return array<int,array{type:string,label:string,icon:string}>
+	 */
+	private static function card_filters(): array {
+		$out = array();
+		foreach ( \BuddyNext\Feed\IntegrationActivity::filter_types() as $type => $card ) {
+			$out[] = array(
+				'type'  => $type,
+				'label' => $card['label'],
+				'icon'  => $card['icon'],
+			);
+		}
+		return $out;
 	}
 
 	/**

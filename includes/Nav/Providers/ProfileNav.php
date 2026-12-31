@@ -356,7 +356,8 @@ final class ProfileNav {
 	 * @return void
 	 */
 	private function render_posts( NavContext $c ): void {
-		$feed_service = buddynext_service( 'feed' );
+		$card_type    = \BuddyNext\Feed\IntegrationActivity::requested_type();
+		$feed_service = buddynext_service( 'feed' )->only( $card_type );
 		$window       = FeedWindow::read( self::POSTS_PAGE );
 		$cursor       = self::window_cursor( $window );
 		$feed         = $feed_service->profile_feed( $c->subject_id, $c->viewer_id, $cursor, $window['shown'] );
@@ -367,8 +368,8 @@ final class ProfileNav {
 		// their own cards, so a pin shows in exactly one place and never doubles up
 		// on load-more. Skipped when the account is private to the viewer (the feed
 		// wrapper already denied activity, so pins must not leak either), and on a
-		// continuation page, which starts below them.
-		if ( empty( $feed['private'] ) && null === $cursor ) {
+		// continuation page, which starts below them. One card type has no pinned section.
+		if ( empty( $feed['private'] ) && null === $cursor && '' === $card_type ) {
 			$bn_pins = array_values(
 				array_filter(
 					(array) $feed_service->profile_pinned_posts( $c->subject_id, $c->viewer_id ),
@@ -390,7 +391,11 @@ final class ProfileNav {
 				'kind'         => 'posts',
 				'subject_id'   => $c->subject_id,
 				'posts'        => $posts,
-				'pager'        => $this->pager( $c, 'posts', $window, $feed['next_cursor'] ?? null ),
+				'pager'        => FeedWindow::links(
+					add_query_arg( array_filter( array( 'card_type' => $card_type ) ), $this->tab_url( $c->subject_id, 'posts' ) ),
+					$window,
+					$feed['next_cursor'] ?? null
+				),
 				'viewer_id'    => $c->viewer_id,
 				'is_owner'     => $c->is_self(),
 				'display_name' => $this->display_name( $c->subject_id ),

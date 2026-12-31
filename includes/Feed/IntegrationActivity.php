@@ -864,7 +864,7 @@ class IntegrationActivity {
 	 *
 	 * A bridge registers its type here in the same change that publishes it.
 	 *
-	 * @return array<string,array{label:string,icon:string,picture:bool,congratulate:bool}>
+	 * @return array<string,array{label:string,icon:string,integration:string,picture:bool,congratulate:bool}>
 	 *
 	 * @api
 	 */
@@ -873,8 +873,9 @@ class IntegrationActivity {
 		 * Filter the typed integration cards.
 		 *
 		 * @since 1.2.6
+		 * @since 1.3.7 `integration`: the integration's key, so the owner's "Show in the main feed" switch covers the type.
 		 *
-		 * @param array<string,array{label:string,icon:string,picture?:bool,congratulate?:bool}> $types Post type => { label, icon, picture, congratulate }; picture false = text-only card; congratulate true = an achievement a member may congratulate (a badge, a completed course).
+		 * @param array<string,array{label:string,icon:string,integration?:string,picture?:bool,congratulate?:bool}> $types Post type => { label, icon, integration, picture, congratulate }; picture false = text-only card; congratulate true = an achievement a member may congratulate (a badge, a completed course).
 		 */
 		$types = (array) apply_filters( 'buddynext_integration_card_types', array() );
 
@@ -884,6 +885,7 @@ class IntegrationActivity {
 				$out[ $type ] = array(
 					'label'        => (string) $card['label'],
 					'icon'         => (string) ( $card['icon'] ?? 'link' ),
+					'integration'  => sanitize_key( (string) ( $card['integration'] ?? '' ) ),
 					// false = a text-only card type (a job): no picture slot, whatever image was stored.
 					'picture'      => ! isset( $card['picture'] ) || (bool) $card['picture'],
 					// true = an achievement card: the feed item tells a viewer whether they may congratulate and whether they already did.
@@ -892,6 +894,91 @@ class IntegrationActivity {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * The card types active partners publish, with the integration each belongs to.
+	 *
+	 * What members make themselves (a photo, a document) is never listed, so no switch or filter built on this
+	 * list can touch it. A partner that is not active is not listed either: its old cards stay as they are.
+	 *
+	 * @since 1.3.7
+	 *
+	 * @return array<string,array{label:string,icon:string,integration:string}> Keyed by post type.
+	 *
+	 * @api
+	 */
+	public static function bridge_types(): array {
+		$types = array_diff_key( self::card_types(), array_flip( array( 'media', 'document' ) ) );
+
+		// These two draw their own cards, so they are not in card_types().
+		if ( \BuddyNext\Bridges\JetonomyBridge::usable() ) {
+			$types['discussion'] = self::type_label_icon( 'discussion' ) + array( 'integration' => 'jetonomy' );
+		}
+		if ( \BuddyNext\Bridges\MemberBlogBridge::available() ) {
+			$types[ BlogPostListener::TYPE ] = self::type_label_icon( BlogPostListener::TYPE ) + array( 'integration' => 'blog' );
+		}
+
+		return array_map(
+			static fn( array $card ): array => array_intersect_key( $card, array_flip( array( 'label', 'icon', 'integration' ) ) ),
+			$types
+		);
+	}
+
+	/**
+	 * The card types a member can narrow a feed to: every bridge type whose Feed switch is on.
+	 *
+	 * @since 1.3.7
+	 *
+	 * @return array<string,array{label:string,icon:string,integration:string}> Keyed by post type.
+	 */
+	public static function filter_types(): array {
+		return array_filter(
+			self::bridge_types(),
+			static fn( array $card ): bool => '' === $card['integration'] || buddynext_integration_enabled( $card['integration'], 'feed' )
+		);
+	}
+
+	/**
+	 * The card type chosen in this page's address (?card_type=), '' when none or not one on offer.
+	 *
+	 * @since 1.3.7
+	 *
+	 * @return string
+	 */
+	public static function requested_type(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display value.
+		$type = isset( $_GET['card_type'] ) && is_string( $_GET['card_type'] ) ? sanitize_key( wp_unslash( $_GET['card_type'] ) ) : '';
+		return isset( self::filter_types()[ $type ] ) ? $type : '';
+	}
+
+	/**
+	 * The card types left out of the mixed feeds (Home and Explore).
+	 *
+	 * @since 1.3.7
+	 *
+	 * @return string[]
+	 */
+	public static function types_out_of_main_feed(): array {
+		$types = self::bridge_types();
+		$out   = array_filter(
+			$types,
+			static fn( array $card ): bool => '' !== $card['integration'] && ! buddynext_integration_enabled( $card['integration'], 'main_feed' )
+		);
+
+		/**
+		 * Filter the partner card types left out of Home and Explore.
+		 *
+		 * They stay under their own filter, in their Space and on the member's profile. Only types an active
+		 * partner registers can be left out; anything else returned here is ignored.
+		 *
+		 * @since 1.3.7
+		 *
+		 * @param string[] $out Post types, from the owner's "Show in the main feed" switches.
+		 */
+		$out = (array) apply_filters( 'buddynext_types_out_of_main_feed', array_keys( $out ) );
+
+		return array_values( array_intersect( array_keys( $types ), $out ) );
 	}
 
 	/**

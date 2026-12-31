@@ -1463,6 +1463,10 @@ select.bn-text-input {
 .bn-int-pillswitch input { margin: 0; }
 .bn-int-empty { margin: var(--bn-a-s4) 0; padding: var(--bn-a-s6); text-align: center; color: var(--bn-a-text-2); border: 1px dashed var(--bn-a-input-border); border-radius: var(--bn-a-r-lg); }
 
+/* An integration with a main feed switch has four places: two rows of two. */
+@media ( min-width: 1101px ) {
+	.bn-int-opts:has( [name^="main_feed"] ) { grid-template-columns: repeat( 2, minmax( 0, 1fr ) ); }
+}
 @media ( max-width: 1100px ) {
 	.bn-int-areas { display: none; }
 	.bn-int-opts { grid-template-columns: minmax( 0, 1fr ); }

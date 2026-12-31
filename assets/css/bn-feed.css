@@ -5435,3 +5435,26 @@ a.bn-composer__error-retry[hidden] { display: none; }
 	min-inline-size: var(--bn-tap, 40px);
 	min-block-size: var(--bn-tap, 40px);
 }
+
+/* ── "Show" menu: narrow a feed to one partner's cards (parts/feed-card-filter.php) ── */
+.bn-feed-card-filter {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--bn-s2);
+	margin-block-end: var(--bn-s3);
+}
+.bn-feed-card-filter__label {
+	font-size: var(--bn-text-sm);
+	color: var(--bn-ink-2);
+}
+.bn-feed-card-filter .bn-select {
+	inline-size: auto;
+	max-inline-size: 60%;
+}
+@media (max-width: 480px) {
+	.bn-feed-card-filter .bn-select {
+		flex: 1;
+		max-inline-size: none;
+	}
+}
