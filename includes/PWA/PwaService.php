@@ -438,6 +438,7 @@ class PwaService {
 			. '<link rel="stylesheet" href="%4$sassets/css/bn-fonts.css">'
 			. '<link rel="stylesheet" href="%4$sassets/css/bn-base.css">'
 			. '<link rel="stylesheet" href="%4$sassets/css/bn-shell.css">'
+			// gate-ok: same page, same reason: the site's colour cannot come from a stylesheet file.
 			. '<style>%12$s</style>'
 			. '</head><body class="bn-offline-body">'
 			. '<main class="bn-offline" role="main">'

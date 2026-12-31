@@ -920,11 +920,6 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
  * Vertical icons are deliberately absent from this list: chevron-down, arrow-up
  * and arrow-down are not direction-of-reading, and scaleX(-1) on an asymmetric
  * rising-metric arrow just mangles it.
- *
- * This works at all because IconService now emits a per-name class. Doing it at
- * the call sites instead would have meant touching ~39 templates and getting the
- * intent right at each one — the original bug report misclassified 3 of the 5
- * examples it gave.
  */
 [dir="rtl"] .bn-icon--arrow-right,
 [dir="rtl"] .bn-icon--arrow-left,
@@ -3404,21 +3399,8 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
    THIS RULE USES !important DELIBERATELY, AND MUST KEEP IT.
 
-   Two earlier attempts lost the cascade, each to a different opponent, and the
-   pattern is the lesson:
-
-     1. `.bn-input` (0,1,0) lost to Reign's `input[type="text"]` (0,1,1).
-     2. `body.bn-page select` (0,1,2) lost to our OWN
-        `.bn-ep-field-vis__select.bn-input` (0,2,0) in bn-profile.css — 15
-        privacy dropdowns on the edit-profile screen still computed 12px, and
-        iOS zooms on a select exactly as it does on an input.
-
-   Raising specificity again would just pick the next fight. Any component in
-   any of a dozen stylesheets may set a font-size on a field, each is free to
-   use two classes, and every new one silently reopens this bug on a surface
-   nobody re-tests. The floor is not a style opinion competing with those rules
-   — it is a platform constraint that must outrank all of them, which is exactly
-   what !important is for.
+   Specificity alone loses twice: to a theme's `input[type="text"]` (0,1,1) and to our own
+   two-class field rules (0,2,0). Any sheet may size a field, so the platform limit outranks them all.
 
    Selected by TYPE rather than by our own classes, because most fields never
    take .bn-input: the composer, the DM bar, the comment box, the auth fields.

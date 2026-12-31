@@ -205,6 +205,12 @@ final class ResponseSchema {
 			),
 			array(
 				'method'   => 'GET',
+				'path'     => '/account/delete',
+				'resource' => 'account_deletion_status',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
 				'path'     => '/account/2fa',
 				'resource' => 'twofa_status',
 				'shape'    => 'item',
@@ -1337,6 +1343,10 @@ final class ResponseSchema {
 					),
 				),
 				'poll_options'         => self::poll_options(),
+				'vote_final'           => array(
+					'type'             => 'boolean',
+					'x-bn-conditional' => true,
+				),
 				'privacy'              => array( 'type' => 'string' ),
 				'reaction_count'       => array( 'type' => 'integer' ),
 				'comment_count'        => array( 'type' => 'integer' ),
@@ -2041,6 +2051,29 @@ final class ResponseSchema {
 	}
 
 	/**
+	 * Where the member's account deletion stands (GET /account/delete).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function account_deletion_status(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'account-deletion-status',
+			'type'       => 'object',
+			'properties' => array(
+				'status'        => array(
+					'type' => 'string',
+					'enum' => array( 'active', 'scheduled', 'deleting' ),
+				),
+				'delete_after'  => array( 'type' => 'integer' ),
+				'scheduled_for' => array( 'type' => 'string' ),
+				'can_cancel'    => array( 'type' => 'boolean' ),
+				'message'       => array( 'type' => 'string' ),
+			),
+		);
+	}
+
+	/**
 	 * Current user's two-factor status (GET /account/2fa).
 	 *
 	 * @return array<string,mixed>
@@ -2480,6 +2513,10 @@ final class ResponseSchema {
 				'link_url'             => array(),
 				'link_meta'            => array(),
 				'poll_options'         => self::poll_options(),
+				'vote_final'           => array(
+					'type'             => 'boolean',
+					'x-bn-conditional' => true,
+				),
 				'privacy'              => array(
 					'type' => 'string',
 				),
@@ -2891,6 +2928,10 @@ final class ResponseSchema {
 							'link_url'             => array(),
 							'link_meta'            => array(),
 							'poll_options'         => self::poll_options(),
+							'vote_final'           => array(
+								'type'             => 'boolean',
+								'x-bn-conditional' => true,
+							),
 							'privacy'              => array(
 								'type' => 'string',
 							),

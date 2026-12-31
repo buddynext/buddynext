@@ -3976,7 +3976,7 @@ class ModerationService {
 		$over = self::appeal_over_sql();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $over: appeal_over_sql(), fixed text.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_appeals a WHERE a.status = 'pending' AND NOT {$over}" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_appeals a WHERE a.status = 'pending' AND NOT {$over}" ); // gate-ok: $over is fixed text from appeal_over_sql().
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 

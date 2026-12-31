@@ -238,6 +238,7 @@ The mobile app shows your logo without extra setup.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
+* Compat   - Aligned with WPMediaVerse 2.8.3 and BuddyNext Pro 1.3.6. Install the updates together.
 
 = 1.3.5 - December 2026 =
 

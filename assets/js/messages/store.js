@@ -111,7 +111,7 @@ let threadPollFn             = null; // The current thread's poll function (for 
 let threadPollVisibilityBound = false; // visibilitychange and realtime listeners bound once.
 
 const POLL_INTERVAL      = 5000;
-// With Pro realtime connected a change is announced (bn:realtime:message-*), so the timer is only a safety net.
+// With Pro realtime connected and ctx.changesAnnounced, a change arrives as bn:realtime:message-*, so the timer is only a safety net.
 const LIVE_POLL_INTERVAL = 30000;
 
 // Throttle outbound typing pings. The engine stores typing in wp_cache with a 5s
@@ -3140,7 +3140,7 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( document.hidden ) {
 					return;
 				}
-				if ( 'connected' === document.documentElement.dataset.bnRealtime && Date.now() - lastPoll < LIVE_POLL_INTERVAL ) {
+				if ( ctx.changesAnnounced && 'connected' === document.documentElement.dataset.bnRealtime && Date.now() - lastPoll < LIVE_POLL_INTERVAL ) {
 					return;
 				}
 				poll();
