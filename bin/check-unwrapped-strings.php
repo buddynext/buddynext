@@ -2,9 +2,12 @@
 /**
  * Fail on user-facing English that is not wrapped in a translation function.
  *
- * PHP (templates/, includes/, blocks/) is read with token_get_all(): echo/print literals, inline HTML
+ * Master copy: ~/.claude/skills/wp-plugin-development/scripts. Each repo carries an identical copy in bin/;
+ * change the master, then copy it. Works on a plugin or a theme.
+ *
+ * PHP (every shipped folder) is read with token_get_all(): echo/print literals, inline HTML
  * text nodes and text attributes, label/title/description/message/text style array values, the message of
- * new WP_Error() and add_settings_error(). JS (assets/js) is read with a small string tokenizer: literals
+ * new WP_Error() and add_settings_error(). JS (outside libraries and build output) is read with a small string tokenizer: literals
  * assigned to textContent/innerHTML/placeholder/title, passed to setAttribute(aria-label...) or bnToast(),
  * and t( key, fallback ) calls whose key PHP never injects (a fallback is only fine when PHP supplies the key).
  *
@@ -15,7 +18,7 @@
  *   --all             list every finding, ignore the baseline.
  *   --write-baseline  rewrite the baseline from the current findings (triage them first).
  *
- * @package BuddyNext
+ * @package WbcomChecks
  */
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.PHP.DiscouragedPHPFunctions, WordPress.Security.EscapeOutput, WordPress.WP.GlobalVariablesOverride -- CLI gate: no WordPress bootstrap, terminal output.
@@ -32,19 +35,14 @@ $base  = $root . '/bin/unwrapped-strings.baseline';
  * @param string $ext  php or js.
  * @return string[]
  */
-function bn_files( string $root, string $ext ): array {
+function wbc_files( string $root, string $ext ): array {
 	$out = array();
-	foreach ( 'php' === $ext ? array( 'templates', 'includes', 'blocks' ) : array( 'assets/js' ) as $d ) {
-		if ( ! is_dir( "$root/$d" ) ) {
-			continue;
-		}
-		$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/$d", FilesystemIterator::SKIP_DOTS ) );
-		foreach ( $it as $f ) {
-			$p = $f->getPathname();
-			// CLI commands, demo seeders and the cert runner print to a terminal for developers, not to members.
-			if ( substr( $p, -strlen( $ext ) - 1 ) === ".$ext" && ! preg_match( '#/(tests|dev|libs|vendor|node_modules|Demo|Cert)/|\.min\.js$|Command\.php$#', substr( $p, strlen( $root ) ) ) ) {
-				$out[] = $p;
-			}
+	$it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ) );
+	foreach ( $it as $f ) {
+		$p = $f->getPathname();
+		// CLI commands, demo content and the cert runner are not texts of the plugin itself.
+		if ( substr( $p, -strlen( $ext ) - 1 ) === ".$ext" && ! preg_match( '#/(tests|test|dev|libs?|vendor|node_modules|build|dist|bin|docs|audit|plans?|node|languages|free-internal|coverage|demo|cert|cli)/|\.min\.js$|Command\.php$#i', substr( $p, strlen( $root ) ) ) ) {
+			$out[] = $p;
 		}
 	}
 	sort( $out );
@@ -57,7 +55,7 @@ function bn_files( string $root, string $ext ): array {
  * @param string $s Candidate text.
  * @return bool
  */
-function bn_english( string $s ): bool {
+function wbc_english( string $s ): bool {
 	$s = trim( preg_replace( '/\{\{[^}]*\}\}|%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?[sdfu]|&#?\w+;|\$\{[^}]*\}/', ' ', html_entity_decode( $s ) ) ); // decode-ok: dev tool reading the POT; not shipped.
 	$s = trim( preg_replace( '/\s+/', ' ', $s ) );
 	if ( preg_match( '/\w+="[^"]*"|[a-z-]+:\s*[^;]+;|^(AND|ADD|SELECT|FROM|WHERE|UPDATE|ALTER) /', $s ) && ! preg_match( '/</', $s ) ) {
@@ -87,7 +85,7 @@ function bn_english( string $s ): bool {
  * @param array  $st   Lexer state, carried between fragments.
  * @return string[]
  */
-function bn_html_candidates( string $html, array &$st ): array {
+function wbc_html_candidates( string $html, array &$st ): array {
 	$out = array();
 	$n   = strlen( $html );
 	$i   = 0;
@@ -101,7 +99,7 @@ function bn_html_candidates( string $html, array &$st ): array {
 				break;
 			}
 			$i = $lt;
-			if ( '' !== trim( $buf ) && bn_english( $buf ) ) {
+			if ( '' !== trim( $buf ) && wbc_english( $buf ) ) {
 				$out[] = trim( $buf );
 			}
 			$buf = '';
@@ -132,7 +130,7 @@ function bn_html_candidates( string $html, array &$st ): array {
 			$i = $gt + 1;
 			if ( preg_match_all( '/\s((?:placeholder|title|alt|aria-label|aria-description|aria-placeholder|data-[a-z-]*(?:label|text|title|message|msg|placeholder|confirm|tooltip)[a-z-]*))\s*=\s*"([^"<]*)"/i', $st['tag'], $am, PREG_SET_ORDER ) ) {
 				foreach ( $am as $a ) {
-					if ( bn_english( $a[2] ) ) {
+					if ( wbc_english( $a[2] ) ) {
 						$out[] = $a[1] . '="' . $a[2] . '"';
 					}
 				}
@@ -146,7 +144,7 @@ function bn_html_candidates( string $html, array &$st ): array {
 			$st['mode'] = 'text';
 		}
 	}
-	if ( 'text' === $st['mode'] && '' !== trim( $buf ) && bn_english( $buf ) ) {
+	if ( 'text' === $st['mode'] && '' !== trim( $buf ) && wbc_english( $buf ) ) {
 		$out[] = trim( $buf );
 	}
 	return $out;
@@ -158,7 +156,7 @@ function bn_html_candidates( string $html, array &$st ): array {
  * @param string $file Path.
  * @return array<int, array{int,string}> [line, literal].
  */
-function bn_scan_php( string $file ): array {
+function wbc_scan_php( string $file ): array {
 	$tok = token_get_all( (string) file_get_contents( $file ) );
 	// Drop whitespace/comments, keep line numbers.
 	$t    = array();
@@ -188,7 +186,7 @@ function bn_scan_php( string $file ): array {
 	for ( $i = 0; $i < $count; $i++ ) {
 		$k = $t[ $i ];
 		if ( T_INLINE_HTML === $k[0] ) {
-			foreach ( bn_html_candidates( $k[1], $st ) as $c ) {
+			foreach ( wbc_html_candidates( $k[1], $st ) as $c ) {
 				$out[] = array( $k[2], $c );
 			}
 			continue;
@@ -212,7 +210,7 @@ function bn_scan_php( string $file ): array {
 				}
 				$s = $d <= 0 ? $str( $c ) : null;
 				if ( null !== $s ) {
-					foreach ( bn_html_candidates( $s, $st2 ) as $x ) {
+					foreach ( wbc_html_candidates( $s, $st2 ) as $x ) {
 						$out[] = array( $c[2], $x );
 					}
 				}
@@ -228,7 +226,7 @@ function bn_scan_php( string $file ): array {
 					'tag'  => '',
 					'raw'  => '',
 				);
-				foreach ( bn_html_candidates( $s, $st3 ) as $x ) {
+				foreach ( wbc_html_candidates( $s, $st3 ) as $x ) {
 					$out[] = array( $t[ $i + 2 ][2], $x );
 				}
 			}
@@ -236,7 +234,7 @@ function bn_scan_php( string $file ): array {
 		// The shape: label key, fat arrow, literal.
 		if ( T_CONSTANT_ENCAPSED_STRING === $k[0] && isset( $t[ $i + 3 ] ) && ! ( "'description'" === $k[1] && preg_match( '#(Controller|ResponseSchema)\.php$#', $file ) ) && T_DOUBLE_ARROW === $t[ $i + 1 ][0] && in_array( substr( $k[1], 1, -1 ), $keys, true ) ) {
 			$s = $str( $t[ $i + 2 ] );
-			if ( null !== $s && in_array( $t[ $i + 3 ][0], array( ',', ')', ']' ), true ) && bn_english( strip_tags( $s ) ) ) {
+			if ( null !== $s && in_array( $t[ $i + 3 ][0], array( ',', ')', ']' ), true ) && wbc_english( strip_tags( $s ) ) ) {
 				$out[] = array( $t[ $i + 2 ][2], $s );
 			}
 		}
@@ -266,7 +264,7 @@ function bn_scan_php( string $file ): array {
 				}
 				if ( 0 === $d && $a === $skip ) {
 					$s = $str( $c );
-					if ( null !== $s && bn_english( $s ) ) {
+					if ( null !== $s && wbc_english( $s ) ) {
 						$out[] = array( $c[2], $s );
 					}
 				}
@@ -282,7 +280,7 @@ function bn_scan_php( string $file ): array {
  * @param string $src JS source.
  * @return array<int, array{string,string,int}>
  */
-function bn_js_tokens( string $src ): array {
+function wbc_js_tokens( string $src ): array {
 	$out  = array();
 	$n    = strlen( $src );
 	$line = 1;
@@ -359,8 +357,8 @@ function bn_js_tokens( string $src ): array {
  * @param string $file Path.
  * @return array{0: array, 1: array} Findings, then [line, key, fallback] for each t() call.
  */
-function bn_scan_js( string $file ): array {
-	$t     = bn_js_tokens( (string) file_get_contents( $file ) );
+function wbc_scan_js( string $file ): array {
+	$t     = wbc_js_tokens( (string) file_get_contents( $file ) );
 	$sinks = array( 'textContent', 'innerHTML', 'innerText', 'placeholder', 'title', 'alt', 'ariaLabel' );
 	$attrs = array( 'aria-label', 'title', 'placeholder', 'alt', 'aria-description' );
 	$out   = array();
@@ -407,7 +405,7 @@ function bn_scan_js( string $file ): array {
 			continue;
 		}
 		if ( 't' === $k[0] || preg_match( '/<[a-z]/i', $k[1] ) ) {
-			foreach ( bn_html_candidates( $k[1], $st ) as $c ) {
+			foreach ( wbc_html_candidates( $k[1], $st ) as $c ) {
 				$out[] = array( $k[2], $c );
 			}
 			$st = array(
@@ -415,7 +413,7 @@ function bn_scan_js( string $file ): array {
 				'tag'  => '',
 				'raw'  => '',
 			);
-		} elseif ( bn_english( $k[1] ) ) {
+		} elseif ( wbc_english( $k[1] ) ) {
 			$out[] = array( $k[2], $k[1] );
 		}
 	}
@@ -424,25 +422,25 @@ function bn_scan_js( string $file ): array {
 
 // PHP array keys PHP injects into JS (the 'i18n' objects): any quoted key followed by =>.
 $injected = array();
-foreach ( array_merge( bn_files( $root, 'php' ), array_filter( array( "$root/" . basename( $root ) . '.php', "$root/buddynext.php" ), 'is_file' ) ) as $f ) {
+foreach ( wbc_files( $root, 'php' ) as $f ) {
 	preg_match_all( "/['\"]([A-Za-z0-9_-]+)['\"]\s*=>/", (string) file_get_contents( $f ), $m );
 	$injected += array_flip( $m[1] );
 }
 
 $found = array(); // [relpath, line, literal].
-foreach ( bn_files( $root, 'php' ) as $f ) {
-	foreach ( bn_scan_php( $f ) as $r ) {
+foreach ( wbc_files( $root, 'php' ) as $f ) {
+	foreach ( wbc_scan_php( $f ) as $r ) {
 		$found[] = array( substr( $f, strlen( $root ) + 1 ), $r[0], $r[1] );
 	}
 }
-foreach ( bn_files( $root, 'js' ) as $f ) {
-	list( $lits, $calls ) = bn_scan_js( $f );
+foreach ( wbc_files( $root, 'js' ) as $f ) {
+	list( $lits, $calls ) = wbc_scan_js( $f );
 	$rel                  = substr( $f, strlen( $root ) + 1 );
 	foreach ( $lits as $r ) {
 		$found[] = array( $rel, $r[0], $r[1] );
 	}
 	foreach ( $calls as $c ) {
-		if ( ! isset( $injected[ $c[1] ] ) && bn_english( $c[2] ) ) {
+		if ( ! isset( $injected[ $c[1] ] ) && wbc_english( $c[2] ) ) {
 			$found[] = array( $rel, $c[0], "t( {$c[1]} ) fallback never injected: {$c[2]}" );
 		}
 	}
@@ -471,7 +469,7 @@ foreach ( array_keys( $gone ) as $g ) {
 	fwrite( STDERR, "baseline entry no longer found (delete it): $g\n" );
 }
 if ( $new || $gone ) {
-	fwrite( STDERR, sprintf( "FAIL: %d unwrapped string(s) not in the baseline, %d stale baseline entries. Wrap each in __() with the text domain and add the msgid (bin/i18n.sh).\n", count( $new ), count( $gone ) ) );
+	fwrite( STDERR, sprintf( "FAIL: %d unwrapped string(s) not in the baseline, %d stale baseline entries. Wrap each in __() with the text domain and rebuild the .pot.\n", count( $new ), count( $gone ) ) );
 	exit( 1 );
 }
 printf( "OK: no new unwrapped strings (%d baselined)\n", count( $known ) );

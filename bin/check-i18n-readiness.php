@@ -2,7 +2,10 @@
 /**
  * Fail when code is not translation-READY: any language must be addable by anyone.
  *
- * Tokenizer-based checks over includes/, templates/, blocks/ and the main plugin file:
+ * Master copy: ~/.claude/skills/wp-plugin-development/scripts. Each repo carries an identical copy in bin/;
+ * change the master, then copy it. Works on a plugin or a theme.
+ *
+ * Tokenizer-based checks over every shipped PHP file (not libraries, tests or build output):
  *   domain        every translation call passes the literal plugin text domain (no variable, constant, other plugin).
  *   dynamic       the msgid is one literal: no variable, interpolation or concatenation inside __( ... ).
  *   fragments     no sentence glued from translated fragments: __( 'a' ) . $x . __( 'b' ).
@@ -19,9 +22,9 @@
  * Ratchet: bin/i18n-readiness.baseline holds today's findings ("file<TAB>check<TAB>hash"); new ones fail,
  * stale ones fail so the list only shrinks.
  *
- * Usage: php bin/check-i18n-readiness.php [plugin-dir] [text-domain] [--all] [--write-baseline]
+ * Usage: php bin/check-i18n-readiness.php [plugin-dir] [text-domain, default: the Text Domain header] [--all] [--write-baseline]
  *
- * @package BuddyNext
+ * @package WbcomChecks
  */
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.PHP.DiscouragedPHPFunctions, WordPress.Security.EscapeOutput, WordPress.WP.I18n, WordPress.WP.GlobalVariablesOverride -- CLI gate: no WordPress bootstrap, terminal output.
@@ -29,8 +32,15 @@
 $flags  = array_filter( array_slice( $argv, 1 ), static fn( $a ) => 0 === strpos( $a, '--' ) );
 $args   = array_values( array_diff( array_slice( $argv, 1 ), $flags ) );
 $root   = rtrim( $args[0] ?? dirname( __DIR__ ), '/' );
-$slug   = basename( $root );
-$domain = $args[1] ?? ( is_file( "$root/languages/buddynext.pot" ) ? 'buddynext' : $slug );
+$domain = $args[1] ?? '';
+foreach ( '' === $domain ? array_merge( glob( "$root/*.php" ), glob( "$root/style.css" ) ) : array() as $f ) {
+	$head = substr( (string) file_get_contents( $f ), 0, 4000 );
+	if ( preg_match( '/(?:Plugin|Theme) Name:/', $head ) && preg_match( '/Text Domain:\s*(\S+)/', $head, $m ) ) {
+		$domain = $m[1];
+		break;
+	}
+}
+$domain = '' === $domain ? basename( $root ) : $domain;
 $base   = $root . '/bin/i18n-readiness.baseline';
 
 // Translation functions and the argument index of the text domain.
@@ -59,7 +69,7 @@ $fns = array(
  * @param string   $ext  Extension.
  * @return string[]
  */
-function bn_list( string $root, array $dirs, string $ext ): array {
+function wbc_list( string $root, array $dirs, string $ext ): array {
 	$out = array();
 	foreach ( $dirs as $d ) {
 		if ( ! is_dir( "$root/$d" ) ) {
@@ -67,8 +77,8 @@ function bn_list( string $root, array $dirs, string $ext ): array {
 		}
 		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/$d", FilesystemIterator::SKIP_DOTS ) ) as $f ) {
 			$p = $f->getPathname();
-			if ( substr( $p, -strlen( $ext ) - 1 ) === ".$ext" && ! preg_match( '#/(tests|dev|libs|vendor|node_modules)/|\.min\.#', substr( $p, strlen( $root ) ) ) ) {
-				$out[] = $p;
+			if ( substr( $p, -strlen( $ext ) - 1 ) === ".$ext" && ! preg_match( '#/(tests|test|dev|libs?|vendor|node_modules|build|dist|bin|docs|audit|plans?|node|languages|free-internal|coverage)/|\.min\.|^/(Gruntfile|gulpfile|webpack|.*\.config)[^/]*\.js$#', str_replace( '/./', '/', substr( $p, strlen( $root ) ) ) ) ) {
+				$out[] = str_replace( '/./', '/', $p );
 			}
 		}
 	}
@@ -79,7 +89,7 @@ function bn_list( string $root, array $dirs, string $ext ): array {
 $found = array(); // [rel, line, check, text].
 $rel   = static fn( string $f ): string => substr( $f, strlen( $root ) + 1 );
 
-foreach ( array_merge( bn_list( $root, array( 'includes', 'templates', 'blocks' ), 'php' ), glob( "$root/*.php" ) ) as $file ) {
+foreach ( wbc_list( $root, array( '.' ), 'php' ) as $file ) {
 	$t    = array();
 	$tr   = array(); // End lines of translators: comments.
 	$line = 1;
@@ -208,8 +218,8 @@ foreach ( array_merge( bn_list( $root, array( 'includes', 'templates', 'blocks' 
 
 // Loading: headers and the textdomain being loaded.
 $main = null;
-foreach ( glob( "$root/*.php" ) as $f ) {
-	if ( preg_match( '/^\s*\*?\s*Plugin Name:/m', substr( (string) file_get_contents( $f ), 0, 4000 ) ) ) {
+foreach ( array_merge( glob( "$root/*.php" ), glob( "$root/style.css" ) ) as $f ) {
+	if ( preg_match( '/^\s*\*?\s*(?:Plugin|Theme) Name:/m', substr( (string) file_get_contents( $f ), 0, 4000 ) ) ) {
 		$main = $f;
 		break;
 	}
@@ -223,16 +233,17 @@ if ( $main ) {
 		$found[] = array( basename( $main ), 1, 'loading', "header 'Domain Path: /languages' missing" );
 	}
 }
-$src = '';
-foreach ( array_merge( bn_list( $root, array( 'includes' ), 'php' ), glob( "$root/*.php" ) ) as $f ) {
-	$src .= (string) file_get_contents( $f );
+$srcs = array();
+foreach ( wbc_list( $root, array( '.' ), 'php' ) as $f ) {
+	$srcs[] = (string) file_get_contents( $f );
 }
-if ( ! preg_match( "/load_plugin_textdomain\(\s*['\"]" . preg_quote( $domain, '/' ) . "['\"]/", $src ) ) {
-	$found[] = array( 'includes', 1, 'loading', "load_plugin_textdomain( '$domain', ... ) is never called" );
+$src = implode( '', $srcs );
+if ( ! preg_match( "/load_(?:plugin|theme)_textdomain\(\s*['\"]" . preg_quote( $domain, '/' ) . "['\"]/", $src ) ) {
+	$found[] = array( 'main file', 1, 'loading', "load_plugin_textdomain() or load_theme_textdomain( '$domain', ... ) is never called" );
 }
 
 // JS: a file using wp.i18n must belong to a script registered with wp_set_script_translations( handle, domain ).
-preg_match_all( "/wp_(?:register|enqueue)_script\(\s*['\"]([^'\"]+)['\"]\s*,[^;]*?['\"]([^'\"]*\.js)['\"]/s", $src . implode( '', array_map( 'file_get_contents', bn_list( $root, array( 'templates', 'blocks' ), 'php' ) ) ), $reg, PREG_SET_ORDER );
+preg_match_all( "/wp_(?:register|enqueue)_script\(\s*['\"]([^'\"]+)['\"]\s*,[^;]*?['\"]([^'\"]*\.js)['\"]/s", $src, $reg, PREG_SET_ORDER );
 preg_match_all( "/wp_set_script_translations\(\s*['\"]([^'\"]+)['\"]\s*,\s*([^,]+),/", $src, $set, PREG_SET_ORDER );
 $handles = array();
 foreach ( $set as $s ) {
@@ -242,7 +253,7 @@ $byfile = array();
 foreach ( $reg as $r ) {
 	$byfile[ basename( $r[2] ) ][] = $r[1];
 }
-foreach ( bn_list( $root, array( 'assets/js', 'blocks' ), 'js' ) as $f ) {
+foreach ( wbc_list( $root, array( '.' ), 'js' ) as $f ) {
 	if ( ! preg_match( '/@wordpress\/i18n|\bwp\.i18n\b/', (string) file_get_contents( $f ) ) || false !== strpos( $f, '/vendor/' ) ) {
 		continue;
 	}
@@ -250,13 +261,12 @@ foreach ( bn_list( $root, array( 'assets/js', 'blocks' ), 'js' ) as $f ) {
 	foreach ( $byfile[ basename( $f ) ] ?? array() as $h ) {
 		$ok = $ok || ( isset( $handles[ $h ] ) && $domain === $handles[ $h ] );
 	}
-	// Blocks are registered from block.json: their editor script handle is set in BlockRegistrar.
 	// A handle registered through a variable path ($url . $rel): accept a PHP file that names the script and sets translations for the domain.
-	foreach ( bn_list( $root, array( 'includes' ), 'php' ) as $pf ) {
-		$ps = (string) file_get_contents( $pf );
+	foreach ( $srcs as $ps ) {
 		$ok = $ok || ( false !== strpos( $ps, basename( $f ) ) && preg_match( "/wp_set_script_translations\([^;]*['\"]" . preg_quote( $domain, '/' ) . "['\"]/", $ps ) );
 	}
-	$ok = $ok || ( false !== strpos( $f, '/blocks' ) && isset( $handles['buddynext-blocks-editor'] ) );
+	// Block scripts built from block.json: one call for the domain anywhere covers them.
+	$ok = $ok || ( preg_match( '#/blocks?/#', $f ) && in_array( $domain, $handles, true ) );
 	if ( ! $ok ) {
 		$found[] = array( $rel( $f ), 1, 'js-register', "uses wp.i18n but no wp_set_script_translations( handle, '$domain' ) for a handle that loads it" );
 	}
@@ -278,7 +288,7 @@ if ( is_file( $pot ) ) {
 // Informational: physical CSS properties (RTL).
 $phys = 0;
 $by   = array();
-foreach ( bn_list( $root, array( 'assets/css' ), 'css' ) as $f ) {
+foreach ( wbc_list( $root, array( '.' ), 'css' ) as $f ) {
 	$c     = preg_match_all( '/(?<![-\w])(?:margin|padding|border)-(?:left|right)\b|(?<![-\w])(?:left|right)\s*:|text-align\s*:\s*(?:left|right)|float\s*:\s*(?:left|right)/', (string) file_get_contents( $f ) );
 	$phys += $c;
 	if ( $c ) {
@@ -286,7 +296,7 @@ foreach ( bn_list( $root, array( 'assets/css' ), 'css' ) as $f ) {
 	}
 }
 arsort( $by );
-printf( "info: %d physical left/right declarations in assets/css (RTL; top: %s)\n", $phys, implode( ', ', array_map( static fn( $k, $v ) => "$k=$v", array_slice( array_keys( $by ), 0, 3 ), array_slice( $by, 0, 3 ) ) ) );
+printf( "info: %d physical left/right declarations in CSS (RTL; top: %s)\n", $phys, implode( ', ', array_map( static fn( $k, $v ) => "$k=$v", array_slice( array_keys( $by ), 0, 3 ), array_slice( $by, 0, 3 ) ) ) );
 
 $hash = static fn( string $x ): string => substr( sha1( preg_replace( '/\s+/', ' ', trim( $x ) ) ), 0, 10 );
 $now  = array();
@@ -310,7 +320,7 @@ foreach ( array_keys( $gone ) as $g ) {
 	fwrite( STDERR, "baseline entry no longer found (delete it): $g\n" );
 }
 if ( $new || $gone ) {
-	fwrite( STDERR, sprintf( "FAIL: %d new translation-readiness finding(s), %d stale baseline entries. Fix the code (see TRANSLATION-READINESS.md).\n", count( $new ), count( $gone ) ) );
+	fwrite( STDERR, sprintf( "FAIL: %d new translation-readiness finding(s), %d stale baseline entries. Fix the code.\n", count( $new ), count( $gone ) ) );
 	exit( 1 );
 }
 printf( "OK: no new readiness findings (%d baselined)\n", count( $known ) );

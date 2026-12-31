@@ -21,6 +21,13 @@ use WP_UnitTestCase;
 class HubDefaultSlugTest extends WP_UnitTestCase {
 
 	/**
+	 * The registry as it was, put back after each test.
+	 *
+	 * @var HubRegistry|null
+	 */
+	private ?HubRegistry $registry = null;
+
+	/**
 	 * Reset the shared registry singleton and populate it with core hubs
 	 * so default_slug() has a clean, known state for every test.
 	 *
@@ -30,9 +37,20 @@ class HubDefaultSlugTest extends WP_UnitTestCase {
 		parent::setUp();
 		// Reset the shared registry so prior tests cannot pollute it, then
 		// populate the core hubs that default_slug() reads.
-		$ref = new \ReflectionProperty( HubRegistry::class, 'instance' );
+		$ref            = new \ReflectionProperty( HubRegistry::class, 'instance' );
+		$this->registry = $ref->getValue();
 		$ref->setValue( null, null );
 		CoreHubs::register( HubRegistry::instance() );
+	}
+
+	/**
+	 * Put the shared registry back, so later tests keep their hubs.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		( new \ReflectionProperty( HubRegistry::class, 'instance' ) )->setValue( null, $this->registry );
+		parent::tearDown();
 	}
 
 	/**

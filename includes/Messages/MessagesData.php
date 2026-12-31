@@ -717,6 +717,8 @@ class MessagesData {
 			'nonce'               => wp_create_nonce( 'wp_rest' ),
 			'userId'              => $viewer,
 			'reactionsEnabled'    => buddynext_feature_enabled( 'reactions' ),
+			// MediaVerse announces edits, reactions and typing from 2.8.3; before that only the poll sees them.
+			'changesAnnounced'    => defined( 'MVS_VERSION' ) && version_compare( MVS_VERSION, '2.8.3', '>=' ),
 			'activeConvId'        => (int) ( $thread['conversation_id'] ?? 0 ),
 			'isMuted'             => ! empty( $thread['is_muted'] ),
 			'isPinned'            => ! empty( $thread['is_pinned'] ),
