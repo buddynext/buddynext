@@ -97,7 +97,7 @@ test.describe('spaces / sub-space create (J-623)', () => {
 
             const child = await bnApi(page, 'POST', '/spaces', {
                 name: `Documentary Nights ${stamp}`,
-                type: 'open',
+                type: 'private', // never more open than its parent
                 parent_id: parent.id,
                 description: 'Monthly screenings and discussion',
             });
