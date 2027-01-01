@@ -1742,6 +1742,7 @@
 		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' );
 		if ( ! tile ) { return; }
 		if ( e.target.closest( 'audio, video, [data-bn-card-play]' ) ) { return; }
+		if ( tile.href && ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) ) { return; } // A link opened in a new tab or window.
 		var type = tile.getAttribute( 'data-media-type' );
 		if ( ! isOpenableType( type ) ) { return; }
 		e.preventDefault();

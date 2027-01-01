@@ -24,6 +24,7 @@ Each role can do everything the role below it can, plus more. The table lists th
 | Review reports from every space in Community Admin | No | Yes | Yes |
 | Suspend a member for a set number of days | No | Yes | Yes |
 | Lift a suspension, and ban or unban a member in any space, from Community Admin > Members | No | Yes | Yes |
+| Shadow-ban a member, and lift it | No | Yes | Yes |
 | See posts from suspended and shadow-banned members, to review them | No | Yes | Yes |
 | Suspend a member with no end date | No | No | Yes |
 | Decide appeals | No | No | Yes |

@@ -396,8 +396,9 @@
 			return;
 		}
 
-		// A phone keeps the bell a plain link to the notifications page.
-		if ( caret && caret.hasAttribute( 'data-bn-notif-toggle' ) && window.matchMedia( PHONE ).matches ) {
+		// A phone keeps the bell a plain link to the notifications page, and so does opening it in a new tab or window.
+		if ( caret && caret.hasAttribute( 'data-bn-notif-toggle' ) &&
+			( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || window.matchMedia( PHONE ).matches ) ) {
 			return;
 		}
 

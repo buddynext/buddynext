@@ -365,6 +365,53 @@ class PageRouterTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * A block theme's header renders before wp_head prints the import map, so the
+	 * scripts of a block in it (WooCommerce's mini cart) can load; it still shows
+	 * above the shell, with the footer below.
+	 *
+	 * @return void
+	 */
+	public function test_block_theme_parts_render_before_the_import_map(): void {
+		wp_set_current_user( self::factory()->user->create() );
+		$rendered = array();
+		add_filter(
+			'pre_get_block_template',
+			static function ( $template, $id ) {
+				$part          = new \WP_Block_Template();
+				$part->content = '<!-- wp:group {"layout":{"type":"flex","justifyContent":"right"}} --><div class="wp-block-group"><!-- wp:html --><i>BN_PART_' . basename( $id ) . '</i><!-- /wp:html --></div><!-- /wp:group -->';
+				return $part;
+			},
+			10,
+			2
+		);
+		add_filter(
+			'render_block_core/html',
+			static function ( $html ) use ( &$rendered ) {
+				$rendered[] = trim( wp_strip_all_tags( $html ) );
+				return $html;
+			}
+		);
+		$at_import_map = null;
+		add_action(
+			'wp_head',
+			static function () use ( &$rendered, &$at_import_map ): void {
+				$at_import_map = $rendered;
+			},
+			9
+		);
+
+		ob_start();
+		( new \ReflectionMethod( $this->router, 'render_shell_in_block_document' ) )->invoke( $this->router, 'shell/hub-shell.php', array( 'hub' => 'feed', 'inner_template' => 'feed/home.php', 'context' => array() ) );
+		$html = (string) ob_get_clean();
+
+		$this->assertSame( array( 'BN_PART_header', 'BN_PART_footer' ), $at_import_map );
+		$this->assertStringContainsString( 'core-block-supports-inline-css', (string) strstr( $html, '</head>', true ), 'The parts\' layout styles are printed in the head.' );
+		$this->assertSame( 1, substr_count( $html, 'BN_PART_header' ) );
+		$this->assertLessThan( strpos( $html, 'class="bn-app"' ), strpos( $html, 'BN_PART_header' ) );
+		$this->assertGreaterThan( strpos( $html, 'class="bn-app"' ), strpos( $html, 'BN_PART_footer' ) );
+	}
+
+	/**
 	 * The app's connect page is only its question: no theme header or footer.
 	 *
 	 * @return void

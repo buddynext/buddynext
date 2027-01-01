@@ -95,9 +95,11 @@ do_action( 'buddynext_part_post_reaction_summary_before', $args );
 			: '';
 		?>
 		<span class="bn-post-card__reactors-wrap">
+		<?php // Keyed by its counts: updateReactionSummary() writes the chips, so a feed swap must replace this node, not patch it. ?>
 		<button
 			type="button"
 			class="bn-post-card__reactors-trigger"
+			data-wp-key="<?php echo esc_attr( 'reactors-' . md5( (string) wp_json_encode( array( $bn_reaction_n, $bn_top_reactions ) ) ) ); ?>"
 			<?php if ( '' !== $bn_reactors_label ) : ?>
 			aria-label="<?php echo esc_attr( $bn_reactors_label ); ?>"
 			<?php endif; ?>

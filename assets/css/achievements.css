@@ -370,7 +370,7 @@ a.bn-achievements__badge-link:focus-visible {
 	border-bottom: 0;
 }
 
-.bn-gam-kudos__avatar {
+.bn-gam-kudos__avatar.bn-gam-kudos__avatar {
 	width: 36px;
 	height: 36px;
 	border-radius: 50%;
