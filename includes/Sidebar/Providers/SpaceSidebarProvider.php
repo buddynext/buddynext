@@ -520,6 +520,7 @@ class SpaceSidebarProvider {
 					'fixed_parent' => (object) array(
 						'id'   => $space_id,
 						'name' => (string) $space->name,
+						'type' => (string) $space->type,
 					),
 				);
 				add_action(
@@ -543,6 +544,7 @@ class SpaceSidebarProvider {
 	 */
 	private function render_owners( array $mods ): void {
 		$msgs_on = MessagesData::available();
+		$viewer  = get_current_user_id();
 		?>
 		<ul class="bn-sh-side-members">
 			<?php foreach ( $mods as $mod ) : ?>
@@ -555,14 +557,13 @@ class SpaceSidebarProvider {
 				<li class="bn-sh-side-member bn-sh-side-mod">
 					<a class="bn-sh-side-mod__id" href="<?php echo esc_url( $mod_url ); ?>">
 						<?php $this->render_member_avatar( $mod_uid, (string) $mod_name ); ?>
-						<span class="bn-sh-side-member__name">
-							<?php echo esc_html( $mod_name ); ?>
-							<span class="bn-badge" data-tone="<?php echo $mod_owner ? 'paid' : 'accent'; ?>">
-								<?php echo $mod_owner ? esc_html__( 'Admin', 'buddynext' ) : esc_html__( 'Mod', 'buddynext' ); ?>
-							</span>
+						<span class="bn-sh-side-member__name"><?php echo esc_html( $mod_name ); ?></span>
+						<span class="bn-badge" data-tone="<?php echo $mod_owner ? 'paid' : 'accent'; ?>">
+							<?php echo $mod_owner ? esc_html__( 'Admin', 'buddynext' ) : esc_html__( 'Mod', 'buddynext' ); ?>
 						</span>
 					</a>
-					<?php if ( $msgs_on ) : ?>
+					<?php // Not on your own row, nor for someone the messages page would refuse; a visitor is asked to log in there. ?>
+					<?php if ( $msgs_on && ( 0 === $viewer || MessagesData::can_message_result( $viewer, $mod_uid )['allowed'] ) ) : ?>
 						<a
 							class="bn-btn bn-sh-side-mod__msg"
 							data-variant="ghost"

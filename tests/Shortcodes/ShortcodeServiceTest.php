@@ -124,4 +124,33 @@ class ShortcodeServiceTest extends \WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-user-id="' . $member . '"', $html );
 		$this->assertStringNotContainsString( 'data-user-id="' . $editor . '"', $html );
 	}
+
+	/**
+	 * A logged-in person gets text with a link, never a redirect: the editor and REST render the Login page too.
+	 */
+	public function test_login_page_reads_over_rest_while_logged_in(): void {
+		$page = self::factory()->post->create(
+			array(
+				'post_type'    => 'page',
+				'post_content' => '[buddynext_auth]',
+			)
+		);
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		add_filter(
+			'wp_redirect',
+			static function ( $to ) {
+				throw new \RuntimeException( 'Redirected to ' . esc_url_raw( $to ) );
+			}
+		);
+
+		$request = new \WP_REST_Request( 'GET', '/wp/v2/pages/' . $page );
+		$request->set_param( 'context', 'edit' );
+		$html = rest_do_request( $request )->get_data()['content']['rendered'];
+
+		$this->assertStringContainsString( esc_url( \BuddyNext\Core\PageRouter::activity_url() ), $html );
+		$this->assertStringNotContainsString( '<form', $html );
+
+		wp_set_current_user( 0 );
+		$this->assertStringContainsString( '<form', do_shortcode( '[buddynext_auth]' ) );
+	}
 }

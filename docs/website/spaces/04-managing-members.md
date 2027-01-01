@@ -42,7 +42,7 @@ If you are an owner or moderator (and in spaces where members are allowed to inv
 
 > **Note:** Who is allowed to send invites is a space setting. By default only moderators and the owner can invite, but the owner can open invites to all members. See Setting it up below.
 
-The **Invite** button follows the space's **Who can invite new members** setting. If the owner opens invites to all members, every member sees it. If it is set to moderators and owner, only they see it. Being able to manage the space is no longer what decides it.
+The **Invite** button follows the space's **Who can invite new members** setting. If the owner opens invites to all members, every member sees it. If it is set to moderators and owner, only they see it. Being able to manage the space is no longer what decides it. An archived space shows no invite button or form, because nobody can join it.
 
 When you invite by email address, the answer depends on your role:
 
@@ -57,7 +57,7 @@ To bring in many people at once rather than one at a time, share the space's inv
 
 ### Approving and declining join requests
 
-In a private space, every Join click becomes a request that needs a decision. Owners and moderators see these in the pending-requests queue:
+In a private space, every Join click becomes a request that needs a decision. Owners and moderators see these in the pending-requests queue. While anyone is waiting, the space's Members screens show a button with the number of join requests that opens it:
 
 - **Approve** turns the request into an active membership. The person becomes a full member and can take part.
 - **Decline** removes the request. The person is not added, and the request leaves the queue.
@@ -107,6 +107,7 @@ The **BuddyNext > Community > Spaces directory** roster in wp-admin gained two o
 - **Invited vs requested are different states.** An invited person was added by you and is waiting to accept. A requested person asked to join and is waiting for you to approve. Both sit outside the active roster, but the direction is opposite: an invite is yours to send, a request is theirs to make.
 - **Secret-space invites are not auto-accepted.** When you invite someone to a secret space, they receive the invite but are not a member yet. They have to accept it before they appear as an active member. Until they do, they hold the invited state.
 - **Removing is not banning.** Removing a member lets them come back; banning blocks them from rejoining. Choose removal for a routine cleanup and banning for someone who should stay out.
+- **A member who blocks you is still in your Space.** The owner and moderators keep seeing every member, with their posts, photos and comments in the Space, and can remove or ban them. Outside the Space the block works as usual.
 - **A banned member cannot rejoin.** If you ban someone from the space, any later attempt to join is refused until you lift the ban.
 - **The owner is part of the roster too.** The space owner always appears in the member list with the owner role and is counted as an active member.
 

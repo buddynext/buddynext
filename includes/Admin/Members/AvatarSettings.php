@@ -215,7 +215,7 @@ class AvatarSettings {
 							<?php buddynext_icon( 'type' ); ?>
 						</div>
 						<div class="bn-av-style-label"><?php esc_html_e( 'Initials', 'buddynext' ); ?></div>
-						<div class="bn-av-style-desc"><?php esc_html_e( 'Coloured circle with member initials. No network request.', 'buddynext' ); ?></div>
+						<div class="bn-av-style-desc"><?php esc_html_e( 'Colored circle with member initials. No network request.', 'buddynext' ); ?></div>
 					</label>
 					<label class="bn-av-style-card">
 						<input type="radio" name="bn_avatar_style" value="default_image"

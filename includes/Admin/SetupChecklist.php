@@ -310,7 +310,7 @@ final class SetupChecklist {
 			array(
 				'key'       => 'brand',
 				'label'     => __( 'Brand it', 'buddynext' ),
-				'desc'      => __( 'Set your accent colour so the community feels like yours.', 'buddynext' ),
+				'desc'      => __( 'Set your accent color so the community feels like yours.', 'buddynext' ),
 				'done'      => '' !== \BuddyNext\Theme\Appearance::picked_brand(),
 				'cta'       => AdminHub::tab_url( 'settings', 'appearance' ),
 				'cta_label' => __( 'Customise', 'buddynext' ),

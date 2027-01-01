@@ -603,6 +603,11 @@ class BlockService {
 			return false;
 		}
 
+		// An account paused for deletion is hidden from everyone else.
+		if ( $viewer_id !== $target_id && \BuddyNext\Profile\AccountDeletionService::is_paused( $target_id ) ) {
+			return false;
+		}
+
 		// Presence is hidden from logged-out visitors (owner decision) — this is
 		// the single seam every dot surface that routes through is_user_online() /
 		// is_user_online_at() shares (directory cards, profile hero, DM, feed).
@@ -776,6 +781,12 @@ class BlockService {
 		// The presence gate (is_user_online_at -> PresenceService) reads each peer's
 		// user meta and the viewer's (staff check); load them all in one query.
 		update_meta_cache( 'user', array_merge( array( $viewer_id ), $peer_ids ) );
+
+		// When only followers may see a member's status, the gate asks is_following() per
+		// peer; one batched read primes those per-pair keys.
+		if ( 'followers' === \BuddyNext\Realtime\PresenceService::audience() ) {
+			buddynext_service( 'follows' )->following_map( $viewer_id, $peer_ids );
+		}
 
 		$restricted = array_fill_keys( $this->restricted_users( $viewer_id ), true );
 		foreach ( $peer_ids as $peer ) {

@@ -286,7 +286,7 @@ abstract class AdminPageBase {
 						$this->render_password_row( $field->key, $field->label, (string) $value, $hint );
 						break;
 					default: // text, email, url, readonly.
-						$this->render_text_row( $field->key, $field->label, (string) $value, $hint );
+						$this->render_text_row( $field->key, $field->label, (string) $value, $hint, 400, $field->placeholder() );
 				}
 				$this->close_field( $field );
 			}
@@ -404,6 +404,7 @@ abstract class AdminPageBase {
 	 * @param string $value       Current value.
 	 * @param string $hint        Optional hint text beneath the input.
 	 * @param int    $max_width   Input max-width in px. Default 400.
+	 * @param string $placeholder Optional placeholder text.
 	 * @return void
 	 */
 	protected function render_text_row(
@@ -411,7 +412,8 @@ abstract class AdminPageBase {
 		string $label,
 		string $value,
 		string $hint = '',
-		int $max_width = 400
+		int $max_width = 400,
+		string $placeholder = ''
 	): void {
 		$input_id = 'bn-field-' . sanitize_key( $option_name );
 		?>
@@ -421,6 +423,9 @@ abstract class AdminPageBase {
 					id="<?php echo esc_attr( $input_id ); ?>"
 					name="<?php echo esc_attr( $option_name ); ?>"
 					value="<?php echo esc_attr( $value ); ?>"
+					<?php if ( '' !== $placeholder ) : ?>
+					placeholder="<?php echo esc_attr( $placeholder ); ?>"
+					<?php endif; ?>
 					class="bn-text-input regular-text"
 					style="max-width:<?php echo absint( $max_width ); ?>px">
 			<?php if ( '' !== $hint ) : ?>
@@ -1047,6 +1052,7 @@ abstract class AdminPageBase {
 		}
 
 		$current = max( 1, min( $current, max( 1, $total_pages ) ) );
+		$url_for = static fn( int $p ): string => remove_query_arg( array( 'bn_done', 'bn_error', 'bn_notice', 'bn_modlog' ), $url_for( $p ) ); // The last action's notice stays on its own page.
 
 		// Always show the range summary, even on a single page — it answers
 		// "how many are there?" at a glance.

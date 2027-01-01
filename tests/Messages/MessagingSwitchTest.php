@@ -87,7 +87,8 @@ class MessagingSwitchTest extends \WP_UnitTestCase {
 		include BUDDYNEXT_DIR . 'templates/messages/native.php';
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'Messages aren’t available right now', $html );
+		$this->assertStringContainsString( 'This community does not have messages', $html );
+		$this->assertStringContainsString( 'Go to the activity feed', $html, 'The page offers a next step.' );
 		$this->assertStringNotContainsString( 'turned off', $html );
 	}
 
@@ -114,5 +115,11 @@ class MessagingSwitchTest extends \WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'actions.togglePin', $render( false ) );
 		$this->assertStringNotContainsString( 'actions.togglePin', $render( true ) );
+	}
+
+	/** Without a MediaVerse that announces edits, reactions and typing, an open thread keeps its fast poll. */
+	public function test_thread_poll_slows_only_when_changes_are_announced(): void {
+		$context = \BuddyNext\Messages\MessagesData::thread_context( null, self::factory()->user->create() );
+		$this->assertSame( defined( 'MVS_VERSION' ), $context['changesAnnounced'] );
 	}
 }

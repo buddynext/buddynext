@@ -166,6 +166,9 @@ class MediaAssets {
 					'changesSaved'         => __( 'Changes saved', 'buddynext' ),
 					'changesFailed'        => __( 'Could not save your changes. Try again.', 'buddynext' ),
 					'privacyLocked'        => __( 'The site owner sets who can see media.', 'buddynext' ),
+					/* translators: %s: album title */
+					'privacyFollowsAlbum'  => __( 'The album "%s" sets who can see this. Change the album\'s privacy, or take this out of the album.', 'buddynext' ),
+					'openAlbum'            => __( 'Open the album', 'buddynext' ),
 					'keepCurrent'          => __( 'Keep the current setting', 'buddynext' ),
 					// Who may see a "Specific People" item (MediaVerse Pro).
 					'people'               => __( 'People who can see this', 'buddynext' ),

@@ -67,6 +67,8 @@ class SearchIndexListener implements ListenerInterface {
 		add_action( 'buddynext_privacy_preference_changed', array( $this, 'on_privacy_preference_changed' ), 10, 2 );
 		add_action( 'buddynext_space_created', array( $this, 'on_space_created' ), 10, 2 );
 		add_action( 'buddynext_space_updated', array( $this, 'on_space_updated' ), 10, 1 );
+		add_action( 'buddynext_space_archived', array( $this, 'on_space_archive_changed' ), 10, 1 );
+		add_action( 'buddynext_space_unarchived', array( $this, 'on_space_archive_changed' ), 10, 1 );
 		add_action( 'buddynext_space_deleted', array( $this, 'on_space_deleted' ), 10, 1 );
 
 		// Workers: called inline for one post or space, and by queued bulk jobs.
@@ -394,6 +396,20 @@ class SearchIndexListener implements ListenerInterface {
 	}
 
 	/**
+	 * A space was archived or restored: it and its sub-spaces leave the search, or come back.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id Space ID.
+	 * @return void
+	 */
+	public function on_space_archive_changed( $space_id ): void {
+		foreach ( array_merge( array( (int) $space_id ), buddynext_service( 'spaces' )->subspace_ids( (int) $space_id ) ) as $id ) {
+			$this->on_space_updated( $id );
+		}
+	}
+
+	/**
 	 * Handle buddynext_space_updated — re-index a space after an update.
 	 *
 	 * @param int $space_id Space ID.
@@ -686,8 +702,9 @@ class SearchIndexListener implements ListenerInterface {
 		$search   = buddynext_service( 'search' );
 
 		// Archived spaces must not stay searchable — drop them from the index.
-		// This path also fires on the archive action via on_space_updated.
-		if ( 1 === (int) $row['is_archived'] ) {
+		// Archiving and restoring run this too, for the space and its sub-spaces.
+		// The space's own flag comes from this fresh row, so indexing never caches a row that is still being saved.
+		if ( 1 === (int) $row['is_archived'] || buddynext_service( 'spaces' )->is_archived( (int) ( $row['parent_id'] ?? 0 ) ) ) {
 			$this->deindex_space_everywhere( $space_id );
 			return;
 		}

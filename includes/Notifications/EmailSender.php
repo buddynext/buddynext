@@ -210,6 +210,24 @@ class EmailSender {
 			return;
 		}
 
+		// A message email is for somebody who is away: one per unread chat, and only when it is still unread after a
+		// while (EmailDispatchListener::on_send_notification_email()).
+		if ( 'bn.new_message' === $notification_type && $defer && function_exists( 'as_schedule_single_action' ) ) {
+			if ( empty( $data['grouped'] ) ) {
+				as_schedule_single_action(
+					time() + 15 * MINUTE_IN_SECONDS,
+					'buddynext_send_notification_email',
+					array(
+						'user_id'           => $user_id,
+						'notification_type' => $notification_type,
+						'data'              => $data,
+					),
+					'buddynext'
+				);
+			}
+			return;
+		}
+
 		// Immediate send — dispatch asynchronously via Action Scheduler when
 		// available so it does not block the current request. Skipped when the
 		// caller is already an AS worker ($defer = false): it sends inline below
@@ -294,6 +312,12 @@ class EmailSender {
 		// with no name, so there is nothing left to tell the recipient about.
 		$actor_id = isset( $data['sender_id'] ) ? (int) $data['sender_id'] : 0;
 		if ( $actor_id > 0 && false === get_userdata( $actor_id ) ) {
+			return false;
+		}
+
+		// Nothing to or about an account paused for deletion, except messages: those are WPMediaVerse's.
+		if ( ! NotificationService::is_message_type( $notification_type )
+			&& ( \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id ) || ( $actor_id > 0 && \BuddyNext\Profile\AccountDeletionService::is_paused( $actor_id ) ) ) ) {
 			return false;
 		}
 

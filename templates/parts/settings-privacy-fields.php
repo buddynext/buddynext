@@ -124,7 +124,7 @@ $privacy_rows = array(
 	array( 'select', 'bn_privacy_who_can_connect', __( 'Who can send me connection requests', 'buddynext' ), $privacy_who_can_connect, 'bn-ep-privacy-connect', '', $privacy_connect_options ),
 	array( 'select', 'bn_privacy_mention', __( 'Who can notify me with an @mention', 'buddynext' ), $privacy_mention, 'bn-ep-privacy-mention', __( 'Choose whose @mentions in posts and comments send you a notification. Anyone can still type your name, and it still links to your profile.', 'buddynext' ), $privacy_audiences ),
 	array( 'toggle', 'bn_account_private', __( 'Private account', 'buddynext' ), $privacy_account_private, 'bn-ep-privacy-private-lbl', __( 'Only approved followers see your posts. New follows arrive as requests you can accept or decline.', 'buddynext' ), array() ),
-	array( 'toggle', 'bn_privacy_show_online', __( "Show when I'm online", 'buddynext' ), (bool) $bn_privacy['bn_privacy_show_online'], 'bn-ep-privacy-online-lbl', __( 'Off hides your green dot and online status everywhere in the community. While it is off you do not see who else is online either.', 'buddynext' ), array() ),
+	array( 'toggle', 'bn_privacy_show_online', __( "Show when I'm online", 'buddynext' ), (bool) $bn_privacy['bn_privacy_show_online'], 'bn-ep-privacy-online-lbl', __( 'Off hides your green dot and online status everywhere in the community, and when you read a direct message. While it is off you do not see either for anyone else.', 'buddynext' ), array() ),
 	array( 'toggle', 'bn_privacy_show_in_directory', __( 'Show me in the member directory', 'buddynext' ), $privacy_show_in_directory, 'bn-ep-privacy-dir-lbl', __( 'Turn off to keep your profile out of the Members directory.', 'buddynext' ), array() ),
 	array( 'toggle', 'bn_privacy_search_indexable', __( 'Show my profile to search engines', 'buddynext' ), $privacy_search_indexable, 'bn-ep-privacy-search-lbl', __( 'When off, search engines are asked not to list your profile.', 'buddynext' ), array() ),
 );
@@ -216,22 +216,40 @@ if ( $bn_allow_deletion && \BuddyNext\Profile\ProfileController::is_self_delete_
 		. '</div>'
 		. '</div>';
 } elseif ( $bn_allow_deletion ) {
-	$data_html .= '<div class="bn-ep-data-row">'
+	// Delete my account: a password (or an email link) pauses the account for the
+	// wait; while paused the row shows the date and Cancel deletion.
+	$bn_deletion = ( new \BuddyNext\Profile\AccountDeletionService() )->status( get_current_user_id() );
+	$data_html  .= '<div class="bn-ep-data-row bn-ep-delete" id="bn-account-deletion">'
 		. '<div class="bn-ep-data-row__text">'
-		. '<strong>' . esc_html__( 'Delete my account', 'buddynext' ) . '</strong>'
-		. '<span>' . esc_html__( 'Permanently delete your account and remove your data. This cannot be undone.', 'buddynext' ) . '</span>'
-		. '</div>'
-		. '<button type="button" class="bn-btn" data-variant="danger" data-size="sm" data-wp-on--click="actions.deleteMyAccount">'
-		. esc_html__( 'Delete account', 'buddynext' )
-		. '</button>'
-		. '</div>';
+		. '<strong>' . esc_html__( 'Delete my account', 'buddynext' ) . '</strong>';
+	if ( 'active' !== $bn_deletion['status'] ) {
+		$data_html .= '<span>' . esc_html( $bn_deletion['message'] ) . '</span></div>';
+		if ( $bn_deletion['can_cancel'] ) {
+			$data_html .= '<button type="button" class="bn-btn" data-variant="secondary" data-size="sm" data-wp-on--click="actions.cancelAccountDeletion">'
+				. esc_html__( 'Cancel deletion', 'buddynext' )
+				. '</button>';
+		}
+	} else {
+		$data_html .= '<span>' . esc_html( \BuddyNext\Profile\AccountDeletionService::notice() ) . '</span>'
+			. '<label class="bn-ep-delete__label" for="bn-delete-password">' . esc_html__( 'Your password', 'buddynext' ) . '</label>'
+			. '<input type="password" class="bn-input" id="bn-delete-password" autocomplete="current-password" data-bn-delete-password>'
+			. '</div>'
+			. '<div class="bn-ep-delete__actions">'
+			. '<button type="button" class="bn-btn" data-variant="danger" data-size="sm" data-wp-on--click="actions.deleteMyAccount">'
+			. esc_html__( 'Delete my account', 'buddynext' )
+			. '</button>'
+			. '<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" data-wp-on--click="actions.sendDeletionLink">'
+			. esc_html__( 'I don\'t know my password', 'buddynext' )
+			. '</button>'
+			. '</div>';
+	}
+	$data_html .= '</div>';
 }
 
 buddynext_get_template(
 	'parts/profile-edit-section.php',
 	array(
 		'title'        => __( 'Your data', 'buddynext' ),
-		'subtitle'     => __( 'Reset your skipped suggestions, export your information or delete your account.', 'buddynext' ),
 		'title_id'     => 'bn-ep-data-title',
 		'body_classes' => array( 'bn-ep-data-body' ),
 		'body_html'    => $data_html,

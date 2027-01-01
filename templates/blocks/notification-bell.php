@@ -73,19 +73,15 @@ echo $bn_nb_wrapper;
 	>
 		<span class="bn-notification-bell-icon" aria-hidden="true">
 			<?php buddynext_icon( 'bell' ); ?>
+			<?php if ( $unread_count > 0 ) : ?>
+				<span class="bn-badge bn-notification-badge" data-tone="danger">
+					<?php
+					echo esc_html( number_format_i18n( min( $unread_count, 99 ) ) );
+					echo $unread_count > 99 ? esc_html( '+' ) : '';
+					?>
+				</span>
+			<?php endif; ?>
 		</span>
-		<?php if ( $unread_count > 0 ) : ?>
-			<span
-				class="bn-badge bn-notification-badge"
-				data-tone="danger"
-				aria-hidden="true"
-			>
-				<?php
-				echo esc_html( number_format_i18n( min( $unread_count, 99 ) ) );
-				echo $unread_count > 99 ? esc_html( '+' ) : '';
-				?>
-			</span>
-		<?php endif; ?>
 	</a>
 	<?php
 	// The preview panel (desktop + tablet). Filled on open by

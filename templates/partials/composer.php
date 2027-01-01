@@ -270,6 +270,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'submitting'            => false,
 				'mediaIds'              => array(),
 				'mediaCount'            => 0,
+				'mediaHeld'             => false,
 				'storiesUrl'            => $composer_stories_url,
 				'addToStory'            => false,
 				'mediaPreviews'         => array(),
@@ -277,6 +278,7 @@ if ( $composer_article_summary['pending'] > 0 ) {
 				'errorMessage'          => '',
 				'scheduleOpen'          => false,
 				'scheduledAt'           => '',
+				'scheduleTried'         => false,
 				'hasPro'                => $composer_has_pro,
 				'userId'                => get_current_user_id(),
 				'isAdmin'               => $composer_can_announce,
@@ -415,6 +417,8 @@ if ( $composer_article_summary['pending'] > 0 ) {
 		<?php if ( '' !== $bn_media_limit ) : ?>
 			<p class="bn-composer__media-limit" hidden data-wp-bind--hidden="!state.hasMedia"><?php echo esc_html( $bn_media_limit ); ?></p>
 		<?php endif; ?>
+
+		<p class="bn-composer__media-limit" role="status" hidden data-wp-bind--hidden="!state.showsApprovalNote"><?php esc_html_e( 'New uploads are checked first. Your post will appear once a moderator approves its files.', 'buddynext' ); ?></p>
 
 		<?php if ( '' !== $composer_stories_url ) : ?>
 			<?php $bn_story_id = wp_unique_id( 'bn-composer-story-' ); ?>

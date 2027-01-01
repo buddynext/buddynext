@@ -100,13 +100,12 @@ $bn_is_guest      = (bool) $args['is_guest'];
 $bn_privacy_label = (string) $args['privacy_label'];
 $bn_privacy_tone  = (string) $args['privacy_tone'];
 $bn_notif_pref    = (string) $args['notif_pref'];
-$bn_is_archived   = ! empty( $bn_space->is_archived );
+$bn_is_archived   = buddynext_service( 'spaces' )->is_archived( $bn_space_id );
 
 // Asked per viewer rather than passed in: who_can_invite can let plain members
-// invite and keep moderators out, so it is not implied by can-manage. An archived
-// space takes no new members.
+// invite and keep moderators out, so it is not implied by can-manage.
 $bn_viewer_id  = get_current_user_id();
-$bn_can_invite = ! $bn_is_guest && ! $bn_is_archived && buddynext_service( 'space_members' )->can_invite( $bn_space_id, $bn_viewer_id );
+$bn_can_invite = ! $bn_is_guest && buddynext_service( 'space_members' )->can_invite( $bn_space_id, $bn_viewer_id );
 // The space owner has no Leave: leave() refuses them until ownership is transferred.
 $bn_can_leave = $bn_is_member && 'owner' !== buddynext_service( 'space_members' )->get_role( $bn_space_id, $bn_viewer_id );
 

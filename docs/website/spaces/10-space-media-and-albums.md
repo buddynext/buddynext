@@ -47,7 +47,7 @@ Open an album and upload into it, the same way as a personal album. You can also
 
 ### Reordering and removing
 
-Drag items to set the order the album shows them in. Removing an item from an album takes it out of that album; it does not delete the underlying photo, and anything still attached to a post stays on that post.
+Drag items to set the order the album shows them in, or use the arrow buttons on an item with a keyboard or on a phone. Removing an item from an album takes it out of that album; it does not delete the underlying photo, and anything still attached to a post stays on that post.
 
 When removing a photo would empty part of a space album, BuddyNext says so before it happens, so nobody clears out a set by accident.
 

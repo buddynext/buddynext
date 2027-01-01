@@ -50,7 +50,7 @@ class MediaRenderer {
 		$html = self::grid_markup( $media_ids, $source_post_id );
 		if ( '' === $html && array() !== $media_ids ) {
 			// The media provider is inactive or the files are gone: a media-only post would otherwise be an empty card.
-			$html = self::unavailable();
+			$html = self::unavailable( $media_ids );
 		}
 		return $html;
 	}
@@ -58,9 +58,19 @@ class MediaRenderer {
 	/**
 	 * The one line shown where a post's media cannot be shown (feed card, Explore card).
 	 *
+	 * Nothing is shown for files a moderator has not approved: nobody else needs to know one is waiting.
+	 *
+	 * @since 1.3.6 Added $media_ids.
+	 *
+	 * @param int[] $media_ids The post's files.
 	 * @return string HTML.
 	 */
-	public static function unavailable(): string {
+	public static function unavailable( array $media_ids = array() ): string {
+		$repo = $media_ids ? MediaClient::repo() : null;
+		if ( is_object( $repo ) && ! array_filter( $media_ids, static fn( $id ): bool => 'draft' !== (string) $repo->get( (int) $id, 'status' ) ) ) {
+			return '';
+		}
+
 		return '<p class="bn-post-card__media-unavailable">' . esc_html__( 'This media isn’t available right now.', 'buddynext' ) . '</p>';
 	}
 

@@ -14,7 +14,8 @@ use WP_REST_Request;
 
 /**
  * DELETE /me/account took an EMPTY body: no password, no confirmation token, no
- * re-auth. It returned 200 and the WordPress user was gone. The most destructive
+ * re-auth. It returned 200 and the WordPress user was gone. The route is now a
+ * deprecated alias that starts the 7-day wait, and still refuses an empty password. The most destructive
  * action a member has asked for less than disabling 2FA on the same plugin, which
  * has always re-checked the password (Basecamp 10252058720).
  *
@@ -73,8 +74,8 @@ class AccountDeletionRequiresPasswordTest extends \WP_UnitTestCase {
 	public function test_a_wrong_password_does_not_delete_the_account(): void {
 		$response = $this->delete_account( array( 'password' => 'not-the-password' ) );
 
-		$this->assertSame( 422, $response->get_status() );
-		$this->assertSame( 'incorrect_password', $response->get_data()['code'] ?? '' );
+		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'buddynext_bad_password', $response->get_data()['code'] ?? '' );
 		$this->assertTrue( $this->user_exists( $this->member ) );
 	}
 
@@ -83,12 +84,13 @@ class AccountDeletionRequiresPasswordTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
-	public function test_the_correct_password_still_deletes_the_account(): void {
+	public function test_the_correct_password_starts_the_wait(): void {
 		$response = $this->delete_account( array( 'password' => self::PASSWORD ) );
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertTrue( (bool) ( $response->get_data()['deleted'] ?? false ) );
-		$this->assertFalse( $this->user_exists( $this->member ), 'A confirmed deletion must still delete.' );
+		$this->assertFalse( (bool) ( $response->get_data()['deleted'] ?? true ), 'The deprecated route now waits like the new one.' );
+		$this->assertSame( 'scheduled', $response->get_data()['status'] ?? '' );
+		$this->assertTrue( $this->user_exists( $this->member ) );
 	}
 
 	/**
@@ -107,7 +109,7 @@ class AccountDeletionRequiresPasswordTest extends \WP_UnitTestCase {
 		$response = $this->delete_account();
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertFalse( $this->user_exists( $this->member ) );
+		$this->assertSame( 'scheduled', $response->get_data()['status'] ?? '' );
 	}
 
 	/**
@@ -142,6 +144,7 @@ class AccountDeletionRequiresPasswordTest extends \WP_UnitTestCase {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertStringContainsString( 'actions.deleteMyAccount', $render() );
+		$this->assertStringContainsString( 'id="bn-delete-password"', $render() );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$admin = $render();

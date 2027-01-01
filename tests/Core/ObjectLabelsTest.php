@@ -294,7 +294,8 @@ class ObjectLabelsTest extends \WP_UnitTestCase {
 		);
 
 		$this->assertSame( 'How do I export my posts?', ObjectLabels::excerpt( 'post', $post_id ) );
-		$this->assertSame( 'Private message (content hidden)', ObjectLabels::excerpt( 'message', 74 ) );
+		// A message that is gone has no words; the caller falls back to its label.
+		$this->assertSame( '', ObjectLabels::excerpt( 'message', 999999 ) );
 	}
 
 	public function test_the_view_link_names_what_was_reported(): void {

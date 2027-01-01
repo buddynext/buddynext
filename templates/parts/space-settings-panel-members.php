@@ -100,6 +100,17 @@ $bn_sspm_ctx = (string) wp_json_encode(
 			</p>
 		</header>
 
+		<?php
+		buddynext_get_template(
+			'parts/space-requests-link.php',
+			array(
+				'space_id'   => $bn_space_id,
+				'space_slug' => (string) ( buddynext_service( 'spaces' )->get( $bn_space_id )['slug'] ?? '' ),
+				'viewer_id'  => get_current_user_id(),
+			)
+		);
+		?>
+
 		<?php if ( empty( $bn_space_members ) ) : ?>
 			<p class="bn-space-settings__empty">
 				<?php esc_html_e( 'No active members yet.', 'buddynext' ); ?>
@@ -265,6 +276,7 @@ $bn_sspm_ctx = (string) wp_json_encode(
 		</div>
 	<?php endif; ?>
 
+	<?php if ( buddynext_service( 'space_members' )->can_invite( $bn_space_id, get_current_user_id() ) ) : ?>
 	<div class="bn-card bn-space-settings__panel">
 		<header class="bn-space-settings__panel-head">
 			<h2 class="bn-space-settings__panel-title"><?php esc_html_e( 'Invite member', 'buddynext' ); ?></h2>
@@ -289,6 +301,7 @@ $bn_sspm_ctx = (string) wp_json_encode(
 			</button>
 		</form>
 	</div>
+	<?php endif; ?>
 </div>
 <?php
 do_action( 'buddynext_part_space_settings_panel_members_after', $args );

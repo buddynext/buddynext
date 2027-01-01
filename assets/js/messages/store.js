@@ -108,7 +108,11 @@ let composeSearchTimer = 0;
 // forever. Held at module scope because data-wp-init gives no teardown hook.
 let threadPollTimer          = null; // window.setInterval id for the open thread.
 let threadPollFn             = null; // The current thread's poll function (for refocus catch-up).
-let threadPollVisibilityBound = false; // visibilitychange listener bound once.
+let threadPollVisibilityBound = false; // visibilitychange and realtime listeners bound once.
+
+const POLL_INTERVAL      = 5000;
+// With Pro realtime connected and ctx.changesAnnounced, a change arrives as bn:realtime:message-*, so the timer is only a safety net.
+const LIVE_POLL_INTERVAL = 30000;
 
 // Throttle outbound typing pings. The engine stores typing in wp_cache with a 5s
 // TTL, so one ping per few seconds while the composer is active keeps the pip
@@ -123,11 +127,13 @@ let lastTypingPing = 0;
 /**
  * Re-read the conversation list from the server-rendered page, so the Pinned and
  * Recent sections, their order and their headers match what the server now has.
- * The rail rows carry no directives, so swapping their markup is safe.
+ * The rail rows carry no directives, so swapping their markup is safe. The counts beside the title and
+ * on the tabs come along; the open conversation, the search filter and the keyboard focus stay.
  *
+ * @param {number} activeConvId Open conversation ID.
  * @return {Promise<void>}
  */
-async function refreshRailList() {
+async function refreshRailList( activeConvId ) {
 	const list = document.querySelector( '.bn-dm-rail__list' );
 	if ( ! list ) {
 		return;
@@ -139,11 +145,26 @@ async function refreshRailList() {
 		}
 		const doc   = new DOMParser().parseFromString( await res.text(), 'text/html' );
 		const fresh = doc.querySelector( '.bn-dm-rail__list' );
-		if ( fresh ) {
-			list.innerHTML = fresh.innerHTML;
+		if ( ! fresh ) {
+			return;
 		}
+		const focused = list.contains( document.activeElement ) ? document.activeElement.dataset.convId : 0;
+		list.innerHTML = fresh.innerHTML;
+		[ '.bn-dm-rail__head', '.bn-dm-rail__tabs [data-tab="unread"]', '.bn-dm-rail__tabs [data-tab="requests"]' ].forEach( ( part ) => {
+			const now = doc.querySelector( part );
+			const old = document.querySelector( part );
+			if ( now && old ) {
+				old.innerHTML = now.innerHTML;
+			}
+		} );
+		list.querySelector( '[aria-current]' )?.removeAttribute( 'aria-current' );
+		list.querySelector( '[data-conv-id="' + activeConvId + '"]' )?.setAttribute( 'aria-current', 'true' );
+		if ( focused ) {
+			list.querySelector( '[data-conv-id="' + focused + '"]' )?.focus();
+		}
+		document.getElementById( 'bn-dm-search' )?.dispatchEvent( new Event( 'input' ) );
 	} catch ( e ) {
-		// The pin is saved; the list catches up on the next page load.
+		// The list catches up on the next page load.
 	}
 }
 
@@ -394,6 +415,7 @@ function normalizeMedia( msg ) {
 			url: s.url || s.permalink || '',
 			downloadUrl: s.download_url || s.url || s.permalink || '',
 			title: s.title || '',
+			detail: s.detail || '',
 			duration: parseInt( s.duration, 10 ) || 0,
 			// The item's own answer when the engine sends one; a just-sent item
 			// otherwise follows the site switch, as its per-item flag is fresh.
@@ -540,23 +562,71 @@ function dayMessageNode( msg, viewer ) {
  * @return {HTMLElement} The bubble node.
  */
 /**
- * The play overlay on a video tile, as MediaRenderer prints it (assets/icons/play.svg).
+ * A file in a message: icon, name and an optional second line. Mirrors templates/parts/dm-message.php;
+ * a plain name when the viewer may not open it.
  *
- * @return {HTMLElement} Overlay span.
+ * @param {Object} media Normalised media.
+ * @return {HTMLElement} Link or span.
  */
-function buildPlayOverlay() {
+function buildFileRow( media ) {
+	const link = 'document' === media.type ? media.url : ( media.downloadUrl || media.url );
+	const row  = document.createElement( link ? 'a' : 'span' );
+	row.className = 'bn-dm-msg__file';
+	if ( link ) {
+		row.href   = link;
+		row.target = '_blank';
+		row.rel    = 'noopener';
+	}
+	row.appendChild( strokeIcon( 'bn-icon', [ 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4', 'M10 9H8', 'M16 13H8', 'M16 17H8' ] ) );
+	const text = document.createElement( 'span' );
+	text.className = 'bn-dm-msg__file-text';
+	const name = document.createElement( 'span' );
+	name.className = 'bn-dm-msg__file-name';
+	name.textContent = media.title || t( 'attachment', 'Attachment' );
+	text.appendChild( name );
+	if ( media.detail ) {
+		const detail = document.createElement( 'span' );
+		detail.className = 'bn-dm-msg__file-detail';
+		detail.textContent = media.detail;
+		text.appendChild( detail );
+	}
+	row.appendChild( text );
+	return row;
+}
+
+/**
+ * A line icon as DOM nodes, for bubbles drawn in the browser.
+ *
+ * @param {string}   className Class list.
+ * @param {string[]} paths     Path data on a 24x24 grid.
+ * @return {SVGElement} The icon.
+ */
+function strokeIcon( className, paths ) {
 	const svgNs = 'http://www.w3.org/2000/svg';
 	const svg = document.createElementNS( svgNs, 'svg' );
-	svg.setAttribute( 'class', 'bn-icon bn-media-tile__play-icon' );
+	svg.setAttribute( 'class', className );
 	svg.setAttribute( 'viewBox', '0 0 24 24' );
 	svg.setAttribute( 'fill', 'none' );
 	svg.setAttribute( 'stroke', 'currentColor' );
 	svg.setAttribute( 'stroke-width', '2' );
 	svg.setAttribute( 'stroke-linecap', 'round' );
 	svg.setAttribute( 'stroke-linejoin', 'round' );
-	const path = document.createElementNS( svgNs, 'path' );
-	path.setAttribute( 'd', 'M6 3 L20 12 L6 21 Z' );
-	svg.appendChild( path );
+	svg.setAttribute( 'aria-hidden', 'true' );
+	paths.forEach( ( d ) => {
+		const path = document.createElementNS( svgNs, 'path' );
+		path.setAttribute( 'd', d );
+		svg.appendChild( path );
+	} );
+	return svg;
+}
+
+/**
+ * The play overlay on a video tile, as MediaRenderer prints it (assets/icons/play.svg).
+ *
+ * @return {HTMLElement} Overlay span.
+ */
+function buildPlayOverlay() {
+	const svg = strokeIcon( 'bn-icon bn-media-tile__play-icon', [ 'M6 3 L20 12 L6 21 Z' ] );
 	const span = document.createElement( 'span' );
 	span.className = 'bn-media-tile__play';
 	span.setAttribute( 'aria-hidden', 'true' );
@@ -721,7 +791,7 @@ function buildMessageNode( msg, viewer ) {
 	}
 
 	const wrap = document.createElement( 'div' );
-	wrap.className = 'bn-dm-msg' + ( isMine ? ' is-mine' : '' );
+	wrap.className = 'bn-dm-msg' + ( isMine ? ' is-mine' : '' ) + ( msg.edit_until_gmt ? ' is-editable' : '' );
 	wrap.dataset.msgId = String( msg.id || 0 );
 
 	const content = document.createElement( 'div' );
@@ -832,16 +902,8 @@ function buildMessageNode( msg, viewer ) {
 			wrapM.appendChild( link );
 		} else if ( 'audio' === media.type && media.url ) {
 			wrapM.appendChild( buildAudioRow( media ) );
-		} else if ( media.url ) {
-			const a = document.createElement( 'a' );
-			a.className = 'bn-dm-msg__file';
-			a.href = media.downloadUrl || media.url;
-			a.target = '_blank';
-			a.rel = 'noopener';
-			const span = document.createElement( 'span' );
-			span.textContent = media.title || t( 'attachment', 'Attachment' );
-			a.appendChild( span );
-			wrapM.appendChild( a );
+		} else if ( media.url || 'document' === media.type ) {
+			wrapM.appendChild( buildFileRow( media ) );
 		}
 		if ( wrapM.firstChild ) {
 			content.appendChild( wrapM );
@@ -863,14 +925,16 @@ function buildMessageNode( msg, viewer ) {
 		// never inject markup.
 		const parent = msg.parent_preview;
 		if ( parent && parent.content ) {
-			const words = messageText( parent.content ).trim().split( /\s+/ );
 			const quoted = document.createElement( 'div' );
 			quoted.className = 'bn-dm-bubble__quoted';
 			quoted.dataset.quoteId = String( parent.id || 0 );
-			quoted.textContent = words.slice( 0, 15 ).join( ' ' ) + ( words.length > 15 ? '…' : '' );
+			quoted.textContent = quoteText( messageText( parent.content ) );
 			bubble.appendChild( quoted );
 		}
 		appendText( bubble, body );
+		if ( msg.edited_at_gmt ) {
+			bubble.appendChild( editedLabel() );
+		}
 		content.appendChild( bubble );
 	}
 
@@ -900,7 +964,7 @@ function buildMessageNode( msg, viewer ) {
 	content.appendChild( meta );
 
 	wrap.appendChild( content );
-	if ( 1 === parseInt( msg.is_deleted, 10 ) || true === msg.is_deleted ) {
+	if ( isGone( msg ) ) {
 		markDeleted( wrap );
 	}
 	return wrap;
@@ -919,11 +983,97 @@ function markDeleted( msgEl ) {
 		return;
 	}
 	msgEl.classList.add( 'is-deleted' );
-	content.querySelectorAll( '.bn-dm-bubble, .bn-dm-msg__media, .bn-dm-msg__actions, .bn-dm-msg__reactions' ).forEach( ( el ) => el.remove() );
+	content.querySelectorAll( '.bn-dm-bubble, .bn-dm-msg__media, .bn-dm-msg__actions, .bn-dm-msg__reactions, .bn-dm-msg__receipt' ).forEach( ( el ) => el.remove() );
 	const bubble = document.createElement( 'div' );
 	bubble.className = 'bn-dm-bubble bn-dm-bubble--gone' + ( msgEl.classList.contains( 'is-mine' ) ? ' is-mine' : '' );
 	bubble.textContent = t( 'msgDeleted', 'This message was deleted' );
 	content.insertBefore( bubble, content.querySelector( '.bn-dm-msg__meta' ) );
+}
+
+/**
+ * The note under the words of an edited message, as templates/parts/dm-message.php draws it.
+ *
+ * @return {HTMLElement} Label.
+ */
+function editedLabel() {
+	const label = document.createElement( 'span' );
+	label.className = 'bn-dm-msg__edited';
+	label.textContent = t( 'msgEdited', 'Edited' );
+	return label;
+}
+
+/**
+ * A drawn message's own words: without the message it quotes and the edited note.
+ *
+ * @param {HTMLElement} msgEl The .bn-dm-msg element.
+ * @return {string} Text.
+ */
+function ownText( msgEl ) {
+	const bubble = msgEl.querySelector( '.bn-dm-bubble' )?.cloneNode( true );
+	bubble?.querySelectorAll( '.bn-dm-bubble__quoted, .bn-dm-msg__edited' ).forEach( ( el ) => el.remove() );
+	return bubble ? messageText( bubble.innerHTML ).trim() : '';
+}
+
+/**
+ * A message in the open conversation was edited: its bubble and every quote of it show the new words.
+ *
+ * @param {number} msgId Message ID.
+ * @param {string} html  New stored text.
+ * @return {void}
+ */
+function showEdited( msgId, html ) {
+	const log    = logEl();
+	const text   = messageText( html );
+	const bubble = log?.querySelector( '.bn-dm-msg[data-msg-id="' + msgId + '"]:not(.is-deleted) .bn-dm-bubble' );
+	if ( bubble ) {
+		const quoted = bubble.querySelector( '.bn-dm-bubble__quoted' );
+		bubble.replaceChildren( ...( quoted ? [ quoted ] : [] ) );
+		appendText( bubble, text );
+		bubble.appendChild( editedLabel() );
+	}
+	log?.querySelectorAll( '.bn-dm-bubble__quoted[data-quote-id="' + msgId + '"]' ).forEach( ( el ) => {
+		el.textContent = quoteText( text );
+	} );
+}
+
+/**
+ * Put text in the message field and size the field to it.
+ *
+ * @param {HTMLTextAreaElement} input Message field.
+ * @param {string}              text  Text.
+ * @return {void}
+ */
+function setComposerText( input, text ) {
+	input.value = text;
+	input.style.height = 'auto';
+	input.style.height = Math.min( input.scrollHeight, 160 ) + 'px';
+}
+
+/**
+ * Leave editing: the message field gets back what was being written before it.
+ *
+ * @param {Object} ctx Page context.
+ * @return {void}
+ */
+function endEdit( ctx ) {
+	const input   = document.getElementById( 'bn-dm-input' );
+	ctx.editingId = 0;
+	if ( input ) {
+		setComposerText( input, ctx.draftText || '' );
+		input.focus();
+	}
+	ctx.draftText = '';
+}
+
+/**
+ * The first words of a quoted message.
+ *
+ * @param {string} text Message text.
+ * @return {string} At most 15 words.
+ */
+function quoteText( text ) {
+	const words = text.trim().split( /\s+/ );
+	return words.slice( 0, 15 ).join( ' ' ) + ( words.length > 15 ? '…' : '' );
 }
 
 /**
@@ -947,6 +1097,99 @@ function showDeleted( msgId ) {
 }
 
 /**
+ * Bring the list row of a conversation up to date after a message in it: MediaVerse's own preview text, the
+ * time, and its place at the top of the recent ones.
+ *
+ * @param {Object} ctx    Page context (mvsRest, nonce).
+ * @param {number}  convId Conversation ID.
+ * @param {boolean} [isNew] False when a message was only edited or removed: the time and place stay.
+ * @return {Promise<void>}
+ */
+async function refreshRailRow( ctx, convId, isNew = true ) {
+	const row = document.querySelector( '.bn-dm-rail__item[data-conv-id="' + convId + '"]' );
+	const res = row ? await restFetch( '/conversations/' + convId, { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } ) : null;
+	if ( ! res || ! res.ok || ! res.data ) {
+		return;
+	}
+	row.querySelector( '.bn-dm-rail__item-preview' ).textContent = messageText( res.data.last_message_preview );
+	if ( ! isNew ) {
+		return;
+	}
+	const time = row.querySelector( '.bn-dm-rail__item-time' );
+	time.dateTime    = new Date().toISOString();
+	time.textContent = t( 'justNow', 'Just now' );
+	row.parentElement.prepend( row );
+}
+
+/**
+ * The open conversation was read: its row loses its unread mark, and the page's unread totals drop by as many.
+ *
+ * @param {number} convId Conversation ID.
+ * @return {void}
+ */
+function clearRailUnread( convId ) {
+	const row  = document.querySelector( '.bn-dm-rail__item.is-unread[data-conv-id="' + convId + '"]' );
+	const read = row ? parseInt( row.dataset.unread, 10 ) || 0 : 0;
+	if ( ! read ) {
+		return;
+	}
+	row.classList.remove( 'is-unread' );
+	row.querySelector( '.bn-dm-rail__item-meta .bn-badge' )?.remove();
+	document.querySelectorAll( '[data-bn-dm-unread]' ).forEach( ( badge ) => {
+		const left = ( parseInt( badge.dataset.bnDmUnread, 10 ) || 0 ) - read;
+		if ( left <= 0 ) {
+			badge.remove();
+			return;
+		}
+		badge.dataset.bnDmUnread = String( left );
+		badge.textContent = String( Math.min( left, 99 ) );
+		if ( badge.hasAttribute( 'aria-label' ) ) {
+			badge.setAttribute( 'aria-label', t( 'unreadCount', '%d unread' ).replace( '%d', String( left ) ) );
+		}
+	} );
+}
+
+/**
+ * Tell the Messages badges (assets/js/shell/mediaverse-chat.js) the member's unread count, and any chat
+ * panel a site keeps on this page to re-count (mvs:unread-refresh).
+ *
+ * @param {Object} ctx Page context (mvsRest, nonce).
+ * @return {Promise<void>}
+ */
+async function announceUnread( ctx ) {
+	const count = await restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
+	if ( count.ok && count.data ) {
+		document.dispatchEvent( new CustomEvent( 'mvs:unread-changed', {
+			detail: { unread: parseInt( count.data.unread, 10 ) || 0, requests: parseInt( count.data.requests, 10 ) || 0 },
+		} ) );
+	}
+	document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) );
+}
+
+/**
+ * Mark the open conversation read, and take it off every unread count on the page.
+ *
+ * @param {Object} ctx Page context (activeConvId, mvsRest, nonce).
+ * @return {Promise<void>}
+ */
+async function markThreadRead( ctx ) {
+	const convId = parseInt( ctx.activeConvId, 10 ) || 0;
+	if ( ! convId ) {
+		return;
+	}
+	const read = await restFetch( '/conversations/' + convId + '/read', {
+		base: ctx.mvsRest,
+		nonce: ctx.nonce,
+		method: 'POST',
+		toastOnError: false,
+	} );
+	if ( read.ok ) {
+		clearRailUnread( convId );
+		await announceUnread( ctx );
+	}
+}
+
+/**
  * Append a message node (skipping duplicates), keeping the reader's place.
  *
  * Auto-scroll to the bottom only when forced (the reader's own send) or when
@@ -966,23 +1209,19 @@ function appendMessage( msg, viewer, force ) {
 	}
 	const existing = log.querySelector( '.bn-dm-msg[data-msg-id="' + ( msg.id || 0 ) + '"]' );
 
-	// An "unsend" (delete for everyone, no trace) is re-served by the poll for a
-	// short window with deleted_for_all=1 and blanked content, so every open
-	// client can drop the message live. Remove the whole node — bubble AND the
-	// avatar/spacing that come with it — and never render a placeholder for it.
-	// Without this the poll re-added the blanked row as an empty bubble after the
-	// sender's own unsend (the "blank gap"), and the receiver kept the original
-	// message because appendMessage early-returned on the already-rendered node
-	// (the "leftover"). One guard fixes both sides.
-	if ( isUnsent( msg ) ) {
+	// The poll serves an unsent message again for a short window, blanked: the
+	// drawn one becomes the note, and one this page never drew is not added.
+	if ( isGone( msg ) ) {
 		if ( existing ) {
-			existing.remove();
-			syncDayLines( log );
+			showDeleted( msg.id );
 		}
 		return;
 	}
 
 	if ( existing ) {
+		if ( msg.edited_at_gmt ) { // edited within the seconds the poll sends again
+			showEdited( msg.id, msg.content );
+		}
 		return; // already rendered (e.g. our own send echoed back by the poll)
 	}
 	// The "no messages yet" placeholder is SERVER-rendered, by a plain PHP
@@ -992,9 +1231,6 @@ function appendMessage( msg, viewer, force ) {
 	// directly above the message they had just sent, until they reloaded.
 	//
 	// Dropped rather than hidden: the thread cannot become empty again from here.
-	// An unsend removes its own node above and can empty the log, but the
-	// placeholder is a first-paint state, not a live one - re-showing it would
-	// claim there was never a conversation.
 	const emptyState = log.querySelector( '.bn-dm-pane__empty-state' )
 		|| ( log.parentElement && log.parentElement.querySelector( '.bn-dm-pane__empty-state' ) );
 	if ( emptyState ) {
@@ -1010,17 +1246,44 @@ function appendMessage( msg, viewer, force ) {
 }
 
 /**
- * Whether a polled/loaded message row is an unsent one (deleted for everyone).
+ * Put the Read mark under the newest own message the other member has read, or take it away.
  *
- * MediaVerse re-serves an unsent message with deleted_for_all truthy and blanked
- * content so live clients can remove it; such a row must never render as a
- * bubble on any surface.
+ * The server leaves the read time out across a block and for a member who hides their online status.
+ *
+ * @param {HTMLElement} threadEl    Open one-to-one thread; any other has no template to copy from.
+ * @param {Object}      onlineUsers The poll's other members, by id.
+ * @return {void}
+ */
+function showRead( threadEl, onlineUsers ) {
+	const tpl = threadEl?.querySelector( '[data-bn-read-tpl]' );
+	if ( ! tpl ) {
+		return;
+	}
+	const other  = Object.values( onlineUsers || {} )[ 0 ];
+	const readAt = Date.parse( other?.last_read_at_gmt || '' ) || 0;
+	const target = [ ...threadEl.querySelectorAll( '.bn-dm-msg.is-mine:not(.is-deleted)' ) ]
+		.filter( ( el ) => Date.parse( el.querySelector( '.bn-dm-msg__time' )?.dateTime ) <= readAt ).pop();
+	const mark   = threadEl.querySelector( '.bn-dm-msg__receipt' );
+	if ( mark && target?.contains( mark ) ) {
+		return;
+	}
+	const log      = logEl();
+	const atBottom = log && ( log.scrollHeight - log.scrollTop - log.clientHeight ) < 80;
+	mark?.remove();
+	target?.querySelector( '.bn-dm-msg__content' ).appendChild( tpl.content.cloneNode( true ) );
+	if ( atBottom ) {
+		log.scrollTop = log.scrollHeight;
+	}
+}
+
+/**
+ * Whether a message row was deleted or unsent by its sender: only a note is left to draw.
  *
  * @param {Object} msg Message row.
- * @return {boolean} True when the message was unsent for everyone.
+ * @return {boolean} True when nobody may read it any more.
  */
-function isUnsent( msg ) {
-	return !! msg && 1 === parseInt( msg.deleted_for_all, 10 );
+function isGone( msg ) {
+	return !! msg && [ msg.is_deleted, msg.deleted_for_all ].some( ( flag ) => true === flag || 1 === parseInt( flag, 10 ) );
 }
 
 /**
@@ -1286,6 +1549,10 @@ const messagesStore = store( 'buddynext/messages', {
 			} );
 		},
 		onInputKeydown: withSyncEvent( function ( event ) {
+			if ( 'Escape' === event.key && getContext().editingId ) {
+				actions.cancelEdit();
+				return;
+			}
 			// Enter sends; Shift+Enter inserts a newline.
 			if ( 'Enter' === event.key && ! event.shiftKey ) {
 				event.preventDefault();
@@ -1301,6 +1568,10 @@ const messagesStore = store( 'buddynext/messages', {
 			const input   = document.getElementById( 'bn-dm-input' );
 			const text    = input ? input.value.trim() : '';
 			const mediaId = parseInt( ctx.attachmentId, 10 ) || 0;
+			if ( ctx.editingId ) {
+				yield actions.saveEdit( text );
+				return;
+			}
 			// A message needs either text or an attachment.
 			if ( '' === text && ! mediaId ) {
 				return;
@@ -1407,6 +1678,7 @@ const messagesStore = store( 'buddynext/messages', {
 				}
 				// Force scroll: the reader just sent this, so jump them to it.
 					appendMessage( msg, ctx.userId, true );
+					refreshRailRow( ctx, convId );
 				// First message of a brand-new conversation: reload into the
 				// fully-initialised thread (polling, read receipts, rail entry) —
 				// the compose-only pane was never wired for live updates.
@@ -1428,9 +1700,7 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( ! ok ) {
 				// Restore the composer so the member can retry — no data loss.
 				if ( input ) {
-					input.value = snapshot.text;
-					input.style.height = 'auto';
-					input.style.height = Math.min( input.scrollHeight, 160 ) + 'px';
+					setComposerText( input, snapshot.text );
 					input.focus();
 				}
 				ctx.replyToId         = snapshot.replyToId;
@@ -1557,9 +1827,12 @@ const messagesStore = store( 'buddynext/messages', {
 			} else if ( 'delete' === action ) {
 				closeReactPops();
 				actions.deleteMessage( msgEl );
-			} else if ( 'unsend' === action ) {
+			} else if ( 'remove' === action ) {
 				closeReactPops();
-				actions.unsendMessage( msgEl );
+				actions.removeMessage( msgEl );
+			} else if ( 'edit' === action ) {
+				closeReactPops();
+				actions.startEdit( msgEl );
 			}
 		},
 
@@ -1601,11 +1874,8 @@ const messagesStore = store( 'buddynext/messages', {
 			}
 		},
 
-		// ── Delete / Unsend a message ─────────────────────────────────────────
-		// Both hit the WPMediaVerse messaging engine (mvsRest base) and are
-		// sender-only there. Delete leaves a "message deleted" tombstone for
-		// everyone (any time); Unsend recalls a recent message entirely (within
-		// the engine's time window → 410 when it has passed).
+		// ── Delete a message for everyone ─────────────────────────────────────
+		// Sender-only in the WPMediaVerse engine (mvsRest base); leaves the "message was deleted" note.
 		async deleteMessage( msgEl ) {
 			const ctx   = getContext();
 			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
@@ -1641,42 +1911,87 @@ const messagesStore = store( 'buddynext/messages', {
 				bnToast( t( 'deleteMsgFailed', 'Could not delete the message. Try again.' ), { tone: 'danger' } );
 			}
 		},
-		async unsendMessage( msgEl ) {
+
+		// ── Edit a message ────────────────────────────────────────────────────
+		// The words go into the composer and Send saves them; MediaVerse decides who, how long and what.
+		startEdit( msgEl ) {
 			const ctx   = getContext();
-			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
-			if ( ! msgId ) {
+			const input = document.getElementById( 'bn-dm-input' );
+			if ( ! msgEl || ! input ) {
 				return;
 			}
-			const ok = await bnConfirm( {
-				title:        t( 'unsendMsgTitle', 'Unsend this message?' ),
-				body:         t( 'unsendMsgBody', 'This removes the message for everyone, with no trace. Unsend only works for a short time after sending.' ),
-				confirmLabel: t( 'unsendMsgConfirm', 'Unsend' ),
+			actions.clearReply();
+			// Not a half-written message: it comes back when the edit ends.
+			if ( ! ctx.editingId ) {
+				ctx.draftText = input.value;
+			}
+			ctx.editingId = parseInt( msgEl.dataset.msgId, 10 ) || 0;
+			setComposerText( input, ownText( msgEl ) );
+			input.focus();
+		},
+		cancelEdit() {
+			endEdit( getContext() );
+		},
+		async saveEdit( text ) {
+			const ctx   = getContext();
+			const msgId = ctx.editingId;
+			if ( '' === text || ctx.savingEdit ) {
+				return;
+			}
+			ctx.savingEdit = true;
+			const res = await restFetch( '/messages/' + msgId, {
+				base:         ctx.mvsRest,
+				nonce:        ctx.nonce,
+				method:       'PATCH',
+				body:         { content: typedHtml( text ) },
+				toastOnError: false,
+			} );
+			ctx.savingEdit = false;
+			if ( ! res.ok ) {
+				bnToast( restError( res, t( 'editMsgFailed', 'Could not save the edit. Try again.' ) ), { tone: 'danger' } );
+				// Too late, or gone: no longer offered. Anything else keeps the words for another try.
+				if ( 410 === res.status || 404 === res.status ) {
+					logEl()?.querySelector( '.bn-dm-msg[data-msg-id="' + msgId + '"]' )?.classList.remove( 'is-editable' );
+				}
+				return;
+			}
+			if ( res.data?.edited_at_gmt ) {
+				showEdited( msgId, res.data.content );
+			}
+			endEdit( ctx );
+			await refreshRailRow( ctx, parseInt( ctx.activeConvId, 10 ) || 0, false );
+		},
+
+		// ── Remove a message for yourself ─────────────────────────────────────
+		async removeMessage( msgEl ) {
+			const ctx   = getContext();
+			const msgId = msgEl ? ( parseInt( msgEl.dataset.msgId, 10 ) || 0 ) : 0;
+			const ok    = msgId && await bnConfirm( {
+				title:        t( 'removeMsgTitle', 'Remove this message for you?' ),
+				body:         t( 'removeMsgBody', 'It disappears from your view only. Everyone else in the conversation still sees it. This cannot be undone.' ),
+				confirmLabel: t( 'removeMsgConfirm', 'Remove' ),
 				tone:         'danger',
 			} );
 			if ( ! ok ) {
 				return;
 			}
-			try {
-				const res = await restFetch( '/messages/' + msgId + '/unsend', {
-					base:         ctx.mvsRest,
-					nonce:        ctx.nonce,
-					method:       'DELETE',
-					toastOnError: false,
-				} );
-				if ( res.ok ) {
-					showDeleted( msgId );
-					msgEl.remove();
-					syncDayLines( logEl() );
-				} else if ( res.status === 410 ) {
-					bnToast( t( 'unsendMsgExpired', 'The time to unsend this message has passed. You can still delete it.' ), { tone: 'danger' } );
-				} else if ( res.status === 403 ) {
-					bnToast( t( 'unsendMsgNotSender', 'You can only unsend your own messages.' ), { tone: 'danger' } );
-				} else {
-					toastRestError( res, t( 'unsendMsgFailed', 'Could not unsend the message. Try again.' ) );
-				}
-			} catch ( _e ) {
-				bnToast( t( 'unsendMsgFailed', 'Could not unsend the message. Try again.' ), { tone: 'danger' } );
+			const res = await restFetch( '/messages/' + msgId + '?for=me', {
+				base:         ctx.mvsRest,
+				nonce:        ctx.nonce,
+				method:       'DELETE',
+				toastOnError: false,
+			} );
+			if ( ! res.ok ) {
+				bnToast( restError( res, t( 'removeMsgFailed', 'Could not remove the message. Try again.' ) ), { tone: 'danger' } );
+				return;
 			}
+			const log = logEl();
+			msgEl.remove();
+			log?.querySelectorAll( '.bn-dm-bubble__quoted[data-quote-id="' + msgId + '"]' ).forEach( ( el ) => el.remove() );
+			if ( log ) {
+				syncDayLines( log );
+			}
+			await refreshRailRow( ctx, parseInt( ctx.activeConvId, 10 ) || 0, false );
 		},
 
 		// ── Reply ─────────────────────────────────────────────────────────────
@@ -1687,10 +2002,10 @@ const messagesStore = store( 'buddynext/messages', {
 				return;
 			}
 			ctx.replyToId   = parseInt( msg.dataset.msgId, 10 ) || 0;
-			// A reply's bubble also holds the message it quotes: only its own words belong here.
-			const bubble    = msg.querySelector( '.bn-dm-bubble' )?.cloneNode( true );
-			bubble?.querySelector( '.bn-dm-bubble__quoted' )?.remove();
-			ctx.replyToText = bubble ? bubble.textContent.trim().replace( /\s+/g, ' ' ).slice( 0, 120 ) : '';
+			ctx.replyToText = ownText( msg ).replace( /\s+/g, ' ' ).slice( 0, 120 );
+			if ( ctx.editingId ) {
+				actions.cancelEdit();
+			}
 			const input = document.getElementById( 'bn-dm-input' );
 			if ( input ) {
 				input.focus();
@@ -1892,7 +2207,7 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( res && res.ok ) {
 				ctx.isPinned = next;
 				bnToast( next ? t( 'conversationPinned', 'Conversation pinned' ) : t( 'conversationUnpinned', 'Conversation unpinned' ), { tone: 'success' } );
-				yield refreshRailList();
+				yield refreshRailList( convId );
 			} else if ( next && res && 400 === res.status ) {
 				// The only way a valid pin is refused is the per-member cap.
 				bnToast( t( 'conversationPinLimit', 'You have pinned as many conversations as you can. Unpin one first.' ), { tone: 'info' } );
@@ -2558,29 +2873,7 @@ const messagesStore = store( 'buddynext/messages', {
 
 		// ── Read receipts ─────────────────────────────────────────────────────────
 		*markRead() {
-			const ctx    = getContext();
-			const convId = parseInt( ctx.activeConvId, 10 ) || 0;
-			if ( ! convId ) {
-				return;
-			}
-			const read = yield restFetch( '/conversations/' + convId + '/read', {
-				base: ctx.mvsRest,
-				nonce: ctx.nonce,
-				method: 'POST',
-				toastOnError: false,
-			} );
-			if ( ! read.ok ) {
-				return;
-			}
-			// The Messages badges (assets/js/shell/mediaverse-chat.js) show the new count, and a
-			// chat panel a site keeps on this page re-counts (mvs:unread-refresh).
-			const count = yield restFetch( '/me/messages/unread-count', { base: ctx.mvsRest, nonce: ctx.nonce, silent: true } );
-			if ( count.ok && count.data ) {
-				document.dispatchEvent( new CustomEvent( 'mvs:unread-changed', {
-					detail: { unread: parseInt( count.data.unread, 10 ) || 0, requests: parseInt( count.data.requests, 10 ) || 0 },
-				} ) );
-			}
-			document.dispatchEvent( new CustomEvent( 'mvs:unread-refresh' ) );
+			yield markThreadRead( getContext() );
 		},
 
 		// Load an older page of messages and prepend them, keeping the reader's
@@ -2628,10 +2921,6 @@ const messagesStore = store( 'buddynext/messages', {
 			list = list.slice().sort( ( a, b ) => ( parseInt( a.id, 10 ) || 0 ) - ( parseInt( b.id, 10 ) || 0 ) );
 			const anchor = wrap ? wrap.nextSibling : log.firstChild;
 			list.forEach( ( m ) => {
-				// An unsent message must not paginate back in as a blank bubble.
-				if ( isUnsent( m ) ) {
-					return;
-				}
 				if ( log.querySelector( '.bn-dm-msg[data-msg-id="' + ( m.id || 0 ) + '"]' ) ) {
 					return;
 				}
@@ -2723,7 +3012,10 @@ const messagesStore = store( 'buddynext/messages', {
 			if ( log ) {
 				log.scrollTop = log.scrollHeight;
 			}
-			yield actions.markRead();
+			// On a phone the newest thread is prepared behind the list: it is read once it is on screen.
+			if ( getElement().ref?.getClientRects().length ) {
+				yield actions.markRead();
+			}
 
 			// A blocked thread is read-only and the poll is refused, so do not start it.
 			if ( ctx.threadBlocked ) {
@@ -2735,8 +3027,12 @@ const messagesStore = store( 'buddynext/messages', {
 			// disconnected, which is our cue to stop polling a closed thread.
 			const { ref: threadEl } = getElement();
 
-			let since = new Date().toISOString();
+			let since  = new Date().toISOString();
+			let lastId = 0; // The poll sends the last seconds again: act on a message once.
+			let lastPoll = Date.now();
+			const seenChanges = new Set();
 			const poll = async () => {
+				lastPoll = Date.now();
 				try {
 					const res = await restFetch(
 						'/messages/poll?since=' + encodeURIComponent( since ) + '&conversation_id=' + convId,
@@ -2749,6 +3045,36 @@ const messagesStore = store( 'buddynext/messages', {
 								appendMessage( m, ctx.userId );
 							}
 						} );
+						// The poll carries every conversation of the member. One that is on screen is
+						// read as it arrives; any other raises the list and the counts. On a phone
+						// the newest thread is prepared behind the list, so it is not on screen.
+						const onScreen = !! threadEl?.getClientRects().length;
+						const isOpen   = ( m ) => onScreen && parseInt( m.conversation_id, 10 ) === convId;
+						const news     = ( data.messages || [] ).filter( ( m ) => parseInt( m.id, 10 ) > lastId );
+						lastId         = Math.max( lastId, ...news.map( ( m ) => parseInt( m.id, 10 ) ) );
+						if ( news.some( isOpen ) ) {
+							await refreshRailRow( ctx, convId );
+						}
+						if ( news.some( ( m ) => isOpen( m ) && parseInt( m.sender_id, 10 ) !== parseInt( ctx.userId, 10 ) ) ) {
+							await markThreadRead( ctx );
+						}
+						if ( news.some( ( m ) => ! isOpen( m ) ) ) {
+							await refreshRailList( convId );
+							await announceUnread( ctx );
+						}
+						// A deleted or edited message changes its conversation's row, open or not. One changed
+						// within seconds of being sent comes back among the messages. Act on a change once.
+						const changed = [ ...( data.messages || [] ), ...( data.reaction_updates || [] ) ].filter( ( u ) => {
+							const gone = u.deleted || isGone( u );
+							const key  = u.id + ':' + ( gone ? 'deleted' : u.edited_at_gmt || '' );
+							return ( gone || u.edited_at_gmt ) && ! seenChanges.has( key ) && seenChanges.add( key );
+						} );
+						if ( changed.some( ( u ) => parseInt( u.conversation_id, 10 ) !== convId ) ) {
+							await refreshRailList( convId );
+							await announceUnread( ctx );
+						} else if ( changed.length ) {
+							await refreshRailRow( ctx, convId, false );
+						}
 						// A reaction on an already-delivered message does not arrive as
 						// a new message (it never moves created_at), so the server sends
 						// it separately. Re-render just that message's chips — this is
@@ -2762,6 +3088,9 @@ const messagesStore = store( 'buddynext/messages', {
 								showDeleted( parseInt( u.id, 10 ) );
 								return;
 							}
+							if ( u.edited_at_gmt ) {
+								showEdited( parseInt( u.id, 10 ), u.content );
+							}
 							const msgEl = threadEl
 								? threadEl.querySelector( '.bn-dm-msg[data-msg-id="' + parseInt( u.id, 10 ) + '"]' )
 								: null;
@@ -2772,6 +3101,7 @@ const messagesStore = store( 'buddynext/messages', {
 						if ( data.server_time ) {
 							since = data.server_time;
 						}
+						showRead( threadEl, data.online_users );
 						// Live typing indicator: the engine returns the IDs of other
 						// participants currently typing. Toggle the always-present
 						// pip, and keep it in view only if the reader is already at
@@ -2810,8 +3140,11 @@ const messagesStore = store( 'buddynext/messages', {
 				if ( document.hidden ) {
 					return;
 				}
+				if ( ctx.changesAnnounced && 'connected' === document.documentElement.dataset.bnRealtime && Date.now() - lastPoll < LIVE_POLL_INTERVAL ) {
+					return;
+				}
 				poll();
-			}, 5000 );
+			}, POLL_INTERVAL );
 
 			// Bind once: on refocus, poll straight away so the thread is current
 			// without waiting for the next 5s tick.
@@ -2820,6 +3153,25 @@ const messagesStore = store( 'buddynext/messages', {
 					if ( ! document.hidden && threadPollFn ) {
 						threadPollFn();
 					}
+				} );
+				// Pro realtime seam. One message can reach a tab on two channels: ask the server once.
+				let liveTimer   = 0;
+				let typingTimer = 0;
+				const catchUp   = () => {
+					if ( ! document.hidden && threadPollFn ) {
+						threadPollFn();
+					}
+				};
+				const onLive = () => {
+					window.clearTimeout( liveTimer );
+					liveTimer = window.setTimeout( catchUp, 150 );
+				};
+				document.addEventListener( 'bn:realtime:message-new', onLive );
+				document.addEventListener( 'bn:realtime:message-changed', onLive );
+				document.addEventListener( 'bn:realtime:message-typing', () => {
+					onLive();
+					window.clearTimeout( typingTimer );
+					typingTimer = window.setTimeout( catchUp, 7000 ); // The typing note lasts 6 seconds: take it down.
 				} );
 				threadPollVisibilityBound = true;
 			}

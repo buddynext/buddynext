@@ -74,9 +74,10 @@ class ModerationService {
 	 *
 	 * Only these may be closed by close_mirrored_reports(), which skips the
 	 * moderator check because the other plugin already decided. BuddyNext's own
-	 * content (posts, comments, messages, members, spaces) is never on this list.
+	 * content (posts, comments, spaces) is never on this list. A member can be reported
+	 * in either plugin, so the bridge closes only a report made in both.
 	 */
-	private const MIRRORED_TYPES = array( 'media', 'jetonomy_topic', 'jetonomy_reply' );
+	private const MIRRORED_TYPES = array( 'media', 'message', 'user', 'jetonomy_topic', 'jetonomy_reply' );
 
 	/**
 	 * Reports one pass of resolve_reports_on_removed_content() handles.
@@ -277,6 +278,29 @@ class ModerationService {
 	}
 
 	/**
+	 * File the automatic report when a content check let the words through but flagged them.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param mixed  $verdict     What SafeguardService::check_content() answered.
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Saved object.
+	 * @param string $text        The words, when the reported object does not show them (an album name reported on its member).
+	 * @return void
+	 */
+	public static function report_if_flagged( $verdict, string $object_type, int $object_id, string $text = '' ): void {
+		if ( ! SafeguardService::is_flag_verdict( $verdict ) ) {
+			return;
+		}
+		$note = SafeguardService::flag_reason( $verdict );
+		if ( '' !== $text ) {
+			/* translators: 1: which rule fired and the word it matched. 2: what the member wrote. */
+			$note = sprintf( __( '%1$s. Text: "%2$s"', 'buddynext' ), $note, wp_html_excerpt( $text, 200, '…' ) );
+		}
+		self::auto_flag( $object_type, $object_id, $note, 0, SafeguardService::report_reason( $verdict ) );
+	}
+
+	/**
 	 * File a system-generated report against auto-flagged content.
 	 *
 	 * This is what a severity=flag rule DOES: the content publishes, and a report
@@ -296,9 +320,11 @@ class ModerationService {
 	 * @param int    $space_id    Space context (0 = none).
 	 * @param string $report_reason Reason slug the report is filed under; 'inappropriate' unless the
 	 *                              rule that fired says otherwise (see SafeguardService::report_reason()).
+	 * @param bool   $new_wording   False when the flagged words were already there: a closed report with the
+	 *                              same note then stays closed.
 	 * @return void
 	 */
-	public static function auto_flag( string $object_type, int $object_id, string $reason, int $space_id = 0, string $report_reason = 'inappropriate' ): void {
+	public static function auto_flag( string $object_type, int $object_id, string $reason, int $space_id = 0, string $report_reason = 'inappropriate', bool $new_wording = true ): void {
 		if ( $object_id <= 0 || '' === trim( $reason ) ) {
 			return;
 		}
@@ -311,7 +337,30 @@ class ModerationService {
 			return;
 		}
 
-		$moderation->report( 0, $object_type, $object_id, $report_reason, $space_id, $reason );
+		$filed = $moderation->report( 0, $object_type, $object_id, $report_reason, $space_id, $reason );
+		if ( ! is_wp_error( $filed ) || 'already_reported' !== $filed->get_error_code() ) {
+			return;
+		}
+
+		// One automatic report per item, open or closed. An edit that is flagged again is new wording nobody reviewed,
+		// so its report carries the new reason and is open again. One that was escalated stays escalated.
+		global $wpdb;
+		$note = mb_substr( sanitize_textarea_field( $reason ), 0, self::NOTE_MAX_LENGTH );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}bn_reports
+				 SET reason = %s, notes = %s, status = IF( status = 'escalated', status, 'pending' ), resolved_by = NULL, resolved_at = NULL, created_at = UTC_TIMESTAMP()
+				 WHERE reporter_id = 0 AND object_type = %s AND object_id = %d AND ( 1 = %d OR notes <> %s )",
+				$report_reason,
+				$note,
+				$object_type,
+				$object_id,
+				(int) $new_wording,
+				$note
+			)
+		);
+		self::forget_open_reports();
 	}
 
 	/**
@@ -371,7 +420,8 @@ class ModerationService {
 	/**
 	 * The space a reported object belongs to, or 0.
 	 *
-	 * A post is in its own space; a comment is in its post's space. Anything else
+	 * A post is in its own space; a comment is in its post's space; an integration names
+	 * its own (a photo shown only in one space). Anything else
 	 * (a member, a message, a space itself) belongs to no space queue - a report
 	 * about a space goes to the community's moderators, not to its own owners.
 	 *
@@ -394,7 +444,17 @@ class ModerationService {
 			);
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return 0;
+
+		/**
+		 * The space whose moderators handle a report on something an integration owns.
+		 *
+		 * @since 1.3.6
+		 *
+		 * @param int    $space_id    Space id, 0 for the site's moderators only.
+		 * @param string $object_type Object type.
+		 * @param int    $object_id   Object ID.
+		 */
+		return (int) apply_filters( 'buddynext_report_space', 0, $object_type, $object_id );
 	}
 
 	/**
@@ -421,7 +481,21 @@ class ModerationService {
 			return ! $this->sees_hidden_authors( $reporter_id ) && $this->hides_author_from( $object_id, $reporter_id );
 		}
 		if ( 'comment' !== $object_type ) {
-			return false;
+			/**
+			 * Whether a member may not see the partner-owned thing they report.
+			 *
+			 * The plugin that owns the type answers. Messages and media belong to
+			 * WPMediaVerse, so with nobody to answer they do not exist here and the
+			 * report is refused like one on content that is gone.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param bool   $hidden      Default true for a message or media, false for any other type.
+			 * @param string $object_type Object type.
+			 * @param int    $object_id   Object id.
+			 * @param int    $reporter_id Reporting member.
+			 */
+			return (bool) apply_filters( 'buddynext_report_target_hidden', in_array( $object_type, array( 'message', 'media' ), true ), $object_type, $object_id, $reporter_id );
 		}
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -431,7 +505,7 @@ class ModerationService {
 		}
 		// A comment by a member hidden from the reporter is not one they can see.
 		return ( 'post' === $row['object_type'] && $this->hidden_from_reporter( 'post', (int) $row['object_id'], $reporter_id ) )
-			|| buddynext_service( 'privacy' )->is_hidden_from( (int) $row['user_id'], $reporter_id );
+			|| buddynext_service( 'privacy' )->is_hidden_from( (int) $row['user_id'], $reporter_id, buddynext_service( 'comments' )->space_of( (string) $row['object_type'], (int) $row['object_id'] ) );
 	}
 
 	/**
@@ -488,8 +562,8 @@ class ModerationService {
 		}
 
 		// A hidden (secret) space must not confirm it exists to someone who cannot
-		// see it: the same 404 as a missing one, from the one visibility rule.
-		if ( 'space' === $object_type
+		// see it: the same 404 as a missing one, from the one visibility rule. The system (reporter 0) may file on it.
+		if ( 'space' === $object_type && $reporter_id > 0
 			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( ( new \BuddyNext\Spaces\SpaceService() )->get( $object_id ), $reporter_id ) ) {
 			return new WP_Error( 'object_not_found', __( 'That content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
 		}
@@ -570,6 +644,7 @@ class ModerationService {
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$report_id = (int) $wpdb->insert_id;
+		self::forget_open_reports();
 
 		// Bust the per-viewer report-state cache so the action menu flips to
 		// "Reported" immediately on the next render.
@@ -1000,19 +1075,129 @@ class ModerationService {
 	 *
 	 * @param string $object_type Reported object type.
 	 * @param int    $object_id   Reported object id.
+	 * @param int    $not_by      Leave out reports this member filed (0 = count every report).
 	 * @return int
 	 */
-	public function open_report_id_for( string $object_type, int $object_id ): int {
+	public function open_report_id_for( string $object_type, int $object_id, int $not_by = 0 ): int {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND object_id = %d AND status IN ('pending','escalated') ORDER BY id ASC LIMIT 1",
+				"SELECT id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND object_id = %d AND status IN ('pending','escalated') AND ( %d = 0 OR reporter_id <> %d ) ORDER BY id ASC LIMIT 1",
 				sanitize_key( $object_type ),
-				$object_id
+				$object_id,
+				$not_by,
+				$not_by
 			)
 		);
+	}
+
+	/**
+	 * Who reported an object, with reports in one of these states.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string   $object_type Reported object type.
+	 * @param int      $object_id   Reported object id.
+	 * @param string[] $statuses    Report states.
+	 * @return int[] Member ids, 0 for an automatic report.
+	 */
+	public function reporters_of( string $object_type, int $object_id, array $statuses = array( 'pending', 'escalated' ) ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT DISTINCT reporter_id, status FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND object_id = %d", sanitize_key( $object_type ), $object_id ), ARRAY_A );
+		$rows = array_filter( $rows, static fn( array $row ): bool => in_array( $row['status'], $statuses, true ) );
+		return array_values( array_unique( array_map( 'intval', array_column( $rows, 'reporter_id' ) ) ) );
+	}
+
+	/**
+	 * Name the Space on older reports of a photo, file or chat message, so its own moderators see them.
+	 *
+	 * Runs once in the background on the upgrade to 1.3.6. It fills an empty Space and changes nothing else.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $after_id Keyset cursor: only reports with a higher id.
+	 * @return int Cursor for the next batch, 0 when there is none.
+	 */
+	public function fill_report_spaces( int $after_id = 0 ): int {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, object_type, object_id FROM {$wpdb->prefix}bn_reports WHERE id > %d AND space_id IS NULL AND object_type IN ('media','message') ORDER BY id ASC LIMIT 200", $after_id ) );
+		foreach ( $rows as $row ) {
+			$space_id = $this->space_for_object( (string) $row->object_type, (int) $row->object_id );
+			if ( $space_id > 0 ) {
+				$wpdb->update( $wpdb->prefix . 'bn_reports', array( 'space_id' => $space_id ), array( 'id' => (int) $row->id ), array( '%d' ), array( '%d' ) );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		self::forget_open_reports();
+
+		return 200 === count( $rows ) ? (int) end( $rows )->id : 0;
+	}
+
+	/**
+	 * Objects of one type with a report still open, newest first.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $object_type Reported object type.
+	 * @param int    $not_by      Leave out reports this member filed (0 = count every report).
+	 * @return int[] Object ids, at most 500.
+	 */
+	public function open_reported_ids( string $object_type, int $not_by = 0 ): array {
+		global $wpdb;
+
+		// shortcut: the newest 500 open reports of a type; a queue longer than that is worked from the top anyway.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_reports WHERE object_type = %s AND status IN ('pending','escalated') AND ( %d = 0 OR reporter_id <> %d ) ORDER BY object_id DESC LIMIT 500", sanitize_key( $object_type ), $not_by, $not_by ) ) );
+	}
+
+	/**
+	 * Open reports per kind and moderator, for the request.
+	 *
+	 * @var array<string,array<int,int[]>>
+	 */
+	private static array $for_review = array();
+
+	/**
+	 * What a site moderator may open because it is reported, whatever its audience: only while a report
+	 * someone else filed is open. A reported comment opens the post it is on.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $object_type post, media or message.
+	 * @param int    $moderator   Viewer.
+	 * @return int[] Object ids, empty for anyone who does not moderate the site.
+	 */
+	public function open_for_review( string $object_type, int $moderator ): array {
+		if ( ! $this->sees_hidden_authors( $moderator ) ) {
+			return array();
+		}
+		if ( ! isset( self::$for_review[ $object_type ][ $moderator ] ) ) {
+			$ids      = $this->open_reported_ids( $object_type, $moderator );
+			$comments = 'post' === $object_type ? $this->open_reported_ids( 'comment', $moderator ) : array();
+			if ( $comments ) {
+				global $wpdb;
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- one %d per id.
+				$ids = array_merge( $ids, array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT object_id FROM {$wpdb->prefix}bn_comments WHERE object_type = 'post' AND id IN (" . implode( ',', array_fill( 0, count( $comments ), '%d' ) ) . ')', ...$comments ) ) ) );
+			}
+			self::$for_review[ $object_type ][ $moderator ] = $ids;
+		}
+
+		return self::$for_review[ $object_type ][ $moderator ];
+	}
+
+	/**
+	 * Read the open reports again: one was filed or closed.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return void
+	 */
+	public static function forget_open_reports(): void {
+		self::$for_review = array();
 	}
 
 	/**
@@ -1226,6 +1411,11 @@ class ModerationService {
 
 		if ( '' === $object_type || $object_id <= 0 ) {
 			return new WP_Error( 'not_found', __( 'The reported content no longer exists.', 'buddynext' ), array( 'status' => 404 ) );
+		}
+
+		// Asked before the takedown: a report somebody else closed meanwhile removes nothing.
+		if ( ! $this->open_report_id_for( $object_type, $object_id ) ) {
+			return new WP_Error( 'already_resolved', __( 'This report was already actioned by another moderator.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 
 		if ( ! $this->remove_object( $object_type, $object_id, $actor_id ) ) {
@@ -2252,7 +2442,15 @@ class ModerationService {
 			return false;
 		}
 
-		return $this->actor_moderates_space( $actor_id, (int) ( $report['space_id'] ?? 0 ) );
+		$space_id = (int) ( $report['space_id'] ?? 0 );
+		// A photo can be shown in more places after it was reported: it is one space's to act on only while it is
+		// shown there alone. A post or comment never changes space.
+		if ( $space_id > 0 && ! in_array( (string) $report['object_type'], array( 'post', 'comment' ), true )
+			&& $this->space_for_object( (string) $report['object_type'], (int) $report['object_id'] ) !== $space_id ) {
+			return false;
+		}
+
+		return $this->actor_moderates_space( $actor_id, $space_id );
 	}
 
 	/**
@@ -2824,6 +3022,35 @@ class ModerationService {
 	}
 
 	/**
+	 * Why this member may not be shadow-banned by this moderator, or null when they may.
+	 *
+	 * The suspension rule (suspend_refusal()) in its own words. The write asks it, and so does every
+	 * screen that offers the action.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $user_id  Member to shadow-ban.
+	 * @param int $actor_id Moderator.
+	 * @return WP_Error|null
+	 */
+	public function shadow_ban_refusal( int $user_id, int $actor_id ): ?WP_Error {
+		$said = array(
+			'site_owner' => __( 'The site owner\'s account cannot be shadow-banned.', 'buddynext' ),
+			'permission' => __( 'You do not have permission to shadow-ban members.', 'buddynext' ),
+			'self'       => __( 'You cannot shadow-ban your own account.', 'buddynext' ),
+		);
+		// A person always acts here: the automated rules use set_shadow_ban().
+		if ( $actor_id <= 0 ) {
+			return new WP_Error( 'forbidden', $said['permission'], array( 'status' => 403 ) );
+		}
+
+		$refusal = $this->suspend_refusal( $user_id, $actor_id );
+		$reason  = null === $refusal ? '' : (string) ( $refusal->get_error_data()['reason'] ?? '' );
+
+		return isset( $said[ $reason ] ) ? new WP_Error( 'forbidden', $said[ $reason ], $refusal->get_error_data() ) : $refusal;
+	}
+
+	/**
 	 * Shadow-ban a user so their posts are hidden from feeds and search.
 	 *
 	 * @param int    $user_id  User to shadow-ban.
@@ -2832,17 +3059,15 @@ class ModerationService {
 	 * @return true|WP_Error
 	 */
 	public function shadow_ban( int $user_id, int $actor_id, string $reason = '' ): bool|WP_Error {
-		// Authorise the declared actor, not whoever happens to be the current
-		// user — the method takes an explicit $actor_id and must check that. A
-		// site-wide community moderator qualifies, not just a WP admin (card
-		// 10264294189).
-		if ( ! $this->is_site_moderator( $actor_id, 'buddynext-moderation/suspend-user' ) ) {
-			return new WP_Error( 'buddynext_forbidden', __( 'Insufficient permissions.', 'buddynext' ), array( 'status' => 403 ) );
+		// Authorise the declared actor, not whoever happens to be the current user.
+		$refusal = $this->shadow_ban_refusal( $user_id, $actor_id );
+		if ( null !== $refusal ) {
+			return $refusal;
 		}
 
-		$outranked = ( new \BuddyNext\Core\RoleService() )->outranked_error( $user_id, $actor_id );
-		if ( null !== $outranked ) {
-			return $outranked;
+		// Already in place: it stays whoever's it was, so repeating it cannot take it over.
+		if ( $this->is_shadow_banned( $user_id ) ) {
+			return true;
 		}
 
 		update_user_meta( $user_id, 'bn_shadow_banned', '1' );
@@ -2873,10 +3098,9 @@ class ModerationService {
 	 * @return true|WP_Error
 	 */
 	public function unshadow_ban( int $user_id, int $actor_id ): bool|WP_Error {
-		// Authorise the declared actor, not the current user (see shadow_ban). A
-		// site-wide community moderator qualifies (card 10264294189).
-		if ( ! $this->is_site_moderator( $actor_id, 'buddynext-moderation/suspend-user' ) ) {
-			return new WP_Error( 'buddynext_forbidden', __( 'Insufficient permissions.', 'buddynext' ), array( 'status' => 403 ) );
+		// Authorise the declared actor, not the current user (see shadow_ban).
+		if ( ! $this->can_lift_shadow_ban( $actor_id, $user_id ) ) {
+			return new WP_Error( 'buddynext_forbidden', __( 'You do not have permission to lift this shadow ban.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
 		delete_user_meta( $user_id, 'bn_shadow_banned' );
@@ -2986,7 +3210,7 @@ class ModerationService {
 			 WHERE lifted_at IS NULL AND hide_posts = 1 AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()){$in}
 			 UNION ALL
 			 SELECT user_id, 0 AS hide_posts FROM {$wpdb->usermeta}
-			 WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'{$in}";
+			 WHERE " . self::hidden_meta_sql() . "{$in}";
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a generated %d list bound by prepare().
 		$rows = $wpdb->get_results( array() === $params ? $sql : $wpdb->prepare( $sql, $params ), ARRAY_A );
@@ -3131,26 +3355,33 @@ class ModerationService {
 	}
 
 	/**
-	 * Run a WP_User_Query for the suspended members only, or for everyone else.
+	 * Run a WP_User_Query for the suspended members only, the shadow-banned ones only, or
+	 * everyone who is not suspended.
 	 *
 	 * The admin Members tabs and the member export both page through here, so the
-	 * Active tab, the Suspended tab and their CSVs always agree. One subquery on the
+	 * tabs and their CSVs always agree. One subquery on the
 	 * active_check index is added to that single query and removed straight after;
 	 * no id list is loaded into PHP, so it holds at any number of suspensions.
 	 * Predicate mirrors is_suspended() exactly.
 	 *
-	 * @param string   $status 'suspended', 'active' (not suspended), anything else = no filter.
+	 * @param string   $status 'suspended', 'active' (not suspended), 'shadow_banned', anything else = no filter.
 	 * @param callable $run    Runs the query; its return value is passed back.
 	 * @return mixed
 	 */
 	public function within_suspension_status( string $status, callable $run ) {
-		if ( 'suspended' !== $status && 'active' !== $status ) {
+		if ( ! in_array( $status, array( 'suspended', 'active', 'shadow_banned' ), true ) ) {
 			return $run();
 		}
 
-		$operator = 'suspended' === $status ? 'IN' : 'NOT IN';
-		$restrict = static function ( \WP_User_Query $query ) use ( $operator ): void {
+		$restrict = static function ( \WP_User_Query $query ) use ( $status ): void {
 			global $wpdb;
+			if ( 'shadow_banned' === $status ) {
+				$query->query_where .= " AND {$wpdb->users}.ID IN (
+					SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'
+				)";
+				return;
+			}
+			$operator            = 'suspended' === $status ? 'IN' : 'NOT IN';
 			$query->query_where .= " AND {$wpdb->users}.ID {$operator} (
 				SELECT user_id FROM {$wpdb->prefix}bn_user_suspensions
 				WHERE lifted_at IS NULL AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP())
@@ -3234,6 +3465,35 @@ class ModerationService {
 	}
 
 	/**
+	 * Whether a viewer may lift this member's shadow ban: the rule for lifting a suspension, asked of
+	 * whoever applied the ban, and never of your own unless you are a WordPress administrator (rank 4). unshadow_ban() enforces it
+	 * and every screen that offers the action asks it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $viewer_id Viewer.
+	 * @param int $user_id   Shadow-banned member.
+	 * @return bool
+	 */
+	public function can_lift_shadow_ban( int $viewer_id, int $user_id ): bool {
+		global $wpdb;
+
+		if ( $viewer_id === $user_id && ( new \BuddyNext\Core\RoleService() )->rank( $viewer_id ) < 4 ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed row, for a shadow-banned member only.
+		$applied_by = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT actor_id FROM {$wpdb->prefix}bn_mod_log WHERE target_user_id = %d AND action = 'shadow_ban' ORDER BY id DESC LIMIT 1",
+				$user_id
+			)
+		);
+
+		return $this->can_lift_suspension( $viewer_id, $user_id, $applied_by );
+	}
+
+	/**
 	 * Build a SQL fragment that excludes suspended and shadow-banned users.
 	 *
 	 * The single canonical moderation-exclusion builder, keyed on a caller-named
@@ -3249,10 +3509,11 @@ class ModerationService {
 	 * existing content and discoverability intact. Shadow-ban always hides
 	 * content — that is its whole purpose.
 	 *
-	 * @param string $column ID column to filter (e.g. 'user_id', 'following_id').
+	 * @param string $column       ID column to filter (e.g. 'user_id', 'following_id').
+	 * @param bool   $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return string Raw SQL fragment — safe to embed.
 	 */
-	public function moderation_exclude_sql( string $column = 'user_id' ): string {
+	public function moderation_exclude_sql( string $column = 'user_id', bool $ignore_pause = false ): string {
 		global $wpdb;
 
 		// Allow word chars plus a single dot so a table-qualified column
@@ -3270,8 +3531,8 @@ class ModerationService {
 			  )
 			  AND {$column} NOT IN (
 			    SELECT user_id FROM {$wpdb->usermeta}
-			    WHERE meta_key = 'bn_shadow_banned' AND meta_value = '1'
-			  )";
+			    WHERE " . self::hidden_meta_sql( '', $ignore_pause ) . '
+			  )';
 	}
 
 	/**
@@ -3296,15 +3557,34 @@ class ModerationService {
 	 * (PostService::filter_visible(), bookmarks). Hidden when a hide_posts
 	 * suspension or a shadow ban applies, except from the author and moderators.
 	 *
-	 * @param int $author_id Post author.
-	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @param int  $author_id    Post author.
+	 * @param int  $viewer_id    Viewer (0 = logged out).
+	 * @param bool $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return bool
 	 */
-	public function hides_author_from( int $author_id, int $viewer_id ): bool {
+	public function hides_author_from( int $author_id, int $viewer_id, bool $ignore_pause = false ): bool {
 		if ( $author_id <= 0 || $author_id === $viewer_id || $this->sees_hidden_authors( $viewer_id ) ) {
 			return false;
 		}
-		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id );
+		return $this->hides_posts( $author_id ) || $this->is_shadow_banned( $author_id )
+			|| ( ! $ignore_pause && \BuddyNext\Profile\AccountDeletionService::is_paused( $author_id ) );
+	}
+
+	/**
+	 * The user-meta arm of the read rule: a shadow ban, or an account paused for deletion.
+	 *
+	 * One predicate for every SQL form of the rule, so a list, a count and the single
+	 * check cannot disagree about who is hidden.
+	 *
+	 * @param string $alias        Table alias with its dot, or '' for the bare usermeta table.
+	 * @param bool   $ignore_pause Leave the pause out: the shadow ban only.
+	 * @return string SQL predicate over meta_key / meta_value.
+	 */
+	private static function hidden_meta_sql( string $alias = '', bool $ignore_pause = false ): string {
+		$alias  = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $alias );
+		$banned = "( {$alias}meta_key = 'bn_shadow_banned' AND {$alias}meta_value = '1' )";
+		return $ignore_pause ? $banned : "( {$banned} OR {$alias}meta_key = '"
+			. esc_sql( \BuddyNext\Profile\AccountDeletionService::pause_meta_key() ) . "' )";
 	}
 
 	/**
@@ -3323,10 +3603,11 @@ class ModerationService {
 	 *
 	 * @param string $column     Author column, optionally table-qualified.
 	 * @param int    $viewer_id  Viewer (0 = logged out).
-	 * @param bool   $not_exists Return the bare NOT EXISTS predicate instead.
+	 * @param bool   $not_exists   Return the bare NOT EXISTS predicate instead.
+	 * @param bool   $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return string SQL fragment starting with AND (or bare), or '' for a moderator.
 	 */
-	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false ): string {
+	public function hidden_authors_where( string $column, int $viewer_id, bool $not_exists = false, bool $ignore_pause = false ): string {
 		// A bare column inside the correlated form would bind to the subquery's own
 		// user_id and hide everyone, so it fails closed with a notice.
 		if ( $not_exists && ! preg_match( '/^[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+$/', $column ) ) {
@@ -3347,12 +3628,12 @@ class ModerationService {
 				  )
 				  AND NOT EXISTS (
 				    SELECT 1 FROM {$wpdb->usermeta} bn_hm_sb
-				    WHERE bn_hm_sb.user_id = {$column} AND bn_hm_sb.meta_key = 'bn_shadow_banned' AND bn_hm_sb.meta_value = '1'
-				  )";
+				    WHERE bn_hm_sb.user_id = {$column} AND " . self::hidden_meta_sql( 'bn_hm_sb.', $ignore_pause ) . '
+				  )';
 			return $viewer_id > 0 ? sprintf( '( %s = %d OR ( %s ) )', $column, $viewer_id, $arms ) : "( {$arms} )";
 		}
 
-		$exclude = $this->moderation_exclude_sql( $column );
+		$exclude = $this->moderation_exclude_sql( $column, $ignore_pause );
 		if ( $viewer_id <= 0 ) {
 			return $exclude;
 		}
@@ -3695,7 +3976,7 @@ class ModerationService {
 		$over = self::appeal_over_sql();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $over: appeal_over_sql(), fixed text.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_appeals a WHERE a.status = 'pending' AND NOT {$over}" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_appeals a WHERE a.status = 'pending' AND NOT {$over}" ); // gate-ok: $over is fixed text from appeal_over_sql().
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
@@ -4198,6 +4479,8 @@ class ModerationService {
 				array( 'status' => 409 )
 			);
 		}
+
+		self::forget_open_reports();
 
 		if ( $escalating ) {
 			$this->notify_escalation( $recorded_actor, (string) $target['object_type'], (int) $target['object_id'] );

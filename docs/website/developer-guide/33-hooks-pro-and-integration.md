@@ -168,7 +168,7 @@ do_action( 'mvs_favorite_toggled', int $media_id, int $user_id, string $action )
 do_action( 'mvs_mentions_created', int $media_id, array $mentioned_user_ids, string $context, int $comment_id )
 ```
 
-Pro's `RealtimeDispatcher` consumes `mvs_message_sent` to push a `message.new` event to the `private-conv-{N}` channel.
+Pro's `RealtimeDispatcher` consumes `mvs_message_sent` to push a `message.new` event to the `private-conv-{N}` channel and to each recipient's `private-user-{N}` channel. `mvs_message_changed( $message_id, $conversation_id )` (an edit, delete, unsend or reaction) sends `message.changed`, and `mvs_message_typing( $conversation_id, $user_id, $type )` sends `message.typing`, both to `private-conv-{N}`.
 
 Two browser events connect BuddyNext's pages to the floating chat (`assets/js/shell/mediaverse-chat.js`, loaded for signed-in members):
 
@@ -353,6 +353,7 @@ Hooks BuddyNext (Free) fires that sit at the boundary with apps, webhooks, and c
 | `buddynext_webhook_log_retention_days` | filter | The cron prune reads how long the outbound-webhook delivery log is kept (default `30`; `0` disables pruning). | `int $days` |
 | `buddynext_require_signed_timestamp` | filter | The access webhook decides whether a request must carry a signed timestamp. Strict by default; a site with legacy senders can opt out per request. | `bool $strict, WP_REST_Request $request` |
 | `buddynext_feature_{slug}` | filter | A feature's final on/off state is resolved. `{slug}` is the feature slug, for example `buddynext_feature_sidebar`. | `bool $enabled, array $feature` (state from the option and tier default, and the catalogue entry) |
+| `buddynext_app_dark_logo_url` | filter | The app config's `branding.logo_dark_url` is resolved. The default is the active theme's dark logo (Reign's `reign_dark_mode_logo`, or `dark_mode_logo` in BuddyX and BuddyX Pro), `''` when none. Since 1.3.6. | `string $url` |
 | `buddynext_min_app_version` | filter | The app config reports the lowest app version this site serves (default `AppConfigController::MIN_APP_VERSION`, `1.0.0`). | `string $version` |
 | `buddynext_app_legal` | filter | The app config's `legal` block is built. Supply a community guidelines page or another abuse contact without a setting; return `''` for a key to withhold it. Since 1.3.5. | `array $legal` (`privacy_url`, `terms_url`, `eula_url`, `guidelines_url`, `abuse_contact`) |
 | `buddynext_app_strings_version` | filter | The cache-bust version for the app's translated strings (default the newest translation file's mtime). | `int $version` |
@@ -491,6 +492,14 @@ add_filter(
 That failure is quiet and expensive. `manual` means "the owner comped this", so the member is told their membership was given to them rather than billed by your system, their Cancel and Manage controls resolve against the wrong place, and the revenue never appears as external billing. The grant works. Nothing errors.
 
 If you are writing a WordPress plugin that grants BuddyNext plans, do not fire this action directly. Extend `BuddyNextPro\Bridges\AbstractGrantBridge`, which declares the source for you, keeps answering for rows it created after your plugin is deactivated, and gets reconciliation and dry-run support for free. See [Membership Grant Bridges](53-membership-grant-bridges.md).
+
+## Space chat (Pro)
+
+Pro's **Space chat** feature (Features entry `space-chat`, off by default) keeps a Space's chat in MediaVerse as a channel of the place type `bn_space`. Who may read, write, react and moderate is answered from the Space through MediaVerse's `mvs_channel_access` filter, so every MediaVerse conversation route follows it. The owner's choice is the Space field `space_chat`: empty (off), `members` or `mods`.
+
+| Route | Answer |
+|---|---|
+| `POST /buddynext-pro/v1/spaces/{id}/chat` | Opens the chat for the signed-in member: `conversation_id`, `can_write`, `can_react`, `can_moderate`, `read_only_reason`. Read and write through `mvs/v1/conversations/{conversation_id}`. 404 `buddynext_chat_unavailable` when there is no such Space, its chat is off, or the member may not read it. |
 
 ## Emailed login link (Pro)
 

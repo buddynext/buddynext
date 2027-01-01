@@ -1,4 +1,4 @@
-<?php // phpcs:ignoreFile -- CLI gate copied from the shared portfolio script (wp-plugin-development/scripts/time-standard-check.php); keep it identical to that source.
+<?php
 /**
  * time-standard-check.php - fail when a plugin prints a time outside its one formatter.
  *
@@ -20,8 +20,10 @@
  * Usage:  php time-standard-check.php [plugin-dir] [more-plugin-dirs ...]
  *         (pass Free and Pro together; each dir is checked with its own allowlist)
  * Allow:  inline: a `time-ok: <reason>` comment on the line of the call or the line above it.
- *         file:   <plugin-dir>/.time-standard-allow, one "TM1 path/fragment  # reason" per line;
- *         a finding is allowed when its file path contains the fragment (legacy files only).
+ *         file:   <plugin-dir>/.time-standard-allow, one "TM1 path/fragment [scope]  # reason" per
+ *         line; a finding is allowed when its file path contains the fragment and, if a scope
+ *         is given, its code line contains that text (fixed string, no '#'). Prefer a scope:
+ *         without one the whole file is allowed (legacy files only).
  * Exit:   0 clean, 1 findings, 2 usage error (no such dir, or no PHP file scanned in a dir: wrong path).
  */
 
@@ -31,7 +33,7 @@ if ( ! $dirs ) {
 }
 
 $raw   = array( 'wp_date', 'date_i18n', 'mysql2date', 'get_date_from_gmt' );
-$skip  = '#/(vendor|node_modules|libs|lib|tests?|bin|tools|dist|build|\.git)/#';
+$skip  = '#/(vendor|node_modules|libs|lib|tests?|bin|tools|dist|build|\.git|\.[a-z-]*cache)/#';
 $found = array();
 
 foreach ( $dirs as $dir ) {
@@ -45,8 +47,8 @@ foreach ( $dirs as $dir ) {
 	if ( is_file( "$dir/.time-standard-allow" ) ) {
 		foreach ( file( "$dir/.time-standard-allow", FILE_IGNORE_NEW_LINES ) as $line ) {
 			$line = trim( preg_replace( '/#.*/', '', $line ) );
-			if ( preg_match( '/^TM[12]\s+(\S+)/', $line, $m ) ) {
-				$allow[] = $m[1];
+			if ( preg_match( '/^TM[12]\s+(\S+)(?:\s+(.+))?$/', $line, $m ) ) {
+				$allow[] = array( $m[1], $m[2] ?? '' );
 			}
 		}
 	}
@@ -127,14 +129,15 @@ foreach ( $dirs as $dir ) {
 				continue;
 			}
 
+			foreach ( $allow as list( $fragment, $scope ) ) {
+				if ( false !== strpos( $rel, $fragment ) && ( '' === $scope || false !== strpos( $here, $scope ) ) ) {
+					continue 2;
+				}
+			}
+
 			$hits[] = sprintf( 'TM1  %s%s:%d  %s', $label, $rel, $t[2], trim( $here ) );
 		}
 
-		foreach ( $allow as $fragment ) {
-			if ( false !== strpos( $rel, $fragment ) ) {
-				continue 2;
-			}
-		}
 		$found = array_merge( $found, $hits );
 	}
 

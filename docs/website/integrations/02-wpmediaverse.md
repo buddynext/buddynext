@@ -122,7 +122,6 @@ The free MediaVerse companion gives BuddyNext everything described above except 
 
 MediaVerse Pro extends the messaging engine with:
 
-- **Read receipts** - see when a message has been read.
 - **Group messages** - conversations with more than two members.
 - **Real-time delivery** - messages arrive live without waiting for a refresh.
 - **Files** - the document library behind the Files tabs on spaces and profiles.

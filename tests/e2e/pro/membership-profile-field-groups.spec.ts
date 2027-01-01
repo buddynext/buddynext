@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { wp, ensureUser } from '../_fixtures/wp';
+import { wp, ensureUser, snapshotOption } from '../_fixtures/wp';
 import { bnApi } from '../_fixtures/spaces-rest';
 
 /**
@@ -41,7 +41,13 @@ test.describe('pro / gate profile field groups behind a plan', () => {
     let restrictedId = 0;
     let defaultId = 0;
 
+    let gateway: Awaited<ReturnType<typeof snapshotOption>>;
+
     test.beforeAll(async () => {
+        // With no way to pay, nothing is on sale and the upgrade links below are left out by design.
+        gateway = await snapshotOption('buddynextpro_test_gateway_enabled');
+        await wp(['option', 'update', 'buddynextpro_test_gateway_enabled', '1']);
+
         // A real, non-system, lockable group - whichever this site actually has,
         // rather than a name that may not exist on every install. It must hold an
         // active field: an empty group draws nothing on Edit Profile, locked or not.
@@ -87,6 +93,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
     });
 
     test.afterAll(async () => {
+        await gateway?.restore();
         await wp([
             'eval',
             `global $wpdb; $wpdb->delete( $wpdb->prefix . 'bn_subscriptions', array( 'tier_id' => ${tierId} ) );` +
@@ -159,11 +166,11 @@ test.describe('pro / gate profile field groups behind a plan', () => {
             await page.goto(`/?autologin=${MEMBER_RESTRICTED}`, { waitUntil: 'domcontentloaded' });
             await page.goto(`/members/${MEMBER_RESTRICTED}/edit/`, { waitUntil: 'domcontentloaded' });
 
-            const lockedSection = page.locator('.bn-ep-group--locked');
+            const lockedSection = page.locator('.bn-ep-card[aria-labelledby^="bn-ep-locked-"]');
             await expect(lockedSection, 'the restricted plan should show a locked group section').toHaveCount(1, {
                 timeout: 10_000,
             });
-            await expect(lockedSection.locator('.bn-ep-locked-badge')).toHaveText(/upgrade/i);
+            await expect(lockedSection.locator('a.bn-btn')).toHaveText(/see plans/i);
             await expect(lockedSection.locator('input, textarea, select')).toHaveCount(0);
             // EFFECT (parity): the owner's own profile route marks exactly that group locked.
             const own = await groupLocks(page, '/me/profile');
@@ -183,7 +190,7 @@ test.describe('pro / gate profile field groups behind a plan', () => {
                 ])
             );
             await expect(
-                page.locator('.bn-ep-group--locked'),
+                page.locator('.bn-ep-card[aria-labelledby^="bn-ep-locked-"]'),
                 `a member on the default plan sees exactly the groups that plan locks (${defaultLocked})`
             ).toHaveCount(defaultLocked);
 

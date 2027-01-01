@@ -556,7 +556,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 		<div class="bn-card bn-recommended-card">
 			<h2 class="bn-recommended-card__title"><?php esc_html_e( 'Recommended for new communities', 'buddynext' ); ?></h2>
 			<p class="bn-recommended-card__text">
-				<?php esc_html_e( 'Turn on the full community experience in one click: public discovery, direct messaging, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards.', 'buddynext' ); ?>
+				<?php esc_html_e( 'Turn on the full community experience in one click: public discovery, polls, reactions, shares, saved posts, link previews, emoji, default notifications, and baseline spam protection. You can fine-tune everything afterwards.', 'buddynext' ); ?>
 			</p>
 			<p class="bn-recommended-card__actions">
 				<a class="bn-btn" data-variant="primary" href="<?php echo esc_url( $apply_url ); ?>"><?php esc_html_e( 'Apply recommended settings', 'buddynext' ); ?></a>
@@ -910,6 +910,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					),
 				)
 			),
+			...( \BuddyNext\Media\MediaClient::available() ? array( $this->media_privacy_section() ) : array() ),
 			new Section(
 				'privacy',
 				__( 'Member Rights', 'buddynext' ),
@@ -929,7 +930,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 							'type'    => 'toggle',
 							'label'   => __( 'Allow members to delete their account', 'buddynext' ),
 							'default' => true,
-							'hint'    => __( 'Adds a "Delete account" option to the member Settings > Privacy page. Admins can always delete accounts regardless of this setting.', 'buddynext' ),
+							'hint'    => __( 'Adds a "Delete account" option to the member Settings > Privacy page. Admins can always delete accounts regardless of this setting. It covers the mobile apps and MediaVerse too; Apple requires apps with sign-up to offer it.', 'buddynext' ),
 						)
 					),
 				)
@@ -956,12 +957,13 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 				array(
 					new Field(
 						array(
-							'key'            => 'buddynext_site_name',
-							'resettable'     => false,
-							'type'           => 'text',
-							'label'          => __( 'Community name', 'buddynext' ),
-							'hint'           => __( 'Displayed in the site header, emails, and browser title.', 'buddynext' ),
-							'value_callback' => static fn() => (string) get_option( 'buddynext_site_name', get_bloginfo( 'name' ) ),
+							'key'                  => 'buddynext_site_name',
+							'resettable'           => false,
+							'type'                 => 'text',
+							'label'                => __( 'Community name', 'buddynext' ),
+							'hint'                 => __( 'Displayed in the site header, emails, browser title and the mobile app. Leave empty to use your Site Title.', 'buddynext' ),
+							'value_callback'       => static fn() => buddynext_app_name(),
+							'placeholder_callback' => static fn() => (string) get_bloginfo( 'name' ),
 						)
 					),
 					new Field(
@@ -1238,83 +1240,71 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	}
 
 	/**
-	 * Stories: MediaVerse Pro's switch and length, shown read-only with a link.
+	 * One read-only row for a setting that lives on another screen: its value and a button to change it.
+	 *
+	 * @param string $title  Setting name.
+	 * @param string $text   What it is set to, in words.
+	 * @param string $url    Where it is changed, '' for no button.
+	 * @param string $button Button label; default "Change in MediaVerse".
+	 * @return void
+	 */
+	private function render_managed_row( string $title, string $text, string $url = '', string $button = '' ): void {
+		?>
+		<div class="bn-field">
+			<span class="bn-tl-title"><?php echo esc_html( $title ); ?></span>
+			<span class="bn-tl-desc"><?php echo esc_html( $text ); ?></span>
+			<?php if ( '' !== $url ) : ?>
+				<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( '' !== $button ? $button : __( 'Change in MediaVerse', 'buddynext' ) ); ?></a>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Stories: MediaVerse Pro's switch and length.
 	 *
 	 * @return void
 	 */
 	public function render_stories_row(): void {
-		$bn_block = class_exists( '\\WPMediaVerse\\Core\\Plugin' ) && \WP_Block_Type_Registry::get_instance()->is_registered( 'mvs/pro-stories' );
-		?>
-		<div class="bn-field">
-			<span class="bn-tl-title"><?php esc_html_e( 'Stories in the home feed', 'buddynext' ); ?></span>
-			<?php if ( ! $bn_block ) : ?>
-				<span class="bn-tl-desc"><?php esc_html_e( 'Stories need MediaVerse Pro. Activate it to let members post stories from the home feed.', 'buddynext' ); ?></span>
-			<?php else : ?>
-				<span class="bn-tl-desc">
-					<?php
-					if ( \BuddyNext\Media\MediaClient::stories_available() ) {
-						printf(
-							/* translators: %s: how long a story stays up, e.g. "24 hours". */
-							esc_html__( 'On. Stories show in the home feed and last %s. Set in MediaVerse.', 'buddynext' ),
-							esc_html( \BuddyNext\Media\MediaClient::story_length_label() )
-						);
-					} else {
-						esc_html_e( 'Off. Turn Stories on in MediaVerse to show them in the home feed.', 'buddynext' );
-					}
-					?>
-				</span>
-				<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-settings#display' ) ); ?>"><?php esc_html_e( 'Change in MediaVerse', 'buddynext' ); ?></a>
-			<?php endif; ?>
-		</div>
-		<?php
+		$title = __( 'Stories in the home feed', 'buddynext' );
+		if ( ! \BuddyNext\Media\MediaClient::available() || ! \WP_Block_Type_Registry::get_instance()->is_registered( 'mvs/pro-stories' ) ) {
+			$this->render_managed_row( $title, __( 'Stories need MediaVerse Pro. Activate it to let members post stories from the home feed.', 'buddynext' ) );
+			return;
+		}
+		$text = \BuddyNext\Media\MediaClient::stories_available()
+			/* translators: %s: how long a story stays up, e.g. "24 hours". */
+			? sprintf( __( 'On. Stories show in the home feed and last %s. Set in MediaVerse.', 'buddynext' ), \BuddyNext\Media\MediaClient::story_length_label() )
+			: __( 'Off. Turn Stories on in MediaVerse to show them in the home feed.', 'buddynext' );
+		$this->render_managed_row( $title, $text, \BuddyNext\Media\MediaClient::settings_url( 'display' ) );
 	}
 
 	/**
-	 * "Who can message members": WPMediaVerse's setting, shown read-only.
+	 * "Who can message members": WPMediaVerse's setting.
 	 *
 	 * @return void
 	 */
 	public function render_dm_access_row(): void {
-		$bn_options = is_callable( array( '\\WPMediaVerse\\Services\\ProfileService', 'dm_access_options' ) )
+		$options = is_callable( array( '\\WPMediaVerse\\Services\\ProfileService', 'dm_access_options' ) )
 			? (array) \WPMediaVerse\Services\ProfileService::dm_access_options()
 			: array();
-		?>
-		<div class="bn-field">
-			<span class="bn-tl-title"><?php esc_html_e( 'Who can message members', 'buddynext' ); ?></span>
-			<?php if ( empty( $bn_options ) ) : ?>
-				<span class="bn-tl-desc"><?php esc_html_e( 'Direct messages need MediaVerse. Activate it to set who can message members.', 'buddynext' ); ?></span>
-			<?php else : ?>
-				<span class="bn-tl-desc">
-					<?php
-					printf(
-						/* translators: %s: the site-wide "who can message you" level, e.g. "Everyone". */
-						esc_html__( 'Set in MediaVerse: %s. Members can choose this or stricter in their privacy settings.', 'buddynext' ),
-						esc_html( (string) reset( $bn_options ) )
-					);
-					?>
-				</span>
-				<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( \BuddyNext\Messages\MessagesData::settings_url() ); ?>"><?php esc_html_e( 'Change in MediaVerse', 'buddynext' ); ?></a>
-			<?php endif; ?>
-		</div>
-		<?php
+		$title   = __( 'Who can message members', 'buddynext' );
+		if ( empty( $options ) ) {
+			$this->render_managed_row( $title, __( 'Direct messages need MediaVerse. Activate it to set who can message members.', 'buddynext' ), AdminHub::tab_url( 'settings', 'integrations' ), __( 'Install MediaVerse', 'buddynext' ) );
+			return;
+		}
+		/* translators: %s: the site-wide "who can message you" level, e.g. "Everyone". */
+		$this->render_managed_row( $title, sprintf( __( 'Set in MediaVerse: %s. Members can choose this or stricter in their privacy settings.', 'buddynext' ), (string) reset( $options ) ), \BuddyNext\Messages\MessagesData::settings_url() );
 	}
 
 	/**
-	 * Point the chat bubble at MediaVerse > Settings > Messages, which owns it.
+	 * The chat bubble, which MediaVerse owns.
 	 *
 	 * @return void
 	 */
 	public function render_chat_bubble_row(): void {
-		if ( ! \BuddyNext\Media\MediaClient::available() ) {
-			return;
+		if ( \BuddyNext\Media\MediaClient::available() ) {
+			$this->render_managed_row( __( 'Chat bubble', 'buddynext' ), __( 'To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.', 'buddynext' ), \BuddyNext\Messages\MessagesData::settings_url() );
 		}
-		?>
-		<div class="bn-field">
-			<span class="bn-tl-title"><?php esc_html_e( 'Chat bubble', 'buddynext' ); ?></span>
-			<span class="bn-tl-desc"><?php esc_html_e( 'To show, hide or move the chat bubble, go to MediaVerse > Settings > Messages.', 'buddynext' ); ?></span>
-			<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( \BuddyNext\Messages\MessagesData::settings_url() ); ?>"><?php esc_html_e( 'Change in MediaVerse', 'buddynext' ); ?></a>
-		</div>
-		<?php
 	}
 
 	/**
@@ -1323,13 +1313,61 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	 * @return void
 	 */
 	public function render_space_creation_row(): void {
-		?>
-		<div class="bn-field">
-			<span class="bn-tl-title"><?php esc_html_e( 'Who can create spaces', 'buddynext' ); ?></span>
-			<span class="bn-tl-desc"><?php esc_html_e( 'Set under People > Roles & Capabilities.', 'buddynext' ); ?></span>
-			<a class="bn-btn" data-variant="secondary" data-size="sm" href="<?php echo esc_url( AdminHub::tab_url( 'settings', 'roles' ) ); ?>"><?php esc_html_e( 'Change in Roles & Capabilities', 'buddynext' ); ?></a>
-		</div>
-		<?php
+		$this->render_managed_row( __( 'Who can create spaces', 'buddynext' ), __( 'Set under People > Roles & Capabilities.', 'buddynext' ), AdminHub::tab_url( 'settings', 'roles' ), __( 'Change in Roles & Capabilities', 'buddynext' ) );
+	}
+
+	/**
+	 * Who sees that a member is online: MediaVerse's site-wide choice, which BuddyNext follows.
+	 *
+	 * @return void
+	 */
+	public function render_online_status_row(): void {
+		$levels = array(
+			'everyone'  => __( 'Set in MediaVerse: everyone. A member can still hide their own status in their privacy settings.', 'buddynext' ),
+			'followers' => __( 'Set in MediaVerse: followers only. A member can still hide their own status in their privacy settings.', 'buddynext' ),
+			'nobody'    => __( 'Set in MediaVerse: nobody. Online dots and read marks are off for the whole community.', 'buddynext' ),
+		);
+		$this->render_managed_row( __( 'Who can see online status', 'buddynext' ), $levels[ (string) get_option( 'mvs_show_online_status', 'everyone' ) ] ?? $levels['everyone'], \BuddyNext\Messages\MessagesData::settings_url() );
+	}
+
+	/**
+	 * Who sees a new photo or file: MediaVerse's default and whether members may change it.
+	 *
+	 * @return void
+	 */
+	public function render_upload_privacy_row(): void {
+		$helpers  = '\WPMediaVerse\Core\TemplateHelpers';
+		$settings = '\WPMediaVerse\Core\SettingsHelper';
+		if ( ! is_callable( array( $helpers, 'privacy_choices' ) ) || ! is_callable( array( $settings, 'get_default_privacy' ) ) ) {
+			return;
+		}
+		$level = $settings::get_default_privacy();
+		$level = $helpers::privacy_choices()[ $level ] ?? $level;
+		$text  = get_option( 'mvs_allow_user_privacy', true )
+			/* translators: %s: privacy level, e.g. "Public". */
+			? __( 'Set to "%s" in MediaVerse. Members can change it for each upload. A photo or file in a post follows the post instead.', 'buddynext' )
+			/* translators: %s: privacy level, e.g. "Public". */
+			: __( 'Set to "%s" in MediaVerse, and members cannot change it. A photo or file in a post follows the post instead.', 'buddynext' );
+		$this->render_managed_row( __( 'Who can see a new upload', 'buddynext' ), sprintf( $text, $level ), \BuddyNext\Media\MediaClient::settings_url( 'general' ) );
+	}
+
+	/**
+	 * Reporting and automatic hiding of photos and files, which MediaVerse counts on its own.
+	 *
+	 * @return void
+	 */
+	public function render_media_reports_row(): void {
+		$url = \BuddyNext\Media\MediaClient::settings_url( 'moderation' );
+		if ( ! get_option( 'mvs_enable_reports', true ) ) {
+			$this->render_managed_row( __( 'Photo and file reports', 'buddynext' ), __( 'Off in MediaVerse. Members see no Report option on photos and files.', 'buddynext' ), $url );
+			return;
+		}
+		$limit = (int) get_option( 'mvs_report_auto_hide_threshold', 3 );
+		$text  = $limit > 0
+			/* translators: %s: number of reports. */
+			? sprintf( _n( 'On in MediaVerse. A photo or file is hidden after %s report, counted separately from the number above.', 'On in MediaVerse. A photo or file is hidden after %s reports, counted separately from the number above.', $limit, 'buddynext' ), number_format_i18n( $limit ) )
+			: __( 'On in MediaVerse. Photos and files are never hidden automatically.', 'buddynext' );
+		$this->render_managed_row( __( 'Photo and file reports', 'buddynext' ), $text . ' ' . __( 'A report on a photo comment is handled in MediaVerse.', 'buddynext' ), $url );
 	}
 
 	/**
@@ -1468,6 +1506,55 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 	}
 
 	/**
+	 * What MediaVerse decides about privacy, shown beside BuddyNext's own privacy settings.
+	 *
+	 * @return Section
+	 */
+	private function media_privacy_section(): Section {
+		return new Section(
+			'privacy',
+			__( 'Online status and uploads', 'buddynext' ),
+			array(
+				new Field(
+					array(
+						'key'             => 'buddynext_online_status_managed',
+						'type'            => 'custom',
+						'render_callback' => array( $this, 'render_online_status_row' ),
+					)
+				),
+				new Field(
+					array(
+						'key'             => 'buddynext_upload_privacy_managed',
+						'type'            => 'custom',
+						'render_callback' => array( $this, 'render_upload_privacy_row' ),
+					)
+				),
+			)
+		);
+	}
+
+	/**
+	 * What MediaVerse decides about reported photos and files.
+	 *
+	 * @return Section
+	 */
+	private function media_reports_section(): Section {
+		return new Section(
+			'moderation',
+			__( 'Photos and files', 'buddynext' ),
+			array(
+				new Field(
+					array(
+						'key'             => 'buddynext_media_reports_managed',
+						'type'            => 'custom',
+						'render_callback' => array( $this, 'render_media_reports_row' ),
+					)
+				),
+			)
+		);
+	}
+
+	/**
 	 * Moderation tab option descriptors.
 	 *
 	 * @return Section[]
@@ -1531,6 +1618,7 @@ class Settings extends AdminPageBase implements ProvidesSettings {
 					),
 				)
 			),
+			...( \BuddyNext\Media\MediaClient::available() ? array( $this->media_reports_section() ) : array() ),
 			new Section(
 				'moderation',
 				__( 'Strike system', 'buddynext' ),

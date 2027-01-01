@@ -90,8 +90,10 @@ class AppConfigController {
 	 *
 	 * `/app/config` reports it as `app_enabled`, and every door that mints an app credential
 	 * (POST /auth/login with issue_app_password, POST /auth/app-password, POST /auth/app-connect)
-	 * refuses with app_disabled_error() when it is false. Fails closed: Free alone answers false;
-	 * Pro answers true while its licence is valid, with no grace period. Web sign-in never reads it.
+	 * refuses with app_disabled_error() when it is false. Fails closed: Free alone answers false.
+	 * Pro answers true while Pro is active and its licence is valid. A licence past its saved date stays on
+	 * for 7 days while the store has not answered; expired, disabled or invalid turns it off at once. Web
+	 * sign-in never reads it.
 	 *
 	 * @since 1.3.5
 	 *
@@ -369,11 +371,15 @@ class AppConfigController {
 			// Website pages the app may open, by name (the shared /app/config shape).
 			'links'            => $this->links(),
 
-			// What the member can do with their account from the app. Deletion is a
-			// WordPress erasure request the owner completes (owner, 2026-12-20).
+			// What the member can do with their account from the app. Deletion waits
+			// 7 days, paused, with Cancel; deletion_path takes the password or the
+			// email method. deletion_request_path stays for older apps: it emails the
+			// member's own confirmation link, which starts the same wait.
 			'account'          => array(
 				'deletion_allowed'      => \BuddyNext\Profile\ProfileController::deletion_allowed(),
-				'deletion_mode'         => 'request',
+				'deletion_mode'         => 'wait',
+				'deletion_path'         => '/buddynext/v1/account/delete',
+				'deletion_notice'       => \BuddyNext\Profile\AccountDeletionService::notice(),
 				'deletion_request_path' => '/buddynext/v1/me/account/erasure-request',
 				'data_export_allowed'   => \BuddyNext\Profile\ProfileController::export_allowed(),
 			),
@@ -523,7 +529,7 @@ class AppConfigController {
 	 * app_name has no option of its own yet, so it falls back to the site name —
 	 * the same thing the web header shows.
 	 *
-	 * @return array{app_name:string,accent_color:string,logo_url:string,login_bg_url:string,color_scheme_default:string}
+	 * @return array{app_name:string,accent_color:string,logo_url:string,login_bg_url:string,site_icon_url:string,logo_light_url:string,logo_dark_url:string,color_scheme_default:string}
 	 */
 	private function branding(): array {
 		// Pass "never picked an accent" through rather than dressing it up as a choice.
@@ -540,13 +546,48 @@ class AppConfigController {
 			$scheme = 'auto';
 		}
 
+		// The theme's logo until the owner sets one under Appearance.
+		$own_logo = (string) get_option( 'buddynext_logo_url', '' );
+		$logo_url = $own_logo;
+		if ( '' === $logo_url ) {
+			$logo_url = (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
+		}
+
 		return array(
-			'app_name'             => buddynext_site_name(),
+			// The owner's own name, '' when none; the app then shows site_name (the same rule in every Wbcom app).
+			'app_name'             => buddynext_app_name(),
+			'site_name'            => (string) get_bloginfo( 'name' ),
 			'accent_color'         => $accent,
-			'logo_url'             => (string) get_option( 'buddynext_logo_url', '' ),
+			'logo_url'             => $logo_url,
 			'login_bg_url'         => '',
+			// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+			'site_icon_url'        => (string) get_site_icon_url( 512 ),
+			// The owner's own Appearance logo is the light logo, with no dark logo so dark mode shows the same tile.
+			'logo_light_url'       => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+			'logo_dark_url'        => '' !== $own_logo ? '' : $this->dark_logo_url(),
 			'color_scheme_default' => $scheme,
 		);
+	}
+
+	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme BuddyNext does not know can supply its own.
+		 *
+		 * @since 1.3.6
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'buddynext_app_dark_logo_url', $url ) );
 	}
 
 	/**
@@ -675,8 +716,9 @@ class AppConfigController {
 	 *
 	 * Sourced from what the site already has: WordPress's own privacy page, and
 	 * the terms page the registration form already links (also the EULA), and the
-	 * email reply-to address as the abuse contact. No new setting: a guidelines
-	 * page comes through the buddynext_app_legal filter. An empty string is an
+	 * email reply-to address as the abuse contact. No new setting: with MediaVerse
+	 * active its guidelines link and abuse email are used (WPMediaVerseBridge::app_legal()),
+	 * and the buddynext_app_legal filter has the last word. An empty string is an
 	 * honest "this site has not set one", which the app answers with Apple's
 	 * standard EULA. A placeholder URL would be worse than nothing: it would pass
 	 * review and then 404 for a member.
@@ -858,6 +900,10 @@ class AppConfigController {
 			'register_mode'           => \BuddyNext\Auth\RegistrationPolicy::signup_mode(),
 
 			'app_passwords_available' => wp_is_application_passwords_available(),
+
+			// Whether the app's password form can work: the route's own conditions (the app is on, and the site is on
+			// https so core issues Application Passwords). Otherwise the app would show a form that only answers 403.
+			'password'                => self::app_enabled() && wp_is_application_passwords_available(),
 
 			// The browser bridge: open connect_url in an auth session, sign in
 			// by any method, approve, receive the credential on an allowlisted

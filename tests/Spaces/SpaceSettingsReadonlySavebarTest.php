@@ -33,14 +33,14 @@ class SpaceSettingsReadonlySavebarTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The template marks the moderator's Integrations form read-only.
+	 * The template marks the moderator's owner-only forms read-only.
 	 *
 	 * @return void
 	 */
-	public function test_moderator_integrations_form_is_marked_read_only(): void {
+	public function test_moderator_owner_only_forms_are_marked_read_only(): void {
 		$tpl = $this->source( 'templates/spaces/settings.php' );
 
-		$this->assertStringContainsString( "\$bn_form_readonly = 'integrations' === \$settings_tab && ! \$bn_is_space_owner;", $tpl );
+		$this->assertStringContainsString( "\$bn_form_readonly = ! \$bn_is_space_owner;", $tpl );
 		$this->assertStringContainsString( "data-bn-readonly", $tpl );
 	}
 

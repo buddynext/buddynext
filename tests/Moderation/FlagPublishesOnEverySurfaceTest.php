@@ -178,6 +178,40 @@ class FlagPublishesOnEverySurfaceTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The edit form sends every field, so only new text may reopen a dismissed report.
+	 *
+	 * @return void
+	 */
+	public function test_saving_unchanged_text_keeps_a_dismissed_report_closed(): void {
+		global $wpdb;
+		$this->flag_on( 'spamword' );
+		$user_id = self::factory()->user->create();
+		$service = new ProfileService();
+		$status  = static fn() => $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}bn_reports WHERE object_type = 'user' AND object_id = %d", $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$service->save_profile( $user_id, array( 'bio' => 'spamword here' ) );
+		$wpdb->update( $wpdb->prefix . 'bn_reports', array( 'status' => 'dismissed' ), array( 'object_id' => $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$service->save_profile( $user_id, array( 'bio' => 'spamword here', 'location' => 'Pune' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$this->assertSame( 'dismissed', $status() );
+
+		$service->save_profile( $user_id, array( 'bio' => 'another spamword' ) );
+		$this->assertSame( 'pending', $status() );
+
+		// A stored flagged word does not hide a block on the new text.
+		$block = static fn( $result, $uid, $content ) => is_wp_error( $result ) || false === strpos( $content, 'blockword' ) ? $result : new \WP_Error( 'blocked', 'No.', array( 'status' => 422 ) );
+		add_filter( 'buddynext_safeguard_check', $block, 99, 3 );
+		$this->assertWPError( $service->save_profile( $user_id, array( 'bio' => 'another spamword', 'location' => 'blockword' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		remove_filter( 'buddynext_safeguard_check', $block, 99 );
+
+		// Text that reached the profile without a scan is still reported on the next save.
+		$other = self::factory()->user->create();
+		update_user_meta( $other, 'bn_field_motto', 'spamword motto' );
+		$service->save_profile( $other, array( 'motto' => 'spamword motto' ) );
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reports WHERE object_type = 'user' AND object_id = %d", $other ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
 	 * The predicate itself: a HARD BLOCK must still be a hard block.
 	 *
 	 * Without this, "fixing" the bug by treating every WP_Error as a flag would pass
@@ -233,5 +267,22 @@ class FlagPublishesOnEverySurfaceTest extends WP_UnitTestCase {
 			$comment_id,
 			'A HARD BLOCK on a comment was published. Widening the flag branch must never swallow a genuine rejection.'
 		);
+	}
+
+	/** Changing only who sees a post does not bring back a report a moderator closed; changing its words does. */
+	public function test_a_dismissed_report_comes_back_only_for_new_words(): void {
+		global $wpdb;
+		$user_id = self::factory()->user->create();
+		$service = new PostService();
+		$this->flag_on( 'spamword' );
+		$post_id = $service->create( $user_id, array( 'content' => 'buy spamword now' ) );
+		$wpdb->update( $wpdb->prefix . 'bn_reports', array( 'status' => 'dismissed' ), array( 'object_id' => $post_id, 'object_type' => 'post' ) );
+		$open = static fn(): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id = %d AND status = 'pending'", $post_id ) );
+
+		$this->assertTrue( $service->update( $post_id, $user_id, array( 'content' => 'buy spamword now', 'privacy' => 'followers' ) ) );
+		$this->assertSame( 0, $open(), 'same words' );
+
+		$this->assertTrue( $service->update( $post_id, $user_id, array( 'content' => 'buy more spamword now' ) ) );
+		$this->assertSame( 1, $open(), 'new words' );
 	}
 }

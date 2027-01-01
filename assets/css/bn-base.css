@@ -920,11 +920,6 @@ html[data-bn-font-scale="120"] { --bn-text-scale: 1.2; }
  * Vertical icons are deliberately absent from this list: chevron-down, arrow-up
  * and arrow-down are not direction-of-reading, and scaleX(-1) on an asymmetric
  * rising-metric arrow just mangles it.
- *
- * This works at all because IconService now emits a per-name class. Doing it at
- * the call sites instead would have meant touching ~39 templates and getting the
- * intent right at each one — the original bug report misclassified 3 of the 5
- * examples it gave.
  */
 [dir="rtl"] .bn-icon--arrow-right,
 [dir="rtl"] .bn-icon--arrow-left,
@@ -2550,6 +2545,8 @@ button.bn-toast__action:hover {
 	border-bottom: 1px solid var(--bn-line-faint);
 }
 
+.bn-sidebar-card__header > svg { align-self: center; }
+
 .bn-sidebar-card__body {
 	padding: var(--bn-s3) var(--bn-s4);
 }
@@ -2616,6 +2613,11 @@ button.bn-toast__action:hover {
 	--bn-btn-px: var(--bn-s3);
 	font-size: var(--text-xs);
 }
+/* A row with "Not now" has two actions: Follow goes under the name, so the
+   name keeps the width (it was cut to one word in a 280px column). */
+.bn-member-row:has(> .bn-member-row__dismiss) { flex-wrap: wrap; row-gap: var(--bn-s1); }
+.bn-member-row:has(> .bn-member-row__dismiss) .bn-member-row__link { flex-basis: calc(100% - 48px); }
+.bn-member-row:has(> .bn-member-row__dismiss) > .bn-follow-btn-wrap { order: 1; margin-inline-start: calc(28px + var(--bn-s2)); }
 /* "Not now" on a who-to-follow row: a quiet icon button, 40px tap floor, after the Follow action. */
 .bn-member-row__dismiss {
 	flex: 0 0 auto;
@@ -2797,6 +2799,7 @@ button.bn-toast__action:hover {
 	wherever they appear. */
 
 /* Greeting + activity streak (Pattern D-1) */
+.bn-sidebar-card.bn-greeting-streak { padding: var(--bn-s4); }
 .bn-greeting-streak__heading {
 	margin: 0;
 	font-family: var(--bn-font-display);
@@ -3396,21 +3399,8 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 
    THIS RULE USES !important DELIBERATELY, AND MUST KEEP IT.
 
-   Two earlier attempts lost the cascade, each to a different opponent, and the
-   pattern is the lesson:
-
-     1. `.bn-input` (0,1,0) lost to Reign's `input[type="text"]` (0,1,1).
-     2. `body.bn-page select` (0,1,2) lost to our OWN
-        `.bn-ep-field-vis__select.bn-input` (0,2,0) in bn-profile.css — 15
-        privacy dropdowns on the edit-profile screen still computed 12px, and
-        iOS zooms on a select exactly as it does on an input.
-
-   Raising specificity again would just pick the next fight. Any component in
-   any of a dozen stylesheets may set a font-size on a field, each is free to
-   use two classes, and every new one silently reopens this bug on a surface
-   nobody re-tests. The floor is not a style opinion competing with those rules
-   — it is a platform constraint that must outrank all of them, which is exactly
-   what !important is for.
+   Specificity alone loses twice: to a theme's `input[type="text"]` (0,1,1) and to our own
+   two-class field rules (0,2,0). Any sheet may size a field, so the platform limit outranks them all.
 
    Selected by TYPE rather than by our own classes, because most fields never
    take .bn-input: the composer, the DM bar, the comment box, the auth fields.
@@ -5234,6 +5224,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	gap: var(--bn-s2);
 }
 .bn-split__rail-title {
+	margin: 0; /* A theme's heading margin pushed the count beside it off centre. */
 	font-size: var(--bn-text-xs);
 	font-weight: 600;
 	line-height: 1.25;
@@ -5513,6 +5504,9 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 	.bn-notif-row__dismiss,
 	.bn-follow-btn,
 	.bn-auth-pw__toggle,
+	.bn-post-card__ann-dismiss,
+	.bn-post-card__reactors-trigger,
+	.bn-search-recent__clear,
 	a.bn-post-card__avatar-link
 ) {
 	--bn-hit: var(--bn-tap);
@@ -5539,6 +5533,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
 	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
+	.bn-post-card__ann-dismiss, .bn-post-card__reactors-trigger, .bn-search-recent__clear,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
 	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,
@@ -5549,6 +5544,7 @@ html[data-bn-font-scale="120"] { font-size: 120%; }
 :where(
 	.bn-rail__toggle, .bn-composer__tool, .bn-post-card__menu, .bn-post-card__action-btn, .bn-md-card__menu,
 	.bn-dm-msg__action, .bn-notif-row__dismiss, .bn-follow-btn, .bn-auth-pw__toggle, a.bn-post-card__avatar-link,
+	.bn-post-card__ann-dismiss, .bn-post-card__reactors-trigger, .bn-search-recent__clear,
 	.bn-post-card__author-name, .bn-post-card__handle, .bn-post-card__time-link, a.bn-post-card__space-link,
 	.bn-post-card__bridge-title, .bn-md-card__name a, .bn-sidebar-see-all, a.bn-nav-metric, a.bn-pf-task__cta,
 	a.bn-sd-card__name-link, a.bn-auth-link, .bn-dm-compose__chip-x,

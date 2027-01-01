@@ -1394,6 +1394,24 @@ class PrivacyTools implements ListenerInterface {
 			);
 		}
 
+		// The member asked to delete their account and is in the wait: their own job
+		// deletes everything when it ends, and Cancel must still find it all there.
+		$after = \BuddyNext\Profile\AccountDeletionService::delete_after( (int) $user->ID );
+		if ( $after > time() ) {
+			return array(
+				'items_removed'  => $invites_removed,
+				'items_retained' => true,
+				'messages'       => array(
+					sprintf(
+						/* translators: %s: date the wait ends. */
+						__( 'This member asked to delete their account. Their community data is deleted when the wait ends on %s.', 'buddynext' ),
+						\BuddyNext\Core\Dates::date_label( $after, (string) get_option( 'date_format' ) )
+					),
+				),
+				'done'           => true,
+			);
+		}
+
 		// Full GDPR erasure: the canonical purge HARD-DELETES every user-keyed table INCLUDING the
 		// member's posts (cascading each post's child rows) and their comments. There is no
 		// anonymise/keep-the-thread path — deleting a member removes the person AND their content,
@@ -1496,6 +1514,7 @@ class PrivacyTools implements ListenerInterface {
 			'bn_presence_',
 			'bn_2fa_secret',
 			'bn_2fa_pending_secret',
+			'bn_2fa_last_step',
 		);
 
 		foreach ( $prefixes as $prefix ) {

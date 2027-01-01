@@ -93,15 +93,19 @@
 	background: var(--bg);
 	border: 1px solid var(--bn-line-control);
 	border-radius: var(--bn-r-md);
-	padding: 12px var(--bn-s4);
+	padding: 4px var(--bn-s4);
 	color: var(--text-3);
 	transition: border-color var(--bn-ec-transition);
 }
 .bn-explore-hero__search:focus-within { border-color: var(--brand); }
 .bn-explore-hero__search-icon { display: inline-flex; flex-shrink: 0; }
 .bn-explore-hero__search-icon svg { width: 18px; height: 18px; }
-.bn-explore-hero__search-input {
+/* Two classes: a theme's input padding must not push the text off the icon. */
+.bn-explore-hero__search .bn-explore-hero__search-input {
 	flex: 1;
+	min-inline-size: 0;
+	min-block-size: var(--bn-tap, 40px);
+	padding: 0;
 	border: 0;
 	background: transparent;
 	font-family: var(--font-body);
@@ -203,7 +207,7 @@
 .ec-img[data-tone="lime"]    { background: linear-gradient(135deg, oklch(var(--bn-ec-tone-l-start) 0.13 130) 0%, oklch(var(--bn-ec-tone-l-end) 0.17 130) 100%); }
 .ec-img[data-tone="amber"]   { background: linear-gradient(135deg, oklch(var(--bn-ec-tone-l-start) 0.13 70)  0%, oklch(var(--bn-ec-tone-l-end) 0.18 70)  100%); }
 .ec-img[data-tone="coral"]   { background: linear-gradient(135deg, oklch(var(--bn-ec-tone-l-start) 0.13 35)  0%, oklch(var(--bn-ec-tone-l-end) 0.18 35)  100%); }
-.ec-img img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--bn-ec-transition); }
+.ec-img.ec-img img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--bn-ec-transition); }
 .ec-card:hover .ec-img img { transform: scale(1.03); }
 .ec-img-glyph { display: inline-flex; }
 .ec-img-glyph svg { width: 32px; height: 32px; opacity: 0.9; }
@@ -324,7 +328,8 @@ a.ec-title:hover { color: var(--bn-accent-text, var(--brand)); }
 
 /* ── Space card ──────────────────────────────────────────────────────────── */
 .ec-card--space .ec-img { aspect-ratio: 16 / 9; }
-.ec-card--space .ec-foot--actions { justify-content: space-between; }
+/* Inside .ec-body, which already has the inset. */
+.ec-card--space .ec-foot--actions { justify-content: space-between; padding: var(--bn-s3) 0 0; }
 .ec-card--space .ec-foot--actions .bn-btn { flex: 0 0 auto; }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -474,7 +479,7 @@ a.ec-title:hover { color: var(--bn-accent-text, var(--brand)); }
 .ec-poll-options li { padding: var(--bn-s2) var(--bn-s3); border: 1px solid var(--bn-line); border-radius: var(--bn-r-md); font-size: var(--text-sm); color: var(--text-1); overflow-wrap: anywhere; }
 .ec-link { display: flex; flex-direction: column; gap: var(--bn-s1); border: 1px solid var(--bn-line); border-radius: var(--bn-r-md); overflow: hidden; text-decoration: none; color: inherit; }
 .ec-link__pic { display: block; aspect-ratio: 16 / 9; background: var(--bg-subtle); }
-.ec-link__pic img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.ec-link__pic.ec-link__pic img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
 .ec-link__title { padding: var(--bn-s2) var(--bn-s3) 0; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--text-1); overflow-wrap: anywhere; }
 .ec-link__title:last-child { padding-bottom: var(--bn-s3); }
 .ec-link__domain { padding: 0 var(--bn-s3) var(--bn-s2); font-size: var(--text-xs); color: var(--text-3); }

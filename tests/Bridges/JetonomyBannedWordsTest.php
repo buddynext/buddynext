@@ -10,17 +10,23 @@ declare( strict_types=1 );
 namespace BuddyNext\Tests\Bridges;
 
 use BuddyNext\Bridges\JetonomyBridge;
+use BuddyNext\Tests\Support\JetonomyShadowTables;
 use WP_UnitTestCase;
 
 class JetonomyBannedWordsTest extends WP_UnitTestCase {
 
+	use JetonomyShadowTables;
+
 	public function set_up(): void {
 		parent::set_up();
 		update_option( 'buddynext_banned_words', 'zzbadword' );
+		// An edit check looks up the topic's forum, so every test here reads jt_posts.
+		$this->create_jetonomy_shadow_tables();
 	}
 
 	public function tear_down(): void {
 		delete_option( 'buddynext_banned_words' );
+		$this->drop_jetonomy_shadow_tables();
 		parent::tear_down();
 	}
 

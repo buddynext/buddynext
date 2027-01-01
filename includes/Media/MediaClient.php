@@ -33,6 +33,18 @@ class MediaClient {
 	}
 
 	/**
+	 * A tab of MediaVerse's settings screen.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $tab Tab, e.g. 'general', 'social', 'moderation'.
+	 * @return string
+	 */
+	public static function settings_url( string $tab ): string {
+		return admin_url( 'admin.php?page=mvs-settings#' . $tab );
+	}
+
+	/**
 	 * Whether stories can be shown: WPMediaVerse Pro registers its stories
 	 * bar and the owner has Stories on (MediaVerse Pro > Stories).
 	 *
@@ -153,6 +165,18 @@ class MediaClient {
 	}
 
 	/**
+	 * Whether MediaVerse asks for the word check itself (mvs_member_text_check, 2.8.3), which the
+	 * bridge answers on every door. An older one does not, and the caller checks.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return bool
+	 */
+	public static function checks_text(): bool {
+		return class_exists( '\\WPMediaVerse\\Services\\MemberText' );
+	}
+
+	/**
 	 * The upload service (write API: ingest a file → media_id). This is the same
 	 * engine path the media REST endpoint uses, so server-side callers (e.g. the
 	 * demo seeder) attach media exactly like a real upload. Null when absent.
@@ -252,6 +276,11 @@ class MediaClient {
 	 * @return bool
 	 */
 	public static function can_delete_album( int $album_id, int $user_id ): bool {
+		$privacy = self::privacy();
+		// Added in MediaVerse 2.8.3; the line below is the rule of older ones.
+		if ( is_object( $privacy ) && method_exists( $privacy, 'may_remove_space' ) ) {
+			return (bool) $privacy::may_remove_space( $album_id, $user_id );
+		}
 		return $user_id > 0 && ( (int) get_post_field( 'post_author', $album_id ) === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The engine registers it.
 	}
 
@@ -262,6 +291,35 @@ class MediaClient {
 	 */
 	public static function space_links() {
 		return self::service( 'media_space_repository' );
+	}
+
+	/**
+	 * The media moderation service (holding an item for review and releasing it).
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return object|null
+	 */
+	public static function moderation() {
+		return self::service( 'moderation' );
+	}
+
+	/**
+	 * Which of these files wait for a moderator before anybody else may see them.
+	 *
+	 * MediaVerse decides that and keeps the state; BuddyNext only reads it. A file in the trash waits for nobody.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[] $media_ids Files.
+	 * @return int[]
+	 */
+	public static function awaiting_approval( array $media_ids ): array {
+		$repo = $media_ids ? self::repo() : null;
+
+		return is_object( $repo ) && method_exists( $repo, 'get' )
+			? array_values( array_filter( $media_ids, static fn( int $id ): bool => 'pending' === (string) $repo->get( $id, 'moderation_status' ) && 'trash' !== (string) $repo->get( $id, 'status' ) ) )
+			: array();
 	}
 
 	/**
@@ -351,18 +409,52 @@ class MediaClient {
 	}
 
 	/**
-	 * The file types a chat attachment may be, as the engine's upload route
-	 * enforces them (WPMediaVerse 2.6.2+, filterable there). Empty when the engine
-	 * is absent; the route still validates every upload either way.
+	 * What a chat attachment may be, as the engine's upload route enforces it: the file picker's `accept`
+	 * value and the line members read ("JPG, PNG, PDF up to 10 MB"). Empty when the engine is absent.
 	 *
-	 * @return string[] MIME types.
+	 * @return array{accept: string, text: string}
 	 */
-	public static function dm_attachment_types(): array {
-		$types = array( '\WPMediaVerse\Messaging\MessagingController', 'allowed_attachment_types' );
-		if ( ! is_callable( $types ) ) {
-			return array();
+	public static function dm_attachment_limits(): array {
+		if ( ! is_callable( array( '\WPMediaVerse\Messaging\MessagingController', 'attachment_limits_text' ) )
+			|| ! is_callable( array( '\WPMediaVerse\Services\UploadService', 'accept_attribute' ) ) ) {
+			return array(
+				'accept' => '',
+				'text'   => '',
+			);
 		}
-		return array_values( array_filter( array_map( 'strval', (array) call_user_func( $types ) ) ) );
+		return array(
+			'accept' => (string) \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
+			'text'   => (string) \WPMediaVerse\Messaging\MessagingController::attachment_limits_text(),
+		);
+	}
+
+	/**
+	 * A reported message as moderators read it, in either plugin: its words even after the sender
+	 * deleted it, and nothing else of the conversation. For the report queues only.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $message_id Message id.
+	 * @return array{content: string, sender: string, deleted: bool, earlier: string[]}|null Null when it is gone.
+	 */
+	public static function reported_message( int $message_id ): ?array {
+		// Reports outlive the Messages switch, so not the container's service, which goes with it.
+		$plugin = '\WPMediaVerse\Core\Plugin';
+		$engine = is_callable( array( $plugin, 'messaging_service' ) ) ? $plugin::messaging_service() : null;
+		return is_object( $engine ) && method_exists( $engine, 'get_message_for_moderation' ) ? $engine->get_message_for_moderation( $message_id ) : null;
+	}
+
+	/**
+	 * What a member may do with a sent message, as the engine decides it.
+	 *
+	 * @param int $user_id Member.
+	 * @return array{edit: bool, remove: bool}
+	 */
+	public static function dm_message_tools( int $user_id ): array {
+		return array(
+			'edit'   => is_callable( array( '\WPMediaVerse\Messaging\MessagingService', 'edit_window' ) ) && \WPMediaVerse\Messaging\MessagingService::edit_window( $user_id ) > 0,
+			'remove' => is_callable( array( '\WPMediaVerse\Messaging\MessagingService', 'can_remove_for_me' ) ) && \WPMediaVerse\Messaging\MessagingService::can_remove_for_me( $user_id ),
+		);
 	}
 
 	/**

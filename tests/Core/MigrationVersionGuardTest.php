@@ -68,7 +68,7 @@ class MigrationVersionGuardTest extends \WP_UnitTestCase {
 	 *
 	 * @var int
 	 */
-	private const MIGRATIONS_LOCKED_AT_VERSION = 85;
+	private const MIGRATIONS_LOCKED_AT_VERSION = 87;
 
 	/**
 	 * Read every `static function maybe_migrate_*` name (any visibility) defined in

@@ -25,6 +25,8 @@ When a signed-in member opens the activity page, they land on the Home feed with
 | Spaces | Posts from the spaces the member is a member of. |
 | Network | Posts from the member's accepted connections. |
 
+Someone who is not signed in sees the public posts without these tabs. On a community with no posts yet, they are offered a way to join, or to sign in when sign-up is closed or by invitation.
+
 Each tab carries a live count so members can see where new activity is. Switching tabs reloads that slice without leaving the page.
 
 

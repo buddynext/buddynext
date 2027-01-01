@@ -243,10 +243,8 @@ $within_edit_window = \BuddyNext\Feed\PostService::within_edit_window( (string) 
 $can_edit           = ( ( $is_own_post && $within_edit_window ) || ( $current_user_id > 0 && buddynext_can( $current_user_id, 'buddynext-feed/edit-any-post' ) ) )
 	&& \BuddyNext\Feed\PostService::has_editable_text( (string) $bn_post_type, (string) ( $bn_post['content'] ?? '' ) );
 // Mirror the server (PostController::delete_post): deleting your own post is
-// always allowed; deleting anyone else's requires buddynext-feed/delete-any-post.
-// buddynext_can() already grants that to WP admins (manage_options bypass) AND
-// community moderators, so the affordance now shows for mods, not just admins.
-$can_delete = $is_own_post || ( $current_user_id > 0 && buddynext_can( $current_user_id, 'buddynext-feed/delete-any-post' ) );
+// always allowed; anyone else's asks the same rule as the service and the route.
+$can_delete = $is_own_post || \BuddyNext\Feed\PostService::may_delete( (array) $bn_post, $current_user_id );
 
 /*
  * Pin is PROFILE-ONLY. A member pins their own post to the top of their own
@@ -273,6 +271,7 @@ $can_pin = 'profile' === $context && null === \BuddyNext\Feed\PostService::pin_r
 // post's space, still reads but sees no write control. Report stays: a banned
 // member can still flag harmful content.
 $bn_can_interact = \BuddyNext\Feed\PostService::viewer_can_interact( (array) $bn_post, $current_user_id );
+$bn_can_react    = \BuddyNext\Feed\PostService::viewer_can_react( (array) $bn_post, $current_user_id );
 
 // Commenting and reporting each have their own ability on Roles & Capabilities
 // (and their own server gate), so each control follows its own: an owner who
@@ -291,7 +290,7 @@ $can_report = ( ! $is_own_post && $bn_holds( 'buddynext-moderation/report' ) );
 $bn_reactions_enabled = ! function_exists( 'buddynext_service' )
 	|| ! is_object( buddynext_service( 'features' ) )
 	|| buddynext_service( 'features' )->is_enabled( 'reactions' );
-$can_react            = ( $current_user_id > 0 && $bn_reactions_enabled && $bn_can_interact );
+$can_react            = ( $current_user_id > 0 && $bn_reactions_enabled && $bn_can_react );
 
 // Comments are a site-owner-toggleable feature (Settings → Features, default on).
 // When the owner disables it the Comment button, the comment composer, and the
@@ -849,7 +848,7 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 				// A suspended member reads results but cannot vote. Carried as a
 				// distinct flag (not folded into 'closed') so the option buttons
 				// disable without the misleading "Poll closed" label.
-				'can_vote'           => $bn_can_interact,
+				'can_vote'           => $bn_can_react,
 			),
 			'media_attachments' => $media_ids,
 			'is_pinned'         => $is_pinned,
@@ -938,6 +937,7 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	<?php if ( $bn_comments_enabled && ( $comment_count > 0 || $can_comment ) ) : ?>
 	<div
 		class="bn-post-card__comments"
+		data-wp-key="comments-<?php echo absint( $bn_post_id ); ?>"
 		hidden
 		data-wp-bind--hidden="!state.commentsOpen"
 		data-post-id="<?php echo absint( $bn_post_id ); ?>"

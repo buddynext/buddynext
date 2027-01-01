@@ -89,7 +89,7 @@ final class AdminActionsController {
 				'member_type' => $text,
 				'status'      => array(
 					'type'    => 'string',
-					'enum'    => array( '', 'active', 'suspended' ),
+					'enum'    => array( '', 'active', 'suspended', 'shadow_banned' ),
 					'default' => '',
 				),
 			)

@@ -845,19 +845,58 @@ class ProfileController extends BaseRestController {
 				'args'                => array(
 					'password' => array(
 						'type'        => 'string',
-						'description' => __( 'The account password, re-entered to confirm an irreversible deletion.', 'buddynext' ),
+						'description' => __( 'The account password, re-entered to start the account deletion wait.', 'buddynext' ),
 					),
 				),
 			)
 		);
 
-		// The apps ask for deletion through WordPress's erasure request instead.
+		// Deprecated since 1.3.6: older apps send the email-link path here.
 		register_rest_route(
 			'buddynext/v1',
 			'/me/account/erasure-request',
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'request_account_erasure' ),
+				'permission_callback' => array( $this, 'require_auth' ),
+			)
+		);
+
+		// Delete my account: a password (or the email link) starts the paused wait.
+		register_rest_route(
+			'buddynext/v1',
+			'/account/delete',
+			array(
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'request_account_deletion' ),
+					'permission_callback' => array( $this, 'require_auth' ),
+					'args'                => array(
+						'password' => array(
+							'type'        => 'string',
+							'description' => __( 'The account password. Leave it out with method "email" to confirm by email instead.', 'buddynext' ),
+						),
+						'method'   => array(
+							'type'        => 'string',
+							'enum'        => array( 'password', 'email' ),
+							'default'     => 'password',
+							'description' => __( 'How the member proves the request: their password, or a confirmation email.', 'buddynext' ),
+						),
+					),
+				),
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'account_deletion_status' ),
+					'permission_callback' => array( $this, 'require_auth' ),
+				),
+			)
+		);
+		register_rest_route(
+			'buddynext/v1',
+			'/account/delete/cancel',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'cancel_account_deletion' ),
 				'permission_callback' => array( $this, 'require_auth' ),
 			)
 		);
@@ -975,141 +1014,81 @@ class ProfileController extends BaseRestController {
 	}
 
 	/**
-	 * POST /me/account/erasure-request - ask the site owner to erase this account.
+	 * POST /account/delete - start the 7-day wait with the password, or email the link.
 	 *
-	 * The apps' account deletion (owner, 2026-12-20): WordPress's own personal-data
-	 * erasure request. Core emails the member a confirmation link; once confirmed,
-	 * the owner completes it in Tools - Erase Personal Data, where BuddyNext's eraser
-	 * runs. A second request while one is open answers the open one, not an error.
+	 * 200 with the status, 403 buddynext_bad_password, 429 when tried too often.
+	 *
+	 * @param WP_REST_Request $request Carries password or method.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function request_account_deletion( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$service = new AccountDeletionService();
+		$user_id = get_current_user_id();
+		$result  = 'email' === $request->get_param( 'method' )
+			? $service->send_link( $user_id )
+			: $service->request( $user_id, (string) $request->get_param( 'password' ) );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * GET /account/delete - where the member's deletion stands.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function account_deletion_status(): WP_REST_Response {
+		return new WP_REST_Response( ( new AccountDeletionService() )->status( get_current_user_id() ), 200 );
+	}
+
+	/**
+	 * POST /account/delete/cancel - cancel a scheduled deletion.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function cancel_account_deletion(): WP_REST_Response|WP_Error {
+		$result = ( new AccountDeletionService() )->cancel( get_current_user_id() );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * POST /me/account/erasure-request - deprecated alias of POST /account/delete {method: email}.
+	 *
+	 * Older apps send it. It now emails the member's own confirmation link, which starts
+	 * the same 7-day wait.
+	 *
+	 * @deprecated 1.3.6 Use POST /buddynext/v1/account/delete.
 	 *
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function request_account_erasure(): WP_REST_Response|WP_Error {
-		if ( ! self::deletion_allowed() ) {
-			return new WP_Error(
-				'deletion_disabled',
-				__( 'Account deletion is not available on this community.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
-
-		$user       = wp_get_current_user();
-		$request_id = wp_create_user_request( $user->user_email, 'remove_personal_data' );
-
-		if ( is_wp_error( $request_id ) ) {
-			if ( 'duplicate_request' === $request_id->get_error_code() ) {
-				return new WP_REST_Response(
-					array(
-						'status'  => 'pending',
-						'message' => __( 'Your deletion request is already with the site owner. Check your email for the confirmation link.', 'buddynext' ),
-					),
-					200
-				);
-			}
-			return new WP_Error( 'erasure_request_failed', $request_id->get_error_message(), array( 'status' => 500 ) );
-		}
-
-		wp_send_user_request( $request_id );
-
-		return new WP_REST_Response(
-			array(
-				'status'  => 'requested',
-				'message' => __( 'Check your email and confirm the request. The site owner then deletes your account and data.', 'buddynext' ),
-			),
-			201
-		);
+		$result = ( new AccountDeletionService() )->send_link( get_current_user_id() );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
 	}
 
 	/**
-	 * DELETE /me/account — let a member delete their own account.
+	 * DELETE /me/account - deprecated alias of POST /account/delete {password}.
 	 *
-	 * Gated by the Privacy → "Allow account deletion" setting. Scrubs the member's
-	 * BuddyNext data (including their authored posts + comments) via the privacy
-	 * eraser, then removes the WP account and deletes any remaining WP-core authored
-	 * content — standard GDPR erasure, the same uniform hard-delete every other delete
-	 * path uses. Content is never reassigned/kept. Administrators cannot self-delete.
+	 * Never deletes at once any more: a correct password starts the 7-day wait. An
+	 * empty password is still a 400, so an old client cannot start it without one.
 	 *
-	 * Re-verifies the account password before doing any of it — see
-	 * deletion_requires_password() for why, and for the one case where an owner
-	 * turns that off.
+	 * @deprecated 1.3.6 Use POST /buddynext/v1/account/delete.
 	 *
-	 * @param WP_REST_Request $request Carries the password being re-verified.
+	 * @param WP_REST_Request $request Carries the password.
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function delete_my_account( WP_REST_Request $request ): WP_REST_Response|WP_Error {
-		if ( ! self::deletion_allowed() ) {
+		$password = (string) $request->get_param( 'password' );
+		if ( '' === $password && self::deletion_requires_password() && self::deletion_allowed() && ! self::is_self_delete_refused( get_current_user_id() ) ) {
 			return new WP_Error(
-				'deletion_disabled',
-				__( 'Account deletion is not available on this community.', 'buddynext' ),
-				array( 'status' => 403 )
+				'password_required',
+				__( 'Enter your password to confirm deleting your account.', 'buddynext' ),
+				array(
+					'status' => 400,
+					'fields' => array( 'password' => __( 'Your password is required.', 'buddynext' ) ),
+				)
 			);
 		}
-
-		$user_id = get_current_user_id();
-		$user    = get_userdata( $user_id );
-		if ( ! $user ) {
-			return new WP_Error( 'no_user', __( 'No account found.', 'buddynext' ), array( 'status' => 404 ) );
-		}
-
-		// Never let an administrator self-delete through this member-facing route.
-		if ( self::is_self_delete_refused( $user_id ) ) {
-			return new WP_Error(
-				'admin_cannot_self_delete',
-				__( 'Administrators cannot delete their own account here.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
-
-		// Re-verify the password. LAST gate before the irreversible call, and after
-		// the cheap refusals so a member on a deletion-disabled community is told
-		// that, rather than being asked for a password it will not use.
-		if ( self::deletion_requires_password() ) {
-			$password = (string) $request->get_param( 'password' );
-
-			// Absent and wrong are different answers. "You did not send one" is a
-			// client error the caller can fix; "that is not your password" is a
-			// failed check, and saying so plainly is what lets the dialog put the
-			// message on the field.
-			if ( '' === $password ) {
-				return new WP_Error(
-					'password_required',
-					__( 'Enter your password to confirm deleting your account.', 'buddynext' ),
-					array(
-						'status' => 400,
-						'fields' => array( 'password' => __( 'Your password is required.', 'buddynext' ) ),
-					)
-				);
-			}
-
-			if ( ! wp_check_password( $password, $user->user_pass, $user->ID ) ) {
-				return new WP_Error(
-					'incorrect_password',
-					__( 'Your password was not correct.', 'buddynext' ),
-					array(
-						'status' => 422,
-						'fields' => array( 'password' => __( 'Incorrect password.', 'buddynext' ) ),
-					)
-				);
-			}
-		}
-
-		// Delete the WP account. This fires `deleted_user`, which runs the ONE canonical
-		// MemberCleanupService::purge_user_relations() - hard-deleting the member's
-		// BuddyNext data (follows, connections, blocks, prefs, and their authored posts +
-		// comments) and firing buddynext_purge_user_data exactly once, so Free and Pro
-		// per-user rows are purged together - and DELETES (never reassigns) any remaining
-		// WP-core authored content. Standard GDPR erasure: a member who deletes their
-		// account takes their content with them, the same uniform policy on every path.
-		buddynext_remove_member( $user_id, $user_id );
-
-		// The session is now invalid; tell the client to send the user home.
-		return new WP_REST_Response(
-			array(
-				'deleted'     => true,
-				'redirect_to' => home_url( '/' ),
-			),
-			200
-		);
+		$result = ( new AccountDeletionService() )->request( get_current_user_id(), $password );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( array_merge( $result, array( 'deleted' => false ) ), 200 );
 	}
 
 	/**
@@ -1134,14 +1113,7 @@ class ProfileController extends BaseRestController {
 	 * @return bool
 	 */
 	private static function deletion_requires_password(): bool {
-		/**
-		 * Filter whether account deletion re-verifies the account password.
-		 *
-		 * @since 1.1.6
-		 *
-		 * @param bool $required Default true.
-		 */
-		return (bool) apply_filters( 'buddynext_account_deletion_requires_password', true );
+		return AccountDeletionService::password_required();
 	}
 
 	/**
@@ -1911,6 +1883,14 @@ class ProfileController extends BaseRestController {
 			}
 		}
 
+		// Last, because a flagged name reports the member: a save refused for another field must report nobody.
+		if ( isset( $data['display_name'] ) && empty( $errors ) ) {
+			$allowed = ProfileService::check_name( $target_user_id, sanitize_text_field( (string) $data['display_name'] ), (string) get_the_author_meta( 'display_name', $target_user_id ) );
+			if ( is_wp_error( $allowed ) ) {
+				$errors['display_name'] = $allowed->get_error_message();
+			}
+		}
+
 		return $errors;
 	}
 
@@ -2104,7 +2084,10 @@ class ProfileController extends BaseRestController {
 
 		// One writer for the handle: it also keeps user_nicename in step and
 		// records the handle being left behind.
-		$saved = \BuddyNext\Profile\Handle::set( $user_id, $requested_slug );
+		$saved = ProfileService::check_name( $user_id, $requested_slug, \BuddyNext\Profile\Handle::current( $user_id ) );
+		if ( true === $saved ) {
+			$saved = \BuddyNext\Profile\Handle::set( $user_id, $requested_slug );
+		}
 		if ( is_wp_error( $saved ) ) {
 			return $saved;
 		}
@@ -2469,7 +2452,13 @@ class ProfileController extends BaseRestController {
 	public function delete_avatar(): WP_REST_Response {
 		buddynext_service( 'profiles' )->delete_avatar( get_current_user_id() );
 
-		return new WP_REST_Response( array( 'deleted' => true ), 200 );
+		return new WP_REST_Response(
+			array(
+				'deleted'    => true,
+				'avatar_url' => (string) get_avatar_url( get_current_user_id(), array( 'size' => 64 ) ),
+			),
+			200
+		);
 	}
 
 	/**

@@ -112,6 +112,8 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 	action=""
 	class="bn-space-settings__form"
 	data-bn-settings-permissions-form
+	<?php // Join approval is the one control here a moderator can save; without it there is nothing to save. ?>
+	<?php echo ( $bn_is_space_owner || $bn_approval_is_live ) ? '' : 'data-bn-readonly'; ?>
 	data-space-id="<?php echo esc_attr( (string) $bn_space_id ); ?>"
 	data-wp-on--input="actions.savebarMarkDirty"
 	data-wp-on--change="actions.savebarMarkDirty"
@@ -168,6 +170,25 @@ do_action( 'buddynext_part_space_settings_panel_permissions_before', $args );
 				<p class="bn-space-settings__hint"><?php esc_html_e( 'Only the space owner can change who may invite new members.', 'buddynext' ); ?></p>
 			<?php endif; ?>
 		</div>
+
+		<?php
+		// Registered by BuddyNext Pro while Space chat is on.
+		$bn_chat_field = \BuddyNext\Spaces\SpaceFieldRegistry::instance()->get_field( 'space_chat' );
+		if ( $bn_chat_field ) :
+			$bn_chat_value = (string) buddynext_get_space_field( $bn_space_id, 'space_chat' );
+			?>
+			<div class="bn-space-settings__field">
+				<label for="bn_space_chat"><?php echo esc_html( $bn_chat_field['label'] ); ?></label>
+				<select id="bn_space_chat" name="space_chat" class="bn-select" aria-describedby="bn_space_chat_hint" <?php disabled( $bn_owner_only_lock ); ?>>
+					<?php foreach ( $bn_chat_field['options'] as $bn_chat_option => $bn_chat_label ) : ?>
+						<option value="<?php echo esc_attr( (string) $bn_chat_option ); ?>" <?php selected( $bn_chat_value, (string) $bn_chat_option ); ?>><?php echo esc_html( $bn_chat_label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<p class="bn-space-settings__hint" id="bn_space_chat_hint">
+					<?php echo esc_html( $bn_owner_only_lock ? __( 'Only the space owner can change the chat.', 'buddynext' ) : $bn_chat_field['description'] ); ?>
+				</p>
+			</div>
+		<?php endif; ?>
 
 		<?php
 		/*

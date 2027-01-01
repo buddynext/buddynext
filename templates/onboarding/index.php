@@ -73,7 +73,7 @@ $avatar_url = get_avatar_url( $ob_user_id, array( 'size' => 100 ) );
 // Custom uploaded avatar only (empty for the generated initials fallback) — the
 // live preview shows the photo when set, the initial otherwise.
 $custom_avatar = buddynext_service( 'avatars' )->stored_avatar( $ob_user_id );
-$bio           = \BuddyNext\Profile\FieldType::plain_text( (string) get_user_meta( $ob_user_id, 'bn_bio', true ) );
+$bio           = \BuddyNext\Profile\FieldType::plain_text( (string) ( buddynext_service( 'profiles' )->card_identity_for( $ob_user_id, array( $ob_user_id ) )[ $ob_user_id ]['bio'] ?? '' ) );
 
 $bn_ob_service = new \BuddyNext\Onboarding\OnboardingService();
 

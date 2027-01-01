@@ -37,14 +37,14 @@ final class CommunityCounts {
 	}
 
 	/**
-	 * Spaces that are not archived.
+	 * Spaces that are open: not archived, nor inside an archived one.
 	 *
 	 * @return int
 	 */
 	public static function spaces(): int {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- callers cache.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 0" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}bn_spaces WHERE " . \BuddyNext\Spaces\SpaceService::not_archived_sql() ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- predicate without values.
 	}
 
 	/**

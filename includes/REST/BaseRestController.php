@@ -423,7 +423,7 @@ abstract class BaseRestController {
 			return false;
 		}
 
-		return $posts->visibility_error( $post_id, get_current_user_id() ) instanceof WP_Error;
+		return $posts->read_error( $post_id, get_current_user_id() ) instanceof WP_Error;
 	}
 
 	/**
@@ -483,15 +483,16 @@ abstract class BaseRestController {
 	}
 
 	/**
-	 * Refuse an engagement write from a member banned from the post's space.
+	 * Refuse an engagement write from a member banned from the post's space, or blocked by its author.
 	 *
 	 * A ban keeps an open space readable (the post is not hidden) but ends taking
 	 * part in it: no comment, reaction, share, vote or bookmark. Read gates stay in
-	 * visibility_error(); this is write-only on purpose.
+	 * visibility_error(); this is write-only on purpose. The same goes for a block:
+	 * whoever runs the space can read the post past it, not take part in it.
 	 *
 	 * @param string $object_type Engagement object type ('post', 'comment', …).
 	 * @param int    $object_id   Engagement object ID.
-	 * @return WP_Error|null 403 when the viewer is banned from the owning space.
+	 * @return WP_Error|null 403 when the viewer may read the post but not take part in it.
 	 */
 	protected function space_ban_error( string $object_type, int $object_id ): ?WP_Error {
 		$posts = function_exists( 'buddynext_service' ) ? buddynext_service( 'post_service' ) : null;
@@ -501,13 +502,16 @@ abstract class BaseRestController {
 
 		$post     = $posts->get( $posts->resolve_post_id( $object_type, $object_id ) );
 		$space_id = (int) ( $post['space_id'] ?? 0 );
+		if ( is_array( $post ) && \BuddyNext\Feed\PostService::seen_past_a_rule( $post, get_current_user_id() ) ) {
+			return new WP_Error( 'forbidden', __( 'You cannot interact with this content.', 'buddynext' ), array( 'status' => 403 ) );
+		}
 		if ( $space_id <= 0 || ! buddynext_service( 'permissions' )->is_space_banned( get_current_user_id(), $space_id ) ) {
 			return null;
 		}
 
 		return new WP_Error(
 			'space_banned',
-			__( 'You can no longer take part in this space.', 'buddynext' ),
+			\BuddyNext\Core\PermissionService::space_ban_message(),
 			array( 'status' => 403 )
 		);
 	}

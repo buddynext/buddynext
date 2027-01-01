@@ -79,7 +79,7 @@ final class CoreSpaceFields {
 		$registry->register(
 			'brand_color',
 			array(
-				'label'       => __( 'Brand colour', 'buddynext' ),
+				'label'       => __( 'Brand color', 'buddynext' ),
 				'type'        => 'color',
 				'default'     => '',
 				'section'     => 'general',

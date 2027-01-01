@@ -402,7 +402,7 @@ class ContentRulesEveryDoorTest extends WP_UnitTestCase {
 		$this->assertTrue( $posts->update( $edited, $this->author, array( 'content' => 'edited flagme' ) ) );
 
 		$row = static fn( int $id ) => $wpdb->get_row( $wpdb->prepare( "SELECT reason, notes FROM {$wpdb->prefix}bn_reports WHERE object_type = 'post' AND object_id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$this->assertSame( array( 'reason' => 'spam', 'notes' => 'Flagged. (rule: Watchlist, matched: flagme)' ), $row( (int) $created ) );
+		$this->assertSame( array( 'reason' => 'spam', 'notes' => 'Rule: Watchlist, Matched: flagme' ), $row( (int) $created ) );
 		$this->assertSame( $row( (int) $created ), $row( (int) $edited ), 'A flag on edit filed a different reason or note than on create.' );
 	}
 

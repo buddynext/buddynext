@@ -426,7 +426,7 @@ class MediaControllerTest extends \WP_UnitTestCase {
 		$this->assertSame( 'space', $method->invoke( $this->controller, 'space_members' ) );
 		$this->assertSame( 'space', $method->invoke( $this->controller, 'space' ) );
 		$this->assertSame( 'private', $method->invoke( $this->controller, 'private' ) );
-		$this->assertSame( 'public', $method->invoke( $this->controller, '' ), 'No choice sent is the composer default.' );
+		$this->assertSame( 'private', $method->invoke( $this->controller, '' ), 'No choice sent: private until its post gives it an audience.' );
 
 		foreach ( array( 'followers', 'connections', 'space_members', 'private', 'nonsense', 'PUBLIC ' ) as $word ) {
 			$level = $method->invoke( $this->controller, $word );

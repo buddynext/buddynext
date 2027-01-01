@@ -11,11 +11,14 @@ namespace BuddyNext\Tests\Bridges;
 
 use BuddyNext\Bridges\JetonomyBridge;
 use BuddyNext\Core\Installer;
+use BuddyNext\Tests\Support\JetonomyShadowTables;
 
 /**
  * @covers \BuddyNext\Bridges\JetonomyBridge
  */
 class JetonomyBridgeTest extends \WP_UnitTestCase {
+
+	use JetonomyShadowTables;
 
 	private JetonomyBridge $bridge;
 	private int $user_id;
@@ -34,7 +37,7 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 
 		$this->stand_in = property_exists( \Jetonomy\Models\Space::class, 'rows' );
 		if ( $this->stand_in ) {
-			$this->create_shadow_tables();
+			$this->create_jetonomy_shadow_tables();
 		}
 
 		// Plugin class stub is registered in tests/bootstrap.php.
@@ -70,74 +73,6 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 		$this->assertTrue( apply_filters( 'jetonomy_host_owns', true, 'auth' ), 'Another host\'s claim is kept.' );
 	}
 
-	/**
-	 * Without the real Jetonomy, the bridge reads discussion title/content/author from
-	 * jt_posts, a table this plugin doesn't ship: minimal shadow tables stand in.
-	 */
-	private function create_shadow_tables(): void {
-		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_posts (
-				id BIGINT UNSIGNED NOT NULL,
-				space_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				author_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				slug VARCHAR(200) NOT NULL DEFAULT '',
-				title TEXT NULL,
-				content_plain LONGTEXT NULL,
-				is_private TINYINT(1) NOT NULL DEFAULT 0,
-				is_anonymous TINYINT(1) NOT NULL DEFAULT 0,
-				reply_count INT NOT NULL DEFAULT 0,
-				vote_score INT NOT NULL DEFAULT 0,
-				is_sticky TINYINT(1) NOT NULL DEFAULT 0,
-				is_closed TINYINT(1) NOT NULL DEFAULT 0,
-				is_resolved TINYINT(1) NOT NULL DEFAULT 0,
-				accepted_reply_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-				status VARCHAR(20) NOT NULL DEFAULT 'publish',
-				PRIMARY KEY (id)
-			) DEFAULT CHARSET=utf8mb4"
-		);
-		// Real Jetonomy forums carry join_policy; another test's shadow table may lack it, so the
-		// temporary table is remade each time. DROP and CREATE TEMPORARY do not commit; an ALTER would.
-		$wpdb->query( "DROP TEMPORARY TABLE IF EXISTS {$wpdb->prefix}jt_spaces" );
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_spaces (
-				id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-				slug VARCHAR(200) NOT NULL DEFAULT '',
-				title VARCHAR(200) NOT NULL DEFAULT '',
-				visibility VARCHAR(20) NOT NULL DEFAULT 'public',
-				join_policy VARCHAR(20) NOT NULL DEFAULT 'open',
-				author_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				status VARCHAR(20) NOT NULL DEFAULT 'active',
-				PRIMARY KEY (id)
-			) DEFAULT CHARSET=utf8mb4"
-		);
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_replies (
-				id BIGINT UNSIGNED NOT NULL,
-				post_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				author_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				content LONGTEXT NULL,
-				content_plain LONGTEXT NULL,
-				is_private TINYINT(1) NOT NULL DEFAULT 0,
-				is_anonymous TINYINT(1) NOT NULL DEFAULT 0,
-				parent_id BIGINT UNSIGNED NULL,
-				status VARCHAR(20) NOT NULL DEFAULT 'publish',
-				PRIMARY KEY (id)
-			) DEFAULT CHARSET=utf8mb4"
-		);
-		$wpdb->query(
-			"CREATE TABLE IF NOT EXISTS {$wpdb->prefix}jt_space_members (
-				space_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
-				source VARCHAR(20) NOT NULL DEFAULT 'manual',
-				PRIMARY KEY (space_id, user_id)
-			) DEFAULT CHARSET=utf8mb4"
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	}
-
 	public function tear_down(): void {
 		// A test above resets the shared nav registry and leaves only this bridge's items in it: start the next test clean.
 		\BuddyNext\Nav\NavRegistry::instance()->reset();
@@ -146,13 +81,7 @@ class JetonomyBridgeTest extends \WP_UnitTestCase {
 			parent::tear_down();
 			return;
 		}
-		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_posts" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_spaces" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_replies" );
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}jt_space_members" );
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$this->drop_jetonomy_shadow_tables();
 		parent::tear_down();
 	}
 

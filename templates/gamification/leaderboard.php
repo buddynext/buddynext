@@ -314,6 +314,23 @@ $level_progress  = $is_max_level ? 100 : (int) min( 100, round( $level_into / $l
 $level_remaining = $is_max_level ? 0 : max( 0, $next_level_min - $bn_earned_pts );
 
 // Rank pill tone for a given rank position.
+// A member's places won or lost: an arrow that points the way they moved, and the same in words. No move, no arrow.
+$bn_show_move = static function ( int $places, bool $words_hidden ): void {
+	if ( 0 === $places ) {
+		$words = __( 'No change', 'buddynext' );
+	} elseif ( $places > 0 ) {
+		/* translators: %d: number of places moved up. */
+		$words = sprintf( _n( 'Up %d place', 'Up %d places', $places, 'buddynext' ), $places );
+	} else {
+		/* translators: %d: number of places moved down. */
+		$words = sprintf( _n( 'Down %d place', 'Down %d places', -$places, 'buddynext' ), -$places );
+	}
+	if ( 0 !== $places ) {
+		buddynext_icon( $places > 0 ? 'arrow-up' : 'arrow-down' );
+	}
+	echo '<span' . ( $words_hidden ? ' class="bn-sr-only"' : '' ) . '>' . esc_html( $words ) . '</span>';
+};
+
 $rank_tone = static function ( int $rank ): string {
 	if ( 1 === $rank ) {
 		return 'warn';
@@ -409,18 +426,7 @@ $period_tabs = array(
 					$bn_self_trend = ( 0 === $bn_self_delta ) ? 'flat' : ( $bn_self_delta > 0 ? 'up' : 'down' );
 					?>
 					<span class="bn-stat__delta" data-trend="<?php echo esc_attr( $bn_self_trend ); ?>">
-						<?php buddynext_icon( 'trending' ); ?>
-						<?php
-						if ( 'flat' === $bn_self_trend ) {
-							esc_html_e( 'No change', 'buddynext' );
-						} elseif ( 'up' === $bn_self_trend ) {
-							/* translators: %d: number of places moved up. */
-							echo esc_html( sprintf( _n( 'Up %d place', 'Up %d places', abs( $bn_self_delta ), 'buddynext' ), abs( $bn_self_delta ) ) );
-						} else {
-							/* translators: %d: number of places moved down. */
-							echo esc_html( sprintf( _n( 'Down %d place', 'Down %d places', abs( $bn_self_delta ), 'buddynext' ), abs( $bn_self_delta ) ) );
-						}
-						?>
+						<?php $bn_show_move( $bn_self_delta, false ); ?>
 					</span>
 				</div>
 
@@ -432,8 +438,7 @@ $period_tabs = array(
 					<span class="bn-stat__value">
 						<?php echo esc_html( number_format_i18n( $current_user_pts ) ); ?>
 					</span>
-					<span class="bn-stat__delta" data-trend="up">
-						<?php buddynext_icon( 'arrow-up' ); ?>
+					<span class="bn-stat__delta" data-trend="flat">
 						<?php
 						// $current_user_pts is the member's lifetime total (not the
 						// selected period), so the delta must read "All-time" - the old
@@ -642,7 +647,7 @@ $period_tabs = array(
 							?>
 							<div class="bn-lb-row__id">
 								<a class="bn-lb-row__name" href="<?php echo esc_url( $profile_url ); ?>">
-									<?php echo esc_html( $display ); ?>
+									<span class="bn-lb-row__name-text"><?php echo esc_html( $display ); ?></span>
 									<?php if ( $is_self ) : ?>
 										<span class="bn-lb-row__self-pill"><?php esc_html_e( 'You', 'buddynext' ); ?></span>
 									<?php endif; ?>
@@ -703,7 +708,7 @@ $period_tabs = array(
 
 						<?php if ( $is_self ) : ?>
 							<span class="bn-lb-row__delta" data-trend="<?php echo esc_attr( $trend ); ?>">
-								<?php buddynext_icon( 'trending' ); ?>
+								<?php $bn_show_move( $delta, true ); ?>
 							</span>
 							<?php
 						else :

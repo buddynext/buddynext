@@ -155,6 +155,21 @@ function spacePicker( spaces, withReason ) {
 	return { node, select, reason };
 }
 
+/**
+ * Shadow-ban a member (POST) or lift it (DELETE), then reload the row.
+ *
+ * @param {Object} ctx    Row context: userId, restUrl, restNonce.
+ * @param {string} method POST or DELETE.
+ */
+function* setShadowBan( ctx, method ) {
+	const res = yield restFetch( 'users/' + ctx.userId + '/shadow-ban', { base: ctx.restUrl, nonce: ctx.restNonce, method, toastOnError: false } );
+	if ( res.ok ) {
+		bnReloadWithToast( 'POST' === method ? t( 'shadowBanned', 'Member shadow-banned. They are not told.' ) : t( 'shadowBanLifted', 'Shadow ban lifted.' ), { tone: 'success' } );
+	} else {
+		toastRestError( res, t( 'shadowBanFailed', 'Could not change the shadow ban. Try again.' ) );
+	}
+}
+
 const moderationStore = store( 'buddynext/moderation', {
 
 	/* ── Derived state: the offender's live strike standing ─────────────────
@@ -518,6 +533,25 @@ const moderationStore = store( 'buddynext/moderation', {
 			}
 		},
 
+		/** Site moderator: hide what a member posts from everyone else, without telling them (community admin row). */
+		* shadowBan() {
+			const ctx = getContext();
+			if ( ! ctx.userId || ! ctx.restNonce ) { return; }
+			const ok = yield bnConfirm( {
+				title: fmt( t( 'shadowBanTitle', 'Shadow-ban %s?' ), ctx.name || '' ),
+				body: t( 'shadowBanBody', 'They can keep posting, but nobody else sees what they post and they are not told. Site moderators still see it.' ),
+				confirmLabel: t( 'shadowBanLabel', 'Shadow-ban' ),
+				tone: 'danger',
+			} );
+			if ( ok ) { yield* setShadowBan( ctx, 'POST' ); }
+		},
+
+		/** Site moderator: show a shadow-banned member's posts again. */
+		* liftShadowBan() {
+			const ctx = getContext();
+			if ( ctx.userId && ctx.restNonce ) { yield* setShadowBan( ctx, 'DELETE' ); }
+		},
+
 		/**
 		 * Site moderator: ban a member from one of their Spaces (community admin row).
 		 * Lists the Spaces they belong to and do not own; POST /spaces/{id}/bans.
@@ -736,7 +770,7 @@ const moderationStore = store( 'buddynext/moderation', {
 			if ( ! ctx.userId || ! ctx.spaceId || ! ctx.restNonce ) { return; }
 			const ok = yield bnConfirm( {
 				title: t( 'removeFromSpaceTitle', 'Remove this member from the space?' ),
-				body: t( 'removeFromSpaceBody', 'They will lose access to this space immediately.' ),
+				body: t( 'removeFromSpaceBody', 'They will lose access to this space immediately. This does not suspend their platform account.' ),
 				confirmLabel: t( 'removeLabel', 'Remove' ),
 				tone: 'danger',
 			} );

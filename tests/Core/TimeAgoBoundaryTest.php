@@ -85,12 +85,22 @@ class TimeAgoBoundaryTest extends \WP_UnitTestCase {
 		$this_year = gmdate( 'Y-m-d H:i:s', time() - ( 20 * DAY_IN_SECONDS ) );
 		$last_year = gmdate( 'Y-m-d H:i:s', time() - ( 400 * DAY_IN_SECONDS ) );
 
-		$this->assertSame( get_date_from_gmt( $this_year, 'j F' ), buddynext_time_ago( $this_year ) );
+		$this->assertSame( get_date_from_gmt( $this_year, $this->date_format( $this_year ) ), buddynext_time_ago( $this_year ) );
 		$this->assertStringContainsString(
 			get_date_from_gmt( $last_year, 'Y' ),
 			buddynext_time_ago( $last_year ),
 			'A prior-year date must carry its year.'
 		);
+	}
+
+	/**
+	 * The format a date some weeks back takes today: in January it can fall in last year, which shows its year.
+	 *
+	 * @param string $gmt UTC datetime.
+	 * @return string
+	 */
+	private function date_format( string $gmt ): string {
+		return get_date_from_gmt( $gmt, 'Y' ) === wp_date( 'Y' ) ? 'j F' : 'j F Y';
 	}
 
 	/**
@@ -108,7 +118,7 @@ class TimeAgoBoundaryTest extends \WP_UnitTestCase {
 		$gmt = gmdate( 'Y-m-d 20:00:00', time() - ( 30 * DAY_IN_SECONDS ) );
 
 		$this->assertSame(
-			get_date_from_gmt( $gmt, 'j F' ),
+			get_date_from_gmt( $gmt, $this->date_format( $gmt ) ),
 			buddynext_time_ago( $gmt ),
 			'The byline fell back to server time instead of the site timezone.'
 		);

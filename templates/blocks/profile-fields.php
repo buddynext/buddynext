@@ -107,7 +107,7 @@ echo get_block_wrapper_attributes(
 				?>
 				<div class="bn-profile-field">
 					<dt class="bn-profile-field__label">
-						<?php echo esc_html( $field['label'] ?? ucfirst( (string) $key ) ); ?>
+						<?php echo esc_html( isset( $field['label'] ) ? \BuddyNext\Profile\FieldType::view_label( $field ) : ucfirst( (string) $key ) ); ?>
 					</dt>
 					<dd class="bn-profile-field__value">
 						<?php echo wp_kses_post( $rendered_html ); ?>

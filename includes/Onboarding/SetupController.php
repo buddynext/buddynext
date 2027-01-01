@@ -60,7 +60,7 @@ final class SetupController {
 			),
 			'brand_color'       => array(
 				'type'        => 'string',
-				'description' => __( 'Accent colour, for example #0f766e.', 'buddynext' ),
+				'description' => __( 'Accent color, for example #0f766e.', 'buddynext' ),
 			),
 			'reg_mode'          => array(
 				'type'        => 'string',

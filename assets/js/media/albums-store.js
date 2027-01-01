@@ -609,6 +609,18 @@ function enhanceDetailTiles( grid ) {
 		del.title = t( 'removeFromAlbum', 'Remove from album' );
 		del.textContent = '×';
 		cell.appendChild( del );
+
+		// Keyboard and touch, where dragging is not possible.
+		[ [ 'back', 'moveEarlier', 'Move earlier', '←' ], [ 'on', 'moveLater', 'Move later', '→' ] ].forEach( ( [ way, key, label, sign ] ) => {
+			const move = document.createElement( 'button' );
+			move.type = 'button';
+			move.className = 'bn-media-cell__move';
+			move.setAttribute( 'data-bn-album-move', way );
+			move.setAttribute( 'aria-label', t( key, label ) );
+			move.title = t( key, label );
+			move.textContent = sign;
+			cell.appendChild( move );
+		} );
 	} );
 	bindDetailDnD( grid );
 }
@@ -623,6 +635,20 @@ let orderBeforeDrag = [];
 function bindDetailDnD( grid ) {
 	if ( detailDnDBound ) { return; }
 	detailDnDBound = true;
+	grid.addEventListener( 'click', ( e ) => {
+		const btn = e.target.closest( '[data-bn-album-move]' );
+		if ( ! btn ) { return; }
+		e.preventDefault();
+		e.stopPropagation();
+		const cell = btn.closest( '.bn-media-cell' );
+		const back = 'back' === btn.getAttribute( 'data-bn-album-move' );
+		const other = back ? cell.previousElementSibling : cell.nextElementSibling;
+		if ( ! other || ! other.matches( '.bn-media-cell' ) ) { return; }
+		orderBeforeDrag = currentOrder( grid );
+		cell.parentNode.insertBefore( cell, back ? other : other.nextSibling );
+		btn.focus(); // Moving an element drops its focus.
+		persistOrder( grid );
+	} );
 	grid.addEventListener( 'dragstart', ( e ) => {
 		const cell = e.target.closest( '.bn-media-cell' );
 		if ( ! cell ) { return; }

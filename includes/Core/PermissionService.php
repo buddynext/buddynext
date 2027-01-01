@@ -24,6 +24,17 @@ namespace BuddyNext\Core;
 class PermissionService {
 
 	/**
+	 * What a member banned from a space is told, on a page, in a form and over REST.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return string
+	 */
+	public static function space_ban_message(): string {
+		return __( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' );
+	}
+
+	/**
 	 * The refusal for a capability a member does not hold.
 	 *
 	 * One place for the REST permission error and for a template that offers the
@@ -38,9 +49,23 @@ class PermissionService {
 	 * @return \WP_Error
 	 */
 	public static function denied_error( int $user_id, string $capability, array $context = array() ): \WP_Error {
+		if ( isset( $context['space_id'] ) && buddynext_service( 'permissions' )->is_space_banned( $user_id, (int) $context['space_id'] ) ) {
+			return new \WP_Error(
+				'space_banned',
+				self::space_ban_message(),
+				array( 'status' => 403 )
+			);
+		}
+
+		// Whoever is not in the Space is missing a membership, not a role.
+		$message = __( 'Your role does not permit this action.', 'buddynext' );
+		if ( 'buddynext-spaces/post' === $capability && $user_id > 0 && isset( $context['space_id'] ) && ! buddynext_service( 'space_members' )->is_member( (int) $context['space_id'], $user_id ) ) {
+			$message = __( 'Join this Space to post in it.', 'buddynext' );
+		}
+
 		$error = new \WP_Error(
 			'rest_forbidden',
-			__( 'Your role does not permit this action.', 'buddynext' ),
+			$message,
 			array( 'status' => user_can( $user_id, 'read' ) ? 403 : 401 )
 		);
 

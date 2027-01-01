@@ -125,7 +125,7 @@ class SpaceMemberService {
 		}
 
 		// An archived space is read-only — it accepts no new members or requests.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
@@ -162,14 +162,14 @@ class SpaceMemberService {
 		if ( $this->is_hard_banned( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
 		if ( 'banned' === $this->get_status( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
@@ -279,7 +279,7 @@ class SpaceMemberService {
 		}
 
 		// An archived space is read-only — it accepts no new members or requests.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
@@ -314,7 +314,7 @@ class SpaceMemberService {
 		if ( $this->is_hard_banned( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
@@ -323,7 +323,7 @@ class SpaceMemberService {
 		if ( 'banned' === $status ) {
 			return new WP_Error(
 				'user_banned',
-				__( 'You are banned from this space.', 'buddynext' )
+				\BuddyNext\Core\PermissionService::space_ban_message()
 			);
 		}
 
@@ -359,6 +359,30 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Why a user may not invite to a space, or null when they may: can_invite() with its reason.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id   Space ID.
+	 * @param int $inviter_id User who would send the invitation.
+	 * @return WP_Error|null
+	 */
+	public function invite_refusal( int $space_id, int $inviter_id ): ?WP_Error {
+		if ( $this->can_invite( $space_id, $inviter_id ) ) {
+			return null;
+		}
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return new WP_Error( 'space_archived', __( 'This space is archived and is not accepting new members.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+		$message = array(
+			'members' => __( 'Only members of this space can invite others.', 'buddynext' ),
+			'owner'   => __( 'Only the space owner can invite members.', 'buddynext' ),
+		)[ (string) buddynext_get_space_field( $space_id, 'who_can_invite' ) ] ?? __( 'Only the space owner or a moderator can invite members.', 'buddynext' );
+
+		return new WP_Error( 'forbidden', $message, array( 'status' => 403 ) );
+	}
+
+	/**
 	 * Whether a user may invite members to a space (owner, moderator, or admin).
 	 *
 	 * @param int $space_id   Space ID.
@@ -366,6 +390,10 @@ class SpaceMemberService {
 	 * @return bool
 	 */
 	public function can_invite( int $space_id, int $inviter_id ): bool {
+		// An archived space takes no new members, whoever asks.
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return false;
+		}
 		if ( user_can( $inviter_id, 'manage_options' ) ) {
 			return true;
 		}
@@ -403,8 +431,8 @@ class SpaceMemberService {
 	 */
 	private function owner_block_refusal( array $space, int $user_id ): ?WP_Error {
 		$owner_id = (int) ( $space['owner_id'] ?? 0 );
-		if ( $owner_id <= 0 || $owner_id === $user_id || ! buddynext_service( 'blocks' )->is_blocking_either( $owner_id, $user_id ) ) {
-			return null;
+		if ( $owner_id <= 0 || $owner_id === $user_id || ! in_array( $owner_id, buddynext_service( 'blocks' )->block_related_ids( $user_id ), true ) ) {
+			return null; // Asked per card by can_join(): one cached list per member, not a query per owner.
 		}
 		return new WP_Error(
 			'space_join_blocked',
@@ -431,21 +459,9 @@ class SpaceMemberService {
 			);
 		}
 
-		// Same rule as join() and request_join(): an archived space takes no new
-		// members, so an invitation would be one nobody can accept.
-		if ( ! empty( $space['is_archived'] ) ) {
-			return new WP_Error(
-				'space_archived',
-				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
-				array( 'status' => 403 )
-			);
-		}
-
-		if ( ! $this->can_invite( $space_id, $inviter_id ) ) {
-			return new WP_Error(
-				'forbidden',
-				__( 'Only the space owner or a moderator can invite members.', 'buddynext' )
-			);
+		$refusal = $this->invite_refusal( $space_id, $inviter_id );
+		if ( null !== $refusal ) {
+			return $refusal;
 		}
 
 		// An account that does not exist, or one hidden from the inviter, cannot
@@ -610,6 +626,15 @@ class SpaceMemberService {
 			return new WP_Error(
 				'forbidden',
 				__( 'Only the space owner or a moderator can approve join requests.', 'buddynext' )
+			);
+		}
+
+		// Approval is a join, and an archived space takes no new members. The request stays pending.
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return new WP_Error(
+				'space_archived',
+				__( 'This space is archived and is not accepting new members.', 'buddynext' ),
+				array( 'status' => 403 )
 			);
 		}
 
@@ -978,6 +1003,25 @@ class SpaceMemberService {
 	}
 
 	/**
+	 * Load many spaces and one member's standing in each, so asking per space afterwards runs no query.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int                    $user_id   Member.
+	 * @param array<int, int|string> $space_ids Space ids.
+	 * @return void
+	 */
+	public function prime_spaces_for( int $user_id, array $space_ids ): void {
+		$space_ids = array_map( 'intval', $space_ids );
+		$roles     = array_fill_keys( $space_ids, '' );
+		foreach ( $this->membership_map( $user_id, $space_ids ) as $space_id => $membership ) {
+			$roles[ $space_id ] = 'active' === $membership['status'] ? $membership['role'] : '';
+		}
+		buddynext_service( 'spaces' )->prime( $space_ids );
+		$this->prime_viewer_roles( $user_id, $roles );
+	}
+
+	/**
 	 * A member's role in a space, or null when they are not a member.
 	 *
 	 * Cached per (space, user) in CACHE_GROUP; the cache is dropped whenever the
@@ -1084,6 +1128,14 @@ class SpaceMemberService {
 
 		if ( $was_active ) {
 			$this->adjust_member_count( $space_id, -1 );
+			( new \BuddyNext\Moderation\ModerationLogService() )->log(
+				$acting_user_id,
+				'space_remove',
+				array(
+					'target_user_id' => $user_id,
+					'space_id'       => $space_id,
+				)
+			);
 		}
 
 		$this->invalidate_cache( $space_id, $user_id );
@@ -1318,7 +1370,7 @@ class SpaceMemberService {
 			$space_ids = array_map(
 				'intval',
 				(array) $wpdb->get_col(
-					$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE category_id = %d AND is_archived = 0", $category_id )
+					$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE category_id = %d AND " . SpaceService::not_archived_sql(), $category_id ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- predicate without values.
 				)
 			);
 		}
@@ -1448,11 +1500,17 @@ class SpaceMemberService {
 	 * members held back from the community. Viewer 0 gets the guest form.
 	 * Shared by every roster read so a count always matches its rows.
 	 *
+	 * The space's owner and moderators see every member, blocks and suspensions included: they are
+	 * the ones who remove or ban.
+	 *
 	 * @param int $viewer_id Viewing user ID (0 = none).
+	 * @param int $space_id  Space.
 	 * @return string SQL fragment with a leading space.
 	 */
-	private function roster_where( int $viewer_id ): string {
-		return ' ' . buddynext_service( 'privacy' )->hidden_members_where( 'sm.user_id', $viewer_id )
+	private function roster_where( int $viewer_id, int $space_id ): string {
+		$privacy = buddynext_service( 'privacy' );
+
+		return ' ' . ( $privacy->runs_space( $viewer_id, $space_id ) ? '' : $privacy->hidden_members_where( 'sm.user_id', $viewer_id ) )
 			. ' AND ' . \BuddyNext\Auth\ApprovalGuard::held_where( 'sm.user_id' );
 	}
 
@@ -1500,7 +1558,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$block_where = $this->roster_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id, $space_id );
 
 		// Optional role filter (validated against the allow-list).
 		$role_where = '';
@@ -1607,7 +1665,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$block_where = $this->roster_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id, $space_id );
 
 		$role_where = '';
 		$role       = isset( $args['role'] ) ? (string) $args['role'] : '';
@@ -1649,16 +1707,17 @@ class SpaceMemberService {
 	 * the caller's query joins wp_users — get_member_ids has no join, so it passes
 	 * $with_search = false.
 	 *
+	 * @param int                  $space_id    Space.
 	 * @param int                  $viewer_id   Viewer (0 = guest form); see roster_where().
 	 * @param array<string, mixed> $args        role / search refinements.
 	 * @param bool                 $with_search Whether to apply the u.* name search.
 	 * @return string SQL fragment beginning with a leading space, or ''.
 	 */
-	private function member_filters_sql( int $viewer_id, array $args, bool $with_search ): string {
+	private function member_filters_sql( int $space_id, int $viewer_id, array $args, bool $with_search ): string {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$sql  = $this->roster_where( $viewer_id );
+		$sql  = $this->roster_where( $viewer_id, $space_id );
 		$role = isset( $args['role'] ) ? (string) $args['role'] : '';
 		if ( in_array( $role, self::ALLOWED_ROLES, true ) ) {
 			$sql .= $wpdb->prepare( ' AND sm.role = %s', $role );
@@ -1714,7 +1773,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$filters     = $this->member_filters_sql( $viewer_id, $args, true );
+		$filters     = $this->member_filters_sql( $space_id, $viewer_id, $args, true );
 		$cursor_data = ( null !== $cursor && '' !== $cursor ) ? \BuddyNext\Core\CursorCodec::decode( $cursor ) : null;
 
 		// Owner, then moderators, then members, as a group's member list reads
@@ -1839,7 +1898,7 @@ class SpaceMemberService {
 
 		global $wpdb;
 
-		$filters       = $this->member_filters_sql( $viewer_id, $args, false );
+		$filters       = $this->member_filters_sql( $space_id, $viewer_id, $args, false );
 		$cursor_data   = ( null !== $cursor && '' !== $cursor ) ? \BuddyNext\Core\CursorCodec::decode( $cursor ) : null;
 		$cursor_where  = '';
 		$cursor_params = array();
@@ -2166,16 +2225,16 @@ class SpaceMemberService {
 				global $wpdb;
 				$ids          = array_map( static fn( $row ): int => (int) $row->id, $rows );
 				$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 				$archived = array_flip(
 					array_map(
 						'intval',
 						(array) $wpdb->get_col(
-							$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 AND id IN ({$placeholders})", ...$ids )
+							$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE id IN ({$placeholders}) AND NOT " . SpaceService::not_archived_sql(), ...$ids )
 						)
 					)
 				);
-				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 				if ( array() !== $archived ) {
 					$rows = array_values( array_filter( $rows, static fn( $row ): bool => ! isset( $archived[ (int) $row->id ] ) ) );
 				}
@@ -2263,7 +2322,7 @@ class SpaceMemberService {
 	public function count_members( int $space_id, int $viewer_id = 0, array $args = array() ): int {
 		global $wpdb;
 
-		$block_where = $this->roster_where( $viewer_id );
+		$block_where = $this->roster_where( $viewer_id, $space_id );
 
 		// Optional role filter (validated against the allow-list) — mirrors get_members().
 		$role_where = '';
@@ -3131,12 +3190,9 @@ class SpaceMemberService {
 
 		// An archived space takes no new members (join()/request_join()/invite()
 		// refuse it), so no surface may offer Join, Request or "Log in to join" -
-		// for anyone, guests included (card 10343780329). Rows that do not carry
-		// the column fall back to the cached lookup.
-		$archived = array_key_exists( 'is_archived', $space_row )
-			? ! empty( $space_row['is_archived'] )
-			: ( $space_id > 0 && buddynext_service( 'spaces' )->is_archived( $space_id ) );
-		if ( $archived ) {
+		// for anyone, guests included (card 10343780329). The row alone cannot say
+		// it: a sub-space is archived with its parent.
+		if ( ! empty( $space_row['is_archived'] ) || buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
 			return false;
 		}
 
@@ -3147,6 +3203,11 @@ class SpaceMemberService {
 		// here. Guests (user_id 0) are unaffected — they get the "Log in to join" CTA.
 		if ( $user_id > 0 && function_exists( 'buddynext_can' )
 			&& ! buddynext_can( $user_id, 'buddynext-spaces/join', array( 'space_id' => $space_id ) ) ) {
+			return false;
+		}
+
+		// join() refuses a member the owner has blocked, or who blocked the owner, so nothing offers it.
+		if ( $user_id > 0 && null !== $this->owner_block_refusal( isset( $space_row['owner_id'] ) ? $space_row : (array) buddynext_service( 'spaces' )->get( $space_id ), $user_id ) ) {
 			return false;
 		}
 
@@ -3172,7 +3233,7 @@ class SpaceMemberService {
 	 */
 	public function join_state( array $space, int $viewer_id, ?array $membership = null ): string {
 		if ( $viewer_id <= 0 ) {
-			return empty( $space['is_archived'] ) ? 'login' : 'none';
+			return ! empty( $space['is_archived'] ) || buddynext_service( 'spaces' )->is_archived( (int) ( $space['id'] ?? 0 ) ) ? 'none' : 'login';
 		}
 		$status = (string) ( $membership['status'] ?? '' );
 		if ( 'active' === $status ) {

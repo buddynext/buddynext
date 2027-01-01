@@ -377,7 +377,7 @@ final class RestHoldGate implements ListenerInterface {
 	 * @param int $user_id Member.
 	 * @return bool
 	 */
-	private function has_community_hold( int $user_id ): bool {
+	public function has_community_hold( int $user_id ): bool {
 		return $this->is_unverified_under_full_enforcement( $user_id )
 			|| $this->needs_2fa_enrolment( $user_id )
 			|| null !== MemberHold::get( $user_id );

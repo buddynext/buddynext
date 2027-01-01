@@ -1199,7 +1199,15 @@ class ModerationController extends BaseRestController {
 			return $scope;
 		}
 
-		if ( ! ( new \BuddyNext\Feed\PostService() )->approve_pending( $post_id ) ) {
+		$posts = new \BuddyNext\Feed\PostService();
+		if ( ! $posts->approve_pending( $post_id ) ) {
+			$post = $posts->get( $post_id );
+			if ( is_array( $post ) && 'pending' === $post['status'] && $posts->in_archived_space( $post_id ) ) {
+				return new WP_Error( 'space_archived', __( 'This space is archived. Restore it before approving its posts.', 'buddynext' ), array( 'status' => 403 ) );
+			}
+			if ( is_array( $post ) && 'pending' === $post['status'] && \BuddyNext\Media\MediaClient::awaiting_approval( \BuddyNext\Feed\PostService::file_ids( $post ) ) ) {
+				return new WP_Error( 'bn_premod_files_waiting', __( 'The files in this post need a site moderator. The post appears once they approve them.', 'buddynext' ), array( 'status' => 403 ) );
+			}
 			return new WP_Error( 'bn_premod_not_pending', __( 'This post is not awaiting approval.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 

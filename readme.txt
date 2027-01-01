@@ -5,7 +5,7 @@ Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires MySQL: 5.7.8 (or MariaDB 10.2.7)
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,171 @@ Messages, photos and files run on the free MediaVerse plugin, which is optional.
 * Other emoji: Microsoft Fluent Emoji (MIT code, CC BY 4.0 assets). Icons: Lucide (ISC).
 
 == Changelog ==
+
+= 1.3.6 - January 2027 =
+
+The mobile app shows your logo without extra setup.
+
+* New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted; other plugins on the site keep working for the member during the wait.
+* New      - Users in the admin lists members waiting to be deleted, with the date and a Cancel deletion link.
+* New      - Site moderators can shadow-ban a member and lift it in Community Admin, and administrators also from Members in the admin, with a filter that lists who is shadow-banned.
+* Improve  - A message has one delete choice for everyone, next to Remove for me.
+* Improve  - A reported message shows its words to moderators, and nothing else from that conversation.
+* Improve  - Your newest message shows when the other member read it. Hiding your online status hides this too, both ways.
+* Improve  - One rule decides who sees a member online: the member's own choice and MediaVerse's site setting count everywhere.
+* Improve  - A message or member reported in MediaVerse appears in the report queue too, and closing a report in one plugin closes it in the other.
+* Improve  - The email about a direct message waits 15 minutes, is skipped when the chat was read, the sender blocked or muted, or the email switched off by then, and is sent once per unread chat.
+* Improve  - A post waits for its photos and files when WPMediaVerse Pro checks uploads first, and the Pending queue shows them.
+* Improve  - Attach a file in Messages names the types and size it takes, and a file in a message shows its type and size. Documents need WPMediaVerse Pro 2.8.3.
+* Improve  - Messages and Space chat offer Edit and Remove for me on a message. Both need WPMediaVerse Pro 2.8.3.
+* Improve  - Privacy and Moderation settings show what MediaVerse decides about online status, uploads and photo reports, with a button to change it.
+* Improve  - The account deletion switch covers the MediaVerse app too, and the BuddyNext app uses MediaVerse's guidelines link and abuse email.
+* Improve  - The mobile app shows your theme's logo until you set one under Appearance.
+* Improve  - Report queues can be narrowed to Messages and Media, and a reported photo shows its title and a link to it.
+* Improve  - A site moderator can read a reported post while its report is open.
+* Improve  - A photo or file reported in one Space reaches that Space's own moderators, older reports included.
+* Improve  - Moderation Log lines about a changed file name the file, link to it and say who can open it now.
+* Fix      - The mobile app follows your Site Title until you set a Community name of your own; the settings field no longer fills in a copy of the Site Title.
+* Fix      - The mobile app's password sign-in no longer skips a second factor from another plugin: administrators, editors and members with a second factor from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, AIOS or Shield are sent to the website, logins with entities or over 100 characters are refused before the attempt limit is looked up, and the app's sign-in keeps no website session and has its own per-IP limit.
+* Fix      - The mobile app shows its password form only when the app is on and the site is on https, and two-factor authentication now applies to every sign-in form that uses WordPress's own login (wp-login.php, My Account, custom forms): the password alone gives no session and the member is sent to the code screen first.
+* Security - Signing out everywhere and changing the password with only an app password no longer return a website login cookie; no request authenticated by an app password sends auth cookies.
+* Fix      - Sign in to confirm on the delete-my-account email link brings the member back to the link after signing in.
+* Fix      - A member waiting for deletion, suspended, waiting for approval or under a sign-up hold joins no space from an invite link until that ends.
+* Fix      - Nobody can follow, connect with, mention or send kudos to a member waiting for deletion; they answer as not found until Cancel.
+* Fix      - The WordPress author page and author feed of a member waiting for deletion answer as not found to others, and lists of several authors leave them out.
+* Fix      - A member waiting for deletion who never finished the welcome steps is no longer held on them, on the website or in the app.
+* Fix      - A member whose account waits to be deleted is left out of the users sitemap and the WordPress users API for everyone but site staff.
+* Fix      - The leaderboard arrow points the way a member moved, no arrow shows when nothing changed, and screen readers hear the change.
+* Fix      - On a phone, a leaderboard row fits its badges and Follow button on one line, and the You badge is not cut off.
+* Fix      - Leaderboard names use the free space on a tablet or desktop, and the points line up in every row.
+* Fix      - Login, Explore and the activity sidebar line up: Remember me and Forgot password share a row, the right column starts level with the content, and suggested members show their full name.
+* Fix      - A post on Explore whose photo cannot be shown is labelled Post, not Photo.
+* Fix      - The note on an automatic report names the rule and the word, and page links in admin lists no longer repeat an old message.
+* Improve  - Close on an announcement, the reaction count and Clear recent searches are easier to tap.
+* Fix      - Saving a profile without changing its text no longer reopens an automatic report that a moderator dismissed.
+* Fix      - Running setup again shows the current bio instead of an older one, and says why a bio is refused.
+* Fix      - A blocked word or link in a sign-up field is refused on the form, with a message on that field.
+* Fix      - Messages has no back arrow while the list is on screen, and the message box is full width on a tablet.
+* Fix      - Long names on a Space page shorten with dots and keep the Mod label beside them.
+* Fix      - A site admin who is an ordinary member of a Space sees its Moderation tab.
+* Fix      - Space settings shows a Space's first letter when it has no icon and no category.
+* Fix      - Notifications and account settings line up on tablets and phones.
+* Fix      - The password box stays on the login and signup screens when another plugin changes them through `buddynext_template_html`.
+* Fix      - On a private community, a photo or album link opens that page after login.
+* Fix      - Search has no Media tab on a site without WPMediaVerse.
+* Fix      - A message written on several lines keeps its lines after a reload.
+* Fix      - A photo in a chat stays inside the chat on small screens.
+* Fix      - Opening a chat clears its notification.
+* Fix      - "X and N others" in notifications counts people, not how often the same member acted.
+* Fix      - Remove on a report another moderator already closed no longer removes the content.
+* Fix      - The photo viewer's More menu stays inside the screen when Save and Share are not shown.
+* Fix      - A photo that belongs to one Space cannot be attached to a post in another Space through the API, where its members could not open it.
+* Fix      - A member made an administrator during the wait keeps the account and everything in it, and with no administrator on the site nothing is erased until there is one.
+* Fix      - The email link that cancels an account deletion no longer says it worked when the deletion had already started.
+* Fix      - A scheduled or held post does not go live in an archived Space: a scheduled post goes back to drafts and its author is told, and a held post waits until the Space is restored.
+* Fix      - A Space cannot be moved under an archived Space.
+* Fix      - Editing only who can see a post no longer reopens an automatic report that a moderator dismissed.
+* Fix      - A post waiting for a photo's approval goes live when that photo is deleted or trashed and the rest of the post is ready.
+* Fix      - Forgot password works on a site whose CAPTCHA plugin protects the WordPress form: the member continues there instead of waiting for an email that never comes.
+* Fix      - The Feed switch of an integration says that posts already in the feed stay when it is switched off.
+* Fix      - An edit that trips a flagging rule goes back to the reports queue, also when the first report was already closed. Reports on messages, comments and profiles name the rule and word that matched.
+* Fix      - Word rules cover edited captions and photo comments, and album, collection, document and folder names. A flagged one, or a flagged Space name, Space field or forum post, now files a report.
+* Fix      - Editing a photo comment in the viewer updates its copy in the activity feed.
+* Fix      - On a phone, labels in a file list no longer run under the download and remove buttons.
+* Fix      - Search results inside a conversation show a space between the member's name and the message.
+* Fix      - A feed left open after the login ended opens the login page or the public page on the next scroll, not an empty screen.
+* Dev      - New filter `buddynext_space_delete_notes`: an add-on can say in the delete dialog what it deletes with a Space.
+* Fix      - A new entry in a repeating profile group starts blank, and its labels lead to its own fields.
+* Fix      - On a phone, Messages keeps a conversation unread until you open it, and the count in the bottom bar follows.
+* Improve  - A message that arrives while Messages is open shows in its conversation's row and in the unread counts right away.
+* Fix      - On a phone, the notification count sits on the bell in every theme, and the Members filters in wp-admin are one line high.
+* Fix      - The warning before deleting a Space counts its archived sub-spaces.
+* Fix      - Removing a member from a report asks one question, and Space sidebars offer Message only where it works.
+* Fix      - The moderation log records a member being removed from a Space.
+* Fix      - The Spaces API fills in `viewer_role` for members in every reply, sub-spaces and a member's Spaces included.
+* Dev      - `can_edit_space` in the Spaces API is true only for those who may edit, and `buddynext_report_space` names the Space that handles a report.
+* Fix      - React, Reply, Save and Share are no longer offered where a block would refuse them.
+* Fix      - An archived Space no longer offers an invite form, and says why when an invite or invite link is refused.
+* Fix      - The Login page opens in the WordPress editor, and lists of pages load over REST, while you are logged in.
+* Improve  - A page that asks a visitor to log in shows a Log in button instead of a plain text link.
+* Fix      - When the activity feed is your home page, visitors who are not signed in see Explore with a way to join, instead of an empty member feed.
+* Fix      - The activity feed on any other page shows visitors the public posts without the Following, Spaces and Network tabs.
+* Fix      - View your community at the end of the setup opens the feed whatever your home page is, and the last step says so when permalinks still need changing.
+* Fix      - The parts of WB Gamification, WPMediaVerse and other add-ons that follow the community's color use your theme's color on every page; outside the community pages they were blue.
+* Improve  - A birth date shown as an age is labeled Age on the profile.
+* Improve  - Members showcase and Community activity blocks: the title can be hidden, and members in the Grid layout can show in 1 to 4 columns.
+* Fix      - Community activity block: a photo posted without a caption says Photo and opens the post; the row said only "posted".
+* Fix      - Members showcase block, Grid layout: the Follow button sits under the name; it covered long names.
+* Improve  - The General, Announcements and Introductions Space categories each have their own icon; all three showed a house.
+* Improve  - The setup shows that add-ons are installing on the Continue button, and says when the pages already exist.
+* Improve  - Editing a photo that is in an album says the album sets who can see it, with a link to the album.
+* Fix      - Suspending or hiding a member, and undoing it, refreshes the cached pages visitors see.
+* Fix      - Site moderators open a member's private media when it is reported or held for review.
+* Fix      - A sub-space can no longer be more open than its parent space; making a parent more private changes its sub-spaces too. Existing sub-spaces are updated once in the background, with an entry in the moderation log for each.
+* Fix      - Photos and documents follow their post and Space: when a Space changes type, a post is deleted or a photo is taken off a post, who can open the files changes too. Files stay in the member's library. Existing files are updated once in the background, with an entry in the moderation log for each.
+* Fix      - A file waiting for a draft or scheduled post stays private until the post is published.
+* Fix      - The owner and moderators of a Space see every member, post, photo and comment in it, also from a member who blocked them, and can remove or ban that member. Outside the Space the block works as before.
+* Fix      - Messages: an unsent message leaves "This message was deleted" in its place, the same as a deleted one, on every open screen.
+* Fix      - Space owners and moderators can delete a member's post in their Space; the action was missing.
+* Fix      - Reporting a message or a photo that does not exist on the site answers that it is gone, also without WPMediaVerse.
+* Fix      - Archiving a Space makes its sub-spaces read-only too, until you restore it. Deleting a Space says which sub-spaces become top-level Spaces.
+* Fix      - A waiting join request cannot be approved while the Space is archived; it stays waiting until the Space reopens.
+* Fix      - A member who was removed from a Space is told so when they post in it.
+* Fix      - An @name that belongs to nobody stays plain text instead of a link to a missing page.
+* Fix      - A flagged word added by editing a post or comment, or used in a member's name or username, files a report; a blocked word in a name is refused with a message on that field.
+* Fix      - A member who has not joined a Space is told to join it when they try to post there.
+* Fix      - Messages: the list shows the message before one that was deleted, and the row stays in its place.
+* Fix      - On a tablet, the buttons on a message stay inside the conversation.
+* Fix      - A photo waiting for approval follows its Space when the Space changes who can see it or is deleted, and a post says when an added photo is waiting.
+* Fix      - The Message button on a profile and in a Space's member list shows only when the message can be sent.
+* Fix      - Members showcase block: a grid in a narrow column stays inside it.
+* Fix      - The Moderation Log pages no longer repeat an old notice.
+* Dev      - New filter `buddynext_profile_field_upgrade_url`: the plan link of a locked profile field; empty leaves the field out.
+* Fix      - Without WPMediaVerse, the recommended settings and the Privacy page no longer mention messages, the notes link to its install page, and an old link to Messages offers the way back to the feed.
+* Fix      - Notifications, the new posts count and live updates in a Space follow each post's audience, the same as the feed.
+* Fix      - Space owners and moderators can delete a member's comment in their Space, and see every reaction there.
+* Fix      - A member banned from a Space can no longer comment on or react to its posts.
+* Fix      - Join and Invite show only where they work: not to a member the Space owner has blocked, and not in an archived Space.
+* Fix      - The "Finish setting up your profile" card stays under open dialogs; on a phone it covered their buttons.
+* Fix      - A Space cover shows exactly what you framed: the window, the Space page and the settings use one shape, 4 wide to 1 high. Covers set earlier take this shape too.
+* Fix      - The page that connects the mobile app shows only the question, without the site's header and footer, and the link to sign in as someone else looks like a link.
+* Fix      - Signing in from a mobile app shows Google, Facebook, GitHub or Discord buttons only when Sign in with Apple is set up, as the App Store asks; the website's own login is unchanged.
+* Fix      - Forgot password keeps where you were signing in to, through Back to sign in and the emailed link, so a reset started from a mobile app returns to the app.
+* Fix      - Community blocks on one page share the same width and have space above their Browse all button; Space cards stay readable in a narrow column.
+* Fix      - Activity feed block: the Follow button on a post shows its label and works.
+* Fix      - The installed app's name under its icon ends at a whole word.
+* Fix      - The offline page uses your brand color, and is renewed when you change it.
+* Improve  - Album photos can be moved with buttons, by keyboard and on a phone, not only by dragging.
+* Improve  - Reports in a Space quote what was reported and link to it.
+* Improve  - The Members screens of a Space lead to waiting join requests, and settings a Space moderator cannot change show as read-only with the reason.
+* Improve  - A shared post says how many more photos the original has.
+* Fix      - An archived Space takes no new reactions or poll votes, on its posts and its photos, and only its owner is offered to restore it.
+* Fix      - Scheduling a post without a date asks for one; the button did nothing.
+* Fix      - The message list shows the latest message and clears the unread mark while a conversation is open.
+* Fix      - A new profile photo shows in the header at once.
+* Fix      - Deleting a post that shares another quotes your own words in the question, not the other member's.
+* Fix      - With white-label on, the admin header shows your brand without the BuddyNext version.
+* Fix      - The report that hides a photo for review also reaches the reports queue.
+* Fix      - The background check of file audiences works in short steps, so it finishes on large communities.
+* Fix      - A photo keeps following its post while the post is under review, in the trash with its photo, or shared in two Spaces.
+* Fix      - A photo goes with its post: out of sight while the post is under review, back when it is restored, and only its author's when a moderator removes the post.
+* Fix      - A member who can see a photo only to review it, or in a block with its author, can look but not react, comment, save or share.
+* Fix      - The preview of the file audience check lists the same files as the check itself.
+* Fix      - A moderator who opens a reported photo by its link reaches the photo, not a missing page.
+* Fix      - View reported media opens the photo for a Space's own moderators, and when the Media tab is hidden or switched off.
+* Fix      - A photo or document can no longer be moved out of an earlier post by posting it again for different people (API).
+* Fix      - A Space feed loads older posts as you scroll, instead of stopping after 20.
+* Fix      - The new posts button on Activity comes back for each new post, and no longer announces a post already shown.
+* Fix      - Profile fields that need BuddyNext Pro are left out of Edit Profile and sign-up while Pro is off, and their saved answers are kept.
+* Fix      - After you react or comment, a new post in the feed no longer shows your reaction twice or hides your comment.
+* Fix      - On a block theme, header blocks that need scripts, such as the WooCommerce mini cart, open on community pages.
+* Fix      - On a block theme, the theme's header and footer keep their layout and text size on community pages.
+* Fix      - Pictures in blocks and shortcodes keep their size and shape when a theme or page builder styles every image on the page.
+* Fix      - Ctrl, Cmd or Shift + click opens a feed tab, the notification bell, a Back link or a photo link in a new tab or window.
+* Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.
+* Dev      - `POST /me/media` without a `privacy` value stores the file as private.
+* Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
+* Compat   - Aligned with WPMediaVerse 2.8.3 and BuddyNext Pro 1.3.6. Install the updates together.
 
 = 1.3.5 - December 2026 =
 

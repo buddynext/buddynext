@@ -621,8 +621,8 @@ class ReactionService {
 
 		global $wpdb;
 
-		// Reactors hidden from the viewer are left out; the stored total stays as it is.
-		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
+		// Reactors hidden from the viewer are left out (whoever runs the space sees them); the stored total stays as it is.
+		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id, false, buddynext_service( 'comments' )->space_of( $object_type, $object_id ) );
 
 		// bn_reactions has a composite PRIMARY KEY (user_id, object_type, object_id)
 		// and no `id` column, so order by created_at only — the old query
@@ -739,13 +739,20 @@ class ReactionService {
 		$rows   = array();
 		$chunks = array_chunk( $object_ids, self::TOP_REACTORS_CHUNK );
 		// Inside each arm, before its LIMIT, so a hidden reactor never takes a slot.
-		$hidden = buddynext_service( 'privacy' )->hidden_members_where( 'user_id', $viewer_id );
+		$privacy = buddynext_service( 'privacy' );
+		$hidden  = $privacy->hidden_members_where( 'user_id', $viewer_id );
+		// Whoever runs a space sees everyone in it, as in get_reactors(). It matters only to a viewer with blocks.
+		$blocks_any = 'post' === $object_type && $viewer_id > 0 && buddynext_service( 'blocks' )->block_related_ids( $viewer_id );
+		$space_ids  = $blocks_any ? array_column( buddynext_service( 'post_service' )->get_many( $object_ids ), 'space_id', 'id' ) : array();
 		foreach ( $chunks as $chunk ) {
 			$arms = array();
 			$args = array();
 			foreach ( $chunk as $oid ) {
+				$space = (int) ( $space_ids[ $oid ] ?? 0 );
+				$rule  = $space > 0 ? $privacy->hidden_members_where( 'user_id', $viewer_id, false, $space ) : $hidden;
+
 				$arms[] = "(SELECT user_id, object_id, created_at FROM {$wpdb->prefix}bn_reactions
-					WHERE object_type = %s AND object_id = %d {$hidden}
+					WHERE object_type = %s AND object_id = %d {$rule}
 					ORDER BY created_at DESC, user_id DESC
 					LIMIT %d)";
 				$args[] = $object_type;

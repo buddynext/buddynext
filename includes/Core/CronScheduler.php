@@ -149,6 +149,7 @@ class CronScheduler {
 	 */
 	public const DEACTIVATION_KEEP = array(
 		'buddynext_purge_member_continue',
+		'buddynext_account_delete_step',
 		'buddynext_space_delete_chunk',
 		'buddynext_space_drive_media_trash',
 		'buddynext_space_albums_delete',
@@ -156,6 +157,7 @@ class CronScheduler {
 		'buddynext_finish_upgrade',
 		'buddynext_space_link_backfill_chunk',
 		'buddynext_reconcile_media_privacy',
+		'buddynext_resync_space_media',
 		'buddynext_async_withdraw_forum_surfaces',
 		'buddynext_jetonomy_grant_space_members',
 		'buddynext_jetonomy_copy_forum_members',

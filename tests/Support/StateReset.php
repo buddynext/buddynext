@@ -67,6 +67,10 @@ final class StateReset implements BeforeTestHook {
 		// test's icons as <use> references to a sprite that was never printed.
 		// An auto-join run in progress cannot outlive the request that started it.
 		\BuddyNext\Spaces\AutoJoinBackfill::class          => array( 'depth' => 0 ),
+		// The reset being requested belongs to one request.
+		\BuddyNext\Auth\AuthController::class           => array( 'reset_destination' => '' ),
+		// Set only while BuddyNext writes its own auth cookie, cleared in a finally.
+		\BuddyNext\Auth\SessionIssuer::class            => array( 'issuing' => false ),
 		// The sign-in being judged belongs to one request.
 		\BuddyNext\Auth\ApprovalGuard::class             => array(
 			'destination'   => '',
@@ -153,6 +157,8 @@ final class StateReset implements BeforeTestHook {
 			'hides_memo'          => array(),
 			'reasons_cache'       => null,
 			'reason_labels_cache' => null,
+			// open_for_review() per kind and moderator: a report filed then rolled back must not stay open.
+			'for_review'          => array(),
 		),
 		\BuddyNext\Profile\MemberDirectoryService::class   => array( 'mirror_keys_memo' => null ),
 		// Per-REQUEST "has this member bookmarked this post" answers. Must not

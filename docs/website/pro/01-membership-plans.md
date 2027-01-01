@@ -159,7 +159,7 @@ Open the Plans tab and choose **Add plan**. A plan is defined by three groups of
 
 Perks are the features and limits a plan grants. They are listed under **Entitlements** in the form and grouped (Social, Limits, Content, Spaces, Messaging, Profile, Search, Analytics, Discovery), and each entry is either a toggle (on or off) or a numeric cap.
 
-- A toggle perk turns a capability on or off for subscribers of that plan, for example View Protected Content or All gated spaces.
+- A toggle perk turns a capability on or off for subscribers of that plan, for example View Protected Content or All members-only spaces.
 - A numeric perk sets a cap, for example how many spaces a member can create or how many posts they can pin. A value of 0 means unlimited.
 
 Anything you leave unchecked or unset falls back to the standard default, so you only need to change the perks that differ from the baseline.
@@ -174,16 +174,16 @@ The full list of perks:
 | Social | Hashtag Feeds | Toggle | On |
 | Social | Explore Feed | Toggle | On |
 | Social | Can create Spaces | Toggle | On |
-| Limits | Spaces Created | Number | 3 |
-| Limits | Pinned Posts | Number | 1 |
-| Limits | Group DM Size | Number | 1 |
-| Limits | Reactions Set Size | Number | 6 |
+| Limits | Spaces you can create | Number | 3 |
+| Limits | Posts you can pin | Number | 1 |
+| Limits | People in a group chat | Number | 1 |
+| Limits | Reactions to choose from | Number | 6 |
 | Content | Scheduled Posts | Toggle | Off |
 | Content | View Protected Content | Toggle | Off |
-| Spaces | All gated spaces | Toggle | Off |
+| Spaces | All members-only spaces | Toggle | Off |
 | Messaging | Group Direct Messages | Toggle | Off |
 | Messaging | Real-time Messaging | Toggle | Off |
-| Messaging | Message Anyone (bypass relationship policy) | Toggle | Off |
+| Messaging | Message Anyone | Toggle | Off |
 | Profile | Advanced Profile Fields | Toggle | Off |
 | Profile | Locked Profile Groups | Group list | Empty (no group locked) |
 | Search | Saved & Advanced Searches | Toggle | Off |
@@ -194,9 +194,9 @@ The full list of perks:
 
 > **Note:** When a member's plan does not include **Follow & Connect**, the Follow and Connect buttons on member cards become a link to your plans page (or disappear when nothing can be bought) instead of a dead button.
 
-> **Note:** When a member's plan does not include **Can create Spaces**, the Create Space button on the Spaces directory becomes an "Upgrade to create a space" link to your plans page, and the REST API refuses the request with the same plan message. **Spaces Created** under Limits still sets how many a member may create when the plan allows it. Plans that existed before 1.3.1 keep this perk switched on when you update.
+> **Note:** When a member's plan does not include **Can create Spaces**, the Create Space button on the Spaces directory becomes an "Upgrade to create a space" link to your plans page, and the REST API refuses the request with the same plan message. **Spaces you can create** under Limits still sets how many a member may create when the plan allows it. Plans that existed before 1.3.1 keep this perk switched on when you update.
 
-> **Note:** The **All gated spaces** perk lets a subscriber into every space gated to a paid plan, regardless of which specific plan each space requires. To open only certain spaces, leave it off and use the **Spaces this plan unlocks** picker described below. See [Gated Spaces](02-gated-spaces.md).
+> **Note:** The **All members-only spaces** perk lets a subscriber into every space gated to a paid plan, regardless of which specific plan each space requires. To open only certain spaces, leave it off and use the **Spaces this plan unlocks** picker described below. See [Gated Spaces](02-gated-spaces.md).
 
 > **Note:** Under **Locked Profile Groups** each ticked group is included in the plan; untick a group to lock it for members on that plan. A locked group is hidden from other members on the profile and in member search. A new plan has every group ticked.
 
@@ -204,7 +204,7 @@ The full list of perks:
 
 ### Choose the spaces a plan unlocks (1.2.1)
 
-The plan form has a **Spaces this plan unlocks** section. Search for a space by name to add it as a chip; remove a chip with the x. Members on the plan can enter those spaces, and other plans can unlock the same space. If the plan has the **All gated spaces** perk the section tells you the plan already opens every gated space. You can also gate a space from Monetization > Paywall.
+The plan form has a **Spaces this plan unlocks** section. Search for a space by name to add it as a chip; remove a chip with the x. Members on the plan can enter those spaces, and other plans can unlock the same space. If the plan has the **All members-only spaces** perk the section tells you the plan already opens every gated space. You can also gate a space from Monetization > Paywall.
 
 ### Find a plan (1.3.3)
 

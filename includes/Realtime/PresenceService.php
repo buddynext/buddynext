@@ -24,6 +24,8 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Realtime;
 
+use BuddyNext\Media\MediaClient;
+
 /**
  * Writes and reads member presence in the indexed bn_presence table.
  *
@@ -388,6 +390,9 @@ class PresenceService {
 	 * @return bool
 	 */
 	public static function visible_to_viewer( int $viewer_id ): bool {
+		if ( 'nobody' === self::audience() ) {
+			return false;
+		}
 		if ( $viewer_id > 0 ) {
 			// A member who hides their own status stops seeing everyone else's
 			// (reciprocal, like WhatsApp). Staff keep it: they need it for reports.
@@ -414,17 +419,38 @@ class PresenceService {
 	public const JETONOMY_HIDE_META = 'jetonomy_hide_online';
 
 	/**
+	 * WPMediaVerse's key for a member's own choice ('everyone' or 'nobody').
+	 */
+	private const MEDIAVERSE_META = '_mvs_show_online';
+
+	/**
+	 * Who may see members' online status, as the site owner set it in WPMediaVerse.
+	 *
+	 * WPMediaVerse holds the setting (Messaging > Online Status Visibility); without it everyone may.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return string 'everyone', 'followers' or 'nobody'.
+	 */
+	public static function audience(): string {
+		return MediaClient::available() ? (string) get_option( 'mvs_show_online_status', 'everyone' ) : 'everyone';
+	}
+
+	/**
 	 * Whether a member chose to hide their online status ("Show when I'm online" off).
 	 *
 	 * Either key counts, so a member who hid it on Jetonomy before BuddyNext had
-	 * the setting stays hidden without saving anything.
+	 * the setting stays hidden without saving anything. So does "Nobody" chosen in
+	 * WPMediaVerse's own profile form.
 	 *
 	 * @param int $user_id Member ID.
 	 * @return bool
 	 */
 	public static function is_hidden( int $user_id ): bool {
 		return $user_id > 0
-			&& ( '1' === (string) get_user_meta( $user_id, self::HIDE_META, true ) || '1' === (string) get_user_meta( $user_id, self::JETONOMY_HIDE_META, true ) );
+			&& ( '1' === (string) get_user_meta( $user_id, self::HIDE_META, true )
+				|| '1' === (string) get_user_meta( $user_id, self::JETONOMY_HIDE_META, true )
+				|| ( MediaClient::available() && 'nobody' === (string) get_user_meta( $user_id, self::MEDIAVERSE_META, true ) ) );
 	}
 
 	/**
@@ -440,6 +466,9 @@ class PresenceService {
 	public static function set_hidden( int $user_id, bool $hidden ): void {
 		if ( $user_id <= 0 ) {
 			return;
+		}
+		if ( ! $hidden && 'nobody' === (string) get_user_meta( $user_id, self::MEDIAVERSE_META, true ) ) {
+			delete_user_meta( $user_id, self::MEDIAVERSE_META );
 		}
 		$primary = class_exists( '\\Jetonomy\\Models\\Space' ) ? self::JETONOMY_HIDE_META : self::HIDE_META;
 		foreach ( array( self::HIDE_META, self::JETONOMY_HIDE_META ) as $key ) {
@@ -472,10 +501,17 @@ class PresenceService {
 	 * @return bool
 	 */
 	public static function can_see( int $viewer_id, int $target_id ): bool {
+		// A member always sees their own status, hidden or not; only the site audience "Nobody" turns it off.
+		if ( $viewer_id > 0 && $viewer_id === $target_id ) {
+			return 'nobody' !== self::audience();
+		}
 		if ( ! self::visible_to_viewer( $viewer_id ) ) {
 			return false;
 		}
-		return $viewer_id === $target_id || ! self::is_hidden( $target_id ) || self::is_staff( $viewer_id );
+		if ( self::is_staff( $viewer_id ) ) {
+			return true;
+		}
+		return ! self::is_hidden( $target_id ) && ( 'followers' !== self::audience() || buddynext_service( 'follows' )->is_following( $viewer_id, $target_id ) );
 	}
 
 	/**
@@ -490,10 +526,11 @@ class PresenceService {
 			return $user_ids;
 		}
 		update_meta_cache( 'user', $user_ids );
+		$followed = 'followers' === self::audience() ? buddynext_service( 'follows' )->following_map( $viewer_id, $user_ids ) : null;
 		return array_values(
 			array_filter(
 				$user_ids,
-				static fn( $id ): bool => (int) $id === $viewer_id || ! self::is_hidden( (int) $id )
+				static fn( $id ): bool => (int) $id === $viewer_id || ( ! self::is_hidden( (int) $id ) && ( null === $followed || ! empty( $followed[ (int) $id ] ) ) )
 			)
 		);
 	}
@@ -509,20 +546,36 @@ class PresenceService {
 	 * @return string " AND ..." or ''.
 	 */
 	public static function hidden_sql( string $user_col, int $viewer_id ): string {
-		if ( self::is_staff( $viewer_id ) ) {
-			return '';
-		}
-		return " AND {$user_col} NOT IN ( " . self::hidden_subquery() . ' )';
+		$hidden = self::hidden_condition( $user_col, $viewer_id );
+		return '' === $hidden ? '' : " AND NOT ( {$hidden} )";
 	}
 
 	/**
-	 * Subquery selecting the IDs of members who hide their status.
+	 * SQL condition that is true for a member whose status this viewer may not see: can_see(), as SQL.
 	 *
-	 * @return string SQL, no placeholders.
+	 * @since 1.3.6
+	 *
+	 * @param string $user_col  Column holding the member ID, e.g. "u.ID".
+	 * @param int    $viewer_id Viewer ID.
+	 * @return string No placeholders; '' when nothing is hidden from this viewer.
 	 */
-	public static function hidden_subquery(): string {
+	public static function hidden_condition( string $user_col, int $viewer_id ): string {
 		global $wpdb;
-		return "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( '" . self::HIDE_META . "', '" . self::JETONOMY_HIDE_META . "' ) AND meta_value = '1'";
+		$audience = self::audience();
+		if ( 'nobody' === $audience ) {
+			return '1 = 1';
+		}
+		if ( self::is_staff( $viewer_id ) ) {
+			return '';
+		}
+		$sql = "{$user_col} IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key IN ( '" . self::HIDE_META . "', '" . self::JETONOMY_HIDE_META . "' ) AND meta_value = '1' )";
+		if ( MediaClient::available() ) {
+			$sql .= " OR {$user_col} IN ( SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = '" . self::MEDIAVERSE_META . "' AND meta_value = 'nobody' )";
+		}
+		if ( 'followers' === $audience ) {
+			$sql .= " OR ( {$user_col} <> {$viewer_id} AND {$user_col} NOT IN ( SELECT following_id FROM {$wpdb->prefix}bn_follows WHERE follower_id = {$viewer_id} AND status = 'approved' ) )";
+		}
+		return $sql;
 	}
 
 	/**
@@ -598,11 +651,13 @@ class PresenceService {
 	}
 
 	/**
-	 * Whether a user has been active within the window, as the current viewer may know it.
+	 * Whether a user has been active within the window: the plain fact.
 	 *
-	 * Partner plugins (Jetonomy) ask this for their dots, so a member who turned off "Show when
-	 * I'm online" reads as offline here too, unless the viewer is that member or staff. Jetonomy
-	 * only knows its own key, and a member who hid while Jetonomy was inactive holds bn_hide_online.
+	 * A member who turned off "Show when I'm online" reads as offline here, unless the current
+	 * user is that member or staff. Jetonomy only knows its own key, and a member who hid while
+	 * Jetonomy was inactive holds bn_hide_online. No viewer rule applies here (logged-out
+	 * visitors, the site audience, followers only): cron and background jobs have no viewer and
+	 * must see the real status. Screens and REST fields that show the dot ask can_see() too.
 	 *
 	 * @since 1.0.0
 	 *

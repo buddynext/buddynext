@@ -85,6 +85,11 @@ class WPMediaVerseBridge {
 	public const DRIVE_MEDIA_PER_RUN = 200;
 
 	/**
+	 * What can be reported in either plugin and is handled in BuddyNext's queue.
+	 */
+	private const SHARED_REPORTS = array( 'media', 'message', 'user' );
+
+	/**
 	 * Flag reason carried from the pre-send content gate to the post-send report.
 	 *
 	 * A DM is checked before it is written (mvs_message_content_check), so at flag
@@ -95,6 +100,28 @@ class WPMediaVerseBridge {
 	 * @var string
 	 */
 	private string $pending_dm_flag = '';
+
+	/**
+	 * Space whose chat the flagged message is in, 0 for a direct message.
+	 *
+	 * @var int
+	 */
+	private int $pending_dm_space = 0;
+
+	/**
+	 * File being deleted that waited for approval, 0 when none (see note_waiting_file()).
+	 *
+	 * @var int
+	 */
+	private int $deleted_while_waiting = 0;
+
+	/**
+	 * What the word check answered about words MediaVerse is saving, by kind, until they are saved:
+	 * the flag verdict (or null) and the text it was about.
+	 *
+	 * @var array<string, array{0: \WP_Error|null, 1: string}>
+	 */
+	private array $checked_text = array();
 
 	/**
 	 * True while a media comment is being mirrored onto its feed card.
@@ -140,7 +167,10 @@ class WPMediaVerseBridge {
 		// Run DM text through auto-moderation (banned words + Pro rules) so a member
 		// can't plant blocked content in a direct message — posts/comments/profile
 		// are guarded; DMs were not.
-		add_filter( 'mvs_message_content_check', array( $this, 'moderate_dm_content' ), 10, 3 );
+		add_filter( 'mvs_message_content_check', array( $this, 'moderate_dm_content' ), 10, 4 );
+		// Captions, album, collection, document and folder names, and photo comments (WPMediaVerse 2.8.3).
+		add_filter( 'mvs_member_text_check', array( $this, 'check_media_text' ), 10, 6 );
+		add_action( 'mvs_member_text_saved', array( $this, 'on_media_text_saved' ), 10, 2 );
 
 		// A suspended member cannot start a group conversation either. The filter
 		// exists from WPMediaVerse 2.7.1; on older versions it is never fired.
@@ -223,6 +253,23 @@ class WPMediaVerseBridge {
 
 		// Route new-message events into bn_notifications.
 		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
+		add_action( 'mvs_message_edited', array( $this, 'file_pending_dm_flag' ) );
+		// One online rule: who BuddyNext hides is hidden in the chat too, with when they last read it.
+		add_filter(
+			'mvs_show_online_status',
+			static fn( $show, $viewer = 0, $target = 0 ): bool => $show && \BuddyNext\Realtime\PresenceService::can_see( (int) $viewer, (int) $target ),
+			10,
+			3
+		);
+		// Reading a chat clears its notice, which also keeps back the email about it (EmailSender::send()).
+		add_action(
+			'mvs_conversation_read',
+			static function ( $id, $reader ): void {
+				( new NotificationService() )->mark_read_for_object( 'conversation', (int) $id, (int) $reader );
+			},
+			10,
+			2
+		);
 
 		// Tell a member they were added to a group chat (the chat's "X added Y" line notifies no one).
 		add_action( 'mvs_group_conversation_created', array( $this, 'on_group_created' ), 10, 4 );
@@ -234,6 +281,7 @@ class WPMediaVerseBridge {
 		// Answer for the two object types WPMediaVerse owns, so a report, reaction
 		// or comment on a message or media id that does not exist is refused.
 		add_filter( 'buddynext_object_exists', array( $this, 'object_exists' ), 10, 3 );
+		add_filter( 'buddynext_report_target_hidden', array( $this, 'report_target_hidden' ), 10, 4 );
 
 		// Media reactions and mentions reach the bell through WPMediaVerse's own
 		// notification contract (IntegrationNotificationListener), not from here.
@@ -303,6 +351,7 @@ class WPMediaVerseBridge {
 		add_filter( 'buddynext_content_removal_handled', array( $this, 'remove_reported_media' ), 10, 3 );
 		add_filter( 'buddynext_removable_object_types', array( $this, 'removable_media' ) );
 		add_filter( 'buddynext_removed_content_author', array( $this, 'reported_media_author' ), 10, 3 );
+		add_filter( 'buddynext_report_space', array( $this, 'reported_media_space' ), 10, 3 );
 
 		// A document shared from the composer renders as a link-out card. The
 		// post stores only the document id; this seam resolves the card PER VIEWER
@@ -338,6 +387,10 @@ class WPMediaVerseBridge {
 		// The Roles screen's Report content permission covers MediaVerse's Report
 		// buttons (lightbox, media page) and its report write path too.
 		add_filter( 'mvs_reports_enabled', array( $this, 'reports_enabled_for_member' ) );
+		// One switch for account deletion (Settings - Privacy), whichever plugin's app or screen asks.
+		add_filter( 'mvs_account_deletion_allowed', array( \BuddyNext\Profile\ProfileController::class, 'deletion_allowed' ), 10, 0 );
+		// Before a site's own filter, which still has the last word.
+		add_filter( 'buddynext_app_legal', array( $this, 'app_legal' ), 5 );
 		add_filter( 'mvs_follow_is_requested', array( $this, 'follow_is_requested' ), 10, 3 );
 		add_action( 'mvs_user_followed', array( $this, 'mirror_mvs_follow' ), 10, 2 );
 		add_action( 'mvs_user_unfollowed', array( $this, 'mirror_mvs_unfollow' ), 10, 2 );
@@ -349,7 +402,7 @@ class WPMediaVerseBridge {
 		// as well as by the installer: a site that updates BuddyNext before
 		// MediaVerse cannot run it yet, and must still get it once it can.
 		add_action( 'init', array( self::class, 'maybe_queue_privacy_repair' ), 20, 0 );
-		add_action( MediaPrivacyRepairCommand::HOOK, array( self::class, 'run_privacy_repair' ), 10, 0 );
+		add_action( MediaPrivacyRepairCommand::HOOK, array( self::class, 'run_privacy_repair' ), 10, 2 );
 
 		// A member switching their account between public and private changes the
 		// audience of their public posts, so their attached media follows.
@@ -357,6 +410,10 @@ class WPMediaVerseBridge {
 			add_action( $bn_meta_hook, array( $this, 'on_account_privacy_meta' ), 10, 3 );
 		}
 		add_action( self::RESYNC_AUTHOR_HOOK, array( $this, 'resync_author_media' ), 10, 3 );
+
+		// A space that changes type changes who may open the files in it.
+		add_action( 'buddynext_space_updated', array( $this, 'on_space_type_changed' ), 10, 4 );
+		add_action( self::RESYNC_SPACE_HOOK, array( $this, 'resync_space_media' ), 10, 2 );
 
 		// MediaVerse's friends level is BuddyNext's connections.
 		// A document on a followers-only or connections-only post: MediaVerse has
@@ -385,11 +442,16 @@ class WPMediaVerseBridge {
 		add_filter( 'mvs_blocked_either_way_ids', array( $this, 'bn_blocked_ids' ), 10, 2 );
 		// The files of a members-only post are part of what is locked.
 		add_filter( 'mvs_safety_refuses', array( $this, 'members_only_refuses_media' ), 10, 4 );
+		// A space's own files close to new comments and reactions with the space.
+		add_filter( 'mvs_can_comment', array( $this, 'space_takes_activity' ), 20, 3 );
+		add_filter( 'mvs_can_react', array( $this, 'space_takes_activity' ), 20, 3 );
+		// Who may look at a file but not react, comment, save or share.
+		add_filter( 'mvs_can_take_part', array( $this, 'takes_part_in_media' ), 10, 3 );
 
-		// A media report lands in the one BuddyNext moderation queue, where the
+		// A report on media, a message or a member lands in the one BuddyNext moderation queue, where the
 		// moderator's Remove, Warn, Strike and Suspend already work. MediaVerse
 		// keeps its own row (it owns the duplicate check and the auto-hide count).
-		add_action( 'mvs_report_submitted', array( $this, 'queue_media_report' ), 10, 5 );
+		add_action( 'mvs_report_submitted', array( $this, 'queue_media_report' ), 10, 6 );
 		add_action( 'buddynext_reports_actioned', array( $this, 'close_mvs_media_report' ), 10, 3 );
 
 		// Photos, videos and audio on a deleted space's drive go with it. The
@@ -473,6 +535,10 @@ class WPMediaVerseBridge {
 		// via the same WPMediaVerse path and then creates its OWN feed post — is
 		// never duplicated.
 		add_action( 'mvs_media_uploaded', array( $this, 'on_media_uploaded' ), 10, 4 );
+		// MediaVerse holds an upload for approval: the post that carries it waits too, and its own notice covers both.
+		add_action( 'mvs_moderation_changed', array( $this, 'settle_waiting_posts' ), 20, 3 );
+		add_action( 'mvs_held_upload_published', array( $this, 'on_held_upload_published' ) );
+		add_filter( 'mvs_should_send_notification', array( $this, 'post_notice_covers_upload' ), 10, 5 );
 		// A public album is one card of its own (and its photos are not posted one by one).
 		( new MediaVerseAlbumCards() )->register();
 		add_action( 'buddynext_feed_home_before', array( $this, 'render_stories_bar' ) );
@@ -507,6 +573,11 @@ class WPMediaVerseBridge {
 
 		add_action( 'buddynext_post_created', array( $this, 'on_post_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_post_updated', array( $this, 'on_post_privacy_changed' ), 10, 1 );
+		add_action( 'buddynext_post_files_left', array( $this, 'close_files_left' ), 10, 2 );
+		// A photo goes out of sight with the post that reports or a moderator hid, and comes back with it.
+		add_action( 'buddynext_post_auto_hidden', array( $this, 'hold_files_under_review' ), 10, 1 );
+		add_action( 'buddynext_post_restored', array( $this, 'hold_files_under_review' ), 10, 1 );
+		add_filter( 'mvs_safety_refuses', array( $this, 'space_moderator_sees_held_media' ), 5, 4 );
 		// A file narrowed or widened after posting changes who may see its photo post.
 		add_action( 'mvs_media_privacy_changed', array( $this, 'on_media_privacy_changed' ), 10, 1 );
 		add_action( 'buddynext_mvs_media_activity', array( $this, 'publish_media_activity' ), 10, 3 );
@@ -535,6 +606,7 @@ class WPMediaVerseBridge {
 		// preview), which is strictly more correct than a blunt privacy-change
 		// withdrawal that would also hide a members-scoped upload from the members
 		// who may still see it.
+		add_action( 'mvs_media_before_delete', array( $this, 'note_waiting_file' ) );
 		add_action( 'mvs_media_trashed', array( $this, 'on_media_trashed' ), 10, 3 );
 		add_action( 'mvs_media_restored', array( $this, 'on_media_restored' ), 10, 3 );
 
@@ -601,7 +673,7 @@ class WPMediaVerseBridge {
 
 		// BuddyNext-owned surfaces own their own posting decision — never
 		// auto-publish on their behalf.
-		if ( self::$suppress_upload_activity ) {
+		if ( self::$suppress_upload_activity || MediaClient::awaiting_approval( array( $media_id ) ) ) {
 			return;
 		}
 
@@ -631,6 +703,142 @@ class WPMediaVerseBridge {
 		// No Action Scheduler (rare): publish inline, accepting the small
 		// composer-duplicate risk over losing the activity entirely.
 		$this->publish_media_activity( $media_id, $user_id, (string) $media_type );
+	}
+
+	/**
+	 * Announce an upload that waited for approval, as on_media_uploaded() does for one that did not.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id Media id.
+	 * @return void
+	 */
+	public function on_held_upload_published( $media_id ): void {
+		$repo = MediaClient::repo();
+		// A file a post carries, or one still private because its post was never written, is not announced on its own.
+		if ( is_object( $repo ) && array() === $this->posts_carrying( (int) $media_id ) ) {
+			$this->on_media_uploaded( $media_id, array( 'privacy' => (string) $repo->get( (int) $media_id, 'privacy' ) ), (int) $repo->get_author( (int) $media_id ), (string) $repo->get( (int) $media_id, 'media_type' ) );
+		}
+	}
+
+	/**
+	 * The posts waiting for this file's approval.
+	 *
+	 * @param int $media_id Media id.
+	 * @return int[]
+	 */
+	private function posts_waiting_for( int $media_id ): array {
+		$posts = buddynext_service( 'post_service' );
+		$repo  = MediaClient::repo();
+
+		return array_values(
+			array_unique(
+				array_merge(
+					$posts->ids_with_media( $media_id, 'pending' ),
+					is_object( $repo ) ? array_column( $posts->document_posts( (int) $repo->get_author( $media_id ), $media_id, 'pending' ), 'id' ) : array()
+				)
+			)
+		);
+	}
+
+	/**
+	 * Publish the posts that waited for a file, once every file in them is decided.
+	 *
+	 * A rejected file stays hidden from everybody else, so a post with words or another file goes live without it; a
+	 * post with nothing else to show is rejected with it. A post the community's own approval rule holds still waits.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $media_id   Media id.
+	 * @param string $status     New moderation status.
+	 * @param string $old_status Previous status.
+	 * @return void
+	 */
+	public function settle_waiting_posts( $media_id, $status, $old_status = '' ): void {
+		if ( 'pending' !== $old_status || ! in_array( $status, array( 'approved', 'rejected' ), true ) ) {
+			return;
+		}
+		$posts = buddynext_service( 'post_service' );
+		foreach ( $this->posts_waiting_for( (int) $media_id ) as $post_id ) {
+			$post = (array) $posts->get( $post_id );
+			if ( ! MediaClient::awaiting_approval( PostService::file_ids( $post ) ) && self::nothing_to_show( $post ) ) {
+				$posts->reject_pending( $post_id );
+			} else {
+				self::publish_if_settled( $post_id );
+			}
+		}
+	}
+
+	/**
+	 * Publish a waiting post once no file in it waits any more, if it has something to show and its author may post.
+	 *
+	 * @param int $post_id Held post.
+	 * @return void
+	 */
+	private static function publish_if_settled( int $post_id ): void {
+		$posts = buddynext_service( 'post_service' );
+		$post  = (array) $posts->get( $post_id );
+		if ( MediaClient::awaiting_approval( PostService::file_ids( $post ) ) || self::nothing_to_show( $post )
+			|| ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( (int) ( $post['user_id'] ?? 0 ), $post ) ) {
+			return;
+		}
+		if ( \BuddyNext\Feed\ScheduledPostsPublisher::author_may_publish( (int) ( $post['user_id'] ?? 0 ), (int) ( $post['space_id'] ?? 0 ) ) ) {
+			$posts->approve_pending( $post_id, false );
+		} else {
+			\BuddyNext\Feed\ScheduledPostsPublisher::return_to_draft( $post_id );
+		}
+	}
+
+	/**
+	 * Remember that a file about to be deleted was waiting for approval: its row is gone when sync_photo_posts() runs.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id Media id.
+	 * @return void
+	 */
+	public function note_waiting_file( $media_id ): void {
+		$this->deleted_while_waiting = MediaClient::awaiting_approval( array( (int) $media_id ) ) ? (int) $media_id : 0;
+	}
+
+	/**
+	 * Whether a post is left with no words and no approved file. A document post is its document.
+	 *
+	 * @param array<string,mixed> $post Post.
+	 * @return bool
+	 */
+	private static function nothing_to_show( array $post ): bool {
+		$repo = MediaClient::repo();
+
+		return ( 'document' === ( $post['type'] ?? '' ) || '' === trim( (string) ( $post['content'] ?? '' ) ) )
+			&& ! array_filter( PostService::file_ids( $post ), static fn( int $id ): bool => 'approved' === (string) $repo->get( $id, 'moderation_status' ) );
+	}
+
+	/**
+	 * Drop MediaVerse's own notice for a file in a waiting post when the post's notice says it: the post is live, or it
+	 * was rejected because this was all it had. A file rejected out of a post that still goes live keeps its notice.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool   $send     Whether to send.
+	 * @param int    $user_id  Recipient.
+	 * @param string $type     MediaVerse notification type.
+	 * @param int    $actor_id Actor.
+	 * @param int    $media_id Media id.
+	 * @return bool
+	 */
+	public function post_notice_covers_upload( $send, $user_id, $type, $actor_id = 0, $media_id = 0 ): bool {
+		if ( ! $send || ! in_array( $type, array( 'upload_approved', 'upload_rejected' ), true ) ) {
+			return (bool) $send;
+		}
+		foreach ( $this->posts_waiting_for( (int) $media_id ) as $post_id ) {
+			$post = (array) buddynext_service( 'post_service' )->get( $post_id );
+			if ( 'upload_approved' === $type || ( ! MediaClient::awaiting_approval( PostService::file_ids( $post ) ) && self::nothing_to_show( $post ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -802,6 +1010,10 @@ class WPMediaVerseBridge {
 	 * already hold it, so every other capability check passes straight through
 	 * (and the manage_options check inside can_moderate_site cannot loop back).
 	 *
+	 * MediaVerse sends the item id when it asks whether the moderator may see what
+	 * a member kept private (0 for every item): only an item that needs a
+	 * moderator, never all of them.
+	 *
 	 * @param array<string, bool> $allcaps Capabilities the user holds.
 	 * @param string[]            $caps    Primitive capabilities being checked.
 	 * @param array<int, mixed>   $args    Original has_cap() arguments.
@@ -819,9 +1031,49 @@ class WPMediaVerseBridge {
 		if ( ! isset( self::$moderation_answers[ $uid ] ) ) {
 			self::$moderation_answers[ $uid ] = buddynext_service( 'roles' )->can_moderate_site( $uid );
 		}
-		$allcaps['moderate_mvs_media'] = self::$moderation_answers[ $uid ];
+		$allcaps['moderate_mvs_media'] = self::$moderation_answers[ $uid ]
+			&& ( ! isset( $args[2] ) || $this->media_needs_moderator( (int) $args[2], $uid ) );
 
 		return $allcaps;
+	}
+
+	/**
+	 * Whether a site moderator may open this item whatever its audience.
+	 *
+	 * Yes for media open to every member anyway, and for media that is held,
+	 * flagged or rejected, or that has an open report on it, or on a post or
+	 * message that carries it. Everything else a member kept narrower stays closed. The
+	 * moderator's own report does not count: it would open whatever they report.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id  Media ID, 0 for every item.
+	 * @param int $moderator Moderator asking.
+	 * @return bool
+	 */
+	private function media_needs_moderator( int $media_id, int $moderator ): bool {
+		$repo = $media_id > 0 ? MediaClient::repo() : null;
+		if ( ! is_object( $repo ) ) {
+			return false;
+		}
+		if ( in_array( (string) $repo->get( $media_id, 'privacy' ), array( 'public', 'members', 'loggedin' ), true )
+			|| in_array( (string) $repo->get( $media_id, 'moderation_status' ), array( 'pending', 'flagged', 'rejected' ), true ) ) {
+			return true;
+		}
+
+		$moderation = buddynext_service( 'moderation' );
+		if ( in_array( $media_id, $moderation->open_for_review( 'media', $moderator ), true ) ) {
+			return true;
+		}
+		$posts = $moderation->open_for_review( 'post', $moderator );
+		if ( $posts && array_intersect( $posts, $this->posts_carrying( $media_id ) ) ) {
+			return true;
+		}
+		$messages  = $moderation->open_for_review( 'message', $moderator );
+		$messaging = $messages ? MediaClient::messaging() : null;
+		// Added in MediaVerse 2.8.3; an older one opens the photo only when the photo itself is reported.
+		return is_object( $messaging ) && method_exists( $messaging, 'messages_carry_media' )
+			&& $messaging->messages_carry_media( $messages, $media_id );
 	}
 
 	/**
@@ -858,6 +1110,38 @@ class WPMediaVerseBridge {
 		}
 
 		return $types;
+	}
+
+	/**
+	 * A photo or file shown in one space and nowhere else is that space's to moderate.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $space_id    Space resolved so far.
+	 * @param string $object_type Reported object type.
+	 * @param int    $object_id   Reported object id.
+	 * @return int
+	 */
+	public function reported_media_space( $space_id, $object_type, $object_id ): int {
+		if ( (int) $space_id > 0 || 'media' !== $object_type || ! MediaClient::available() ) {
+			return (int) $space_id;
+		}
+		$spaces = $this->spaces_showing( (int) $object_id );
+
+		return 1 === count( $spaces ) ? (int) reset( $spaces ) : 0;
+	}
+
+	/**
+	 * Whether this member moderates the one space that shows a file.
+	 *
+	 * @param int $media_id File.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	private function moderates_media_space( int $media_id, int $user_id ): bool {
+		$space_id = $user_id > 0 ? $this->reported_media_space( 0, 'media', $media_id ) : 0;
+
+		return $space_id > 0 && buddynext_service( 'permissions' )->can( $user_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) );
 	}
 
 	/**
@@ -1376,6 +1660,33 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * A member reports a photo they can open, or a message in a conversation they are in.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool   $hidden      Earlier answer (true for a message or media).
+	 * @param string $object_type Object type slug.
+	 * @param int    $object_id   Object id.
+	 * @param int    $reporter_id Reporting member.
+	 * @return bool
+	 */
+	public function report_target_hidden( $hidden, string $object_type, int $object_id, int $reporter_id ): bool {
+		if ( 'media' === $object_type ) {
+			$privacy = MediaClient::privacy();
+			return ! is_object( $privacy ) || ! $privacy->can_view( $object_id, $reporter_id, 'media' );
+		}
+		if ( 'message' === $object_type ) {
+			$messaging = MediaClient::messaging();
+			$chat      = is_object( $messaging ) ? (int) $messaging->get_message_conversation_id( $object_id ) : 0;
+			return $chat <= 0 || ! ( method_exists( $messaging, 'can_read_conversation' ) // Added in MediaVerse 2.8.3: a message request can be reported too.
+				? $messaging->can_read_conversation( $chat, $reporter_id )
+				: '' !== $messaging->get_participant_role( $chat, $reporter_id ) );
+		}
+
+		return (bool) $hidden;
+	}
+
+	/**
 	 * Withdraw the media feed card when the source media is deleted.
 	 *
 	 * The 'media' card published on upload is keyed on the media permalink
@@ -1423,6 +1734,8 @@ class WPMediaVerseBridge {
 	 *             the trashed one.
 	 * - restored: posts withdrawn that way come back in place.
 	 * - deleted:  the id is dropped; a post left with no media is deleted.
+	 * A post that waited for the file's approval goes live without it, unless
+	 * nothing is left to show: then it waits for a restore or the final delete.
 	 *
 	 * @param int    $media_id Media id.
 	 * @param string $event    'trashed', 'restored' or 'deleted'.
@@ -1449,12 +1762,18 @@ class WPMediaVerseBridge {
 					$posts->set_media_withdrawn( $post_id, true );
 				}
 			}
+			$repo = MediaClient::repo();
+			if ( is_object( $repo ) && 'pending' === (string) $repo->get( $media_id, 'moderation_status' ) ) {
+				array_map( array( self::class, 'publish_if_settled' ), $posts->ids_with_media( $media_id, 'pending' ) );
+			}
 			return;
 		}
 
 		foreach ( $posts->ids_with_media( $media_id, 'published', 'draft', 'pending', 'scheduled', 'under_review' ) as $post_id ) {
 			if ( empty( $posts->remove_media_id( $post_id, $media_id ) ) ) {
 				$posts->delete( $post_id, $posts->get_author_id( $post_id ) );
+			} elseif ( $media_id === $this->deleted_while_waiting && 'pending' === (string) ( $posts->get( $post_id )['status'] ?? '' ) ) {
+				self::publish_if_settled( $post_id );
 			}
 		}
 	}
@@ -1599,6 +1918,22 @@ class WPMediaVerseBridge {
 	 * @return void
 	 */
 	public function on_post_privacy_changed( int $post_id ): void {
+		$this->sync_post_files( $post_id );
+	}
+
+	/**
+	 * Bring one post's files to the level the post implies (see on_post_privacy_changed()).
+	 *
+	 * Only the author's own files: an admin may post a member's photo, and anyone may post a document
+	 * they can open, but neither decides who else sees it.
+	 *
+	 * @param int    $post_id Post.
+	 * @param string $keep    '' puts each file at the post's level. 'narrower' only closes files that
+	 *                        are wider than the post. 'space' does that too, and opens again what a
+	 *                        private space had closed.
+	 * @return void
+	 */
+	private function sync_post_files( int $post_id, string $keep = '' ): void {
 		// Same bootstrap-symbol guard the rest of this bridge uses — never an MVS
 		// option read across the boundary.
 		if ( $post_id <= 0 || ! class_exists( '\\WPMediaVerse\\Core\\Plugin' ) ) {
@@ -1610,7 +1945,7 @@ class WPMediaVerseBridge {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT user_id, space_id, type, privacy, members_only, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
+				"SELECT user_id, space_id, type, status, privacy, members_only, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d",
 				$post_id
 			),
 			ARRAY_A
@@ -1619,10 +1954,26 @@ class WPMediaVerseBridge {
 			return;
 		}
 
-		if ( 'document' === (string) $row['type'] ) {
-			$meta = json_decode( (string) $row['link_meta'], true );
+		$meta   = 'document' === (string) $row['type'] ? json_decode( (string) $row['link_meta'], true ) : null;
+		$doc_id = (int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 );
+
+		// Nobody but the author sees the post yet, so nobody else opens its files. Publishing
+		// fires buddynext_post_created, which gives them the post's audience. A card withdrawn with its
+		// photo is a draft too, but comes back with the photo, so its files keep following the post.
+		if ( in_array( (string) $row['status'], array( 'draft', 'scheduled', 'pending' ), true ) && ! str_contains( (string) $row['link_meta'], '"media_withdrawn"' ) ) {
+			$files = array_map( 'intval', (array) json_decode( (string) $row['media_ids'], true ) );
+			$this->close_files_left( array_merge( $files, array( $doc_id ) ), (int) $row['user_id'] );
+			return;
+		}
+
+		if ( $doc_id > 0 && self::owned_by_other( $doc_id, (int) $row['user_id'] ) ) {
+			$doc_id = 0;
+		}
+		if ( $doc_id > 0 && '' !== $keep ) {
+			$this->sync_posted_document( $doc_id, $row, $keep );
+		} elseif ( $doc_id > 0 ) {
 			self::share_document_with_post_audience(
-				(int) ( is_array( $meta ) ? ( $meta['doc_id'] ?? 0 ) : 0 ),
+				$doc_id,
 				(int) $row['user_id'],
 				(int) $row['space_id'],
 				(string) ( $row['privacy'] ?? 'public' ),
@@ -1644,8 +1995,21 @@ class WPMediaVerseBridge {
 
 		foreach ( $media_ids as $media_id ) {
 			$media_id = (int) $media_id;
-			if ( $media_id <= 0 ) {
+			if ( $media_id <= 0 || self::owned_by_other( $media_id, (int) $row['user_id'] ) ) {
 				continue;
+			}
+
+			if ( '' !== $keep ) {
+				$repo = MediaClient::repo();
+				$held = is_object( $repo ) ? (string) $repo->get( $media_id, 'privacy' ) : '';
+				// A file held by a different crowd goes private, never on to a new crowd.
+				$level = 'space' === $keep && 'space' === $held && self::only_in_space( $media_id, $space_id ) ? $target : self::settle_level( $held, $target );
+				if ( $level !== $target ) {
+					if ( '' !== $level ) {
+						self::apply_media_privacy( $media_id, $level );
+					}
+					continue;
+				}
 			}
 
 			$stored = self::apply_media_privacy( $media_id, $target, $space_id );
@@ -1682,6 +2046,454 @@ class WPMediaVerseBridge {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Bring a posted document in line without linking it anywhere (see sync_post_files()).
+	 *
+	 * A document in a private space is stored private and opened by its link to the space, so one its
+	 * owner closed by hand while the space was open cannot be told apart, and opens with the space
+	 * again. One the owner took out of the space's Files stays closed.
+	 *
+	 * @param int                 $doc_id Document.
+	 * @param array<string,mixed> $row    Post row.
+	 * @param string              $keep   'narrower' or 'space'.
+	 * @return void
+	 */
+	private function sync_posted_document( int $doc_id, array $row, string $keep ): void {
+		$repo = MediaClient::repo();
+		if ( ! is_object( $repo ) ) {
+			return;
+		}
+		$space_id = (int) $row['space_id'];
+		$held     = (string) $repo->get( $doc_id, 'privacy' );
+		$target   = self::document_privacy_for_post( (string) ( $row['privacy'] ?? 'public' ), $space_id, (int) $row['user_id'], ! empty( $row['members_only'] ) );
+		$level    = self::settle_level( $held, $target );
+		if ( '' === $level && 'space' === $keep && 'private' === $held && $target !== $held ) {
+			$links = MediaClient::space_links();
+			$in    = is_object( $links ) && method_exists( $links, 'spaces_for_media' ) ? array_map( 'intval', (array) $links->spaces_for_media( $doc_id ) ) : array();
+			$level = in_array( $space_id, $in, true ) ? $target : '';
+		}
+		if ( '' !== $level ) {
+			self::apply_media_privacy( $doc_id, $level );
+		}
+	}
+
+	/**
+	 * Whether a file exists and belongs to someone else.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $media_id File.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	public static function owned_by_other( int $media_id, int $user_id ): bool {
+		$repo  = MediaClient::repo();
+		$owner = is_object( $repo ) && method_exists( $repo, 'get_author' ) ? (int) $repo->get_author( $media_id ) : 0;
+
+		return $owner > 0 && $owner !== $user_id;
+	}
+
+	/**
+	 * Whether a file lives on this space's drive and no published post elsewhere carries it.
+	 *
+	 * @param int $media_id File.
+	 * @param int $space_id Space.
+	 * @return bool
+	 */
+	private static function only_in_space( int $media_id, int $space_id ): bool {
+		$repo = MediaClient::repo();
+		if ( ! is_object( $repo ) || 'space' !== (string) $repo->get( $media_id, 'drive_type' ) || (int) $repo->get( $media_id, 'drive_id' ) !== $space_id ) {
+			return false;
+		}
+		$posts = new PostService();
+		foreach ( $posts->ids_with_media( $media_id, 'published' ) as $post_id ) {
+			if ( (int) ( $posts->get( $post_id )['space_id'] ?? 0 ) !== $space_id ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Keep files no published post shows any more to their owner. Nothing is deleted.
+	 *
+	 * A file that is still in a space album or a space's Files keeps its level. One that other
+	 * published posts carry comes in to the smallest audience among those posts.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[] $media_ids Files a deleted or unpublished post carries.
+	 * @param int   $author_id Post author.
+	 * @return void
+	 */
+	public function close_files_left( $media_ids, $author_id ): void {
+		$repo = MediaClient::available() ? MediaClient::repo() : null;
+		if ( ! is_object( $repo ) || ! method_exists( $repo, 'get' ) ) {
+			return;
+		}
+		$posts     = new PostService();
+		$media_ids = array_filter( array_map( 'intval', (array) $media_ids ) );
+		foreach ( $media_ids as $media_id ) {
+			if ( in_array( (string) $repo->get( $media_id, 'privacy' ), array( '', 'private', 'dm' ), true ) || self::owned_by_other( $media_id, (int) $author_id ) ) {
+				continue;
+			}
+			if ( ! self::shown_elsewhere( $media_id, (int) $author_id ) ) {
+				self::apply_media_privacy( $media_id, 'private' );
+				continue;
+			}
+			if ( \BuddyNext\Media\Galleries::space_albums_for_media( $media_id ) || self::lives_in_space_files( $media_id ) ) {
+				continue;
+			}
+			// Several posts: the smallest audience among them, the same answer the repair gives.
+			foreach ( array_merge( $posts->ids_with_media( $media_id, 'published', 'under_review' ), array_column( $posts->document_posts( (int) $author_id, $media_id ), 'id' ) ) as $post_id ) {
+				$this->sync_post_files( (int) $post_id, 'narrower' );
+			}
+		}
+		$this->settle_review_hold( $media_ids );
+	}
+
+	/**
+	 * A post was hidden for review or came back: its files go with it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post.
+	 * @return void
+	 */
+	public function hold_files_under_review( $post_id ): void {
+		$post = MediaClient::available() ? buddynext_service( 'post_service' )->get( (int) $post_id ) : null;
+		if ( ! is_array( $post ) ) {
+			return;
+		}
+
+		// Only the author's own: nobody else's file closes because of this post.
+		$this->settle_review_hold( array_filter( PostService::file_ids( $post ), static fn( int $id ): bool => $id > 0 && ! self::owned_by_other( $id, (int) $post['user_id'] ) ) );
+	}
+
+	/**
+	 * Have MediaVerse hold each file that only posts under review show, and release the others.
+	 *
+	 * MediaVerse's own "held for review" does the hiding, in its lists and by link, and keeps the audience the member
+	 * chose. A file that a visible post, an album or a space's Files shows stays open.
+	 *
+	 * @param int[] $media_ids Files.
+	 * @return void
+	 */
+	private function settle_review_hold( array $media_ids ): void {
+		$holds = MediaClient::moderation();
+		$repo  = MediaClient::repo();
+		if ( ! is_object( $holds ) || ! method_exists( $holds, 'hold' ) || ! is_object( $repo ) ) {
+			return; // Added in MediaVerse 2.8.3.
+		}
+		$posts = new PostService();
+		foreach ( $media_ids as $media_id ) {
+			$shown = array() !== $posts->ids_with_media( $media_id, 'published' )
+				|| array() !== $posts->document_posts( (int) $repo->get( $media_id, 'post_author' ), $media_id )
+				|| (int) $repo->get( $media_id, 'album_id' ) > 0
+				|| array() !== \BuddyNext\Media\Galleries::space_albums_for_media( $media_id )
+				|| self::lives_in_space_files( $media_id );
+			if ( ! $shown && $this->posts_under_review( $media_id ) ) {
+				$holds->hold( $media_id, 'buddynext' );
+			} else {
+				$holds->release( $media_id, 'buddynext', get_current_user_id() );
+			}
+		}
+	}
+
+	/**
+	 * The posts under review that carry a file.
+	 *
+	 * @param int $media_id File.
+	 * @return int[]
+	 */
+	private function posts_under_review( int $media_id ): array {
+		$posts = buddynext_service( 'post_service' );
+		$repo  = MediaClient::repo();
+		return array_merge(
+			$posts->ids_with_media( $media_id, 'under_review' ),
+			array_column( $posts->document_posts( (int) $repo->get( $media_id, 'post_author' ), $media_id, 'under_review' ), 'id' )
+		);
+	}
+
+	/**
+	 * Let a space's own moderators see the photo they are reviewing: one held with its post, or one flagged by
+	 * reports that only their space shows (the reports their queue lists).
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool  $refuses  What MediaVerse decided.
+	 * @param int   $media_id Item id.
+	 * @param int   $user_id  Viewer.
+	 * @param array $args     The caller's values.
+	 * @return bool
+	 */
+	public function space_moderator_sees_held_media( $refuses, $media_id, $user_id, $args = array() ): bool {
+		if ( ! $refuses || (int) $user_id <= 0 || false === ( $args['is_media'] ?? true ) ) {
+			return (bool) $refuses;
+		}
+		$repo = MediaClient::repo();
+		if ( is_object( $repo ) && 'flagged' === (string) $repo->get( (int) $media_id, 'moderation_status' ) ) {
+			return ! $this->moderates_media_space( (int) $media_id, (int) $user_id );
+		}
+		$holds = MediaClient::moderation();
+		if ( ! is_object( $holds ) || ! method_exists( $holds, 'is_held_by' ) || ! $holds->is_held_by( (int) $media_id, 'buddynext' ) ) {
+			return (bool) $refuses;
+		}
+		foreach ( $this->posts_under_review( (int) $media_id ) as $post_id ) {
+			$space_id = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
+			if ( $space_id > 0 && buddynext_service( 'permissions' )->can( (int) $user_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether a file is on show without the post in hand: in a published post (or one under review, which
+	 * comes back when its reports are cleared), a space album, or as a document uploaded to a space's own Files. A normal album is not asked here: MediaVerse keeps
+	 * its photos at the album's level whatever is requested. A document that is only linked into a
+	 * space does not count, because sharing it in a post is what links it; the link stays, and lets
+	 * the space's members open it.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $media_id  File.
+	 * @param int $author_id Post author.
+	 * @return bool
+	 */
+	public static function shown_elsewhere( int $media_id, int $author_id ): bool {
+		$posts = new PostService();
+
+		return array() !== $posts->ids_with_media( $media_id, 'published', 'under_review' )
+			|| array() !== $posts->document_posts( $author_id, $media_id )
+			|| array() !== \BuddyNext\Media\Galleries::space_albums_for_media( $media_id )
+			|| self::lives_in_space_files( $media_id );
+	}
+
+	/**
+	 * Whether a document was uploaded to a space's own Files.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $doc_id Media id.
+	 * @return bool
+	 */
+	public static function lives_in_space_files( int $doc_id ): bool {
+		$repo = MediaClient::repo();
+
+		return is_object( $repo ) && 'document' === (string) $repo->get( $doc_id, 'media_type' ) && 'space' === (string) $repo->get( $doc_id, 'drive_type' );
+	}
+
+	/**
+	 * Whether a document is linked into the Files of an open space, which opens it to everyone.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $doc_id Document.
+	 * @return bool
+	 */
+	public static function linked_to_open_space( int $doc_id ): bool {
+		$links = MediaClient::space_links();
+		if ( ! is_object( $links ) || ! method_exists( $links, 'spaces_for_media' ) ) {
+			return false;
+		}
+		foreach ( (array) $links->spaces_for_media( $doc_id ) as $space_id ) {
+			$space = buddynext_service( 'spaces' )->get( (int) $space_id );
+			if ( is_array( $space ) && ! \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) $space['type'] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Queue a file resync when a space's type really changed.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $space_id Space.
+	 * @param int    $user_id  Who changed it (unused).
+	 * @param array  $fields   Saved fields.
+	 * @param string $was      Type before the save.
+	 * @return void
+	 */
+	public function on_space_type_changed( $space_id, $user_id = 0, $fields = array(), $was = '' ): void {
+		unset( $user_id );
+		if ( is_array( $fields ) && isset( $fields['type'] ) && $fields['type'] !== $was && MediaClient::available() ) {
+			self::queue_space_resync( (int) $space_id );
+		}
+	}
+
+	/**
+	 * Bring the files in a space in line with the space again, 200 posts per background run.
+	 *
+	 * First the space's posts, newest first. Then, when only members may see the space, the files
+	 * uploaded or linked straight into its Media and Files tabs, which have no post.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id  Space.
+	 * @param int $before_id Only posts with a lower id (0 = start from the newest).
+	 * @return void
+	 */
+	public function resync_space_media( $space_id, $before_id = 0 ): void {
+		global $wpdb;
+
+		$space_id  = (int) $space_id;
+		$before_id = (int) $before_id;
+		if ( $space_id <= 0 || ! MediaClient::available() ) {
+			return;
+		}
+
+		$batch = 200;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$post_ids = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT id FROM {$wpdb->prefix}bn_posts
+					  WHERE space_id = %d AND status <> 'deleted' AND ( %d = 0 OR id < %d )
+					    AND ( type = 'document' OR ( media_ids IS NOT NULL AND media_ids <> '' AND media_ids <> '[]' ) )
+					  ORDER BY id DESC LIMIT %d",
+					$space_id,
+					$before_id,
+					$before_id,
+					$batch
+				)
+			)
+		);
+		foreach ( $post_ids as $post_id ) {
+			$this->sync_post_files( $post_id, 'space' );
+		}
+
+		if ( count( $post_ids ) === $batch ) {
+			self::queue_space_resync( $space_id, (int) end( $post_ids ) );
+			return;
+		}
+
+		self::narrow_space_drive( $space_id );
+	}
+
+	/**
+	 * Close the files on a members-only space's drive to everyone outside the space.
+	 *
+	 * Narrowing only, and only files that live there: one linked from a member's own library keeps the
+	 * audience its owner or its post gives it. Files waiting for approval, rejected or in the trash are closed too,
+	 * because they can be published again later. Opening a space does not reopen these: BuddyNext cannot
+	 * tell which ones the member had made narrower.
+	 *
+	 * shortcut: one run walks the whole drive (a few reads per file). Page it over background runs
+	 * if a single space passes tens of thousands of files.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int               $space_id Space.
+	 * @param bool              $dry_run  Count without writing.
+	 * @param array<int,string> $levels   Levels a dry run already gave files, by media id.
+	 * @return array<int,array{id:int,from:string,to:string}> Files closed.
+	 */
+	public static function narrow_space_drive( int $space_id, bool $dry_run = false, array $levels = array() ): array {
+		$repo  = MediaClient::repo();
+		$types = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+		$space = buddynext_service( 'spaces' )->get( $space_id );
+		if ( ! is_object( $repo ) || ! is_array( $space ) || ! $types->content_requires_membership( (string) $space['type'] ) ) {
+			return array();
+		}
+
+		$closed = array();
+		$close  = static function ( int $media_id, string $held, string $target ) use ( &$closed, $dry_run, $space_id, $levels ): void {
+			$held  = $levels[ $media_id ] ?? $held;
+			$level = self::settle_level( $held, $target );
+			if ( '' === $level ) {
+				return;
+			}
+			// A photo in a member's album stays at the album's level, so it did not change.
+			if ( $dry_run ? self::album_decides( $media_id ) : self::apply_media_privacy( $media_id, $level, $space_id ) !== $level ) {
+				return;
+			}
+			$closed[] = array(
+				'id'   => $media_id,
+				'from' => $held,
+				'to'   => $level,
+			);
+		};
+
+		if ( method_exists( $repo, 'space_drive_media_ids' ) ) {
+			$after = 0;
+			do {
+				$ids = array_filter( array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, 200, $after, true ) ), static fn( int $id ): bool => $id > $after );
+				foreach ( $ids as $id ) {
+					$close( $id, (string) $repo->get( $id, 'privacy' ), 'space' );
+				}
+				$after = $ids ? max( $ids ) : 0;
+				$found = count( $ids );
+			} while ( $found >= 200 );
+		}
+
+		if ( self::documents_available() && method_exists( $repo, 'drive_documents' ) ) {
+			$page = 1;
+			do {
+				$docs = (array) $repo->drive_documents(
+					array(
+						'drive_type'  => 'space',
+						'drive_id'    => $space_id,
+						'any_folder'  => true,
+						'unpublished' => true,
+						'per_page'    => 100,
+						'page'        => $page,
+					)
+				);
+				foreach ( (array) ( $docs['items'] ?? array() ) as $doc ) {
+					if ( 'space' === $doc['drive_type'] && (int) $doc['drive_id'] === $space_id ) {
+						$close( (int) $doc['media_id'], (string) $doc['privacy'], 'space' );
+					}
+				}
+			} while ( $page++ < (int) ( $docs['pages'] ?? 0 ) );
+		}
+
+		return $closed;
+	}
+
+	/**
+	 * Queue one background run of the space file resync.
+	 *
+	 * @param int $space_id  Space.
+	 * @param int $before_id Continue below this post id (0 = from the newest).
+	 * @return void
+	 */
+	private static function queue_space_resync( int $space_id, int $before_id = 0 ): void {
+		$args = array( $space_id, $before_id );
+		if ( ! \BuddyNext\Core\CronScheduler::enqueue_once( self::RESYNC_SPACE_HOOK, $args ) && ! wp_next_scheduled( self::RESYNC_SPACE_HOOK, $args ) ) {
+			wp_schedule_single_event( time(), self::RESYNC_SPACE_HOOK, $args );
+		}
+	}
+
+	/**
+	 * Whether a photo shows with its album's level, so a level asked for it changes nothing now.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param int $media_id File.
+	 * @return bool
+	 */
+	public static function album_decides( int $media_id ): bool {
+		$albums = MediaClient::albums();
+		if ( ! is_object( $albums ) || ! method_exists( $albums, 'album_of' ) || ! method_exists( $albums, 'inherits_privacy' ) ) {
+			return false;
+		}
+		$album = (int) $albums->album_of( $media_id );
+
+		return $album > 0 && $albums->inherits_privacy( $album, array( $media_id ) );
 	}
 
 	/**
@@ -1749,7 +2561,7 @@ class WPMediaVerseBridge {
 	 */
 	public function on_document_linked_to_space( $media_id, $space_id, $user_id ): void {
 		$space = (int) $space_id > 0 ? buddynext_service( 'spaces' )->get( (int) $space_id ) : null;
-		if ( ! is_array( $space ) || 'open' !== (string) ( $space['type'] ?? '' ) ) {
+		if ( ! is_array( $space ) || \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) ) {
 			return;
 		}
 
@@ -1767,6 +2579,38 @@ class WPMediaVerseBridge {
 		if ( $res->is_error() ) {
 			error_log( sprintf( 'BuddyNext: opening document #%d linked into open space #%d failed (%s)', (int) $media_id, (int) $space_id, $res->get_data()['code'] ?? $res->get_status() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
+	}
+
+	/**
+	 * The level a document gets from its post: the post's audience in the levels a document can hold.
+	 *
+	 * @since 1.3.6
+	 * @internal Shared with MediaPrivacyRepairCommand.
+	 *
+	 * @param string $post_privacy BuddyNext post privacy.
+	 * @param int    $space_id     Post space, or 0.
+	 * @param int    $author_id    Post author.
+	 * @param bool   $members_only Whether the post is behind the members-only paywall.
+	 * @return string private|members|public
+	 */
+	public static function document_privacy_for_post( string $post_privacy, int $space_id, int $author_id, bool $members_only = false ): string {
+		$space   = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
+		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id );
+		if ( $members_only && 'public' === $privacy ) {
+			$privacy = 'members'; // A document has no `custom`; its lists ask members_only_refuses_media().
+		}
+		// A document can hold fewer levels than a photo (no followers, no friends).
+		// One it cannot hold stays with its author, never wider than the post: the
+		// old answer, `members`, showed a followers-only file to every member.
+		$valid = array( '\\WPMediaVersePro\\Documents\\DocumentSettings', 'is_valid_privacy' );
+		if ( is_callable( $valid ) && ! call_user_func( $valid, $privacy ) ) {
+			$privacy = 'private';
+		}
+		if ( is_array( $space ) ) {
+			$privacy = ! \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
+		}
+
+		return $privacy;
 	}
 
 	/**
@@ -1800,20 +2644,7 @@ class WPMediaVerseBridge {
 		}
 
 		$space   = $space_id > 0 ? buddynext_service( 'spaces' )->get( $space_id ) : null;
-		$privacy = self::media_privacy_for_post( $post_privacy, 0, $author_id );
-		if ( $members_only && 'public' === $privacy ) {
-			$privacy = 'members'; // A document has no `custom`; its lists ask members_only_refuses_media().
-		}
-		// A document can hold fewer levels than a photo (no followers, no friends).
-		// One it cannot hold stays with its author, never wider than the post: the
-		// old answer, `members`, showed a followers-only file to every member.
-		$valid = array( '\\WPMediaVersePro\\Documents\\DocumentSettings', 'is_valid_privacy' );
-		if ( is_callable( $valid ) && ! call_user_func( $valid, $privacy ) ) {
-			$privacy = 'private';
-		}
-		if ( is_array( $space ) ) {
-			$privacy = 'open' === (string) ( $space['type'] ?? '' ) && in_array( $post_privacy, array( 'public', 'space_members' ), true ) ? ( $members_only ? 'members' : 'public' ) : 'private';
-		}
+		$privacy = self::document_privacy_for_post( $post_privacy, $space_id, $author_id, $members_only );
 
 		$actor = get_current_user_id();
 		if ( $actor !== $author_id ) {
@@ -1987,13 +2818,25 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * The queued repair: run it, and only when it finished record that it did.
+	 * One background run of the repair: about 20 seconds of work, then the next run is queued from
+	 * where this one stopped. Only when nothing is left does it record that it finished.
 	 *
+	 * @param string $phase What is being walked, '' to start.
+	 * @param int    $after Last id that is done.
 	 * @return void
 	 */
-	public static function run_privacy_repair(): void {
-		if ( null !== MediaPrivacyRepairCommand::run() ) {
+	public static function run_privacy_repair( $phase = '', $after = 0 ): void {
+		$next = MediaPrivacyRepairCommand::run_for( 20, (string) $phase, (int) $after );
+		if ( null === $next ) {
+			return;
+		}
+		if ( ! $next ) {
 			update_option( 'buddynext_media_privacy_repair_queued', 'done', true );
+			return;
+		}
+		update_option( 'buddynext_media_privacy_repair_queued', time(), true );
+		if ( ! \BuddyNext\Core\CronScheduler::enqueue_once( MediaPrivacyRepairCommand::HOOK, $next, 'buddynext' ) && ! wp_next_scheduled( MediaPrivacyRepairCommand::HOOK, $next ) ) {
+			wp_schedule_single_event( time(), MediaPrivacyRepairCommand::HOOK, $next );
 		}
 	}
 
@@ -2280,6 +3123,11 @@ class WPMediaVerseBridge {
 	 * Background job that resyncs one member's media after an account privacy change.
 	 */
 	public const RESYNC_AUTHOR_HOOK = 'buddynext_resync_author_media';
+
+	/**
+	 * Background run that brings a space's files in line after its type changed.
+	 */
+	public const RESYNC_SPACE_HOOK = 'buddynext_resync_space_media';
 
 	/**
 	 * Whether a viewer may open a document because they may read its post.
@@ -2602,8 +3450,8 @@ class WPMediaVerseBridge {
 	 * ('activity'), /media/{slug}/ resolves to the source activity (photo post or
 	 * media card), so media lives in the community feed and is not exposed as a
 	 * separate public page. When there is no source activity, it falls back to the
-	 * owner's Media tab with the item open (when that tab is on), then the Explore
-	 * feed — never a dead page. When the owner
+	 * owner's Media tab with the item open (when that tab is on), then the item's own page
+	 * for whoever moderates it, then the Explore feed — never a dead page. When the owner
 	 * chose 'dedicated', or when
 	 * an earlier filter already set a target, this leaves the decision untouched.
 	 *
@@ -2625,21 +3473,23 @@ class WPMediaVerseBridge {
 			return '';
 		}
 
-		return $this->media_home_url( $media_id );
+		return $this->media_home_url( $media_id, get_current_user_id() );
 	}
 
 	/**
 	 * Where a media item opens inside the community: the activity it was posted in,
-	 * else the owner's Media tab with the item open, else the Explore feed, else ''.
+	 * else the owner's Media tab with the item open, else its own page for a moderator, else the Explore feed, else ''.
 	 * One rule for the /media/ redirect and the notification link.
 	 *
-	 * @param int $media_id Media id.
+	 * @param int      $media_id Media id.
+	 * @param int|null $viewer   Skip a post this viewer may not open (0 = visitor): a moderator opens a reported
+	 *                           photo whose post was never reported. Null = whoever gets the link.
 	 * @return string URL, or '' when nothing fits (render the native page).
 	 */
-	private function media_home_url( int $media_id ): string {
+	private function media_home_url( int $media_id, ?int $viewer = null ): string {
 		// Prefer the activity the media was posted in.
 		$post_id = $this->source_post_for_media( $media_id );
-		if ( $post_id > 0 ) {
+		if ( $post_id > 0 && ( null === $viewer || null === buddynext_service( 'post_service' )->visibility_error( $post_id, $viewer ) ) ) {
 			$url = \BuddyNext\Core\PageRouter::post_url( $post_id );
 			if ( '' !== $url ) {
 				return $url;
@@ -2653,11 +3503,16 @@ class WPMediaVerseBridge {
 		// feed, then to '' (render the native page) — never a 404.
 		$repo  = MediaClient::repo();
 		$owner = $repo ? (int) $repo->get( $media_id, 'post_author' ) : 0;
-		if ( $owner > 0 && buddynext_integration_enabled( 'media', 'nav' ) ) {
+		if ( $owner > 0 && buddynext_integration_enabled( 'media', 'nav' ) && ! ( new \BuddyNext\Nav\NavOverrides() )->is_hidden( 'media', 'profile' ) ) {
 			$profile = \BuddyNext\Core\PageRouter::profile_url( $owner );
 			if ( '' !== $profile ) {
 				return add_query_arg( 'bn_media', $media_id, trailingslashit( $profile ) . 'media/' );
 			}
+		}
+
+		// A moderator came to see this very item, so it opens on its own page.
+		if ( null !== $viewer && ( buddynext_service( 'roles' )->can_moderate_site( $viewer ) || $this->moderates_media_space( $media_id, $viewer ) ) ) {
+			return '';
 		}
 
 		// Fallback: the Explore feed (never a standalone media page, never a 404).
@@ -2813,15 +3668,23 @@ class WPMediaVerseBridge {
 		// by its /media/ permalink (indexed type + link_url).
 		$ids     = ( new PostService() )->ids_with_media( $media_id, 'published' );
 		$post_id = empty( $ids ) ? 0 : max( $ids );
-		if ( 0 === $post_id ) {
-			$repo      = MediaClient::repo();
-			$media_url = ( is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ) ? (string) $repo->get_permalink( $media_id ) : '';
-			$post_id   = '' !== $media_url ? ( new PostService() )->get_id_by_link( 'media', $media_url ) : 0;
-		}
 
 		// Not cached: both lookups are indexed, and a cache would go stale when the
 		// card is created (two minutes after upload) or deleted.
-		return $post_id;
+		return $post_id > 0 ? $post_id : $this->card_linking_to( $media_id );
+	}
+
+	/**
+	 * The video or audio card that links to an item, 0 for none.
+	 *
+	 * @param int $media_id Media id.
+	 * @return int
+	 */
+	private function card_linking_to( int $media_id ): int {
+		$repo      = MediaClient::repo();
+		$media_url = is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $media_id ) : '';
+
+		return '' !== $media_url ? ( new PostService() )->get_id_by_link( 'media', $media_url ) : 0;
 	}
 
 	/**
@@ -2889,7 +3752,7 @@ class WPMediaVerseBridge {
 				// Tested against the 2.6.2 branch on 2026-10-11.
 				// 2.7.1 (2026-12-04): every mvs_/wpmediaverse_ hook BN listens to fires the same at the tag, and every MediaVerse (and MediaVerse Pro 2.7.1) class method BN calls is still there. The unreleased 2.7.2 branch (2278bd6b) was checked the same way; raise this at its release.
 				// 2.8.0 (2026-12-09): all 54 mvs_/wpmediaverse_ hooks BN listens to still fire, and all 14 MediaVerse / MediaVerse Pro classes and 8 static methods BN calls are present.
-				'tested_version' => '2.8.2', // Verified 2026-12-25 on BuddyNext 1.3.5: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
+				'tested_version' => '2.8.3', // Verified 2026-12-31 on BuddyNext 1.3.6: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
 				'has_nav'        => true,
 				'nav_label'      => __( 'Media', 'buddynext' ),
 				'has_feed'       => true,
@@ -3178,16 +4041,15 @@ class WPMediaVerseBridge {
 	 * mvs_message_content_check). Runs the message through the same content
 	 * safeguard as posts/comments; a WP_Error rejects the send.
 	 *
-	 * The engine passes a 4th arg (conversation id) that content moderation does
-	 * not need — banned-word checks are conversation-agnostic — so the callback
-	 * simply does not declare it (WordPress passes it; PHP ignores the extra arg).
+	 * A Space's chat also meets that Space's own word list, as its posts do.
 	 *
-	 * @param true|\WP_Error $result    Running result (WP_Error already blocks).
-	 * @param string         $content   Message text.
-	 * @param int            $sender_id Sender user ID.
+	 * @param true|\WP_Error $result          Running result (WP_Error already blocks).
+	 * @param string         $content         Message text.
+	 * @param int            $sender_id       Sender user ID.
+	 * @param int            $conversation_id Conversation.
 	 * @return true|\WP_Error
 	 */
-	public function moderate_dm_content( $result, string $content, int $sender_id ) {
+	public function moderate_dm_content( $result, string $content, int $sender_id, $conversation_id = 0 ) {
 		// Group sends never pass mvs_can_send_message, so this is their suspension gate.
 		if ( ! is_wp_error( $result ) && $this->sender_is_suspended( $sender_id ) ) {
 			return ModerationService::suspension_error(
@@ -3200,20 +4062,175 @@ class WPMediaVerseBridge {
 
 		$guard = buddynext_service( 'safeguard' );
 		if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) ) {
-			$verdict = $guard->check_content( $content, '', $sender_id, 0, 'create', 'direct message' );
+			$space_id = self::chat_space_id( (int) $conversation_id );
+			$verdict  = $guard->check_content( $content, '', $sender_id, $space_id, 'create', 'direct message' );
 
 			// A flag lets the message send and files a report once it has an ID (see
 			// on_message_sent) — the reactive model, same as posts and comments. Only
 			// a hard block stops the send. This used to reject on both, so a
 			// severity=flag rule silently refused the DM.
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
-				$this->pending_dm_flag = (string) $verdict->get_error_message();
+				$this->pending_dm_flag  = SafeguardService::flag_reason( $verdict );
+				$this->pending_dm_space = $space_id;
 			} elseif ( is_wp_error( $verdict ) ) {
 				return $verdict;
 			}
 		}
 
 		return $result;
+	}
+
+	/**
+	 * The Space a conversation is the chat of, or 0.
+	 *
+	 * @param int $conversation_id Conversation.
+	 * @return int
+	 */
+	private static function chat_space_id( int $conversation_id ): int {
+		$place = $conversation_id > 0 && is_callable( array( '\WPMediaVerse\Messaging\Channels', 'place_of' ) ) ? \WPMediaVerse\Messaging\Channels::place_of( $conversation_id ) : null;
+
+		return is_array( $place ) && 'bn_space' === $place['type'] ? (int) $place['id'] : 0;
+	}
+
+	/**
+	 * Run what a member writes about their media through the same check as a post.
+	 *
+	 * A block refuses it. A flag lets it through and is reported once it is saved.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param true|\WP_Error        $result    Running result.
+	 * @param array<string, string> $asked     Field name => new or changed text.
+	 * @param string                $kind      media, document, album, collection, folder or comment.
+	 * @param int                   $object_id Item being edited, 0 for a new one.
+	 * @param int                   $user_id   Member writing.
+	 * @param array<string, mixed>  $context   Where it goes.
+	 * @return true|\WP_Error
+	 */
+	public function check_media_text( $result, $asked, $kind, $object_id, $user_id, $context = array() ) {
+		// Someone else's content being written (an import) is not a member typing.
+		if ( is_wp_error( $result ) || get_current_user_id() !== (int) $user_id || ! buddynext_is_community_site() ) {
+			return $result;
+		}
+
+		$guard  = buddynext_service( 'safeguard' );
+		$space  = $this->media_text_space( (string) $kind, (int) $object_id, (array) $context );
+		$labels = array(
+			'media'    => 'caption',
+			'document' => 'document',
+		);
+		$flag   = null;
+		$about  = '';
+		foreach ( (array) $asked as $field => $text ) {
+			$label   = 'album' === $kind ? ( 'description' === $field ? 'album description' : 'album name' ) : ( $labels[ $kind ] ?? (string) $kind );
+			$verdict = $guard->check_content( (string) $text, '', (int) $user_id, $space, $object_id ? 'edit' : 'create', $label );
+			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
+				$flag  = $verdict;
+				$about = (string) $text;
+			} elseif ( is_wp_error( $verdict ) ) {
+				return $verdict;
+			}
+		}
+		$this->checked_text[ (string) $kind ] = array( $flag, $about );
+
+		return $result;
+	}
+
+	/**
+	 * The Space whose own banned words apply to words about media, 0 for none.
+	 *
+	 * @param string               $kind      Kind of item.
+	 * @param int                  $object_id Item being edited, 0 for a new one.
+	 * @param array<string, mixed> $context   Where it goes.
+	 * @return int
+	 */
+	private function media_text_space( string $kind, int $object_id, array $context ): int {
+		if ( ! empty( $context['space_id'] ) ) {
+			return absint( $context['space_id'] );
+		}
+		if ( 'space' === ( $context['drive_type'] ?? '' ) ) {
+			return absint( $context['drive_id'] ?? 0 );
+		}
+		if ( 'comment' === $kind ) {
+			$post = buddynext_service( 'post_service' )->get( $this->source_post_for_media( absint( $context['media_id'] ?? 0 ) ) );
+			return absint( $post['space_id'] ?? 0 );
+		}
+		if ( 'album' === $kind ) {
+			return $object_id ? \BuddyNext\Media\Galleries::album_space( $object_id ) : 0;
+		}
+		if ( ! empty( $context['folder_id'] ) && class_exists( '\\WPMediaVersePro\\Documents\\FolderService' ) ) {
+			$folder = ( new \WPMediaVersePro\Documents\FolderService() )->get( absint( $context['folder_id'] ) );
+			return $folder && 'space' === $folder->drive_type ? (int) $folder->drive_id : 0;
+		}
+		$repo = MediaClient::repo();
+		return $object_id && in_array( $kind, array( 'media', 'document' ), true ) && is_object( $repo ) && 'space' === (string) $repo->get( $object_id, 'drive_type' )
+			? (int) $repo->get( $object_id, 'drive_id' )
+			: 0;
+	}
+
+	/**
+	 * After MediaVerse saved a member's words: update the feed's copy of an edited photo comment,
+	 * and report what the check flagged.
+	 *
+	 * An album, collection or folder has no report of its own, and nor has a photo comment without a
+	 * feed copy: its member is reported, with the words in the note.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $kind      Kind of item.
+	 * @param int    $object_id Saved item.
+	 * @return void
+	 */
+	public function on_media_text_saved( $kind, $object_id ): void {
+		if ( ! buddynext_is_community_site() ) {
+			return;
+		}
+		$kind                 = (string) $kind;
+		$object_id            = (int) $object_id;
+		list( $flag, $about ) = $this->checked_text[ $kind ] ?? array( null, '' );
+		$copy                 = 0;
+		unset( $this->checked_text[ $kind ] );
+
+		if ( 'comment' === $kind ) {
+			$comment = get_comment( $object_id );
+			$copy    = $comment ? self::comment_copy_id( $comment, false ) : 0;
+			if ( $copy > 0 ) {
+				buddynext_service( 'comments' )->mirror_edit( $copy, (string) $comment->comment_content, 'html' );
+			}
+		}
+
+		if ( in_array( $kind, array( 'media', 'document' ), true ) ) {
+			ModerationService::report_if_flagged( $flag, 'media', $object_id );
+		} elseif ( $copy > 0 ) {
+			ModerationService::report_if_flagged( $flag, 'comment', $copy );
+		} else {
+			ModerationService::report_if_flagged( $flag, 'user', get_current_user_id(), $about );
+		}
+	}
+
+	/**
+	 * The feed's copy of a photo comment, found by who wrote it, on which photo and when: a copy
+	 * keeps the comment's own date, and its text may have changed since.
+	 *
+	 * @param \WP_Comment $comment The photo comment.
+	 * @param bool        $deleted Look for a withdrawn copy instead of a live one.
+	 * @return int bn_comments id, or 0.
+	 */
+	private static function comment_copy_id( \WP_Comment $comment, bool $deleted ): int {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$wpdb->prefix}bn_comments
+				 WHERE object_type = 'post' AND user_id = %d AND media_id = %d AND is_deleted = %d AND created_at = %s
+				 ORDER BY id DESC LIMIT 1",
+				(int) $comment->user_id,
+				(int) get_comment_meta( (int) $comment->comment_ID, 'mvs_media_id', true ),
+				(int) $deleted,
+				(string) $comment->comment_date_gmt
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
 	/**
@@ -3380,10 +4397,11 @@ class WPMediaVerseBridge {
 		// MediaVerse lists the drive oldest first, starting after $after_id. A
 		// MediaVerse without that argument ignores it and starts from the oldest;
 		// ids already seen are dropped here, so the chain still ends.
-		$page = array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, self::DRIVE_MEDIA_PER_RUN, $after_id ) );
+		// The ones waiting for approval go too: approved later, they would be published in a space that is gone.
+		$page = array_map( 'intval', (array) $repo->space_drive_media_ids( $space_id, self::DRIVE_MEDIA_PER_RUN, $after_id, true ) );
 		$ids  = array_values( array_filter( $page, static fn( int $id ): bool => $id > $after_id ) );
 		foreach ( $ids as $media_id ) {
-			$blocked += $repo->trash( $media_id ) ? 0 : 1;
+			$blocked += 'trash' === (string) $repo->get( $media_id, 'status' ) || $repo->trash( $media_id ) ? 0 : 1;
 		}
 
 		if ( array() !== $ids && count( $page ) >= self::DRIVE_MEDIA_PER_RUN && function_exists( 'as_enqueue_async_action' ) ) {
@@ -3399,20 +4417,21 @@ class WPMediaVerseBridge {
 	}
 
 	/**
-	 * Copy a media report into the BuddyNext moderation queue.
+	 * Copy a report made in MediaVerse (media, a chat message or a member) into the BuddyNext moderation queue.
 	 *
 	 * MediaVerse reasons BuddyNext does not list are folded into the nearest one,
 	 * with the original named in the note so the moderator still sees it.
 	 *
 	 * @param int    $report_id   MediaVerse report id.
 	 * @param int    $reporter_id Reporter.
-	 * @param string $target_type Reported kind; only media is queued here.
-	 * @param int    $target_id   Media id.
+	 * @param string $target_type Reported kind; a photo comment stays in MediaVerse's queue.
+	 * @param int    $target_id   Reported id.
 	 * @param string $reason      MediaVerse reason.
+	 * @param string $details     What the member wrote with it (MediaVerse 2.8.3+).
 	 * @return void
 	 */
-	public function queue_media_report( $report_id, $reporter_id, $target_type, $target_id, $reason ): void {
-		if ( 'media' !== $target_type || (int) $reporter_id <= 0 ) {
+	public function queue_media_report( $report_id, $reporter_id, $target_type, $target_id, $reason, $details = '' ): void {
+		if ( ! in_array( $target_type, self::SHARED_REPORTS, true ) || (int) $reporter_id <= 0 ) {
 			return;
 		}
 
@@ -3423,18 +4442,27 @@ class WPMediaVerseBridge {
 		);
 		$reason = sanitize_key( (string) $reason );
 		$mapped = $map[ $reason ] ?? $reason;
+		$source = $this->mvs_reports();
+		$label  = null !== $source && method_exists( $source, 'reason_label' ) ? $source->reason_label( $reason ) : $reason;
 		$note   = isset( $map[ $reason ] )
-			/* translators: %s: the reason the member picked in the media report form. */
-			? sprintf( __( 'Reported on a photo or video as: %s', 'buddynext' ), $reason )
+			/* translators: %s: the reason the member picked in the report form. */
+			? sprintf( __( 'Reported as: %s', 'buddynext' ), $label )
 			: '';
+		$note = trim( $note . "\n" . $details );
 
-		// A duplicate or rate-limited copy is not an error for the member: the
-		// MediaVerse report already went through.
-		buddynext_service( 'moderation' )->report( (int) $reporter_id, 'media', (int) $target_id, $mapped, 0, $note );
+		// MediaVerse already accepted this report, and may have hidden the item because of it, so whether
+		// the reporter can see it now is not asked again. A duplicate or rate-limited copy is not an error
+		// for the member: the MediaVerse report already went through.
+		add_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
+		buddynext_service( 'moderation' )->report( (int) $reporter_id, (string) $target_type, (int) $target_id, $mapped, 0, $note );
+		remove_filter( 'buddynext_report_target_hidden', '__return_false', 99 );
 	}
 
 	/**
-	 * A moderator closed a media report in BuddyNext: close MediaVerse's copy too.
+	 * A moderator closed a report in BuddyNext: close MediaVerse's copy too.
+	 *
+	 * A member can be reported for different things in the two plugins, so there only the
+	 * reports of the people who also reported here are closed.
 	 *
 	 * @param string $object_type Reported kind.
 	 * @param int    $object_id   Reported id.
@@ -3442,7 +4470,7 @@ class WPMediaVerseBridge {
 	 * @return void
 	 */
 	public function close_mvs_media_report( $object_type, $object_id, $status ): void {
-		if ( 'media' !== $object_type || $this->mirroring_report ) {
+		if ( ! in_array( $object_type, self::SHARED_REPORTS, true ) || $this->mirroring_report ) {
 			return;
 		}
 
@@ -3453,14 +4481,18 @@ class WPMediaVerseBridge {
 
 		$this->mirroring_report = true;
 		try {
-			$reports->close_pending_for_target( 'media', (int) $object_id, (string) $status );
+			$by = 'user' === $object_type ? buddynext_service( 'moderation' )->reporters_of( 'user', (int) $object_id, array( (string) $status ) ) : array();
+			$reports->close_pending_for_target( (string) $object_type, (int) $object_id, (string) $status, $by );
 		} finally {
 			$this->mirroring_report = false;
 		}
 	}
 
 	/**
-	 * A moderator closed a media report in MediaVerse: close the BuddyNext row too.
+	 * A moderator closed a report in MediaVerse: close the BuddyNext row too.
+	 *
+	 * BuddyNext closes everything open on a member at once, so it waits until MediaVerse has nothing
+	 * open on them, and leaves them in the queue when someone reported them in BuddyNext only.
 	 *
 	 * @param int    $report_id   MediaVerse report id.
 	 * @param int    $reporter_id Reporter.
@@ -3470,15 +4502,25 @@ class WPMediaVerseBridge {
 	 * @return void
 	 */
 	public function close_bn_media_report( $report_id, $reporter_id, $status, $target_type = '', $target_id = 0 ): void {
-		if ( 'media' !== $target_type || (int) $target_id <= 0 || $this->mirroring_report ) {
+		if ( ! in_array( $target_type, self::SHARED_REPORTS, true ) || (int) $target_id <= 0 || $this->mirroring_report ) {
 			return;
+		}
+		$reports = 'user' === $target_type ? $this->mvs_reports() : null;
+		if ( $reports ) {
+			$waiting = $reports->get_report_count( 'user', (int) $target_id ) > 0;
+			foreach ( $waiting ? array() : buddynext_service( 'moderation' )->reporters_of( 'user', (int) $target_id ) as $by ) {
+				$waiting = $waiting || ! $reports->has_reported( $by, 'user', (int) $target_id );
+			}
+			if ( $waiting ) {
+				return;
+			}
 		}
 
 		$this->mirroring_report = true;
 		try {
 			// MediaVerse already decided, so its moderator need not be a BuddyNext
 			// one. Nothing open means the two sides already agree.
-			buddynext_service( 'moderation' )->close_mirrored_reports( 'media', (int) $target_id, 'dismissed' === $status ? 'dismissed' : 'resolved', get_current_user_id() );
+			buddynext_service( 'moderation' )->close_mirrored_reports( (string) $target_type, (int) $target_id, 'dismissed' === $status ? 'dismissed' : 'resolved', get_current_user_id() );
 		} finally {
 			$this->mirroring_report = false;
 		}
@@ -3508,7 +4550,103 @@ class WPMediaVerseBridge {
 			$author = is_object( $repo ) ? (int) $repo->get( (int) $media_id, 'post_author' ) : 0;
 		}
 
-		return $author > 0 && buddynext_service( 'privacy' )->is_hidden_from( $author, (int) $user_id );
+		$privacy = buddynext_service( 'privacy' );
+		if ( $author <= 0 || ! $privacy->is_hidden_from( $author, (int) $user_id ) ) {
+			return false;
+		}
+
+		// In a space the viewer runs, a block hides nothing its members put there.
+		foreach ( (int) $user_id > 0 && false !== ( $args['is_media'] ?? true ) ? array_filter( $this->spaces_showing( (int) $media_id ) ) : array() as $space_id ) {
+			if ( ! $privacy->is_hidden_from( $author, (int) $user_id, $space_id ) ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * The places a file is shown in, as space ids: the space it was filed in, those whose Files link to it, that
+	 * of its album, and those of the posts that carry it (0 = an album or post outside any space).
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $media_id File.
+	 * @return int[]
+	 */
+	private function spaces_showing( int $media_id ): array {
+		$repo   = MediaClient::repo();
+		$spaces = is_object( $repo ) && 'space' === (string) $repo->get( $media_id, 'drive_type' ) ? array( (int) $repo->get( $media_id, 'drive_id' ) ) : array();
+		$album  = is_object( $repo ) ? (int) $repo->get( $media_id, 'album_id' ) : 0;
+		if ( $album > 0 ) {
+			$spaces[] = \BuddyNext\Media\Galleries::album_space( $album );
+		}
+		foreach ( $this->posts_carrying( $media_id ) as $post_id ) {
+			$spaces[] = (int) ( buddynext_service( 'post_service' )->get( (int) $post_id )['space_id'] ?? 0 );
+		}
+		$links = MediaClient::space_links();
+		if ( is_object( $links ) && method_exists( $links, 'spaces_for_media' ) ) {
+			$spaces = array_merge( $spaces, array_map( 'intval', (array) $links->spaces_for_media( $media_id ) ) );
+		}
+
+		return array_values( array_unique( $spaces ) );
+	}
+
+	/**
+	 * Close a file to new comments and reactions when every place that shows it is a space that is archived
+	 * or has banned the member. A file also shown outside those spaces stays open.
+	 *
+	 * MediaVerse asks this for one item: at the write, and for the controls on its page and in the lightbox.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool $can      Earlier answer.
+	 * @param int  $media_id File.
+	 * @param int  $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public function space_takes_activity( $can, $media_id, $user_id ): bool {
+		$places = $can ? $this->spaces_showing( (int) $media_id ) : array();
+		foreach ( $places as $space_id ) {
+			if ( $space_id <= 0 || ( ! buddynext_service( 'spaces' )->is_archived( $space_id ) && ! buddynext_service( 'permissions' )->is_space_banned( (int) $user_id, $space_id ) ) ) {
+				return true;
+			}
+		}
+		return $can && array() === $places;
+	}
+
+	/**
+	 * Whether a member who can see a file may also react, comment, save and share it: the rule of a post
+	 * (PostService::seen_past_a_rule()). Not across a block, and not when it opened only because it needs a moderator.
+	 * Administrators open every file as themselves, so only a block stops them.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param bool $can      Earlier answer.
+	 * @param int  $media_id File.
+	 * @param int  $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public function takes_part_in_media( $can, $media_id, $user_id ): bool {
+		$repo   = $can && (int) $user_id > 0 ? MediaClient::repo() : null;
+		$author = is_object( $repo ) ? (int) $repo->get( (int) $media_id, 'post_author' ) : 0;
+		if ( $author <= 0 || $author === (int) $user_id ) {
+			return (bool) $can;
+		}
+		if ( null !== \BuddyNext\Moderation\InteractionGuard::author_refusal( (int) $user_id, $author ) ) {
+			return false;
+		}
+		if ( buddynext_service( 'roles' )->rank( (int) $user_id ) > 3 ) { // A WordPress administrator.
+			return true;
+		}
+		if ( 'approved' !== (string) $repo->get( (int) $media_id, 'moderation_status' ) ) {
+			return false;
+		}
+		$privacy = MediaClient::privacy();
+
+		return ! buddynext_service( 'roles' )->can_moderate_site( (int) $user_id )
+			|| ! is_object( $privacy ) || ! method_exists( $privacy, 'can_view_as_member' )
+			|| $privacy->can_view_as_member( (int) $media_id, (int) $user_id );
 	}
 
 	/**
@@ -3595,7 +4733,7 @@ class WPMediaVerseBridge {
 			// A document post keeps its file in link_meta; a video or audio card, in its link.
 			$post_ids = 'document' === $type
 				? array_column( $posts->document_posts( (int) $repo->get( (int) $media_id, 'post_author' ), (int) $media_id ), 'id' )
-				: array_filter( array( $this->source_post_for_media( (int) $media_id ) ) );
+				: array_filter( array( $this->card_linking_to( (int) $media_id ) ) );
 		}
 
 		return $post_ids;
@@ -3613,6 +4751,27 @@ class WPMediaVerseBridge {
 	public function bn_blocked_ids( $ids, $user_id ): array {
 		// shortcut: the whole hidden set goes into MediaVerse's NOT IN list; revisit if a site carries thousands of shadow bans.
 		return array_values( array_unique( array_merge( array_map( 'intval', (array) $ids ), buddynext_service( 'privacy' )->hidden_member_ids( (int) $user_id ) ) ) );
+	}
+
+	/**
+	 * The app's guidelines link and abuse contact come from MediaVerse's settings when they are filled in.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,string> $legal Legal block of the app config.
+	 * @return array<string,string>
+	 */
+	public function app_legal( $legal ): array {
+		$legal = (array) $legal;
+		foreach ( array(
+			'guidelines_url' => esc_url_raw( (string) get_option( 'mvs_guidelines_url', '' ) ),
+			'abuse_contact'  => sanitize_email( (string) get_option( 'mvs_abuse_contact_email', '' ) ),
+		) as $key => $value ) {
+			if ( '' !== $value ) {
+				$legal[ $key ] = $value;
+			}
+		}
+		return $legal;
 	}
 
 	/**
@@ -3957,9 +5116,7 @@ class WPMediaVerseBridge {
 			return false;
 		}
 
-		$role = buddynext_service( 'space_members' )->get_role( $space_id, $user_id );
-
-		return in_array( $role, array( 'owner', 'moderator' ), true );
+		return buddynext_service( 'privacy' )->runs_space( $user_id, $space_id );
 	}
 
 	/**
@@ -4035,9 +5192,7 @@ class WPMediaVerseBridge {
 			return true;
 		}
 
-		$role = buddynext_service( 'space_members' )->get_role( $space_id, $user_id );
-
-		return in_array( $role, array( 'owner', 'moderator' ), true );
+		return buddynext_service( 'privacy' )->runs_space( $user_id, $space_id );
 	}
 
 	/**
@@ -5056,6 +6211,20 @@ class WPMediaVerseBridge {
 	}
 
 	/**
+	 * Report the message whose text the content check flagged, now that it is stored.
+	 *
+	 * Hooked on: mvs_message_edited ($message_id); on_message_sent() calls it for a new message.
+	 *
+	 * @param int $message_id Message.
+	 */
+	public function file_pending_dm_flag( int $message_id ): void {
+		if ( '' !== $this->pending_dm_flag ) {
+			ModerationService::auto_flag( 'message', $message_id, $this->pending_dm_flag, $this->pending_dm_space );
+			$this->pending_dm_flag = '';
+		}
+	}
+
+	/**
 	 * Create a bn.new_message notification for each recipient.
 	 *
 	 * Skips the sender themselves (no self-notification).
@@ -5097,9 +6266,11 @@ class WPMediaVerseBridge {
 		// left its reason here; now that the message exists and has an ID, file the
 		// system report so it reaches the moderation queue. Cleared either way, so a
 		// flag can never leak onto the next message sent in the same request.
-		if ( '' !== $this->pending_dm_flag ) {
-			ModerationService::auto_flag( 'message', $message_id, $this->pending_dm_flag );
-			$this->pending_dm_flag = '';
+		$this->file_pending_dm_flag( $message_id );
+
+		// A Space's chat is not a direct message: no bell for every line, no DM points or automations.
+		if ( is_callable( array( '\WPMediaVerse\Messaging\Channels', 'place_of' ) ) && \WPMediaVerse\Messaging\Channels::place_of( $conversation_id ) ) {
+			return;
 		}
 
 		$service = new NotificationService();
@@ -5179,7 +6350,7 @@ class WPMediaVerseBridge {
 	/**
 	 * Members put in a new group chat by its creator are told they were added.
 	 *
-	 * A Space's own chat (filled from its membership) and an import (replayed
+	 * A Space's own chat (members join by opening it) and an import (replayed
 	 * history) add no one, so they notify no one: the same rule MediaVerse uses
 	 * for its "X added Y" line.
 	 *
@@ -5331,19 +6502,7 @@ class WPMediaVerseBridge {
 		if ( ! $comment || $media_id <= 0 ) {
 			return;
 		}
-		global $wpdb;
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$copy = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}bn_comments
-				 WHERE object_type = 'post' AND user_id = %d AND media_id = %d AND is_deleted = 1 AND created_at = %s
-				 ORDER BY id DESC LIMIT 1",
-				(int) $comment->user_id,
-				$media_id,
-				(string) $comment->comment_date_gmt
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$copy = self::comment_copy_id( $comment, true );
 		if ( $copy > 0 ) {
 			buddynext_service( 'comments' )->restore( $copy, (string) $comment->comment_content, 'html' );
 		}
@@ -5411,12 +6570,14 @@ class WPMediaVerseBridge {
 		// not own); a flag lets it through and files a report below.
 		$scan_flag = '';
 		$guard     = function_exists( 'buddynext_service' ) ? buddynext_service( 'safeguard' ) : null;
-		if ( is_object( $guard ) && method_exists( $guard, 'check_content' ) && '' !== trim( (string) $comment->comment_content ) ) {
+		// Already asked when it was written, unless it is an older comment carried onto a new card.
+		$asked = ! self::$carrying_comments && isset( $this->checked_text['comment'] );
+		if ( ! $asked && is_object( $guard ) && method_exists( $guard, 'check_content' ) && '' !== trim( (string) $comment->comment_content ) ) {
 			// The card's Space, so that Space's own banned words apply as they do to a feed comment.
 			$bn_space = (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $bn_post_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$verdict  = $guard->check_content( (string) $comment->comment_content, '', $user_id, $bn_space, 'create', 'comment' );
 			if ( SafeguardService::is_flag_verdict( $verdict ) ) {
-				$scan_flag = (string) $verdict->get_error_message();
+				$scan_flag = SafeguardService::flag_reason( $verdict );
 			} elseif ( is_wp_error( $verdict ) ) {
 				return;
 			}

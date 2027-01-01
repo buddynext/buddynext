@@ -43,6 +43,13 @@ final class SpaceNav {
 	private const SEARCH_PER_PAGE = 20;
 
 	/**
+	 * Posts per page in the Space feed (Load more adds one page at a time).
+	 *
+	 * @var int
+	 */
+	private const FEED_PER_PAGE = 20;
+
+	/**
 	 * Hook the provider onto the one-time registration action.
 	 */
 	public function register(): void {
@@ -336,7 +343,8 @@ final class SpaceNav {
 				'label'     => __( 'Moderation', 'buddynext' ),
 				'priority'  => 50,
 				'url'       => fn( NavContext $c ): string => $this->tab_url( $c->subject_id, 'moderation' ),
-				'condition' => static fn( NavContext $c ): bool => $c->role_at_least( 'moderator' ),
+				// The page's own check, so a site admin who is a plain member here gets the tab too.
+				'condition' => static fn( NavContext $c ): bool => buddynext_can( $c->viewer_id, 'buddynext-spaces/moderate', array( 'space_id' => $c->subject_id ) ),
 				'count'     => static function ( NavContext $c ): int {
 					$reports = (int) buddynext_service( 'moderation' )->count_open_reports_for_space( $c->subject_id );
 					$pending = (int) ( new SpaceMemberService() )->count_pending_requests( $c->subject_id );
@@ -438,7 +446,7 @@ final class SpaceNav {
 		$is_member  = 'active' === $status;
 		$is_pending = 'pending' === $status;
 		$is_guest   = 0 === $viewer_id;
-		$archived   = ! empty( $space->is_archived );
+		$archived   = buddynext_service( 'spaces' )->is_archived( $space_id );
 		// The rule POST /posts applies (ban, suspension, archived, who can post), the
 		// same answer REST gives as can_post.
 		$can_post = $is_member && SpacePostGuard::can_create_post( $space_id, $viewer_id );
@@ -564,19 +572,28 @@ final class SpaceNav {
 		// content is surfaced through Announcements — so nothing is pulled out of
 		// the chronological list. A legacy is_pinned flag on an old space post is
 		// ignored here; the post simply shows in date order like any other.
-		$space_feed = $feed->space_feed( $space_id, $viewer_id, null, 20 );
+		$window     = FeedWindow::read( self::FEED_PER_PAGE );
+		$cursor     = '' !== $window['cursor'] ? $window['cursor'] : null;
+		$space_feed = $feed->space_feed( $space_id, $viewer_id, $cursor, $window['shown'] );
 		$posts      = array_values( (array) ( $space_feed['items'] ?? array() ) );
 
-		// A space announcement leads the feed as its own (dismissible) card and is
-		// dropped from the chronological list to avoid showing twice.
+		// A space announcement leads the first page as its own (dismissible) card and is
+		// dropped from the chronological list, on every page, to avoid showing twice.
 		$space_ann    = $feed->space_announcement( $space_id, $viewer_id );
 		$space_ann_id = is_array( $space_ann ) ? (int) ( $space_ann['id'] ?? 0 ) : 0;
 		if ( $space_ann_id > 0 ) {
 			$posts = array_values(
 				array_filter( $posts, static fn( $p ): bool => (int) ( $p['id'] ?? 0 ) !== $space_ann_id )
 			);
-			array_unshift( $posts, $space_ann );
+			if ( null === $cursor ) {
+				array_unshift( $posts, $space_ann );
+			}
 		}
+
+		// The page's own address: this panel also renders outside a Space page (render_feed()).
+		$pager = FeedWindow::links( remove_query_arg( array( 'shown', 'cursor' ) ), $window, $space_feed['next_cursor'] ?? null );
+		// Past the first page an empty list is the end, not a Space without posts.
+		$pager['show_end'] = array() !== $posts || null !== $cursor;
 
 		// Batch-prime per-viewer state for the chronological post-cards before the
 		// SSR loop renders them (C8.3). The pinned strip is a compact title/author
@@ -595,6 +612,7 @@ final class SpaceNav {
 				'is_pending'   => $is_pending,
 				'is_archived'  => $archived,
 				'posts'        => $posts,
+				'pager'        => $pager,
 				'current_user' => $viewer_id > 0 ? get_userdata( $viewer_id ) : null,
 				'search_query' => '',
 				'search_total' => 0,

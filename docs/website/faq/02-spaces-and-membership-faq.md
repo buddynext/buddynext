@@ -20,7 +20,7 @@ Yes. Turn on **Require approval to join** in the space's Permissions settings. T
 
 ## Can one membership plan unlock more than one space?
 
-Yes, in both directions. From a plan, you list the spaces it should unlock; from a space, you tick every plan that should open it. A plan can also carry the **All gated spaces** perk, which is an all-access pass - a subscriber to that plan can join any gated space on the site, regardless of which specific plans each space normally requires. See [Gated Spaces](../pro/02-gated-spaces.md) and [Membership Plans](../pro/01-membership-plans.md).
+Yes, in both directions. From a plan, you list the spaces it should unlock; from a space, you tick every plan that should open it. A plan can also carry the **All members-only spaces** perk, which is an all-access pass - a subscriber to that plan can join any gated space on the site, regardless of which specific plans each space normally requires. See [Gated Spaces](../pro/02-gated-spaces.md) and [Membership Plans](../pro/01-membership-plans.md).
 
 ## What does a member see when they hit a gated space they don't have access to?
 
@@ -52,7 +52,7 @@ Removing takes them out of the roster but lets them rejoin or request to join ag
 
 ## Can members create their own spaces?
 
-Yes, subject to whatever your default plan (or a paid plan) allows - the "Can create Spaces" perk decides whether a plan may create spaces at all, and the "Spaces Created" perk on a membership plan sets how many spaces a member on that plan may create (0 means unlimited). With memberships off, the standard default limit applies to everyone. See [Membership Plans](../pro/01-membership-plans.md).
+Yes, subject to whatever your default plan (or a paid plan) allows - the "Can create Spaces" perk decides whether a plan may create spaces at all, and the "Spaces you can create" limit on a membership plan sets how many spaces a member on that plan may create (0 means unlimited). With memberships off, the standard default limit applies to everyone. See [Membership Plans](../pro/01-membership-plans.md).
 
 ## Related
 

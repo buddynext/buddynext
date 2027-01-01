@@ -53,7 +53,9 @@ $bn_csm_parents = isset( $parent_spaces ) && is_array( $parent_spaces ) && \Budd
 $bn_csm_fixed_parent = isset( $fixed_parent ) && is_object( $fixed_parent ) && ! empty( $fixed_parent->id )
 	? $fixed_parent
 	: null;
-$bn_csm_title        = null !== $bn_csm_fixed_parent
+// How closed a type is, so the form can hide the types more open than the chosen parent.
+$bn_csm_rank  = static fn( string $type ): int => \BuddyNext\Spaces\SpaceTypeRegistry::instance()->privacy_rank( $type );
+$bn_csm_title = null !== $bn_csm_fixed_parent
 	? __( 'Create a sub-space', 'buddynext' )
 	: __( 'Create a space', 'buddynext' );
 ?>
@@ -126,6 +128,7 @@ $bn_csm_title        = null !== $bn_csm_fixed_parent
 					name="type"
 					class="bn-select"
 					required
+					data-bn-type-rank
 				>
 					<?php
 					$bn_join_hints = array(
@@ -141,9 +144,10 @@ $bn_csm_title        = null !== $bn_csm_fixed_parent
 						$bn_hint  = $bn_join_hints[ $bn_type_cfg['join'] ] ?? '';
 						$bn_label = $bn_type_cfg['label'] . ( '' !== $bn_hint ? ': ' . $bn_hint : '' );
 						?>
-						<option value="<?php echo esc_attr( (string) $bn_type_key ); ?>" <?php selected( $bn_default_type, (string) $bn_type_key ); ?>><?php echo esc_html( $bn_label ); ?></option>
+						<option value="<?php echo esc_attr( (string) $bn_type_key ); ?>" data-rank="<?php echo esc_attr( (string) $bn_csm_rank( (string) $bn_type_key ) ); ?>" <?php selected( $bn_default_type, (string) $bn_type_key ); ?>><?php echo esc_html( $bn_label ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<p class="bn-create-space-form__hint" data-bn-type-hint hidden><?php esc_html_e( 'A sub-space cannot be more open than its parent space.', 'buddynext' ); ?></p>
 				<p class="bn-create-space-form__error" data-bn-error-for="type" hidden></p>
 			</div>
 
@@ -186,7 +190,7 @@ $bn_csm_title        = null !== $bn_csm_fixed_parent
 						<?php buddynext_icon( 'layers' ); ?>
 						<strong><?php echo esc_html( (string) $bn_csm_fixed_parent->name ); ?></strong>
 					</p>
-					<input type="hidden" name="parent_id" value="<?php echo esc_attr( (string) (int) $bn_csm_fixed_parent->id ); ?>">
+					<input type="hidden" name="parent_id" value="<?php echo esc_attr( (string) (int) $bn_csm_fixed_parent->id ); ?>" data-rank="<?php echo esc_attr( (string) $bn_csm_rank( (string) ( $bn_csm_fixed_parent->type ?? '' ) ) ); ?>">
 				</div>
 			<?php elseif ( ! empty( $bn_csm_parents ) ) : ?>
 				<div class="bn-create-space-form__field">
@@ -202,7 +206,7 @@ $bn_csm_title        = null !== $bn_csm_fixed_parent
 							<?php esc_html_e( '- None (top-level space) -', 'buddynext' ); ?>
 						</option>
 						<?php foreach ( $bn_csm_parents as $bn_csm_parent ) : ?>
-							<option value="<?php echo esc_attr( (string) $bn_csm_parent->id ); ?>">
+							<option value="<?php echo esc_attr( (string) $bn_csm_parent->id ); ?>" data-rank="<?php echo esc_attr( (string) $bn_csm_rank( (string) ( $bn_csm_parent->type ?? '' ) ) ); ?>">
 								<?php echo esc_html( $bn_csm_parent->name ); ?>
 							</option>
 						<?php endforeach; ?>

@@ -152,6 +152,17 @@ namespace Jetonomy\Moderation {
 }
 
 namespace WPMediaVerse\Services {
+	if ( ! class_exists( 'WPMediaVerse\\Services\\UploadService' ) ) {
+		/**
+		 * Stub for WPMediaVerse's upload types (accept_attribute()), called behind is_callable().
+		 */
+		class UploadService { // phpcs:ignore
+			/** @param string[] $mimes */
+			public static function accept_attribute( array $mimes ): string { // phpcs:ignore
+				return '';
+			}
+		}
+	}
 	if ( ! class_exists( 'WPMediaVerse\\Services\\ProfileService' ) ) {
 		/**
 		 * Stub for WPMediaVerse's profile service ("who can message you", 2.6.0).
@@ -229,6 +240,58 @@ namespace WPMediaVerse\Core {
 			public static function default_video_poster_url(): string { // phpcs:ignore
 				return '';
 			}
+		}
+	}
+}
+
+namespace WPMediaVerse\Messaging {
+	if ( ! class_exists( 'WPMediaVerse\\Messaging\\MessagingService' ) ) {
+		/**
+		 * Stub for WPMediaVerse's message rules (2.8.3), called behind is_callable().
+		 */
+		class MessagingService { // phpcs:ignore
+			public static function edit_window( int $user_id ): int { // phpcs:ignore
+				return 0;
+			}
+			public static function can_remove_for_me( int $user_id ): bool { // phpcs:ignore
+				return false;
+			}
+		}
+	}
+	if ( ! class_exists( 'WPMediaVerse\\Messaging\\MessagingController' ) ) {
+		/**
+		 * Stub for WPMediaVerse's chat upload limits (2.8.3), called behind is_callable().
+		 */
+		class MessagingController { // phpcs:ignore
+			public static function attachment_limits_text(): string { // phpcs:ignore
+				return '';
+			}
+			/** @return string[] */
+			public static function allowed_attachment_types(): array { // phpcs:ignore
+				return array();
+			}
+		}
+	}
+	if ( ! class_exists( 'WPMediaVerse\\Messaging\\Channels' ) ) {
+		/**
+		 * Stub for WPMediaVerse's channels (2.8.3), called behind is_callable()/class_exists().
+		 */
+		class Channels { // phpcs:ignore
+			/** @return array{read:bool,write:bool,react:bool,moderate:bool} */
+			public static function access( string $container_type, int $container_id, int $user_id ): array { // phpcs:ignore
+				return array( 'read' => false, 'write' => false, 'react' => false, 'moderate' => false );
+			}
+			/** @return array{type:string,id:int}|null */
+			public static function place_of( int $conversation_id ): ?array { // phpcs:ignore
+				return null;
+			}
+			public static function find( string $container_type, int $container_id ): int { // phpcs:ignore
+				return 0;
+			}
+			public static function open( string $container_type, int $container_id, int $user_id, string $title = '' ): int { // phpcs:ignore
+				return 0;
+			}
+			public static function delete( string $container_type, int $container_id ): void {} // phpcs:ignore
 		}
 	}
 }

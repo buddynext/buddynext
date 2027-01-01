@@ -61,7 +61,7 @@ Switch to the **Albums** view to group your media into named sets.
 - **Create an album.** Use **New album**, give it a name (a description is optional), and pick who can see it - Public, Members, or Only me. The album appears as a card in your Albums view.
 - **Add media to an album.** Open an album and use **Add media** to pick items from your gallery. Tap the photos and videos you want, then confirm, and they are added to the album.
 - **Set a cover.** Choose any item in the album as its cover image so the album card shows the picture you want people to see first.
-- **Reorder.** Drag the items in an album into the order you want them shown.
+- **Reorder.** Drag the items in an album into the order you want them shown, or use the arrow buttons on an item with a keyboard or on a phone.
 - **Rename and edit.** Open an album and use **Edit** to change its name, description, or who can see it at any time.
 - **Delete an album.** Removing an album clears the album itself - the photos and videos inside it stay safe in your media gallery, they are just no longer grouped together.
 

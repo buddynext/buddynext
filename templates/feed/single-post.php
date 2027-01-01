@@ -53,7 +53,7 @@ if ( $bn_visible ) {
 	$bn_author_id = (int) ( $bn_post_record['user_id'] ?? 0 );
 
 	// Gate: status must be published.
-	if ( isset( $bn_post_record['status'] ) && 'published' !== $bn_post_record['status'] && $bn_viewer_id !== $bn_author_id ) {
+	if ( isset( $bn_post_record['status'] ) && 'published' !== $bn_post_record['status'] && $bn_viewer_id !== $bn_author_id && ! PostService::opened_for_review( $bn_post_record, $bn_viewer_id ) ) {
 		$bn_visible = false;
 	}
 
@@ -61,7 +61,7 @@ if ( $bn_visible ) {
 	// (suspended or shadow-banned) authors, answered by the one shared method
 	// every REST read path also calls. The page and the app cannot disagree
 	// because they ask the same question.
-	if ( $bn_visible && ( new PostService() )->visibility_error( $bn_post_id, $bn_viewer_id ) instanceof WP_Error ) {
+	if ( $bn_visible && ( new PostService() )->read_error( $bn_post_id, $bn_viewer_id ) instanceof WP_Error ) {
 		$bn_visible = false;
 	}
 }

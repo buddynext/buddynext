@@ -2,6 +2,7 @@ import { test, expect } from '../_fixtures/auth.fixture';
 import { freezeMotion, PROBE, withToken } from '../_fixtures/css';
 import { deletePostRest, postIdOfCard, readRestNonce, revealComposerTool } from '../_fixtures/feed-wave1.helpers';
 import { sel, urls } from '../_fixtures/selectors';
+import { userId, wp } from '../_fixtures/wp';
 import { solidPng } from '../_fixtures/solid-png';
 import type { Page } from '@playwright/test';
 
@@ -91,6 +92,9 @@ test.describe('feed / composer safety', () => {
 
     for (const mode of ['poll', 'schedule', 'announcement'] as const) {
         test(`J-890 a draft written in ${mode} mode comes back as words and audience only`, async ({ authenticatedPage: page }) => {
+            // Drafts live on the server too: the previous mode's draft would open with its audience.
+            const uid = await userId(process.env.BN_TEST_USER ?? 'varundubey');
+            await wp(['user', 'meta', 'delete', String(uid), 'bn_composer_draft']).catch(() => undefined); // none stored: wp exits 1
             await page.goto(urls.feed, { waitUntil: 'load' });
             const composer = page.locator(sel.composer).first();
             const panel = { poll: '.bn-composer__poll-options', schedule: '.bn-composer__schedule:not(.bn-composer__announce)', announcement: '.bn-composer__announce' }[mode];

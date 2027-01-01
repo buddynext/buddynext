@@ -8,9 +8,8 @@
  *   - Admin approval. The hold is a `wp_authenticate_user` filter (Core\Plugin),
  *     so it only fires for callers that go through the core authenticate chain.
  *     A raw cookie never touches that chain, so a pending member got a session.
- *   - Two-factor. TwoFactorLoginGuard interposes on `wp_login`, but bails unless
- *     $pagenow is wp-login.php. The OAuth callback runs on template_redirect, so
- *     the guard returned immediately — and the cookie was already set anyway.
+ *   - Two-factor. A raw cookie never fires `wp_login`, where TwoFactorLoginGuard
+ *     interposes, so the OAuth callback handed out a session with no code step.
  *
  * Centralising issuance means a door cannot sign somebody in without the gates.
  *
@@ -32,6 +31,38 @@ defined( 'ABSPATH' ) || exit;
 class SessionIssuer {
 
 	/**
+	 * The member BuddyNext itself is signing in, after its gates and second factor have run; 0 otherwise.
+	 *
+	 * TwoFactorLoginGuard leaves the wp_login this sign-in fires alone, for this member only; every other wp_login
+	 * for a member with a second factor is interposed.
+	 *
+	 * @var int
+	 */
+	private static int $issuing = 0;
+
+	/**
+	 * The app-password cookie stop: a request authenticated by an Application Password never sends auth cookies.
+	 *
+	 * A named callback of its own, so another code path's temporary `__return_false` stop and its removal cannot take
+	 * this one off.
+	 *
+	 * @return bool
+	 */
+	public static function block_auth_cookies(): bool {
+		return false;
+	}
+
+	/**
+	 * Is BuddyNext signing this member in itself (its second factor already satisfied)?
+	 *
+	 * @param int $user_id Member the wp_login is for.
+	 * @return bool
+	 */
+	public static function is_issuing( int $user_id ): bool {
+		return $user_id > 0 && self::$issuing === $user_id;
+	}
+
+	/**
 	 * Query arg on the first page after a sign-in.
 	 *
 	 * @var string
@@ -45,6 +76,16 @@ class SessionIssuer {
 	 */
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'keep_first_page_out_of_caches' ), 1 );
+
+		// A request authenticated by an Application Password never sends auth cookies, whichever code path (core's
+		// wp_update_user() on a password change included) would otherwise issue one.
+		add_action(
+			'application_password_did_authenticate',
+			static function (): void {
+				// Its own callback, not __return_false: a temporary stop elsewhere in the request removes only its own.
+				add_filter( 'send_auth_cookies', array( self::class, 'block_auth_cookies' ), PHP_INT_MAX );
+			}
+		);
 	}
 
 	/**
@@ -180,6 +221,11 @@ class SessionIssuer {
 	 * @return void
 	 */
 	public static function reissue_cookie( int $user_id ): void {
+		// A request authenticated by an Application Password or Basic auth has no session token, so no browser
+		// session to renew: it must never be handed a login cookie.
+		if ( '' === wp_get_session_token() ) {
+			return;
+		}
 		wp_set_auth_cookie( $user_id, false, is_ssl() );
 	}
 
@@ -233,9 +279,14 @@ class SessionIssuer {
 	 */
 	public function sign_in( WP_User $user, bool $remember ): void {
 		wp_set_current_user( $user->ID );
-		wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
+		self::$issuing = (int) $user->ID;
+		try {
+			wp_set_auth_cookie( $user->ID, $remember, is_ssl() );
 
-		/** This action is documented in wp-includes/user.php (wp_signon). */
-		do_action( 'wp_login', $user->user_login, $user );
+			/** This action is documented in wp-includes/user.php (wp_signon). */
+			do_action( 'wp_login', $user->user_login, $user );
+		} finally {
+			self::$issuing = 0;
+		}
 	}
 }

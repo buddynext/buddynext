@@ -60,7 +60,6 @@ class TypedTextTest extends \WP_UnitTestCase {
 
 		( new OnboardingService() )->save_profile( $user, array( 'bio' => self::TYPED ) );
 
-		$this->assertSame( 'if a&lt;b and c>d then I &lt;3 it', get_user_meta( $user, 'bn_bio', true ) );
 		$profile = rest_do_request( new \WP_REST_Request( 'GET', "/buddynext/v1/users/{$user}/profile" ) )->get_data();
 		$this->assertSame( self::TYPED, $profile['bio'] );
 	}

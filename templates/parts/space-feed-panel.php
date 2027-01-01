@@ -20,6 +20,7 @@
  * @var bool        $is_pending     Optional. Viewer has pending join request. Default false.
  * @var bool        $is_archived    Optional. Space is archived (read-only) — shows a notice. Default false.
  * @var array       $posts          Optional. List of post arrays for the feed. Default [].
+ * @var array       $pager          Optional. FeedWindow::links() result plus show_end, for parts/feed-load-more.php. Default [].
  * @var WP_User|null $current_user  Optional. Current WP_User object (for composer guard).
  * @var string       $search_query  Optional. Active in-space search term. When non-empty, $posts holds matches, not the feed. Default ''.
  * @var int          $search_total  Optional. Number of visible matches for $search_query. Default 0.
@@ -56,6 +57,7 @@ $args = array(
 	'is_pending'   => isset( $is_pending ) ? (bool) $is_pending : false,
 	'is_archived'  => isset( $is_archived ) ? (bool) $is_archived : false,
 	'posts'        => isset( $posts ) && is_array( $posts ) ? $posts : array(),
+	'pager'        => isset( $pager ) && is_array( $pager ) ? $pager : array(),
 	'current_user' => isset( $current_user ) ? $current_user : null,
 	'classes'      => isset( $classes ) ? (array) $classes : array(),
 	// In-space search. When non-empty, $posts holds the matches for this term
@@ -91,6 +93,7 @@ $bn_is_guest     = (bool) $args['is_guest'];
 $bn_is_pending   = (bool) $args['is_pending'];
 $bn_is_archived  = (bool) $args['is_archived'];
 $bn_posts        = (array) $args['posts'];
+$bn_pager        = (array) $args['pager'];
 $bn_user         = $args['current_user'];
 $bn_search_query = (string) $args['search_query'];
 $bn_search_total = (int) $args['search_total'];
@@ -161,7 +164,7 @@ printf(
 if ( $bn_viewer_id > 0 && ! $bn_is_archived && 'banned' === buddynext_service( 'space_members' )->get_status( $bn_space_id, $bn_viewer_id ) ) :
 	?>
 	<div class="bn-notice bn-notice--error" role="status">
-		<span><?php esc_html_e( 'You were removed from this space by a moderator, so you can read it but not post or join.', 'buddynext' ); ?></span>
+		<span><?php echo esc_html( \BuddyNext\Core\PermissionService::space_ban_message() ); ?></span>
 	</div>
 <?php endif; ?>
 
@@ -170,16 +173,17 @@ if ( $bn_viewer_id > 0 && ! $bn_is_archived && 'banned' === buddynext_service( '
 	/*
 	 * Someone who can reopen the space should be told so here, at the point they
 	 * notice it is frozen — not left to hunt for it. Archive is reversible, and
-	 * the notice used to read like a dead end.
+	 * the notice used to read like a dead end. Restoring is the owner's, as
+	 * SpaceService::unarchive() rules.
 	 */
 	$bn_can_restore = $bn_viewer_id > 0 && buddynext_can(
 		$bn_viewer_id,
-		'buddynext-spaces/manage-settings',
+		'buddynext-own-space',
 		array( 'space_id' => $bn_space_id )
 	);
 	?>
 	<div class="bn-notice" role="status">
-		<?php esc_html_e( 'This space is archived. You can still read past activity, but new posts, comments, and joins are disabled.', 'buddynext' ); ?>
+		<?php esc_html_e( 'This space is archived. You can still read past activity, but new posts, comments, reactions, votes and joins are off.', 'buddynext' ); ?>
 		<?php if ( $bn_can_restore ) : ?>
 			<?php
 			$bn_space_slug = is_array( $args['space'] )
@@ -365,7 +369,7 @@ $bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 		)
 	);
 	?>
-<?php elseif ( empty( $bn_posts ) ) : ?>
+<?php elseif ( empty( $bn_posts ) && empty( $bn_pager['show_end'] ) ) : ?>
 	<?php
 	buddynext_get_template(
 		'parts/empty-state.php',
@@ -374,7 +378,7 @@ $bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 			'title' => __( 'No posts yet', 'buddynext' ),
 			'body'  => $bn_is_archived
 				? __( 'Nothing was posted before this space was archived.', 'buddynext' )
-				: __( 'Be the first to post in this space.', 'buddynext' ),
+				: ( $bn_can_post ? __( 'Be the first to post in this space.', 'buddynext' ) : '' ),
 		)
 	);
 	?>
@@ -396,6 +400,7 @@ $bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 		}
 		?>
 	</div>
+	<?php buddynext_get_template( 'parts/feed-load-more.php', $bn_pager ); ?>
 <?php endif; ?>
 <?php \BuddyNext\Core\IconService::print_region_sprite(); // Shapes travel with the swapped region. ?>
 </div>

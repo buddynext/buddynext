@@ -319,8 +319,7 @@ class FeedEnrichmentTest extends \WP_UnitTestCase {
 		$refresh   = (array) $this->server->dispatch( $this->viewer_state_request( array( $post_id ) ) )->get_data();
 		$refreshed = (array) ( $refresh['states'][ $post_id ] ?? array() );
 
-		$volatile = $item['viewer_state'];
-		unset( $volatile['can_edit'], $volatile['can_delete'], $volatile['can_pin'], $volatile['can_interact'], $volatile['can_comment'] );
+		$volatile = array_filter( $item['viewer_state'], static fn( string $key ): bool => ! str_starts_with( $key, 'can_' ), ARRAY_FILTER_USE_KEY );
 
 		$this->assertSame(
 			$volatile,

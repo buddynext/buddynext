@@ -271,6 +271,7 @@ $mod_privacy = array(
 
 						<?php // Nested Interactivity root: the report-action buttons below bind to the buddynext/moderation store (enqueued for this sub-route), not the page's buddynext/spaces store. restNonce/restUrl here merge into each report card's context. ?>
 						<div
+							class="bn-space-mod__reports"
 							data-wp-interactive="buddynext/moderation"
 							data-wp-context='{"restNonce":"<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>","restUrl":"<?php echo esc_attr( rest_url( 'buddynext/v1/' ) ); ?>"}'
 						>
@@ -291,7 +292,6 @@ $mod_privacy = array(
 							$r_count      = (int) ( $report['reporter_count'] ?? 1 );
 							$r_strikes    = (int) ( $report['strikes_count'] ?? 0 );
 							$r_reason     = (string) ( $report['reason'] ?? '' );
-							$r_content    = '';
 							$r_time       = ! empty( $report['created_at'] ) ? bn_time_diff( (string) $report['created_at'] ) : '';
 							$r_tone       = bn_report_priority( $r_count );
 							$r_id         = (int) ( $report['id'] ?? 0 );
@@ -305,9 +305,13 @@ $mod_privacy = array(
 							$r_can_warn  = $reported_uid > 0 && get_current_user_id() !== $reported_uid && ( $r_is_member || 'owner' === $r_role || $bn_mod_site_mod ) && ! buddynext_service( 'roles' )->outranks( $reported_uid, get_current_user_id() );
 							$r_obj_type  = (string) ( $report['object_type'] ?? '' );
 							$r_obj_id    = (int) ( $report['object_id'] ?? 0 );
-							$r_cw        = ( 'post' === $r_obj_type && $r_obj_id > 0 ) ? $bn_space_cw->get_post_content_warning( $r_obj_id ) : null;
-							$r_cw_has    = (bool) ( $r_cw['has_warning'] ?? false );
-							$r_cw_type   = (string) ( $r_cw['warning_type'] ?? '' );
+							// What was reported, read by the same helpers as the site-wide queues.
+							$r_content  = \BuddyNext\Core\ObjectLabels::excerpt( $r_obj_type, $r_obj_id );
+							$r_content  = '' !== $r_content ? $r_content : buddynext_object_label( $r_obj_type, $r_obj_id );
+							$r_view_url = false === \BuddyNext\Core\ObjectLabels::exists( $r_obj_type, $r_obj_id ) ? '' : \BuddyNext\Core\ObjectLabels::view_url( $r_obj_type, $r_obj_id );
+							$r_cw       = ( 'post' === $r_obj_type && $r_obj_id > 0 ) ? $bn_space_cw->get_post_content_warning( $r_obj_id ) : null;
+							$r_cw_has   = (bool) ( $r_cw['has_warning'] ?? false );
+							$r_cw_type  = (string) ( $r_cw['warning_type'] ?? '' );
 							if ( '' === $r_cw_type ) {
 								$r_cw_type = 'nsfw';
 							}
@@ -379,16 +383,19 @@ $mod_privacy = array(
 								</div>
 
 								<div class="bn-space-mod__report-body">
-									<?php if ( ! empty( $r_content ) ) : ?>
-										<blockquote class="bn-space-mod__report-quote">
-											<?php echo esc_html( buddynext_trim_words( (string) $r_content, 30 ) ); ?>
-										</blockquote>
-									<?php endif; ?>
+									<blockquote class="bn-space-mod__report-quote">
+										<?php // No link opens a message, so its words show in full. ?>
+										<?php echo esc_html( 'message' === $r_obj_type ? $r_content : buddynext_trim_words( $r_content, 30 ) ); ?>
+										<?php if ( '' !== $r_view_url ) : ?>
+											<a href="<?php echo esc_url( $r_view_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( \BuddyNext\Core\ObjectLabels::view_label( $r_obj_type ) ); ?></a>
+										<?php endif; ?>
+									</blockquote>
 
 									<?php if ( $r_count > 0 ) : ?>
 										<p class="bn-space-mod__report-summary">
 											<?php
 											printf(
+												1 === $r_count && 0 === (int) ( $report['reporter_id'] ?? 0 ) ? esc_html__( 'Flagged automatically.', 'buddynext' ) :
 												/* translators: %d is the reporter count. */
 												esc_html( _n( '%d member from this space reported this.', '%d members from this space reported this.', $r_count, 'buddynext' ) ),
 												absint( $r_count )
@@ -408,6 +415,7 @@ $mod_privacy = array(
 											data-report-id="<?php echo esc_attr( (string) $r_id ); ?>"
 										><?php buddynext_icon( 'check' ); ?> <?php esc_html_e( 'Dismiss', 'buddynext' ); ?></button>
 
+										<?php if ( in_array( $r_obj_type, \BuddyNext\Moderation\ModerationService::removable_types(), true ) ) : ?>
 										<button
 											type="button"
 											class="bn-btn"
@@ -415,11 +423,11 @@ $mod_privacy = array(
 											data-size="sm"
 											data-wp-on--click="actions.removeContent"
 											data-report-id="<?php echo esc_attr( (string) $r_id ); ?>"
-											data-bn-confirm-title="<?php echo esc_attr( __( 'Remove this content?', 'buddynext' ) ); ?>"
-											data-bn-confirm="<?php echo esc_attr( __( 'It will be hidden from the space.', 'buddynext' ) ); ?>"
-											data-bn-confirm-ok="<?php echo esc_attr( __( 'Remove', 'buddynext' ) ); ?>"
-										><?php buddynext_icon( 'trash' ); ?> <?php esc_html_e( 'Remove', 'buddynext' ); ?></button>
+										><?php buddynext_icon( 'trash' ); ?> <?php esc_html_e( 'Remove content', 'buddynext' ); ?></button>
+										<?php endif; ?>
 
+										<?php $r_can_cw = 'post' === $r_obj_type && buddynext_can( get_current_user_id(), 'buddynext-moderation/review-queue' ); ?>
+										<?php if ( $r_can_warn || $r_can_cw || $r_is_member ) : ?>
 										<div class="bn-ca-more-menu-wrap" data-wp-class--is-open="context.moreMenuOpen" data-wp-on-document--click="actions.closeMoreMenuOnOutside">
 											<button
 												type="button"
@@ -432,16 +440,12 @@ $mod_privacy = array(
 												data-wp-bind--aria-expanded="context.moreMenuOpen"
 											><?php buddynext_icon( 'more-horizontal' ); ?></button>
 											<div class="bn-ca-more-menu" role="menu">
-												<?php $r_view_url = false === \BuddyNext\Core\ObjectLabels::exists( $r_obj_type, $r_obj_id ) ? '' : \BuddyNext\Core\ObjectLabels::view_url( $r_obj_type, $r_obj_id ); ?>
-												<?php if ( '' !== $r_view_url ) : ?>
-													<a class="bn-ca-more-menu-item" role="menuitem" href="<?php echo esc_url( $r_view_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( \BuddyNext\Core\ObjectLabels::view_label( $r_obj_type ) ); ?></a>
-												<?php endif; ?>
 												<?php // Member-level actions only exist when the report has a resolvable offender - never a control bound to user id 0, where the store's handlers early-return. ?>
 												<?php if ( $r_can_warn ) : ?>
 													<button type="button" class="bn-ca-more-menu-item" role="menuitem" data-wp-on--click="actions.warnMember" data-report-id="<?php echo esc_attr( (string) $r_id ); ?>" data-user-id="<?php echo esc_attr( (string) $reported_uid ); ?>"><?php esc_html_e( 'Warn', 'buddynext' ); ?></button>
 												<?php endif; ?>
 												<?php // A content warning is a site moderator's call (the service and the REST route both require it), so the control is not offered to someone who only moderates this space. ?>
-												<?php if ( 'post' === $r_obj_type && buddynext_can( get_current_user_id(), 'buddynext-moderation/review-queue' ) ) : ?>
+												<?php if ( $r_can_cw ) : ?>
 													<div class="bn-ca-more-menu-item bn-ca-more-menu-item--cw">
 														<?php
 														buddynext_get_template(
@@ -460,21 +464,19 @@ $mod_privacy = array(
 														data-report-id="<?php echo esc_attr( (string) $r_id ); ?>"
 														data-user-id="<?php echo esc_attr( (string) $reported_uid ); ?>"
 														data-space-id="<?php echo esc_attr( (string) $space_id ); ?>"
-														data-bn-confirm-title="<?php echo esc_attr( __( 'Remove this member from the space?', 'buddynext' ) ); ?>"
-														data-bn-confirm="<?php echo esc_attr( __( 'This does not suspend their platform account.', 'buddynext' ) ); ?>"
-														data-bn-confirm-ok="<?php echo esc_attr( __( 'Remove', 'buddynext' ) ); ?>"
-													><?php esc_html_e( 'Remove from space', 'buddynext' ); ?></button>
+													><?php esc_html_e( 'Remove member from space', 'buddynext' ); ?></button>
 												<?php endif; ?>
 											</div>
 										</div>
+										<?php endif; ?>
 									</div>
 
 									<?php if ( $r_is_member ) : ?>
 									<p class="bn-space-mod__report-note">
 										<?php
-										// Only where "Remove from space" is actually offered.
+										// Only where "Remove member from space" is actually offered.
 										// translators: %s is the space name.
-										printf( esc_html__( '"Remove from space" removes this member from %s only; it does not suspend their platform account.', 'buddynext' ), '<strong>' . esc_html( $space->name ?? '' ) . '</strong>' );
+										printf( esc_html__( '"Remove member from space" removes this member from %s only; it does not suspend their platform account.', 'buddynext' ), '<strong>' . esc_html( $space->name ?? '' ) . '</strong>' );
 										?>
 									</p>
 									<?php endif; ?>

@@ -153,6 +153,23 @@ class OnboardingControllerTest extends \WP_Test_REST_TestCase {
 	}
 
 	/**
+	 * A bio with a blocked word is refused on step 1 with the reason, and the step does not move.
+	 */
+	public function test_save_step_one_refuses_a_blocked_bio_and_stays(): void {
+		update_option( 'buddynext_banned_words', 'spamword' );
+		wp_set_current_user( $this->user_id );
+
+		$request = new WP_REST_Request( 'POST', '/buddynext/v1/me/onboarding/step' );
+		$request->set_param( 'step', 1 );
+		$request->set_param( 'data', array( 'description' => 'a spamword bio' ) );
+		$response = rest_do_request( $request );
+
+		$this->assertSame( 422, $response->get_status() );
+		$this->assertNotEmpty( $response->get_data()['errors']['bio'] );
+		$this->assertNotSame( 2, (int) get_user_meta( $this->user_id, 'bn_onboarding_step', true ) );
+	}
+
+	/**
 	 * A handle another member holds is refused as taken, not reserved.
 	 */
 	public function test_save_step_one_refuses_a_taken_handle(): void {

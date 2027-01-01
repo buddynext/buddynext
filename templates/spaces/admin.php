@@ -107,8 +107,10 @@ $bn_privacy = array(
 			<div class="bn-sh-avatar" aria-hidden="true">
 				<?php if ( ! empty( $bn_space['avatar_url'] ) ) : ?>
 					<img src="<?php echo esc_url( (string) $bn_space['avatar_url'] ); ?>" alt="" loading="lazy">
+				<?php elseif ( empty( $bn_space['category_slug'] ) ) : ?>
+					<span class="bn-sh-hero__emblem-letter"><?php echo esc_html( \BuddyNext\Support\Text::upper( mb_substr( (string) ( $bn_space['name'] ?? '' ), 0, 1 ) ) ); ?></span>
 				<?php else : ?>
-					<?php buddynext_icon( 'home' ); ?>
+					<?php echo wp_kses( bn_space_category_icon( (string) $bn_space['category_slug'] ), \BuddyNext\Core\IconService::allowed_tags() ); ?>
 				<?php endif; ?>
 			</div>
 

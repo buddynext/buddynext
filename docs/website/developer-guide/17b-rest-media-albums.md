@@ -88,7 +88,7 @@ Uploads a single file to the caller's own profile media. The request is `multipa
 | `file` | multipart | yes | The binary file. Missing or failed uploads return `bn_media_missing` (422). |
 | `title` | body | no | `sanitize_text_field` |
 | `description` | body | no | `sanitize_textarea_field` |
-| `privacy` | body | no | One of `public`, `followers`, `connections`, `private`; mapped per the table above (default `public`). |
+| `privacy` | body | no | One of `public`, `followers`, `connections`, `private`; mapped per the table above. Left out, the file is private until a post carries it; the post then gives the file its audience (1.3.6). |
 
 The engine validates MIME, size, and duplicates, strips EXIF, optimizes, and generates thumbnails. The caller is set as author so the new media surfaces in their own gallery. Returns `201`:
 

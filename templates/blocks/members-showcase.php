@@ -19,6 +19,8 @@
  *   array  $user_ids      Ordered member IDs when $source is 'picked'.
  *   int    $count         How many to show (1-8).
  *   string $layout        'list' (compact rows) | 'grid' (cards).
+ *   int    $columns       Most columns in the grid layout (1-4); 0 = as many as fit.
+ *   bool   $show_title    Whether to print the block's own title.
  *   bool   $show_headline Whether to render the member's headline line.
  *
  * @package BuddyNext
@@ -36,6 +38,7 @@ $bn_ms_type     = isset( $member_type ) ? sanitize_key( (string) $member_type ) 
 $bn_ms_picked   = isset( $user_ids ) ? array_values( array_filter( array_map( 'intval', (array) $user_ids ) ) ) : array();
 $bn_ms_count    = isset( $count ) ? max( 1, min( 8, (int) $count ) ) : 4;
 $bn_ms_layout   = isset( $layout ) && 'grid' === $layout ? 'grid' : 'list';
+$bn_ms_columns  = 'grid' === $bn_ms_layout ? max( 0, min( 4, (int) ( $columns ?? 0 ) ) ) : 0;
 $bn_ms_headline = ! isset( $show_headline ) || (bool) $show_headline;
 $bn_ms_viewer   = get_current_user_id();
 
@@ -94,14 +97,16 @@ echo get_block_wrapper_attributes(
 	array(
 		'class'       => 'bn-card bn-block-members-showcase bn-block-members-showcase--' . $bn_ms_layout,
 		'data-layout' => $bn_ms_layout,
-	)
+	) + ( $bn_ms_columns ? array( 'style' => '--bn-ms-cols:' . $bn_ms_columns . ';--bn-ms-min:180px;' ) : array() )
 );
 ?>
 >
 <?php
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
-	<h3 class="bn-block-heading"><?php esc_html_e( 'Members', 'buddynext' ); ?></h3>
+	<?php if ( $show_title ?? true ) : ?>
+		<h3 class="bn-block-heading"><?php esc_html_e( 'Members', 'buddynext' ); ?></h3>
+	<?php endif; ?>
 
 	<?php if ( empty( $bn_ms_members ) ) : ?>
 		<?php

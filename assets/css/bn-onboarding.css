@@ -663,9 +663,9 @@
 	width: 100%;
 	margin: var(--bn-s3) auto 0;
 	padding: var(--bn-s3) var(--bn-s4);
-	background: color-mix(in oklab, oklch(58% 0.20 25) 12%, var(--bn-surface));
-	color: oklch(40% 0.20 25);
-	border: 1px solid color-mix(in oklab, oklch(58% 0.20 25) 30%, transparent);
+	background: var(--bn-danger-bg);
+	color: var(--bn-danger-text);
+	border: 1px solid color-mix(in oklab, var(--bn-danger) 30%, transparent);
 	border-radius: var(--bn-r-md);
 	font-size: var(--bn-text-sm);
 }
@@ -730,7 +730,7 @@
 	letter-spacing: -0.01em;
 	overflow: hidden;
 }
-.bn-ob-preview-card__avatar-img {
+.bn-ob-preview-card__avatar-img.bn-ob-preview-card__avatar-img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -1606,6 +1606,7 @@ label.bn-wizard__addon-info[for] { cursor: pointer; }
 	color: var(--bn-ink-2);
 	text-decoration: none;
 	line-height: 1;
+	white-space: nowrap;
 	transition: all var(--bn-dur-fast) var(--bn-ease);
 }
 .bn-wizard__btn-back .bn-icon,

@@ -759,7 +759,7 @@ class PostService {
 		// media-index ids supplied by the client; without an ownership check a
 		// member could attach another member's (possibly private) media to their
 		// own post. Reject the post if any id is not theirs.
-		$owned_media = $this->authorize_media_ids( (array) ( $data['media_ids'] ?? array() ), $user_id, array(), ! empty( $data['uncapped_media'] ) );
+		$owned_media = $this->authorize_media_ids( (array) ( $data['media_ids'] ?? array() ), $user_id, array(), ! empty( $data['uncapped_media'] ), $target_space_id );
 		if ( is_wp_error( $owned_media ) ) {
 			return $owned_media;
 		}
@@ -773,6 +773,15 @@ class PostService {
 				$privacy = 'members';
 			}
 			$privacy = \BuddyNext\Bridges\WPMediaVerseBridge::media_post_audience( $privacy, $user_id );
+		}
+
+		// An album share keeps its photos at the album's level, so it takes nothing away.
+		if ( empty( $data['uncapped_media'] ) && ! IntegrationActivity::is_system_publish() ) {
+			$bn_doc_id = 'document' === $type && is_array( $data['link_meta'] ?? null ) ? (int) ( $data['link_meta']['doc_id'] ?? 0 ) : 0;
+			$bn_taken  = $this->taken_from_a_post( $owned_media, $bn_doc_id, $user_id, $privacy, $target_space_id, ! empty( $data['members_only'] ) );
+			if ( is_wp_error( $bn_taken ) ) {
+				return $bn_taken;
+			}
 		}
 
 		global $wpdb;
@@ -814,7 +823,10 @@ class PostService {
 		// filter status='published') with no live side-effects until a moderator
 		// approves. Off by default; only fires when an owner opts in.
 		if ( 'published' === $status
-			&& ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( $user_id, $data )
+			&& ( ( new \BuddyNext\Moderation\PreModerationService() )->should_hold( $user_id, $data )
+				// A file MediaVerse holds for approval holds its post, so nobody meets a post with a missing photo.
+				// WPMediaVerseBridge::settle_waiting_posts() publishes it with the last approval.
+				|| \BuddyNext\Media\MediaClient::awaiting_approval( self::file_ids( array( 'type' => $type ) + $data ) ) )
 		) {
 			$status = 'pending';
 		}
@@ -1200,9 +1212,10 @@ class PostService {
 	 *                         over the cap stays editable and loses nothing.
 	 * @param bool  $uncapped  An album share carries the whole album. Set only by the album
 	 *                         route: the posts route builds its data from named parameters.
+	 * @param int   $space_id  Space the post is in (0 = none).
 	 * @return int[]|WP_Error Sanitised owned ids, or WP_Error if one is not owned or there are too many.
 	 */
-	private function authorize_media_ids( array $media_ids, int $user_id, array $existing = array(), bool $uncapped = false ): array|WP_Error {
+	private function authorize_media_ids( array $media_ids, int $user_id, array $existing = array(), bool $uncapped = false, int $space_id = 0 ): array|WP_Error {
 		$ids = array_values( array_unique( array_filter( array_map( 'absint', $media_ids ) ) ) );
 		if ( empty( $ids ) ) {
 			return array();
@@ -1259,9 +1272,63 @@ class PostService {
 					array( 'status' => 403 )
 				);
 			}
+
+			// A file belongs to one Space, whose members may open it. Uploading it again gives the other Space its own.
+			if ( $space_id > 0 && ! in_array( $mid, $existing, true ) && 'space' === (string) $repo->get( $mid, 'drive_type' ) && $space_id !== (int) $repo->get( $mid, 'drive_id' ) ) {
+				return new WP_Error(
+					'media_in_other_space',
+					__( 'This file is already shared in another space. Upload it again to post it here.', 'buddynext' ),
+					array( 'status' => 409 )
+				);
+			}
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Refuse a file that an earlier post still shows when this post would close it to that post's readers.
+	 *
+	 * A file has one audience, and it follows the last post it is put in.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int[]  $media_ids    Files being added.
+	 * @param int    $doc_id       Document being posted, or 0.
+	 * @param int    $author_id    Post author.
+	 * @param string $privacy      Post audience.
+	 * @param int    $space_id     Space the post is in (0 = none).
+	 * @param bool   $members_only Whether the post is behind the members-only paywall.
+	 * @return WP_Error|null
+	 */
+	private function taken_from_a_post( array $media_ids, int $doc_id, int $author_id, string $privacy, int $space_id, bool $members_only ): ?WP_Error {
+		if ( ( ! $media_ids && $doc_id <= 0 ) || ! self::media_engine_ready() ) {
+			return null;
+		}
+		$bridge = \BuddyNext\Bridges\WPMediaVerseBridge::class;
+		$repo   = \BuddyNext\Media\MediaClient::repo();
+		$levels = array_fill_keys( $media_ids, $bridge::media_privacy_for_post( $privacy, $space_id, $author_id, $members_only ) );
+		if ( $doc_id > 0 ) {
+			$levels[ $doc_id ] = $bridge::document_privacy_for_post( $privacy, $space_id, $author_id, $members_only );
+		}
+		foreach ( $levels as $file_id => $level ) {
+			// Another member's file never follows this post (sync_post_files()).
+			if ( $bridge::owned_by_other( $file_id, $author_id ) || '' === $bridge::settle_level( (string) $repo->get( $file_id, 'privacy' ), $level ) ) {
+				continue;
+			}
+			$shown = $file_id === $doc_id
+				? array_merge( $this->document_posts( $author_id, $file_id ), $this->document_posts( $author_id, $file_id, 'under_review' ) )
+				: $this->ids_with_media( $file_id, 'published', 'under_review' );
+			if ( $shown ) {
+				return new WP_Error(
+					'media_in_other_post',
+					__( 'This file is already in another post, for different people. Upload it again to post it here.', 'buddynext' ),
+					array( 'status' => 409 )
+				);
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -1377,6 +1444,46 @@ class PostService {
 		wp_cache_set( $cache_key, $post, self::CACHE_GROUP, self::CACHE_TTL );
 
 		return $post;
+	}
+
+	/**
+	 * The files a post carries: its attached media, or the document of a document post.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post Post row or create() data: type, media_ids, link_meta.
+	 * @return int[]
+	 */
+	public static function file_ids( array $post ): array {
+		$files = array_map( 'intval', (array) self::decode_json_field( $post['media_ids'] ?? null ) );
+		if ( 'document' === ( $post['type'] ?? '' ) ) {
+			$files[] = (int) ( ( (array) self::decode_json_field( $post['link_meta'] ?? null ) )['doc_id'] ?? 0 );
+		}
+
+		return array_values( array_unique( array_filter( $files ) ) );
+	}
+
+	/**
+	 * Tell listeners which files a post that is gone carried.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post Post row: user_id, type, media_ids, link_meta.
+	 * @return void
+	 */
+	public static function announce_files_left( array $post ): void {
+		$files = self::file_ids( $post );
+		if ( $files ) {
+			/**
+			 * Fires after a post stopped carrying files: it was deleted, a moderator took it down, or an edit removed them.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param int[] $media_ids Files the post carried. They still exist.
+			 * @param int   $author_id Author of the post.
+			 */
+			do_action( 'buddynext_post_files_left', $files, (int) $post['user_id'] );
+		}
 	}
 
 	/**
@@ -1999,6 +2106,7 @@ class PostService {
 		);
 
 		$has_access = ( $viewer > 0 && $viewer === $author_id )
+			|| self::opened_for_review( $post, $viewer )
 			|| (bool) apply_filters( 'buddynext_members_only_has_access', ( $viewer > 0 ), $viewer, $post_ctx );
 		if ( $has_access ) {
 			return $open;
@@ -2129,6 +2237,20 @@ class PostService {
 	}
 
 	/**
+	 * Whether a post audience takes in every member of the Space the post sits in.
+	 *
+	 * The anonymous half of post_audience_clause(): the levels that need no question about who is reading.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $privacy Post privacy.
+	 * @return bool
+	 */
+	public static function is_for_whole_space( string $privacy ): bool {
+		return in_array( $privacy, array( 'public', 'space_members', 'members' ), true );
+	}
+
+	/**
 	 * Resolve the visibility WP_Error a viewer should receive for a single post.
 	 *
 	 * Single source of truth for the per-post privacy gate that PostController::get_post()
@@ -2166,10 +2288,10 @@ class PostService {
 		$author_id = (int) ( $post['user_id'] ?? 0 );
 		$is_author = $author_id > 0 && $author_id === $viewer_id;
 
-		// Gate 1 — author hidden from this viewer: a block either way, or the
-		// author's hide-posts suspension or shadow ban. Staff and the author see
-		// through it. 404 so the post's existence does not leak.
-		if ( ! $past_hidden_author && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id ) ) {
+		// Gate 1 — author hidden from this viewer: a block either way (not in a space
+		// the viewer runs), or the author's hide-posts suspension or shadow ban. Staff
+		// and the author see through it. 404 so the post's existence does not leak.
+		if ( ! $past_hidden_author && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer_id, (int) ( $post['space_id'] ?? 0 ) ) ) {
 			return new WP_Error(
 				'post_not_found',
 				__( 'Post not found.', 'buddynext' ),
@@ -2303,6 +2425,37 @@ class PostService {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Why a member may not READ a post, or null when they may: visibility_error(), except that a site
+	 * moderator opens a reported post while the report is open. Reading only: taking part in it, editing
+	 * it and being told about it keep asking visibility_error().
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id   Post.
+	 * @param int $viewer_id Viewer (0 = guest).
+	 * @return WP_Error|null
+	 */
+	public function read_error( int $post_id, int $viewer_id ): ?WP_Error {
+		$post = $this->get( $post_id );
+
+		return null !== $post && self::opened_for_review( $post, $viewer_id ) ? null : $this->visibility_error( $post_id, $viewer_id );
+	}
+
+	/**
+	 * Whether a report opens this post to a moderator: published, or held because of its reports.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post   Post row.
+	 * @param int                 $viewer Viewer (0 = guest).
+	 * @return bool
+	 */
+	public static function opened_for_review( array $post, int $viewer ): bool {
+		return $viewer > 0 && in_array( (string) ( $post['status'] ?? '' ), array( 'published', 'under_review' ), true )
+			&& in_array( (int) ( $post['id'] ?? 0 ), buddynext_service( 'moderation' )->open_for_review( 'post', $viewer ), true );
 	}
 
 	/**
@@ -2500,7 +2653,7 @@ class PostService {
 			}
 
 			$author_id = (int) ( $post['user_id'] ?? 0 );
-			if ( $author_id <= 0 || isset( $hidden[ $author_id ] ) ) {
+			if ( $author_id <= 0 || ( isset( $hidden[ $author_id ] ) && buddynext_service( 'privacy' )->is_hidden_from( $author_id, $viewer, (int) ( $post['space_id'] ?? 0 ) ) ) ) {
 				continue;
 			}
 			$is_author = $author_id === $viewer;
@@ -2832,7 +2985,7 @@ class PostService {
 			}
 			$media_owner = user_can( $user_id, 'manage_options' ) ? $user_id : (int) $media_post['user_id'];
 			$old_media   = array_values( array_map( 'intval', (array) ( $media_post['media_ids'] ?? array() ) ) );
-			$new_media   = $this->authorize_media_ids( (array) $data['media_ids'], $media_owner, $old_media );
+			$new_media   = $this->authorize_media_ids( (array) $data['media_ids'], $media_owner, $old_media, false, (int) ( $media_post['space_id'] ?? 0 ) );
 			if ( is_wp_error( $new_media ) ) {
 				return $new_media;
 			}
@@ -2875,6 +3028,18 @@ class PostService {
 					array( 'status' => 400 )
 				);
 			}
+			// A file added to a published post waits for approval on its own, and the post stays up. With nothing else in
+			// the post, everybody else would see an empty one.
+			if ( ! empty( $media_change['added'] ) && ! empty( self::STATUSES[ $row_status ]['readable'] )
+				&& in_array( (string) ( $next['type'] ?? '' ), array( 'text', 'photo' ), true )
+				&& '' === trim( (string) ( $next['content'] ?? '' ) )
+				&& ! array_diff( $media_change['all'], \BuddyNext\Media\MediaClient::awaiting_approval( $media_change['all'] ) ) ) {
+				return new WP_Error(
+					'media_awaiting_approval',
+					__( 'Your new photo or video is waiting for approval. Keep some words or an approved photo in the post until then.', 'buddynext' ),
+					array( 'status' => 409 )
+				);
+			}
 		}
 
 		// The audience is the author's choice: an edit by anyone else never
@@ -2903,6 +3068,12 @@ class PostService {
 					$formats[] = '%s';
 				}
 				$fields['privacy'] = $capped;
+			}
+		}
+		if ( ! empty( $media_change['added'] ) ) {
+			$taken = $this->taken_from_a_post( $media_change['added'], 0, (int) ( $row['user_id'] ?? 0 ), (string) ( $fields['privacy'] ?? $row['privacy'] ?? 'public' ), (int) ( $row['space_id'] ?? 0 ), ! empty( $row['members_only'] ) );
+			if ( is_wp_error( $taken ) ) {
+				return $taken;
 			}
 		}
 		if ( array_key_exists( 'content_warning', $data ) ) {
@@ -2999,7 +3170,7 @@ class PostService {
 		// in the moderation queue for after-the-fact review — the same reactive
 		// treatment create() gives a flagged post.
 		if ( '' !== $edit_flag_reason ) {
-			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id, $edit_flag_filed );
+			ModerationService::auto_flag( 'post', $post_id, $edit_flag_reason, $edit_space_id, $edit_flag_filed, array() !== array_intersect( $changed, array( 'content', 'link_url', 'link_meta' ) ) );
 		}
 
 		// An edit that adds an @mention tells that member, as create() would have.
@@ -3020,6 +3191,11 @@ class PostService {
 		 */
 		do_action( 'buddynext_post_updated', $post_id, $user_id, $fields );
 
+		if ( ! empty( $media_change['removed'] ) ) {
+			/** This action is documented in announce_files_left(). */
+			do_action( 'buddynext_post_files_left', $media_change['removed'], (int) ( $row['user_id'] ?? 0 ) );
+		}
+
 		return true;
 	}
 
@@ -3038,12 +3214,8 @@ class PostService {
 			// Owners delete their own posts; site admins and space moderators
 			// may remove another member's post as a moderation action. Any
 			// other error (e.g. a missing post) is returned unchanged.
-			// "Delete anyone's post" (Roles screen, moderators by default) is what
-			// the Delete button and the REST route test, so the service honours it
-			// here, for deletion only: it does not let anyone edit or hide a post.
-			$may_delete = $this->can_moderate_post( $post_id, $user_id )
-				|| ( function_exists( 'buddynext_can' ) && buddynext_can( $user_id, 'buddynext-feed/delete-any-post' ) );
-			if ( 'not_post_owner' !== $ownership->get_error_code() || ! $may_delete ) {
+			// The Delete button and the REST route ask the same method.
+			if ( 'not_post_owner' !== $ownership->get_error_code() || ! self::may_delete( (array) $this->get( $post_id ), $user_id ) ) {
 				return $ownership;
 			}
 		}
@@ -3056,7 +3228,7 @@ class PostService {
 		// over posts needs this to invalidate.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$bn_deleted_row      = $wpdb->get_row(
-			$wpdb->prepare( "SELECT space_id, user_id, type, shared_post_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ),
+			$wpdb->prepare( "SELECT space_id, user_id, type, shared_post_id, media_ids, link_meta FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ),
 			ARRAY_A
 		);
 		$bn_deleted_space_id = (int) ( $bn_deleted_row['space_id'] ?? 0 );
@@ -3128,6 +3300,8 @@ class PostService {
 		 * @param int $author_id Author of the deleted post.
 		 */
 		do_action( 'buddynext_post_deleted', $post_id, $user_id, (int) ( $bn_deleted_row['user_id'] ?? 0 ) );
+
+		self::announce_files_left( (array) $bn_deleted_row );
 		$this->announce_comments_deleted( $bn_comments_by_post );
 
 		if ( $bn_deleted_space_id > 0 ) {
@@ -4441,18 +4615,19 @@ class PostService {
 	}
 
 	/**
-	 * The published document posts of one member that carry a given document.
+	 * The document posts of one member that carry a given document, published ones unless asked otherwise.
 	 *
 	 * A document post keeps its file in link_meta (doc_id), not in media_ids, so
 	 * bn_post_media does not know it. The author's own document posts are a
 	 * short list, found through the author index; the JSON match runs on those
 	 * rows only.
 	 *
-	 * @param int $author_id Post author (the document's owner).
-	 * @param int $doc_id    Document media id.
+	 * @param int    $author_id Post author (the document's owner).
+	 * @param int    $doc_id    Document media id.
+	 * @param string $status    Post status.
 	 * @return array<int,array{id:int,privacy:string,space_id:int}>
 	 */
-	public function document_posts( int $author_id, int $doc_id ): array {
+	public function document_posts( int $author_id, int $doc_id, string $status = 'published' ): array {
 		if ( $author_id <= 0 || $doc_id <= 0 ) {
 			return array();
 		}
@@ -4461,11 +4636,12 @@ class PostService {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, privacy, space_id FROM {$wpdb->prefix}bn_posts
-				  WHERE user_id = %d AND type = 'document' AND status = 'published'
+				  WHERE user_id = %d AND type = 'document' AND status = %s
 				    AND link_meta IS NOT NULL AND JSON_VALID( link_meta )
 				    AND CAST( JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.doc_id' ) ) AS UNSIGNED ) = %d
 				  ORDER BY id DESC LIMIT 20",
 				$author_id,
+				$status,
 				$doc_id
 			),
 			ARRAY_A
@@ -4724,7 +4900,47 @@ class PostService {
 		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
 			return false;
 		}
+		if ( self::seen_past_a_rule( $post, $viewer ) ) {
+			return false;
+		}
 		return buddynext_can( $viewer, 'buddynext-feed/interact' );
+	}
+
+	/**
+	 * Whether a member reads this post only because of what they run, so may look but not take part:
+	 * whoever moderates the space or the site sees past a block, and a moderator opens a reported post.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post   Post row.
+	 * @param int                 $viewer Viewer.
+	 * @return bool
+	 */
+	public static function seen_past_a_rule( array $post, int $viewer ): bool {
+		$author = (int) ( $post['user_id'] ?? 0 );
+		// Only those two meet a post past a block; everyone else never gets the card, so nothing is asked.
+		$may_see_past = (int) ( $post['space_id'] ?? 0 ) > 0 || buddynext_service( 'moderation' )->sees_hidden_authors( $viewer );
+		if ( $may_see_past && $author > 0 && $author !== $viewer && null !== \BuddyNext\Moderation\InteractionGuard::author_refusal( $viewer, $author ) ) {
+			return true;
+		}
+
+		return self::opened_for_review( $post, $viewer ) && null !== buddynext_service( 'post_service' )->visibility_error( (int) $post['id'], $viewer );
+	}
+
+	/**
+	 * Whether a member may react to a post or vote in its poll: viewer_can_interact(), and the
+	 * post's Space is not archived. Sharing and saving an archived post stay open.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post   Post row (`status`, `space_id`).
+	 * @param int                 $viewer Member (0 = guest).
+	 * @return bool
+	 */
+	public static function viewer_can_react( array $post, int $viewer ): bool {
+		$space_id = (int) ( $post['space_id'] ?? 0 );
+		return self::viewer_can_interact( $post, $viewer )
+			&& ( $space_id <= 0 || ! buddynext_service( 'spaces' )->is_archived( $space_id ) );
 	}
 
 	/**
@@ -5279,9 +5495,16 @@ class PostService {
 	 * scheduled_at is a post the scheduling layer still believes is pending.
 	 *
 	 * @param int $post_id Post to publish.
-	 * @return bool True when the row was updated.
+	 * @return bool True when the row was updated. False also when the author may no longer post there.
 	 */
 	public function publish_scheduled_now( int $post_id ): bool {
+		$post = (array) $this->get( $post_id );
+		if ( ! ScheduledPostsPublisher::author_may_publish( (int) ( $post['user_id'] ?? 0 ), (int) ( $post['space_id'] ?? 0 ) ) ) {
+			return false;
+		}
+		if ( ! $this->approve_files( $post_id ) ) {
+			return false;
+		}
 		if ( ! $this->mark_published( $post_id ) ) {
 			return false;
 		}
@@ -5304,17 +5527,100 @@ class PostService {
 	}
 
 	/**
+	 * Hold a scheduled post whose time has come while a file in it still waits for approval.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post id.
+	 * @return bool True when the post is now held.
+	 */
+	public function hold_for_files( int $post_id ): bool {
+		$post = $this->get( $post_id );
+		if ( ! is_array( $post ) || ! \BuddyNext\Media\MediaClient::awaiting_approval( self::file_ids( $post ) ) ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$held = $wpdb->update(
+			$wpdb->prefix . 'bn_posts',
+			array(
+				'status'       => 'pending',
+				'scheduled_at' => null,
+			),
+			array( 'id' => $post_id )
+		);
+		wp_cache_delete( "post_{$post_id}", self::CACHE_GROUP );
+
+		return (bool) $held;
+	}
+
+	/**
+	 * Approve the files of a post that is being published: approving the post approves what it shows.
+	 *
+	 * Only for whoever may approve files in MediaVerse. Any member can own a Space, so a Space's owner or moderator
+	 * may approve its posts but not the uploads the site checks first.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post id.
+	 * @phpstan-impure Approving the last file publishes the post.
+	 *
+	 * @return bool False while a file of the post still waits for somebody who may approve it.
+	 */
+	private function approve_files( int $post_id ): bool {
+		$waiting = \BuddyNext\Media\MediaClient::awaiting_approval( self::file_ids( (array) $this->get( $post_id ) ) );
+		if ( ! $waiting ) {
+			return true;
+		}
+		$service = \BuddyNext\Media\MediaClient::moderation();
+		if ( ! is_object( $service ) || ! method_exists( $service, 'approve' ) || ! current_user_can( 'moderate_mvs_media' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- The engine registers it.
+			return false;
+		}
+		foreach ( $waiting as $media_id ) {
+			$service->approve( $media_id, get_current_user_id() );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Whether a post belongs to an archived Space, which takes no new posts.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $post_id Post id.
+	 * @return bool
+	 */
+	public function in_archived_space( int $post_id ): bool {
+		$space_id = (int) ( $this->get( $post_id )['space_id'] ?? 0 );
+
+		return $space_id > 0 && buddynext_service( 'spaces' )->is_archived( $space_id );
+	}
+
+	/**
 	 * Approve a held ('pending') post: publish it now and run the live
 	 * side-effects (feed fan-out, notifications, indexing, mentions) that were
 	 * deferred at creation. The post is timestamped to the approval moment so it
 	 * surfaces as fresh content rather than being buried at its authored time.
 	 *
-	 * @param int $post_id Post id.
-	 * @return bool True when a pending post was approved.
+	 * @param int  $post_id Post id.
+	 * @param bool $read    False when only its files were approved, so nobody has read the words yet.
+	 * @return bool True when a pending post was approved. False also while its Space is archived: the post waits.
 	 */
-	public function approve_pending( int $post_id ): bool {
-		if ( $post_id <= 0 ) {
+	public function approve_pending( int $post_id, bool $read = true ): bool {
+		if ( $post_id <= 0 || $this->in_archived_space( $post_id ) ) {
 			return false;
+		}
+
+		// The last file's approval publishes the post through this same method, so there may be nothing left to do.
+		if ( 'pending' === (string) ( $this->get( $post_id )['status'] ?? '' ) ) {
+			if ( ! $this->approve_files( $post_id ) ) {
+				return false;
+			}
+			if ( 'published' === (string) ( $this->get( $post_id )['status'] ?? '' ) ) {
+				return true;
+			}
 		}
 
 		global $wpdb;
@@ -5352,17 +5658,20 @@ class PostService {
 		wp_cache_delete( "post_{$post_id}", self::CACHE_GROUP );
 
 		$author = (int) $row['user_id'];
-		$type   = (string) $row['type'];
-		$this->run_post_published_effects(
-			$post_id,
-			$author,
-			$type,
-			array(
-				'content'  => (string) ( $row['content'] ?? '' ),
-				'space_id' => (int) ( $row['space_id'] ?? 0 ),
-				'link_url' => $row['link_url'] ?? null,
-			)
-		);
+		if ( $read ) {
+			$this->run_post_published_effects(
+				$post_id,
+				$author,
+				(string) $row['type'],
+				array(
+					'content'  => (string) ( $row['content'] ?? '' ),
+					'space_id' => (int) ( $row['space_id'] ?? 0 ),
+					'link_url' => $row['link_url'] ?? null,
+				)
+			);
+		} else {
+			$this->run_published_effects( $post_id ); // Meets the word rules now, as a scheduled post does.
+		}
 
 		/**
 		 * Fires when a held post is approved by a moderator.
@@ -5534,7 +5843,7 @@ class PostService {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.id, p.user_id, p.space_id, p.type, p.content, p.link_url, p.created_at,
+				"SELECT p.id, p.user_id, p.space_id, p.type, p.content, p.link_url, p.media_ids, p.link_meta, p.created_at,
 				        u.display_name AS author_name, s.name AS space_name
 				 FROM {$wpdb->prefix}bn_posts p
 				 LEFT JOIN {$wpdb->users} u ON u.ID = p.user_id
@@ -5929,6 +6238,26 @@ class PostService {
 			return false;
 		}
 		return user_can( $user_id, 'manage_options' ) || null === $this->visibility_error( $post_id, $user_id );
+	}
+
+	/**
+	 * Whether a member may delete a post: the author, whoever holds "Delete anyone's post", and the
+	 * owner and moderators of the space it is in. Deletion only; editing and hiding ask
+	 * can_moderate_post().
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $post      Post row (user_id, space_id).
+	 * @param int                 $user_id   Acting member.
+	 * @return bool
+	 */
+	public static function may_delete( array $post, int $user_id ): bool {
+		$author_id = (int) ( $post['user_id'] ?? 0 );
+
+		return $user_id > 0 && $author_id > 0
+			&& ( $author_id === $user_id
+				|| buddynext_can( $user_id, 'buddynext-feed/delete-any-post' )
+				|| buddynext_service( 'privacy' )->runs_space( $user_id, (int) ( $post['space_id'] ?? 0 ) ) );
 	}
 
 	/**

@@ -66,6 +66,16 @@ class PageCachePurgerTest extends \WP_UnitTestCase {
 		$this->assertNotContains( PageRouter::hashtag_feed_url( 'onlyincomment' ), $this->purged );
 	}
 
+	/** Cached pages follow a change to who is listed (card 10638320475). */
+	public function test_hiding_a_member_flushes_what_visitors_see(): void {
+		foreach ( array( 'buddynext_user_shadow_banned', 'buddynext_user_shadow_ban_removed', 'buddynext_user_suspended', 'buddynext_user_unsuspended' ) as $hook ) {
+			( new \ReflectionProperty( PageCachePurger::class, 'purged_all' ) )->setValue( null, false );
+			$before = did_action( 'buddynext_purge_page_cache_all' );
+			do_action( $hook, 7, 1, '', null );
+			$this->assertSame( $before + 1, did_action( 'buddynext_purge_page_cache_all' ), $hook );
+		}
+	}
+
 	private function forget_purges(): void {
 		$this->purged = array();
 		$prop         = new \ReflectionProperty( PageCachePurger::class, 'purged' );

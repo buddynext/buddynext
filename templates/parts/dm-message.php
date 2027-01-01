@@ -58,7 +58,7 @@ $th_avatar   = (string) $args['thread_avatar_html'];
 
 $msg_id   = absint( $msg['id'] ?? 0 );
 $msg_body = wp_kses(
-	$msg['body'] ?? '',
+	nl2br( (string) preg_replace( '/<br\s*\/?>\n?/i', "\n", (string) ( $msg['body'] ?? '' ) ) ), // The lines it was written on, as messageText() in store.js.
 	array(
 		'br'     => array(),
 		'em'     => array(),
@@ -104,6 +104,9 @@ if ( $is_system ) {
 $is_deleted = ! empty( $msg['deleted'] );
 if ( $is_deleted ) {
 	$bn_classes[] = 'is-deleted';
+}
+if ( ! empty( $msg['can_edit'] ) ) {
+	$bn_classes[] = 'is-editable';
 }
 /** Computed root-class list. @var array<int,string> $bn_classes */
 $bn_classes = (array) apply_filters( 'buddynext_part_dm_message_classes', $bn_classes, $args );
@@ -203,10 +206,20 @@ endif;
 				<?php elseif ( 'audio' === $bn_m_type && '' !== $bn_m_url ) : ?>
 					<?php echo \BuddyNext\Media\MediaRenderer::chat_audio( $bn_m_url, (int) ( $media['duration'] ?? 0 ), ! \BuddyNext\Media\MediaClient::downloads_allowed( $bn_m_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- MediaRenderer escapes every attribute. ?>
 				<?php else : ?>
-					<a class="bn-dm-msg__file" href="<?php echo esc_url( '' !== $bn_m_dl ? $bn_m_dl : $bn_m_url ); ?>" target="_blank" rel="noopener">
-						<?php buddynext_icon( 'paperclip' ); ?>
-						<span><?php echo esc_html( '' !== $bn_m_title ? $bn_m_title : __( 'Attachment', 'buddynext' ) ); ?></span>
-					</a>
+					<?php
+					// A document opens where its engine says (a PDF in the browser), and is a plain name when it may not be opened.
+					$bn_m_link = 'document' === $bn_m_type || '' === $bn_m_dl ? $bn_m_url : $bn_m_dl;
+					$bn_m_tag  = '' !== $bn_m_link ? 'a' : 'span';
+					?>
+					<<?php echo esc_html( $bn_m_tag ); ?> class="bn-dm-msg__file"<?php echo '' !== $bn_m_link ? ' href="' . esc_url( $bn_m_link ) . '" target="_blank" rel="noopener"' : ''; ?>>
+						<?php buddynext_icon( 'file-text' ); ?>
+						<span class="bn-dm-msg__file-text">
+							<span class="bn-dm-msg__file-name"><?php echo esc_html( '' !== $bn_m_title ? $bn_m_title : __( 'Attachment', 'buddynext' ) ); ?></span>
+							<?php if ( ! empty( $media['detail'] ) ) : ?>
+								<span class="bn-dm-msg__file-detail"><?php echo esc_html( (string) $media['detail'] ); ?></span>
+							<?php endif; ?>
+						</span>
+					</<?php echo esc_html( $bn_m_tag ); ?>>
 				<?php endif; ?>
 			</div>
 		<?php elseif ( ! empty( $msg['media_missing'] ) ) : ?>
@@ -224,6 +237,9 @@ endif;
 					</div>
 				<?php endif; ?>
 				<?php echo $msg_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already filtered via wp_kses above. ?>
+				<?php if ( ! empty( $msg['edited'] ) ) : ?>
+					<span class="bn-dm-msg__edited"><?php esc_html_e( 'Edited', 'buddynext' ); ?></span>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 
@@ -235,12 +251,6 @@ endif;
 
 		<div class="bn-dm-msg__meta">
 			<time class="bn-dm-msg__time" datetime="<?php echo esc_attr( $iso ); ?>"><?php echo esc_html( $clock ); ?></time>
-			<?php if ( $is_mine && $read_by_all ) : ?>
-				<span class="bn-dm-msg__receipt" aria-label="<?php esc_attr_e( 'Read', 'buddynext' ); ?>">
-					<?php buddynext_icon( 'check-double' ); ?>
-					<span><?php esc_html_e( 'Read', 'buddynext' ); ?></span>
-				</span>
-			<?php endif; ?>
 		</div>
 
 		<?php // Reaction chips. Container always present so the store can append the first chip client-side. ?>
@@ -271,6 +281,11 @@ endif;
 				</button>
 			<?php endforeach; ?>
 		</div>
+		<?php
+		if ( $is_mine && $read_by_all ) {
+			buddynext_get_template( 'parts/dm-msg-read.php' );
+		}
+		?>
 	</div>
 </div>
 <?php

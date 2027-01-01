@@ -279,6 +279,10 @@ const signupStore = store( 'buddynext/auth-signup', {
 			const c = ctx();
 			return ( c.fieldErrors && c.fieldErrors.email ) || '';
 		},
+		get nameError() {
+			const c = ctx();
+			return ( c.fieldErrors && c.fieldErrors.name ) || '';
+		},
 		get usernameError() {
 			const c = ctx();
 			return ( c.fieldErrors && c.fieldErrors.user_login ) || '';
@@ -296,6 +300,7 @@ const signupStore = store( 'buddynext/auth-signup', {
 			return ( c.fieldErrors && c.fieldErrors.challenge ) || '';
 		},
 		get emailInvalid() { return !! this.emailError; },
+		get nameInvalid() { return !! this.nameError; },
 		get usernameInvalid() { return !! this.usernameError; },
 		get passwordInvalid() { return !! this.passwordError; },
 		get challengeInvalid() { return !! this.challengeError; },

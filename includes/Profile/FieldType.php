@@ -222,7 +222,7 @@ class FieldType {
 				'is_searchable_capable' => false,
 			),
 			'color'                   => array(
-				'label'                 => __( 'Colour', 'buddynext' ),
+				'label'                 => __( 'Color', 'buddynext' ),
 				'value_kind'            => 'scalar',
 				'is_choice'             => false,
 				'is_searchable_capable' => false,
@@ -1002,6 +1002,24 @@ class FieldType {
 	}
 
 	/**
+	 * Leave a profile field alone while nothing registers its type (Pro off).
+	 *
+	 * Hooked on `buddynext_profile_field_is_active`, so the edit form, sign-up and
+	 * every required check agree. The saved value is kept and still shown when it
+	 * is readable; the field returns with the plugin that provides its type.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param mixed                $active Whether the field is active so far.
+	 * @param array<string, mixed> $field  Field definition.
+	 * @return bool
+	 */
+	public static function only_registered_types( $active, array $field ): bool {
+		$type = (string) ( $field['type'] ?? '' );
+		return (bool) $active && ( '' === $type || self::is_registered_type( $type ) );
+	}
+
+	/**
 	 * Is this PROFILE field active (editable) for the given member?
 	 *
 	 * The single render-side gate every profile surface must consult before
@@ -1087,22 +1105,41 @@ class FieldType {
 	}
 
 	/**
-	 * Render a PROFILE field's control, or the locked explanation when the
-	 * field is inactive for this member.
+	 * Render a PROFILE field's control, the way to unlock it, or nothing.
 	 *
-	 * The inactive branch renders a short plain paragraph instead of an input,
-	 * so nothing is posted for the field and an omitted key stays a legal
-	 * partial update.
+	 * An inactive field never gets an input, so nothing is posted for it and an
+	 * omitted key stays a legal partial update. When a plan on sale includes it
+	 * the member gets the link to that plan; otherwise '' and the caller leaves
+	 * the whole field out, because there is nothing the member could do about it.
 	 *
 	 * @param array  $field   Field definition.
 	 * @param mixed  $value   Current stored value.
 	 * @param string $name    Form field `name` attribute.
 	 * @param int    $user_id Member the form is for.
-	 * @return string Escaped HTML control or locked message.
+	 * @return string Escaped HTML control, upgrade link, or '' to leave the field out.
 	 */
 	public static function render_profile_input( array $field, $value, string $name, int $user_id ): string {
 		if ( ! self::is_profile_field_active( $field, $user_id ) ) {
-			return '<p class="bn-ep-field-locked">' . esc_html__( 'Not available on your current plan.', 'buddynext' ) . '</p>';
+			/**
+			 * Filter where a member goes to unlock a profile field their plan withholds.
+			 *
+			 * Return a URL only when a plan the member can get includes the field. An empty
+			 * answer leaves the field out of the form.
+			 *
+			 * @since 1.3.6
+			 *
+			 * @param string $url     Upgrade URL. Default ''.
+			 * @param array  $field   Field definition.
+			 * @param int    $user_id Member the form is for.
+			 */
+			$upgrade_url = (string) apply_filters( 'buddynext_profile_field_upgrade_url', '', $field, $user_id );
+
+			return '' === $upgrade_url ? '' : '<p class="bn-ep-field-locked">' . sprintf(
+				/* translators: 1: opening link tag to the membership plans. 2: closing link tag. */
+				esc_html__( 'Not included in your plan. %1$sUpgrade%2$s', 'buddynext' ),
+				'<a href="' . esc_url( $upgrade_url ) . '">',
+				'</a>'
+			) . '</p>';
 		}
 
 		return self::render_input( $field, $value, $name );
@@ -2046,7 +2083,7 @@ class FieldType {
 				$color = self::valid_color( $value );
 				if ( '' === $color ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'bn_invalid_color', sprintf( __( '%s must be a valid colour.', 'buddynext' ), $label ) );
+					return new WP_Error( 'bn_invalid_color', sprintf( __( '%s must be a valid color.', 'buddynext' ), $label ) );
 				}
 				return $color;
 
@@ -2278,6 +2315,24 @@ class FieldType {
 		$mode    = (string) ( $options['display'] ?? 'date' );
 
 		return in_array( $mode, array( 'date', 'month_year', 'year', 'age' ), true ) ? $mode : 'date';
+	}
+
+	/**
+	 * The label beside a field's value on a profile. "Birth Date: 40 years old" reads wrong, so the
+	 * built-in birth date shown as an age says Age. A label the owner wrote stays, and so does the
+	 * edit form's, where the member types the date.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $field Field definition.
+	 * @return string
+	 */
+	public static function view_label( array $field ): string {
+		$label = (string) ( $field['label'] ?? '' );
+
+		return 'birth_date' === ( $field['field_key'] ?? '' ) && 'Birth Date' === $label && 'age' === self::date_display_mode( $field )
+			? __( 'Age', 'buddynext' )
+			: $label;
 	}
 
 	/**

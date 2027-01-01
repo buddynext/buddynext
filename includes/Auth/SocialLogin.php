@@ -688,6 +688,15 @@ class SocialLogin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$invite = isset( $_GET['invite'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['invite'] ) ) : '';
 
+		// App Store rule 4.8, the app's own login rule: inside an app's sign-in (the connect-app
+		// bridge, reached with it as redirect_to) third-party buttons show only beside Sign in with Apple.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$redirect_to = isset( $_GET['redirect_to'] ) ? sanitize_url( wp_unslash( (string) $_GET['redirect_to'] ) ) : '';
+		if ( '' !== $redirect_to && ! self::is_ready( 'apple' )
+			&& untrailingslashit( (string) wp_parse_url( $redirect_to, PHP_URL_PATH ) ) === untrailingslashit( (string) wp_parse_url( \BuddyNext\App\AppConnectService::connect_url(), PHP_URL_PATH ) ) ) {
+			return $providers;
+		}
+
 		foreach ( self::get_providers() as $id => $def ) {
 			if ( ! self::is_ready( $id ) ) {
 				continue;

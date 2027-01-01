@@ -29,6 +29,7 @@ The logo field uses the standard WordPress media picker, so you can select, prev
 
 ## Good to know
 
+- **The BuddyNext admin header follows your brand.** With a brand name or logo set, it shows yours and no BuddyNext name or version number.
 - **The admin name swap needs a brand name.** The "BuddyNext" name in wp-admin is replaced only when you set the Brand name field. If you set a logo but leave the name blank, the menu, plugin row and page titles still read "BuddyNext" (the logo still applies in the admin header and in emails).
 - **Emails keep your site name.** Outgoing community emails are built around your WordPress site name. The white-label logo, when set, replaces the default logo in the email header; the brand name is not inserted into email text. Without a logo, emails fall back to your Settings > Appearance logo.
 - **The front end is never touched.** No brand name, no logo, and no color change from this screen ever reaches the community front end - it always follows your active theme.

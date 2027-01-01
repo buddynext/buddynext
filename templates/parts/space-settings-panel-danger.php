@@ -142,7 +142,7 @@ do_action( 'buddynext_part_space_settings_panel_danger_before', $args );
 				<div class="bn-space-settings__danger-desc">
 					<?php
 					esc_html_e( 'Permanently remove the space, its posts, and its memberships. This action cannot be undone.', 'buddynext' );
-					$bn_danger_forum_note = \BuddyNext\Bridges\JetonomyBridge::space_delete_note( $bn_space_id );
+					$bn_danger_forum_note = buddynext_service( 'spaces' )->delete_note( $bn_space_id, get_current_user_id() );
 					if ( '' !== $bn_danger_forum_note ) {
 						echo ' ' . esc_html( $bn_danger_forum_note );
 					}

@@ -205,6 +205,12 @@ final class ResponseSchema {
 			),
 			array(
 				'method'   => 'GET',
+				'path'     => '/account/delete',
+				'resource' => 'account_deletion_status',
+				'shape'    => 'item',
+			),
+			array(
+				'method'   => 'GET',
 				'path'     => '/account/2fa',
 				'resource' => 'twofa_status',
 				'shape'    => 'item',
@@ -1135,7 +1141,7 @@ final class ResponseSchema {
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
-				'viewer_role'       => array( 'type' => 'string' ),
+				'viewer_role'       => array( 'type' => array( 'string', 'null' ) ),
 				'fields'            => array( 'type' => array( 'object', 'array' ) ),
 				'parent'            => array( 'type' => array( 'object', 'null' ) ),
 				'landing_tab'       => array( 'type' => 'string' ),
@@ -1251,7 +1257,7 @@ final class ResponseSchema {
 					'type'   => 'string',
 					'format' => 'date-time',
 				),
-				'viewer_role'        => array( 'type' => 'string' ),
+				'viewer_role'        => array( 'type' => array( 'string', 'null' ) ),
 				'last_active_at'     => array( 'type' => array( 'string', 'null' ) ),
 				'last_active_at_gmt' => array(
 					'type'   => array( 'string', 'null' ),
@@ -1337,6 +1343,10 @@ final class ResponseSchema {
 					),
 				),
 				'poll_options'         => self::poll_options(),
+				'vote_final'           => array(
+					'type'             => 'boolean',
+					'x-bn-conditional' => true,
+				),
 				'privacy'              => array( 'type' => 'string' ),
 				'reaction_count'       => array( 'type' => 'integer' ),
 				'comment_count'        => array( 'type' => 'integer' ),
@@ -1398,6 +1408,7 @@ final class ResponseSchema {
 						'can_delete'         => array( 'type' => 'boolean' ),
 						'can_pin'            => array( 'type' => 'boolean' ),
 						'can_interact'       => array( 'type' => 'boolean' ),
+						'can_react'          => array( 'type' => 'boolean' ),
 						'can_comment'        => array( 'type' => 'boolean' ),
 						'has_reported'       => array( 'type' => 'boolean' ),
 					),
@@ -1512,6 +1523,8 @@ final class ResponseSchema {
 				'can_edit'          => array( 'type' => 'boolean' ),
 				'can_delete'        => array( 'type' => 'boolean' ),
 				'can_pin'           => array( 'type' => 'boolean' ),
+				'can_react'         => array( 'type' => 'boolean' ),
+				'can_reply'         => array( 'type' => 'boolean' ),
 				'is_pinned'         => array( 'type' => 'boolean' ),
 				'author_meta_html'  => array( 'type' => 'string' ),
 				'content_html'      => array( 'type' => 'string' ),
@@ -2038,6 +2051,29 @@ final class ResponseSchema {
 	}
 
 	/**
+	 * Where the member's account deletion stands (GET /account/delete).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function account_deletion_status(): array {
+		return array(
+			'$schema'    => 'http://json-schema.org/draft-04/schema#',
+			'title'      => 'account-deletion-status',
+			'type'       => 'object',
+			'properties' => array(
+				'status'        => array(
+					'type' => 'string',
+					'enum' => array( 'active', 'scheduled', 'deleting' ),
+				),
+				'delete_after'  => array( 'type' => 'integer' ),
+				'scheduled_for' => array( 'type' => 'string' ),
+				'can_cancel'    => array( 'type' => 'boolean' ),
+				'message'       => array( 'type' => 'string' ),
+			),
+		);
+	}
+
+	/**
 	 * Current user's two-factor status (GET /account/2fa).
 	 *
 	 * @return array<string,mixed>
@@ -2477,6 +2513,10 @@ final class ResponseSchema {
 				'link_url'             => array(),
 				'link_meta'            => array(),
 				'poll_options'         => self::poll_options(),
+				'vote_final'           => array(
+					'type'             => 'boolean',
+					'x-bn-conditional' => true,
+				),
 				'privacy'              => array(
 					'type' => 'string',
 				),
@@ -2888,6 +2928,10 @@ final class ResponseSchema {
 							'link_url'             => array(),
 							'link_meta'            => array(),
 							'poll_options'         => self::poll_options(),
+							'vote_final'           => array(
+								'type'             => 'boolean',
+								'x-bn-conditional' => true,
+							),
 							'privacy'              => array(
 								'type' => 'string',
 							),

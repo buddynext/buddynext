@@ -59,14 +59,16 @@ if ( ! MessagesData::entry_enabled() ) :
 				<p class="bn-dm-dep-notice__body">
 					<?php esc_html_e( 'Install and activate the MediaVerse plugin to enable direct messaging in BuddyNext. (This notice is only shown to administrators.)', 'buddynext' ); ?>
 				</p>
-			<?php elseif ( $bn_dm_switched_off ) : ?>
-				<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'Messages are turned off', 'buddynext' ); ?></h2>
-				<p class="bn-dm-dep-notice__body">
-					<?php esc_html_e( 'Messages are turned off on this community.', 'buddynext' ); ?>
-				</p>
+				<p class="bn-dm-dep-notice__body"><a class="bn-btn" data-variant="primary" href="<?php echo esc_url( \BuddyNext\Admin\AdminHub::tab_url( 'settings', 'integrations' ) ); ?>"><?php esc_html_e( 'Install MediaVerse', 'buddynext' ); ?></a></p>
 			<?php else : ?>
-				<?php // The provider is missing, not switched off by the owner: say only that it is unavailable. ?>
-				<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'Messages aren’t available right now', 'buddynext' ); ?></h2>
+				<?php if ( $bn_dm_switched_off ) : ?>
+					<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'Messages are turned off', 'buddynext' ); ?></h2>
+					<p class="bn-dm-dep-notice__body"><?php esc_html_e( 'Messages are turned off on this community.', 'buddynext' ); ?></p>
+				<?php else : ?>
+					<?php // The provider is missing, not switched off by the owner. ?>
+					<h2 class="bn-dm-dep-notice__title"><?php esc_html_e( 'This community does not have messages', 'buddynext' ); ?></h2>
+				<?php endif; ?>
+				<p class="bn-dm-dep-notice__body"><a class="bn-btn" data-variant="primary" href="<?php echo esc_url( PageRouter::activity_url() ); ?>"><?php esc_html_e( 'Go to the activity feed', 'buddynext' ); ?></a></p>
 			<?php endif; ?>
 		</div>
 	</div>
@@ -152,7 +154,7 @@ $bn_explicit_conv = ( $active_conv_id > 0 || $bn_pending_recipient > 0 || $bn_bl
 // both lists are empty, $active_conv_id stays 0, and the empty state still shows.
 // On DESKTOP this fills the right pane; on MOBILE the rail still shows first
 // (is-thread-open is withheld below because this open was not explicit).
-if ( $active_conv_id <= 0 && 0 === $bn_blocked_recipient && 0 === $bn_pending_recipient ) {
+if ( $active_conv_id <= 0 && 0 === $bn_blocked_recipient && 0 === $bn_pending_recipient && 'channels' !== $active_tab ) {
 	$bn_default_conv = (int) ( $convs['pinned'][0]['id'] ?? ( $convs['recent'][0]['id'] ?? 0 ) );
 	if ( $bn_default_conv > 0 ) {
 		$active_conv_id = $bn_default_conv;
@@ -184,70 +186,50 @@ if ( $bn_pending_recipient > 0 && ! $thread ) {
 }
 
 $bn_ctx = wp_json_encode(
-	array(
-		'mvsRest'             => esc_url_raw( rest_url( 'mvs/v1' ) ),
-		'mvsProRest'          => esc_url_raw( rest_url( 'mvs-pro/v1' ) ),
-		'groupsEnabled'       => MessagesData::groups_enabled(),
-		'reactionsEnabled'    => buddynext_feature_enabled( 'reactions' ),
-		'canCreateGroup'      => MessagesData::can_create_group( $viewer ),
-		'bnRest'              => esc_url_raw( rest_url( 'buddynext/v1' ) ),
-		'nonce'               => wp_create_nonce( 'wp_rest' ),
-		'userId'              => $viewer,
-		'composeOpen'         => false,
-		'composeMode'         => 'dm',
-		'groupName'           => '',
-		'groupMembers'        => array(),
-		'groupBusy'           => false,
-		'activeConvId'        => $thread ? (int) $thread['conversation_id'] : 0,
-		// Compose-pending: no thread yet; the first send creates it for this user.
-		'pendingRecipientId'  => $bn_pending ? (int) $bn_pending['id'] : 0,
-		'isMuted'             => $thread ? ! empty( $thread['is_muted'] ) : false,
-		'isPinned'            => $thread ? ! empty( $thread['is_pinned'] ) : false,
-		'viewerBlocked'       => $thread ? ! empty( $thread['viewer_blocked'] ) : false,
-		'threadBlocked'       => $thread ? ! empty( $thread['is_blocked'] ) : false,
-		'searchOpen'          => false,
-		'activeIsGroup'       => $thread ? ! empty( $thread['is_group'] ) : false,
-		'activeIsAdmin'       => $thread ? ! empty( $thread['is_admin'] ) : false,
-		'activeGroupName'     => $thread ? \BuddyNext\Profile\FieldType::plain_text( (string) $thread['display_name'] ) : '',
-		'activeMembers'       => ( $thread && ! empty( $thread['is_group'] ) ) ? \BuddyNext\Core\PlainNames::decode( $thread['participants'] ) : array(),
-		'memberCount'         => $thread ? (int) ( $thread['member_count'] ?? 0 ) : 0,
-		'groupPanelOpen'      => false,
-		'groupAddOpen'        => false,
-		// Conversation info panel (1:1) — recipient identity + safety actions.
-		'infoPanelOpen'       => false,
-		'recipientId'         => ( $thread && empty( $thread['is_group'] ) ) ? (int) $thread['other_user_id'] : ( $bn_pending ? (int) $bn_pending['id'] : ( $bn_viewer_blocked_recipient ? $bn_blocked_recipient : 0 ) ),
-		'recipientName'       => \BuddyNext\Profile\FieldType::plain_text( $thread ? (string) $thread['display_name'] : ( $bn_pending ? (string) $bn_pending['display_name'] : ( $bn_viewer_blocked_recipient ? (string) get_the_author_meta( 'display_name', $bn_blocked_recipient ) : '' ) ) ),
-		'recipientUrl'        => ( $thread && ! empty( $thread['other_user_id'] ) ) ? esc_url_raw( PageRouter::profile_url( (int) $thread['other_user_id'] ) ) : ( $bn_pending ? esc_url_raw( (string) $bn_pending['profile_url'] ) : '' ),
-		'infoBusy'            => false,
-		'replyToId'           => 0,
-		'replyToText'         => '',
-		'confirmOpen'         => false,
-		'attachmentVisible'   => false,
-		'attachmentUploading' => false,
-		'attachmentPercent'   => 0,
-		'attachmentDuration'  => 0,
-		'mediaPickerOpen'     => false,
-		'attachmentId'        => 0,
-		'attachmentName'      => '',
-		'attachmentPreview'   => '',
-		'messagesUrl'         => $messages_url,
-		'i18n'                => array(
-			'composeHint'       => __( 'Type a name to find someone to message.', 'buddynext' ),
-			'composeNone'       => __( 'No members found.', 'buddynext' ),
-			'mediaEmpty'        => __( 'No photos yet: upload one to share.', 'buddynext' ),
-			'composeNewMessage' => __( 'New message', 'buddynext' ),
-			'composeNewGroup'   => __( 'New group', 'buddynext' ),
-			'groupCreateFailed' => __( 'Could not create the group. Try again.', 'buddynext' ),
-			'groupActionFailed' => __( 'Something went wrong. Try again.', 'buddynext' ),
-			'groupLeaveConfirm' => __( 'Leave this group?', 'buddynext' ),
-			'groupLeaveBody'    => __( 'You will stop receiving messages from this conversation.', 'buddynext' ),
-			'groupLeaveOk'      => __( 'Leave', 'buddynext' ),
-			'groupLeft'         => __( 'You left the group.', 'buddynext' ),
-			'roleAdmin'         => __( 'Admin', 'buddynext' ),
-			'roleMember'        => __( 'Member', 'buddynext' ),
-			'makeAdmin'         => __( 'Make admin', 'buddynext' ),
-			'makeMember'        => __( 'Make member', 'buddynext' ),
-		),
+	array_replace_recursive(
+		MessagesData::thread_context( $thread, $viewer ),
+		array(
+			'groupsEnabled'      => MessagesData::groups_enabled(),
+			'canCreateGroup'     => MessagesData::can_create_group( $viewer ),
+			'composeOpen'        => false,
+			'composeMode'        => 'dm',
+			'groupName'          => '',
+			'groupMembers'       => array(),
+			'groupBusy'          => false,
+			// Compose-pending: no thread yet; the first send creates it for this user.
+			'pendingRecipientId' => $bn_pending ? (int) $bn_pending['id'] : 0,
+			'viewerBlocked'      => $thread ? ! empty( $thread['viewer_blocked'] ) : false,
+			'activeIsGroup'      => $thread ? ! empty( $thread['is_group'] ) : false,
+			'activeIsAdmin'      => $thread ? ! empty( $thread['is_admin'] ) : false,
+			'activeGroupName'    => $thread ? \BuddyNext\Profile\FieldType::plain_text( (string) $thread['display_name'] ) : '',
+			'activeMembers'      => ( $thread && ! empty( $thread['is_group'] ) ) ? \BuddyNext\Core\PlainNames::decode( $thread['participants'] ) : array(),
+			'memberCount'        => $thread ? (int) ( $thread['member_count'] ?? 0 ) : 0,
+			'groupPanelOpen'     => false,
+			'groupAddOpen'       => false,
+			// Conversation info panel (1:1) — recipient identity + safety actions.
+			'infoPanelOpen'      => false,
+			'recipientId'        => ( $thread && empty( $thread['is_group'] ) ) ? (int) $thread['other_user_id'] : ( $bn_pending ? (int) $bn_pending['id'] : ( $bn_viewer_blocked_recipient ? $bn_blocked_recipient : 0 ) ),
+			'recipientName'      => \BuddyNext\Profile\FieldType::plain_text( $thread ? (string) $thread['display_name'] : ( $bn_pending ? (string) $bn_pending['display_name'] : ( $bn_viewer_blocked_recipient ? (string) get_the_author_meta( 'display_name', $bn_blocked_recipient ) : '' ) ) ),
+			'recipientUrl'       => ( $thread && ! empty( $thread['other_user_id'] ) ) ? esc_url_raw( PageRouter::profile_url( (int) $thread['other_user_id'] ) ) : ( $bn_pending ? esc_url_raw( (string) $bn_pending['profile_url'] ) : '' ),
+			'confirmOpen'        => false,
+			'messagesUrl'        => $messages_url,
+			'i18n'               => array(
+				'composeHint'       => __( 'Type a name to find someone to message.', 'buddynext' ),
+				'composeNone'       => __( 'No members found.', 'buddynext' ),
+				'composeNewMessage' => __( 'New message', 'buddynext' ),
+				'composeNewGroup'   => __( 'New group', 'buddynext' ),
+				'groupCreateFailed' => __( 'Could not create the group. Try again.', 'buddynext' ),
+				'groupActionFailed' => __( 'Something went wrong. Try again.', 'buddynext' ),
+				'groupLeaveConfirm' => __( 'Leave this group?', 'buddynext' ),
+				'groupLeaveBody'    => __( 'You will stop receiving messages from this conversation.', 'buddynext' ),
+				'groupLeaveOk'      => __( 'Leave', 'buddynext' ),
+				'groupLeft'         => __( 'You left the group.', 'buddynext' ),
+				'roleAdmin'         => __( 'Admin', 'buddynext' ),
+				'roleMember'        => __( 'Member', 'buddynext' ),
+				'makeAdmin'         => __( 'Make admin', 'buddynext' ),
+				'makeMember'        => __( 'Make member', 'buddynext' ),
+			),
+		)
 	)
 );
 ?>

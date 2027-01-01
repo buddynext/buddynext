@@ -692,12 +692,14 @@ class FeedController extends BaseRestController {
 					|| buddynext_can( $viewer, 'buddynext-feed/edit-any-post' )
 				),
 				// The web post card's Delete rule. No edit window and no text needed, unlike can_edit.
-				'can_delete'   => $viewer > 0 && ( $viewer === $aid || buddynext_can( $viewer, 'buddynext-feed/delete-any-post' ) ),
+				'can_delete'   => PostService::may_delete( $item, $viewer ),
 				// Stable too: the pin route's own rule (own, profile, published), read off the row.
 				'can_pin'      => null === PostService::pin_refusal( $item, $viewer ),
 				// The web post card's own two rules: no React, Share, Save or Vote, and no comment
 				// box, for a member who is suspended or banned from the post's space.
 				'can_interact' => PostService::viewer_can_interact( $item, $viewer ),
+				// React and Vote: also false in an archived space, where sharing and saving stay open.
+				'can_react'    => PostService::viewer_can_react( $item, $viewer ),
 				'can_comment'  => \BuddyNext\Comments\CommentService::viewer_can_comment( $item, $viewer ),
 			);
 
@@ -1241,26 +1243,25 @@ class FeedController extends BaseRestController {
 			);
 		}
 
-		// Only a public space is readable by everyone. A private one is discoverable, but its
-		// posts are members-only (403); a hidden one does not exist for a non-member (404).
-		$space_type = (string) ( $space['type'] ?? '' );
-		$types      = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
-		if ( $types->content_requires_membership( $space_type ) ) {
-			$is_member = $viewer_id > 0 && ( new SpaceMemberService() )->is_member( $space_id, $viewer_id );
-			if ( ! $is_member && ! user_can( $viewer_id, 'manage_options' ) ) {
-				if ( $types->is_hidden_from_non_members( $space_type ) ) {
-					return new WP_Error(
-						'space_not_found',
-						__( 'Space not found.', 'buddynext' ),
-						array( 'status' => 404 )
-					);
-				}
-				return new WP_Error(
-					'space_members_only',
-					__( 'This space is members only. Join to view its posts.', 'buddynext' ),
-					array( 'status' => 403 )
-				);
-			}
+		// A space this viewer may not know about does not exist for them.
+		if ( ! \BuddyNext\Spaces\SpaceVisibility::can_view_space( $space, $viewer_id ) ) {
+			return new WP_Error(
+				'space_not_found',
+				__( 'Space not found.', 'buddynext' ),
+				array( 'status' => 404 )
+			);
+		}
+
+		// A members-only space's posts are for its members. One whose plan ended is still a
+		// member: space_feed() gives them an empty page, not a line telling them to join.
+		if ( \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) )
+			&& ! \BuddyNext\Spaces\SpaceVisibility::can_view_content( $space, $viewer_id )
+			&& ! ( new SpaceMemberService() )->is_member( $space_id, $viewer_id ) ) {
+			return new WP_Error(
+				'space_members_only',
+				__( 'This space is members only. Join to view its posts.', 'buddynext' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		$result = $this->feed_service()->space_feed( $space_id, $viewer_id, $cursor, $per_page, (string) $request->get_param( 'type' ) );

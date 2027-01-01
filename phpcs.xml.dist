@@ -44,6 +44,8 @@
 
 	<!-- Exclude generated/third-party paths -->
 	<exclude-pattern>vendor/</exclude-pattern>
+	<!-- Identical copy of the shared portfolio script; change it there. -->
+	<exclude-pattern>*/bin/time-standard-check\.php</exclude-pattern>
 	<exclude-pattern>node_modules/</exclude-pattern>
 	<!-- Vendored runtime deps (Action Scheduler, EDD SL SDK) ship verbatim from
 	     upstream and are not authored to this ruleset — a dep refresh must not

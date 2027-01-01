@@ -430,29 +430,18 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 				 */
 				if ( ! empty( $bn_group['locked'] ) ) {
 					$bn_upgrade_url = (string) apply_filters( 'buddynext_profile_group_upgrade_url', '', $bn_gkey, $user_id );
-					?>
-					<section class="bn-ep-group bn-ep-group--locked" aria-labelledby="bn-ep-locked-<?php echo esc_attr( $bn_gkey ); ?>">
-						<h3 class="bn-ep-group__title" id="bn-ep-locked-<?php echo esc_attr( $bn_gkey ); ?>">
-							<?php echo esc_html( $bn_glabel ); ?>
-							<span class="bn-ep-locked-badge"><?php esc_html_e( 'Upgrade', 'buddynext' ); ?></span>
-						</h3>
-						<p class="bn-ep-locked-note">
-							<?php esc_html_e( 'This section is not part of your current plan.', 'buddynext' ); ?>
-						</p>
-						<?php
-						/*
-						 * No destination, no button. A prompt that links nowhere is
-						 * worse than no prompt -- same rule the membership pages
-						 * apply when no default plan is configured.
-						 */
-						if ( '' !== $bn_upgrade_url ) :
-							?>
-							<a class="bn-btn" data-variant="primary" data-size="sm" href="<?php echo esc_url( $bn_upgrade_url ); ?>">
-								<?php esc_html_e( 'See plans', 'buddynext' ); ?>
-							</a>
-						<?php endif; ?>
-					</section>
-					<?php
+					if ( '' === $bn_upgrade_url ) {
+						continue; // No plan on sale includes it: nothing the member could do.
+					}
+					buddynext_get_template(
+						'parts/profile-edit-section.php',
+						array(
+							'title'     => $bn_glabel,
+							'subtitle'  => __( 'This section is not part of your current plan.', 'buddynext' ),
+							'title_id'  => 'bn-ep-locked-' . $bn_gkey,
+							'body_html' => '<div><a class="bn-btn" data-variant="primary" data-size="sm" href="' . esc_url( $bn_upgrade_url ) . '">' . esc_html__( 'See plans', 'buddynext' ) . '</a></div>',
+						)
+					);
 					continue;
 				}
 
@@ -507,6 +496,16 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 						}
 					}
 
+					// Whether the member can fill in anything here: entries are only added
+					// or removed when they can.
+					$bn_shown    = 0;
+					$bn_can_fill = array() === $bn_entries;
+					foreach ( $bn_entries as $bn_schema_entry ) {
+						foreach ( (array) $bn_schema_entry as $bn_schema_field ) {
+							$bn_can_fill = $bn_can_fill || ( is_array( $bn_schema_field ) && \BuddyNext\Profile\FieldType::is_profile_field_active( $bn_schema_field, $user_id ) );
+						}
+					}
+
 					$bn_rep_html = '<div class="bn-ep-card-body" id="' . esc_attr( 'bn-ep-' . str_replace( '_', '-', $bn_gkey ) . '-entries' ) . '" data-bn-repeater-group="' . esc_attr( $bn_gkey ) . '" data-bn-required-fields="' . esc_attr( implode( ',', array_keys( $bn_req_keys ) ) ) . '">';
 
 					foreach ( $bn_entries as $bn_idx => $bn_entry ) {
@@ -514,9 +513,11 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 						$bn_fields  = is_array( $bn_entry ) ? $bn_entry : array();
 
 						$bn_rep_html .= '<div class="bn-ep-repeater-entry" data-entry-index="' . esc_attr( (string) $bn_idx_int ) . '">';
-						$bn_rep_html .= '<header class="bn-ep-repeater-header"><span class="bn-ep-repeater-num">' . absint( $bn_idx_int + 1 ) . '</span>';
-						$bn_rep_html .= '<button class="bn-btn bn-ep-repeater-remove" type="button" data-variant="ghost" data-size="sm" data-group="' . esc_attr( $bn_gkey ) . '" data-entry-index="' . esc_attr( (string) $bn_idx_int ) . '" data-wp-on--click="actions.removeEntry" aria-label="' . esc_attr__( 'Remove this entry', 'buddynext' ) . '">' . \BuddyNext\Core\IconService::render( 'x' ) . '</button>';
-						$bn_rep_html .= '</header>';
+						if ( $bn_can_fill ) {
+							$bn_rep_html .= '<header class="bn-ep-repeater-header"><span class="bn-ep-repeater-num">' . absint( $bn_idx_int + 1 ) . '</span>';
+							$bn_rep_html .= '<button class="bn-btn bn-ep-repeater-remove" type="button" data-variant="ghost" data-size="sm" data-group="' . esc_attr( $bn_gkey ) . '" data-entry-index="' . esc_attr( (string) $bn_idx_int ) . '" data-wp-on--click="actions.removeEntry" aria-label="' . esc_attr__( 'Remove this entry', 'buddynext' ) . '">' . \BuddyNext\Core\IconService::render( 'x' ) . '</button>';
+							$bn_rep_html .= '</header>';
+						}
 
 						$bn_rep_html .= '<div class="bn-ep-grid">';
 						foreach ( $bn_fields as $bn_field ) {
@@ -530,6 +531,15 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 							// Same render-gate as the flat branch: a plan-gated sub-field
 							// renders the locked explanation, not an input the API refuses.
 							$bn_ctrl = \BuddyNext\Profile\FieldType::render_profile_input( $bn_field, $bn_field['value_raw'] ?? ( $bn_field['value'] ?? '' ), $bn_name, $user_id );
+							if ( '' === $bn_ctrl ) {
+								// Entries are renumbered when one is removed, so a value whose
+								// type is away (Pro off) travels with its own entry.
+								if ( ! \BuddyNext\Profile\FieldType::only_registered_types( true, $bn_field ) ) {
+									$bn_rep_html .= '<input type="hidden" name="' . esc_attr( $bn_name ) . '" value="' . esc_attr( (string) ( $bn_field['value_raw'] ?? '' ) ) . '">';
+								}
+								continue;
+							}
+							++$bn_shown;
 
 							// Visible required marker, mirroring the flat-field branch so
 							// repeater sub-fields show the same asterisk (the control already
@@ -567,28 +577,35 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 						}
 						$bn_rep_html .= '</div>';
 
-						// Per-entry privacy lock (reuses the _visibility control).
-						// The saved choice arrives in the group's index-aligned
-						// entry_visibility array — never inside the entry itself,
-						// which must stay a packed list for JSON consumers.
-						$bn_entry_vis = $bn_vis_norm(
-							$bn_group['entry_visibility'][ $bn_idx_int ] ?? $bn_rep_default,
-							$bn_rep_default
-						);
-						$bn_rep_html .= '<div class="bn-ep-field bn-ep-field--full bn-ep-repeater-vis">';
-						$bn_rep_html .= $bn_privacy_select(
-							$bn_gkey . '[' . $bn_idx_int . '][_visibility]',
-							$bn_gdefault,
-							$bn_entry_vis,
-							'bn-ep-' . str_replace( '_', '-', $bn_gkey ) . '-vis-' . $bn_idx_int
-						);
-						$bn_rep_html .= '</div>';
+						if ( $bn_can_fill ) {
+							// Per-entry privacy lock (reuses the _visibility control).
+							// The saved choice arrives in the group's index-aligned
+							// entry_visibility array — never inside the entry itself,
+							// which must stay a packed list for JSON consumers.
+							$bn_entry_vis = $bn_vis_norm(
+								$bn_group['entry_visibility'][ $bn_idx_int ] ?? $bn_rep_default,
+								$bn_rep_default
+							);
+							$bn_rep_html .= '<div class="bn-ep-field bn-ep-field--full bn-ep-repeater-vis">';
+							$bn_rep_html .= $bn_privacy_select(
+								$bn_gkey . '[' . $bn_idx_int . '][_visibility]',
+								$bn_gdefault,
+								$bn_entry_vis,
+								'bn-ep-' . str_replace( '_', '-', $bn_gkey ) . '-vis-' . $bn_idx_int
+							);
+							$bn_rep_html .= '</div>';
+						}
 
 						$bn_rep_html .= '</div>';
 					}
 
 					$bn_rep_html .= '</div>';
-					$bn_rep_html .= '<footer class="bn-ep-card-footer"><button class="bn-btn bn-ep-add-entry" type="button" data-variant="ghost" data-size="sm" data-group="' . esc_attr( $bn_gkey ) . '" data-wp-on--click="actions.addEntry">' . \BuddyNext\Core\IconService::render( 'plus' ) . '<span>' . esc_html__( 'Add entry', 'buddynext' ) . '</span></button></footer>';
+					if ( ! $bn_can_fill && 0 === $bn_shown ) {
+						continue; // Nothing to fill in and no plan that would change it.
+					}
+					if ( $bn_can_fill ) {
+						$bn_rep_html .= '<footer class="bn-ep-card-footer"><button class="bn-btn bn-ep-add-entry" type="button" data-variant="ghost" data-size="sm" data-group="' . esc_attr( $bn_gkey ) . '" data-wp-on--click="actions.addEntry">' . \BuddyNext\Core\IconService::render( 'plus' ) . '<span>' . esc_html__( 'Add entry', 'buddynext' ) . '</span></button></footer>';
+					}
 
 					// Group intro (owner help text), under the title like a flat group's.
 					$bn_gintro = trim( (string) ( $bn_group['intro'] ?? '' ) );
@@ -608,6 +625,7 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 
 				$bn_gvis_default = $bn_vis_norm( $bn_group['visibility'] ?? 'public', 'public' );
 				$bn_body_html    = '<div class="bn-ep-grid">';
+				$bn_shown        = 0;
 
 				foreach ( $bn_fields as $bn_field ) {
 					if ( ! is_array( $bn_field ) || empty( $bn_field['field_key'] ) ) {
@@ -649,12 +667,13 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 					// the whole profile became unsaveable.
 					$bn_field_active = \BuddyNext\Profile\FieldType::is_profile_field_active( $bn_field, $user_id );
 
-					// Field value control via the engine. An inactive field renders a
-					// short, plain explanation instead - no input, so nothing is posted
-					// for it and an omitted key stays a legal partial update.
-					$bn_control = $bn_field_active
-						? \BuddyNext\Profile\FieldType::render_input( $bn_field, $bn_field['value_raw'] ?? ( $bn_field['value'] ?? '' ), $bn_fkey )
-						: '<p class="bn-ep-field-locked">' . esc_html__( 'Not available on your current plan.', 'buddynext' ) . '</p>';
+					// The control, or the link to a plan that includes the field. Empty
+					// when the member can do nothing about it: the field is left out.
+					$bn_control = \BuddyNext\Profile\FieldType::render_profile_input( $bn_field, $bn_field['value_raw'] ?? ( $bn_field['value'] ?? '' ), $bn_fkey, $user_id );
+					if ( '' === $bn_control ) {
+						continue;
+					}
+					++$bn_shown;
 
 					// Two different things, and conflating them is what made the
 					// control a one-way ratchet:
@@ -679,8 +698,8 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 					// No privacy control for a field the member cannot fill in.
 					//
 					// Same reasoning as the required marker below, which was already
-					// gated on $bn_field_active: an inactive field renders "Not
-					// available on your current plan" instead of an input, so a
+					// gated on $bn_field_active: an inactive field renders an
+					// Upgrade link instead of an input, so a
 					// "Who can see this field" selector beside it asks the member to
 					// choose an audience for a value they have no way to set. It also
 					// posted `<key>__visibility` on every save, writing a preference
@@ -743,6 +762,9 @@ do_action( 'buddynext_profile_edit_before', isset( $user_id ) ? (int) $user_id :
 				}
 
 				$bn_body_html .= '</div>';
+				if ( 0 === $bn_shown ) {
+					continue; // No heading over an empty card.
+				}
 
 				buddynext_get_template(
 					'parts/profile-edit-section.php',

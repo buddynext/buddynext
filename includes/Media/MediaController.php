@@ -346,7 +346,7 @@ class MediaController extends BaseRestController {
 		$bn_space_id = absint( $request->get_param( 'space_id' ) );
 
 		$bn_media_text = trim( $args['title'] . ' ' . $args['description'] );
-		if ( '' !== $bn_media_text ) {
+		if ( '' !== $bn_media_text && ! MediaClient::checks_text() ) {
 			$bn_media_scan = buddynext_service( 'safeguard' )->check_content( $bn_media_text, '', $user_id, $bn_space_id, 'create', 'caption' );
 			if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_media_scan ) && is_wp_error( $bn_media_scan ) ) {
 				return $bn_media_scan;
@@ -390,6 +390,16 @@ class MediaController extends BaseRestController {
 
 		if ( is_wp_error( $media_id ) ) {
 			return $media_id;
+		}
+
+		// While members may not choose, MediaVerse stores its default whatever was asked. A file
+		// waiting for its post would then be open before the post exists.
+		if ( class_exists( $bridge ) ) {
+			$repo  = MediaClient::repo();
+			$level = is_object( $repo ) && method_exists( $repo, 'get' ) ? $bridge::settle_level( (string) $repo->get( (int) $media_id, 'privacy' ), (string) $args['privacy'] ) : '';
+			if ( '' !== $level ) {
+				$bridge::apply_media_privacy( (int) $media_id, $level, $bn_space_id );
+			}
 		}
 
 		// A video the engine cannot extract an embedded poster from otherwise shows
@@ -676,6 +686,9 @@ class MediaController extends BaseRestController {
 	 * @return WP_Error|null WP_Error on a hard block, null when clean or flagged.
 	 */
 	private function scan_album_text( string $title, string $description, int $user_id, int $space_id, string $context ): ?WP_Error {
+		if ( MediaClient::checks_text() ) {
+			return null; // AlbumService asks, through the bridge.
+		}
 		$safeguard = buddynext_service( 'safeguard' );
 		$fields    = array(
 			'album name'        => trim( $title ),
@@ -750,6 +763,7 @@ class MediaController extends BaseRestController {
 				// is the space's audience, and a per-album setting on top of that
 				// is a second privacy system to leak through.
 				'privacy'     => 'private',
+				'space_id'    => $space_id, // For the word check: this Space's own list applies.
 			)
 		);
 		if ( is_wp_error( $album_id ) ) {
@@ -1360,8 +1374,8 @@ class MediaController extends BaseRestController {
 	 *
 	 * The same answer the post-privacy sync and the repair command use
 	 * (WPMediaVerseBridge::media_privacy_for_post), so an upload and a later
-	 * privacy change can never disagree. No choice sent means the site's default
-	 * for uploads (public in a space, which decides itself); a word nobody knows is private.
+	 * privacy change can never disagree. No choice sent, or a word nobody knows, is private: the
+	 * post the file goes into gives it its audience.
 	 *
 	 * @param string $privacy  Post-vocabulary privacy (public/followers/connections/space_members/private).
 	 * @param int    $space_id Space the upload is for, or 0.
@@ -1371,7 +1385,7 @@ class MediaController extends BaseRestController {
 		$privacy = sanitize_key( $privacy );
 
 		if ( '' === $privacy ) {
-			$privacy = $space_id > 0 ? 'public' : \BuddyNext\Bridges\WPMediaVerseBridge::default_media_audience();
+			$privacy = 'private';
 		}
 
 		return \BuddyNext\Bridges\WPMediaVerseBridge::media_privacy_for_post( $privacy, $space_id, get_current_user_id() );

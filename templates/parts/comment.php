@@ -55,7 +55,7 @@ $bn_can_del  = ( $bn_c['can_delete'] ?? $bn_own ) && ! $bn_frozen;
 $bn_can_pin  = ! empty( $bn_c['can_pin'] ) && ! $bn_frozen;
 // Reply is offered at every depth: past the cap a reply folds back to the
 // deepest visible level, and the server flattens the same way when listing.
-$bn_can_reply  = $bn_viewer > 0 && ! $bn_frozen;
+$bn_can_reply  = $bn_viewer > 0 && ! $bn_frozen && ( $bn_c['can_reply'] ?? true );
 $bn_can_report = $bn_viewer > 0 && ! $bn_own && ! $bn_frozen;
 $bn_name       = (string) ( $bn_c['author_name'] ?? '' );
 $bn_name       = '' !== $bn_name ? $bn_name : __( 'User', 'buddynext' );
@@ -144,7 +144,7 @@ foreach ( (array) $reactions as $bn_r ) {
 		<?php if ( ! $bn_deleted ) : ?>
 		<div class="bn-comment__actions">
 			<?php
-			if ( ! $bn_frozen && ! empty( $bn_reactions_by_slug ) ) :
+			if ( ! $bn_frozen && ( $bn_c['can_react'] ?? true ) && ! empty( $bn_reactions_by_slug ) ) :
 				$bn_default = (string) array_key_first( $bn_reactions_by_slug );
 				$bn_mine    = ! empty( $bn_c['viewer_liked'] ) ? (string) ( $bn_c['viewer_reaction'] ?? '' ) : '';
 				$bn_mine    = ( ! empty( $bn_c['viewer_liked'] ) && ! isset( $bn_reactions_by_slug[ $bn_mine ] ) ) ? $bn_default : $bn_mine;

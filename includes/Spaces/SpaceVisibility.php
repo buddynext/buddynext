@@ -319,7 +319,7 @@ final class SpaceVisibility {
 	public static function public_open_spaces_sql(): string {
 		global $wpdb;
 
-		return "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE type = 'open' AND ( required_ability IS NULL OR required_ability = '' )";
+		return "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE " . SpaceTypeRegistry::instance()->public_sql() . " AND ( required_ability IS NULL OR required_ability = '' )";
 	}
 
 	/**

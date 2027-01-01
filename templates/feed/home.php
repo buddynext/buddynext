@@ -76,7 +76,8 @@ if ( $bn_spaces_on ) {
 	$allowed_filters[] = 'spaces';
 }
 $raw_filter = isset( $_GET['filter'] ) ? sanitize_key( wp_unslash( $_GET['filter'] ) ) : 'for-you'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$bn_filter  = in_array( $raw_filter, $allowed_filters, true ) ? $raw_filter : 'for-you';
+// Following, Spaces and Network are about the reader's own people: a visitor has only the public feed.
+$bn_filter = $current_user_id > 0 && in_array( $raw_filter, $allowed_filters, true ) ? $raw_filter : 'for-you';
 
 // Cursor is base64( "created_at|id" ) — same format as FeedService::encode_cursor().
 // Opaque pagination cursor — passed straight to FeedService, which owns the
@@ -185,6 +186,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 		and every other tab bar (font, focus ring, overflow scroll-fade); the
 		.bn-feed-filter-tab* classes + aria-current are kept for the feed-tabs JS. -->
 	<?php // .bn-navgroup opts the strip into the shared fit-or-fold "More" (shell/extras.js): filters that do not fit fold into More instead of being clipped (at 390px "Network" was cut mid-word with no hint it was reachable). ?>
+	<?php if ( $current_user_id > 0 ) : ?>
 	<div class="bn-navgroup">
 	<div class="bn-tabs bn-feed-filter-tabs"
 		role="tablist"
@@ -240,6 +242,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 		<?php endforeach; ?>
 	</div>
 	</div><!-- /.bn-navgroup -->
+	<?php endif; ?>
 
 	<?php
 	// NOTE: the home feed renders server-side and changes views via a full reload
@@ -346,6 +349,18 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 			),
 		);
 		$empty        = $empty_states[ $bn_filter ] ?? $empty_states['for-you'];
+
+		// A visitor cannot follow or join anything yet: offer the way in the owner's registration setting allows.
+		if ( $current_user_id <= 0 ) {
+			$bn_can_join = \BuddyNext\Auth\RegistrationPolicy::public_signup_open();
+			$empty       = array(
+				'icon'  => 'users',
+				'title' => __( 'No posts yet', 'buddynext' ),
+				'text'  => $bn_can_join ? __( 'Join the community and be the first to post.', 'buddynext' ) : __( 'Public posts will show up here. Members can sign in to see more.', 'buddynext' ),
+				'cta'   => $bn_can_join ? __( 'Join the community', 'buddynext' ) : __( 'Sign in', 'buddynext' ),
+				'url'   => $bn_can_join ? PageRouter::signup_url( null ) : PageRouter::login_url(),
+			);
+		}
 
 		// A member who follows people but has nothing readable from them is not "following no one".
 		if ( 'following' === $bn_filter && $current_user_id > 0 && buddynext_service( 'follows' )->following_count( $current_user_id ) > 0 ) {

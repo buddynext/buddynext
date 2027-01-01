@@ -1291,11 +1291,9 @@ class MemberDirectoryService {
 	 * @return string
 	 */
 	private function activity_sort_sql( string $user_col, string $active_col, int $viewer_id ): string {
-		$key = "COALESCE({$active_col}, 0)";
-		if ( '' === PresenceService::hidden_sql( $user_col, $viewer_id ) ) {
-			return $key;
-		}
-		return "IF( {$user_col} IN ( " . PresenceService::hidden_subquery() . " ), 0, {$key} )";
+		$key    = "COALESCE({$active_col}, 0)";
+		$hidden = PresenceService::hidden_condition( $user_col, $viewer_id );
+		return '' === $hidden ? $key : "IF( {$hidden}, 0, {$key} )";
 	}
 
 	/**

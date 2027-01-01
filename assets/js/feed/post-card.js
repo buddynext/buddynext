@@ -2431,7 +2431,10 @@ store( 'buddynext/post-card', {
 			ctx.optionsOpen = false;
 			const postEl = document.querySelector( '[data-post-id="' + ctx.postId + '"]' );
 			const bodyEl = postEl ? postEl.querySelector( '.bn-post-card__body, .bn-post-card__text, .bn-post-card__content' ) : null;
-			const snippet = bodyEl ? ( bodyEl.textContent || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 90 ) : '';
+			// The member's own words only: a repost carries the quoted post inside the same body.
+			const own    = bodyEl ? bodyEl.cloneNode( true ) : null;
+			own?.querySelectorAll( '.bn-post-card__shared, .bn-post-card__shared-missing' ).forEach( ( el ) => el.remove() );
+			const snippet = own ? ( own.textContent || '' ).replace( /\s+/g, ' ' ).trim().slice( 0, 90 ) : '';
 			const ok = yield bnConfirm( {
 				title: t( 'deletePostTitle', 'Delete this post?' ),
 				body: ( snippet ? '\u201C' + snippet + ( snippet.length >= 90 ? '\u2026' : '' ) + '\u201D ' : '' ) + t( 'cannotBeUndone', 'This cannot be undone.' ),

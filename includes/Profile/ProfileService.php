@@ -858,26 +858,92 @@ class ProfileService {
 	}
 
 	/**
-	 * Collect submitted free-text values from a save_profile payload into one string
-	 * for a single auto-moderation scan. Skips visibility markers and non-strings.
+	 * Collect every free-text value from a save_profile payload into one string for a
+	 * single auto-moderation scan. Skips visibility markers and non-strings.
 	 *
-	 * @param array<string,mixed> $data Submitted profile data (flat and/or repeater).
+	 * @param array<string,mixed> $data   Submitted profile data (flat and/or repeater).
+	 * @param array<string,mixed> $stored Values to leave out, keyed by their comparable text.
 	 * @return string
 	 */
-	private static function collect_text_values( array $data ): string {
+	private static function collect_text_values( array $data, array $stored = array() ): string {
 		$parts = array();
 		array_walk_recursive(
 			$data,
-			static function ( $value, $key ) use ( &$parts ): void {
+			static function ( $value, $key ) use ( &$parts, $stored ): void {
 				if ( '_visibility' === $key ) {
 					return;
 				}
-				if ( is_string( $value ) && '' !== trim( $value ) ) {
+				if ( is_string( $value ) && '' !== trim( $value ) && ! isset( $stored[ self::comparable_text( $value ) ] ) ) {
 					$parts[] = $value;
 				}
 			}
 		);
 		return implode( "\n", $parts );
+	}
+
+	/**
+	 * One form for a submitted and a stored value: a form post sends CRLF, and sanitising stores "<" as "&lt;".
+	 *
+	 * @param mixed $value Submitted or stored value.
+	 * @return string
+	 */
+	private static function comparable_text( $value ): string {
+		return trim( str_replace( array( "\r\n", '&lt;' ), array( "\n", '<' ), (string) $value ) );
+	}
+
+	/**
+	 * The submitted text that is not on the profile yet.
+	 *
+	 * The edit form sends every field on each save, so this tells new wording from
+	 * wording a moderator may already have reviewed.
+	 *
+	 * @param array<string,mixed> $data    Submitted profile data.
+	 * @param int                 $user_id Member being saved.
+	 * @return string
+	 */
+	private static function changed_text( array $data, int $user_id ): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$stored = (array) $wpdb->get_col( $wpdb->prepare( "SELECT value FROM {$wpdb->prefix}bn_profile_values WHERE user_id = %d", $user_id ) );
+		foreach ( (array) get_user_meta( $user_id ) as $meta_key => $values ) {
+			// Fields an add-on registers in code are stored here only.
+			if ( str_starts_with( (string) $meta_key, 'bn_field_' ) ) {
+				$stored = array_merge( $stored, $values );
+			}
+		}
+		$stored[] = Handle::current( $user_id );
+
+		return self::collect_text_values( $data, array_flip( array_map( array( self::class, 'comparable_text' ), $stored ) ) );
+	}
+
+	/**
+	 * Run a member's name or username through the content rules, as every other profile text is.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $user_id Member; 0 before the account exists, when nobody can be reported yet.
+	 * @param string $name    New name or username.
+	 * @param string $current The one they have now: keeping it is not checked again.
+	 * @return true|\WP_Error The refusal to show; a flagged name is allowed and the member reported for review.
+	 */
+	public static function check_name( int $user_id, string $name, string $current = '' ): bool|\WP_Error {
+		if ( '' === trim( $name ) || $name === $current ) {
+			return true;
+		}
+		$verdict = buddynext_service( 'safeguard' )->check_content( $name, '', $user_id, 0, 'create', 'profile' );
+		if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+			return is_wp_error( $verdict ) ? $verdict : true;
+		}
+		\BuddyNext\Moderation\ModerationService::auto_flag(
+			'user',
+			$user_id,
+			\BuddyNext\Moderation\SafeguardService::flag_reason( $verdict ),
+			0,
+			\BuddyNext\Moderation\SafeguardService::report_reason( $verdict )
+		);
+
+		return true;
 	}
 
 	/**
@@ -1027,11 +1093,12 @@ class ProfileService {
 	public function save_profile( int $user_id, array $data ): bool|\WP_Error {
 		global $wpdb;
 
-		// Auto-moderation: scan the submitted free-text values so banned words / links
+		// Auto-moderation: scan every free-text value so banned words / links
 		// can't be planted in a bio or custom field. Posts and comments run the same
 		// safeguard; profile fields previously did not. One check over the joined text
 		// keeps it to a single evaluation before any DB write.
 		$bn_flag_reason = '';
+		$bn_flag_is_new = true;
 
 		if ( function_exists( 'buddynext_service' ) ) {
 			$profile_text = self::collect_text_values( $data );
@@ -1045,7 +1112,18 @@ class ProfileService {
 					// outcomes, so a severity=flag rule locked the member out of editing
 					// their own profile with no way to see why.
 					if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
-						$bn_flag_reason = (string) $verdict->get_error_message();
+						$bn_flag_reason = \BuddyNext\Moderation\SafeguardService::flag_reason( $verdict );
+						$changed        = self::changed_text( $data, $user_id );
+						$verdict        = '' !== $changed ? $guard->check_content( $changed, '', $user_id, 0, 'create', 'profile' ) : true;
+						$bn_flag_is_new = is_wp_error( $verdict );
+
+						// An older flagged word must not hide a block on the new text.
+						if ( $bn_flag_is_new ) {
+							if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+								return $verdict;
+							}
+							$bn_flag_reason = \BuddyNext\Moderation\SafeguardService::flag_reason( $verdict );
+						}
 					} elseif ( is_wp_error( $verdict ) ) {
 						return $verdict;
 					}
@@ -1555,7 +1633,7 @@ class ProfileService {
 		// Auto-moderation flag: the profile saved, and the member surfaces in the
 		// moderation queue so a human reviews the flagged field afterwards.
 		if ( '' !== $bn_flag_reason ) {
-			\BuddyNext\Moderation\ModerationService::auto_flag( 'user', $user_id, $bn_flag_reason );
+			\BuddyNext\Moderation\ModerationService::auto_flag( 'user', $user_id, $bn_flag_reason, 0, 'inappropriate', $bn_flag_is_new );
 		}
 
 		/**

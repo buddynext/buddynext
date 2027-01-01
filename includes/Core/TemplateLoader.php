@@ -145,7 +145,7 @@ class TemplateLoader {
 			 */
 			$bn_out = (string) apply_filters( 'buddynext_template_html', $bn_html, $relative, $path );
 			// The template already escaped its own output, so untouched markup skips the kses pass.
-			echo $bn_out === $bn_html ? $bn_html : buddynext_kses_filtered_html( $bn_out ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template self-escapes; changed markup is sanitized.
+			echo $bn_out === $bn_html ? $bn_html : self::keep_password_fields( $bn_html, buddynext_kses_filtered_html( $bn_out ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- template self-escapes; changed markup is sanitized.
 		}
 
 		/**
@@ -155,6 +155,46 @@ class TemplateLoader {
 		 * @param string $relative Relative template identifier.
 		 */
 		do_action( 'buddynext_after_template', $path, $relative );
+	}
+
+	/**
+	 * Give a template's own password fields back their type after the filtered markup was sanitized.
+	 *
+	 * The sanitizer hides every password field, so an add-on cannot ask for one. A field
+	 * the template drew itself is not the add-on's: it must match by id and name, and a
+	 * copy of it anywhere in the markup leaves them all hidden.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $original The template's own markup.
+	 * @param string $html     The filtered, sanitized markup.
+	 * @return string
+	 */
+	private static function keep_password_fields( string $original, string $html ): string {
+		$own = array();
+		$key = static fn( \WP_HTML_Tag_Processor $input ): string => $input->get_attribute( 'id' ) . '|' . $input->get_attribute( 'name' );
+		$tag = new \WP_HTML_Tag_Processor( $original );
+		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
+			if ( is_string( $tag->get_attribute( 'id' ) ) && 'password' === $tag->get_attribute( 'type' ) ) {
+				$own[ $key( $tag ) ] = 0;
+			}
+		}
+		if ( ! $own ) {
+			return $html;
+		}
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
+			if ( isset( $own[ $key( $tag ) ] ) ) {
+				++$own[ $key( $tag ) ];
+			}
+		}
+		$tag = new \WP_HTML_Tag_Processor( $html );
+		while ( $tag->next_tag( array( 'tag_name' => 'INPUT' ) ) ) {
+			if ( 1 === ( $own[ $key( $tag ) ] ?? 0 ) && 'hidden' === $tag->get_attribute( 'type' ) ) {
+				$tag->set_attribute( 'type', 'password' );
+			}
+		}
+		return $tag->get_updated_html();
 	}
 
 	/**

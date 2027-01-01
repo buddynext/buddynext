@@ -543,14 +543,16 @@ class ExploreService {
 
 		$offset = $this->decode_offset( $cursor );
 
+		$open  = \BuddyNext\Spaces\SpaceService::not_archived_sql();
+		$types = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->listed_sql();
 		// Static columns + bound LIMIT/OFFSET — no user data interpolated.
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, name, slug, description, avatar_url, cover_image_url, member_count, type, created_at
 				   FROM {$wpdb->prefix}bn_spaces
-				  WHERE type IN ('open','private')
-				    AND is_archived = 0
+				  WHERE {$types}
+				    AND {$open}
 				  ORDER BY created_at DESC, id DESC
 				  LIMIT %d OFFSET %d",
 				$limit + 1,
@@ -607,15 +609,17 @@ class ExploreService {
 
 		global $wpdb;
 
-		$in = implode( ',', array_map( 'absint', $picks ) );
+		$in    = implode( ',', array_map( 'absint', $picks ) );
+		$open  = \BuddyNext\Spaces\SpaceService::not_archived_sql();
+		$types = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->public_sql();
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, name, slug, description, avatar_url, cover_image_url, member_count, type, created_at
 				   FROM {$wpdb->prefix}bn_spaces
-				  WHERE type = 'open'
-				    AND is_archived = 0
+				  WHERE {$types}
+				    AND {$open}
 				    AND category_id IN ({$in})
 				    AND id NOT IN (
 						SELECT space_id FROM {$wpdb->prefix}bn_space_members

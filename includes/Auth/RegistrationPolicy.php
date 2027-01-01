@@ -21,6 +21,7 @@ declare( strict_types=1 );
 namespace BuddyNext\Auth;
 
 use BuddyNext\Onboarding\InviteService;
+use BuddyNext\Moderation\SafeguardService;
 use BuddyNext\Profile\FieldType;
 use WP_Error;
 
@@ -414,6 +415,21 @@ class RegistrationPolicy {
 				if ( isset( $bn_cap_error[ $key ] ) ) {
 					$errors[ 'bn_field_' . $key ] = $bn_cap_error[ $key ];
 				}
+			}
+		}
+
+		// Same reason: a blocked word or link is refused while the visitor can still correct it.
+		// Before the bot check, which a correct answer passes only once. No account yet (user 0), so Pro runs no AI here.
+		$text    = implode( "\n", array_filter( $values, 'is_string' ) );
+		$verdict = '' !== trim( $text ) ? buddynext_service( 'safeguard' )->check_content( $text, '', 0, 0, 'create', 'profile' ) : true;
+		if ( is_wp_error( $verdict ) && ! SafeguardService::is_flag_verdict( $verdict ) ) {
+			$refused = buddynext_service( 'profiles' )->map_save_error_to_fields( $verdict, $values, 0 );
+			if ( ! $refused ) {
+				// Refused only as a whole: name the first field that has text.
+				$refused = array( (string) array_key_first( array_filter( $values, static fn( $value ): bool => is_string( $value ) && '' !== trim( $value ) ) ) => $verdict->get_error_message() );
+			}
+			foreach ( $refused as $key => $message ) {
+				$errors[ 'bn_field_' . $key ] = $message;
 			}
 		}
 

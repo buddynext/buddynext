@@ -135,6 +135,8 @@ class PrivateCommunityHeldMemberTest extends \WP_UnitTestCase {
 	 */
 	public function test_a_guest_goes_to_login(): void {
 		$this->assertSame( PageRouter::login_url( '' ), PrivateCommunity::partner_login_url() );
+		$asked = home_url( '/album/trip/' );
+		$this->assertSame( PageRouter::login_url( $asked ), PrivateCommunity::partner_login_url( '', $asked ), 'Login brings them back to the page they asked for.' );
 	}
 
 	/**

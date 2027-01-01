@@ -131,8 +131,9 @@ $bn_md_reported = null !== $args['has_reported']
 $bn_mutual      = (int) $args['mutual_count'];
 // Presence is hidden from visitors who are not signed in, so for them there is no
 // dot and no "(Offline)" text at all: saying "Offline" about a member who is online
-// is a false statement, not a hidden one. PresenceService owns who may see it.
-$bn_presence_attr = \BuddyNext\Realtime\PresenceService::visible_to_viewer( get_current_user_id() ) ? (string) $args['presence'] : '';
+// is a false statement, not a hidden one. PresenceService owns who may see it; a member
+// who hides their status still sees it on their own card.
+$bn_presence_attr = \BuddyNext\Realtime\PresenceService::visible_to_viewer( get_current_user_id() ) || \BuddyNext\Realtime\PresenceService::can_see( get_current_user_id(), $bn_member_id ) ? (string) $args['presence'] : '';
 $bn_type_label    = (string) $args['member_type_label'];
 $bn_type_color    = (string) $args['member_type_color'];
 $bn_type_text     = (string) $args['member_type_text_color'];

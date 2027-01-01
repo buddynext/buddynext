@@ -31,7 +31,7 @@ use BuddyNext\Feed\PostService;
 use BuddyNext\SocialGraph\BlockService;
 
 /**
- * Static guard for engagement writes (reactions, comments).
+ * Static guard for engagement writes (reactions, comments, poll votes).
  */
 class InteractionGuard {
 
@@ -123,6 +123,19 @@ class InteractionGuard {
 		// react or comment on anything.
 		if ( self::is_suspended( $actor_id ) ) {
 			return self::suspended();
+		}
+
+		// (1b) A ban ends taking part in the space, whichever door the write comes through.
+		$bn_posts = buddynext_service( 'post_service' );
+		$bn_post  = $bn_posts->get( $bn_posts->resolve_post_id( $object_type, $object_id ) );
+		$bn_space = (int) ( $bn_post['space_id'] ?? 0 );
+		if ( $bn_space > 0 && buddynext_service( 'permissions' )->is_space_banned( $actor_id, $bn_space ) ) {
+			return new WP_Error( 'space_banned', \BuddyNext\Core\PermissionService::space_ban_message(), array( 'status' => 403 ) );
+		}
+
+		// (1c) An archived space is read-only: no new reaction, vote or comment.
+		if ( $bn_space > 0 && buddynext_service( 'spaces' )->is_archived( $bn_space ) ) {
+			return new WP_Error( 'space_archived', __( 'This space is archived and closed to new activity.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
 		// (2) Author guard: the write rule (author_refusal()). Only object types

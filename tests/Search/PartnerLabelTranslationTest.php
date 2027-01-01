@@ -9,10 +9,14 @@ declare( strict_types=1 );
 
 namespace BuddyNext\Tests\Search;
 
+use BuddyNext\Tests\Support\JetonomyShadowTables;
+
 /**
  * Search result badges.
  */
 class PartnerLabelTranslationTest extends \WP_UnitTestCase {
+
+	use JetonomyShadowTables;
 
 	/**
 	 * Render one result of a type with every text marked as translated.
@@ -71,5 +75,21 @@ class PartnerLabelTranslationTest extends \WP_UnitTestCase {
 		$html = $this->render( 'my_recipe', 'Rezepte' );
 		$this->assertStringContainsString( '>Rezepte</span>', $html );
 		$this->assertStringNotContainsString( '>My recipe<', $html );
+	}
+
+	/**
+	 * The discussion badge links its topic, which reads the stand-in Jetonomy tables.
+	 */
+	public function set_up(): void {
+		parent::set_up();
+		$this->create_jetonomy_shadow_tables();
+	}
+
+	/**
+	 * Drop the stand-in Jetonomy tables.
+	 */
+	public function tear_down(): void {
+		$this->drop_jetonomy_shadow_tables();
+		parent::tear_down();
 	}
 }

@@ -175,6 +175,13 @@ final class ScheduledPostsPublisher {
 			// the author's drafts rather than out to the feed.
 			if ( ! self::author_may_publish( $user_id, (int) ( $row['space_id'] ?? 0 ) ) ) {
 				self::return_to_draft( $post_id );
+				do_action( 'buddynext_scheduled_publish_failed', $post_id, 0 ); // Documented in record_failure().
+				continue;
+			}
+
+			// A photo in it still waits for approval: the post waits with it and goes live with the approval.
+			if ( $post_service->hold_for_files( $post_id ) ) {
+				self::clear_attempts( $post_id );
 				continue;
 			}
 
@@ -209,9 +216,9 @@ final class ScheduledPostsPublisher {
 	/**
 	 * Whether an author may still publish a post going live now.
 	 *
-	 * The two rules an immediate post asks (PostService::create and SpacePostGuard): a suspended member cannot
-	 * post, and a Space post needs an active member who meets the Space's posting rule, which a banned or removed
-	 * member no longer is.
+	 * The rules an immediate post asks (PostService::create and SpacePostGuard): a suspended member cannot post, an
+	 * archived Space takes no posts, and a Space post needs an active member who meets the Space's posting rule,
+	 * which a banned or removed member no longer is.
 	 *
 	 * @since 1.3.0
 	 *
@@ -219,12 +226,12 @@ final class ScheduledPostsPublisher {
 	 * @param int $space_id Space the post is for (0 for the feed or a profile).
 	 * @return bool
 	 */
-	private static function author_may_publish( int $user_id, int $space_id ): bool {
+	public static function author_may_publish( int $user_id, int $space_id ): bool {
 		if ( buddynext_service( 'moderation' )->is_suspended( $user_id ) ) {
 			return false;
 		}
 
-		return $space_id <= 0 || \BuddyNext\Spaces\SpacePostGuard::can_post( $space_id, $user_id );
+		return $space_id <= 0 || \BuddyNext\Spaces\SpacePostGuard::can_contribute_ignoring_suspension( $space_id, $user_id );
 	}
 
 	/**
@@ -235,7 +242,7 @@ final class ScheduledPostsPublisher {
 	 * @param int $post_id Post.
 	 * @return void
 	 */
-	private static function return_to_draft( int $post_id ): void {
+	public static function return_to_draft( int $post_id ): void {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -277,12 +284,13 @@ final class ScheduledPostsPublisher {
 			update_option( self::ATTEMPTS_OPTION, $attempts, false );
 
 			/**
-			 * Fires when a scheduled post is abandoned after repeated publish
-			 * failures (returned to draft). Admin-notice / logging consumers can
-			 * hook it to surface the failure to the owner.
+			 * Fires when a scheduled post is abandoned (returned to draft) after
+			 * repeated publish failures, or because its author may no longer post
+			 * there. Admin-notice / logging consumers can hook it to surface the
+			 * failure to the owner.
 			 *
 			 * @param int $post_id  Post that could not be published.
-			 * @param int $attempts Number of attempts made.
+			 * @param int $attempts Number of attempts made; 0 when the author may no longer post there.
 			 */
 			do_action( 'buddynext_scheduled_publish_failed', $post_id, $count );
 			return;

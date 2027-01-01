@@ -106,6 +106,27 @@ class RegistrationService {
 	}
 
 	/**
+	 * Report a new member whose name or username the content rules object to.
+	 *
+	 * The sign-up form refuses a blocked one. A name that came from a social account or a payment cannot be corrected at
+	 * the door, so there the member gets in and a moderator looks at it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $user_id New member.
+	 * @return void
+	 */
+	private static function report_flagged_name( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( $user instanceof \WP_User ) {
+			$refused = \BuddyNext\Profile\ProfileService::check_name( $user_id, $user->display_name . "\n" . $user->user_login );
+			if ( is_wp_error( $refused ) ) {
+				\BuddyNext\Moderation\ModerationService::auto_flag( 'user', $user_id, __( 'The name or username this member joined with contains blocked words.', 'buddynext' ) );
+			}
+		}
+	}
+
+	/**
 	 * Create a member from validated signup data.
 	 *
 	 * Callers MUST have already cleared RegistrationPolicy::check_access(). The owner's
@@ -248,6 +269,7 @@ class RegistrationService {
 
 		$this->record_terms_consent( $user_id, $data, $policy );
 		$this->save_fields( $user_id, $values, $policy );
+		self::report_flagged_name( $user_id );
 		$this->link_social( $user_id, $data );
 		self::maybe_hold_for_approval( $user_id, (string) $data['email'] );
 
@@ -331,6 +353,7 @@ class RegistrationService {
 		self::give_name_handle( $user_id );
 		AuthController::mark_password_generated( $user_id );
 		$this->redeem_pending_space_invites( $user_id );
+		self::report_flagged_name( $user_id );
 
 		return $user_id;
 	}

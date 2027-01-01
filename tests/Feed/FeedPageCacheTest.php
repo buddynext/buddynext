@@ -87,6 +87,7 @@ class FeedPageCacheTest extends WP_UnitTestCase {
 		$owner    = self::factory()->user->create();
 		$nuisance = self::factory()->user->create();
 		$innocent = self::factory()->user->create();
+		$blocker  = self::factory()->user->create(); // Not the owner, who sees every member of the space.
 
 		$feed     = buddynext_service( 'feed' );
 		$space_id = $this->make_space( $owner );
@@ -94,14 +95,15 @@ class FeedPageCacheTest extends WP_UnitTestCase {
 		$members = buddynext_service( 'space_members' );
 		$members->join( $space_id, $nuisance );
 		$members->join( $space_id, $innocent );
+		$members->join( $space_id, $blocker );
 
 		$post_id = (int) ( new PostService() )->create( $nuisance, array( 'content' => 'from the nuisance', 'space_id' => $space_id ) );
 
 		// The BLOCKER warms the cache first, having blocked the nuisance.
-		buddynext_service( 'blocks' )->block( $owner, $nuisance );
+		buddynext_service( 'blocks' )->block( $blocker, $nuisance );
 		$this->assertNotContains(
 			$post_id,
-			$this->ids( $feed->space_feed( $space_id, $owner ) ),
+			$this->ids( $feed->space_feed( $space_id, $blocker ) ),
 			'The blocker should not see the blocked member post at all.'
 		);
 

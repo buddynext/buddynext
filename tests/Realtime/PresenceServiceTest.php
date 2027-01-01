@@ -166,4 +166,76 @@ class PresenceServiceTest extends WP_UnitTestCase {
 		$this->assertSame( 0, PresenceService::last_active_at( 0 ) );
 		$this->assertSame( 0, PresenceService::online_count() );
 	}
+
+	/**
+	 * is_online() is the plain fact: with no viewer (cron, background jobs) a member who
+	 * shares their status reads as it is. The viewer rules (logged-out visitors, followers
+	 * only) belong to can_see(), asked only where the dot is shown.
+	 *
+	 * @return void
+	 */
+	public function test_is_online_is_the_fact_and_the_dot_asks_can_see(): void {
+		$member = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		PresenceService::write( $member, time() - 30 );
+		wp_set_current_user( 0 );
+
+		$this->assertTrue( PresenceService::is_online( $member ), 'A background job sees the real status.' );
+		$this->assertFalse( PresenceService::can_see( 0, $member ), 'A logged-out visitor is not shown the dot.' );
+		$this->assertFalse( buddynext_service( 'blocks' )->is_user_online( 0, $member ), 'The dot seam asks can_see().' );
+
+		update_option( 'mvs_show_online_status', 'followers' );
+		wp_set_current_user( $other );
+		$this->assertTrue( PresenceService::is_online( $member ), 'Followers-only is a viewer rule, not the fact.' );
+		$this->assertSame( 'followers', PresenceService::audience() );
+		$this->assertFalse( PresenceService::can_see( $other, $member ), 'A member who does not follow sees no dot.' );
+	}
+
+	/**
+	 * A member who hides their status reads offline to everyone, cron included, except
+	 * to themselves and to staff.
+	 *
+	 * @return void
+	 */
+	public function test_is_online_keeps_the_hidden_and_staff_rules(): void {
+		$member = self::factory()->user->create();
+		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		PresenceService::write( $member, time() - 30 );
+		PresenceService::set_hidden( $member, true );
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( PresenceService::is_online( $member ), 'Hidden reads offline with no viewer.' );
+
+		wp_set_current_user( $member );
+		$this->assertTrue( PresenceService::is_online( $member ), 'A member still sees their own status.' );
+
+		wp_set_current_user( $admin );
+		$this->assertTrue( PresenceService::is_online( $member ), 'Staff still see a hidden status.' );
+	}
+
+	/**
+	 * A member who hides their status still sees their own dot (the member card, feed and
+	 * profile all ask can_see()); everyone else's stays hidden from them, and they stay
+	 * hidden from other members.
+	 *
+	 * @return void
+	 */
+	public function test_hidden_member_sees_own_status_only(): void {
+		$member = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		PresenceService::write( $member, time() - 30 );
+		PresenceService::write( $other, time() - 30 );
+		PresenceService::set_hidden( $member, true );
+
+		wp_set_current_user( $member );
+		$this->assertTrue( PresenceService::can_see( $member, $member ), 'A hidden member sees their own status.' );
+		$this->assertTrue( buddynext_service( 'blocks' )->is_user_online( $member, $member ), 'Their own dot is on.' );
+		$this->assertFalse( PresenceService::can_see( $member, $other ), 'They still see no one else (reciprocal).' );
+
+		wp_set_current_user( $other );
+		$this->assertFalse( PresenceService::can_see( $other, $member ), 'Other members still see them offline.' );
+
+		update_option( 'mvs_show_online_status', 'nobody' );
+		$this->assertFalse( PresenceService::can_see( $member, $member ), 'Site audience Nobody turns every dot off.' );
+	}
 }

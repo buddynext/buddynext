@@ -541,9 +541,11 @@
 		align-items: stretch;
 	}
 
-	.bn-members-filter .bn-input,
-	.bn-members-filter .bn-select {
+	/* Same .bn-settings-section level as the desktop select rule, or that one wins here. */
+	.bn-settings-section .bn-members-filter .bn-input,
+	.bn-settings-section .bn-members-filter .bn-select {
 		width: 100%;
+		max-width: none;
 		/* Reset the ROW flex. The desktop rule is `flex: 1 1 220px`, meaning
 		   "grow along the row, from a 220px width". Once this container turns
 		   into a column that same declaration means "grow along the COLUMN,

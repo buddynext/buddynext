@@ -385,6 +385,9 @@ if ( 'POST' === $request_method && isset( $_POST['bn_space_permissions_nonce'] )
 		if ( $bn_is_space_owner ) {
 			$bn_perm_values['who_can_post']   = isset( $_POST['who_can_post'] ) ? sanitize_key( wp_unslash( $_POST['who_can_post'] ) ) : 'members';
 			$bn_perm_values['who_can_invite'] = isset( $_POST['who_can_invite'] ) ? sanitize_key( wp_unslash( $_POST['who_can_invite'] ) ) : 'mods';
+			if ( isset( $_POST['space_chat'] ) ) { // BuddyNext Pro's Space chat; no control without it.
+				$bn_perm_values['space_chat'] = sanitize_key( wp_unslash( $_POST['space_chat'] ) );
+			}
 		}
 
 		// Auto-join is the site admin's: it pulls every new member of the site into this
@@ -694,6 +697,11 @@ if ( $bn_space_links ) {
 	);
 }
 
+// Privacy and Danger zone are the owner's alone, so a moderator is not offered them.
+if ( ! $bn_is_space_owner ) {
+	$builtin_tabs = array_values( array_filter( $builtin_tabs, static fn( array $tab ): bool => ! in_array( $tab['slug'], array( 'privacy', 'danger' ), true ) ) );
+}
+
 // Apply the canonical tab-registry filter once at composer level so Pro and
 // bridge-registered tabs (e.g. P6.2 Brand tab) are recognized as valid
 // `bn_stab` values before the active-tab validator runs. The part fires the
@@ -770,6 +778,8 @@ foreach ( $builtin_tabs as $bn_t ) {
 			<div class="bn-sh-avatar" aria-hidden="true">
 				<?php if ( ! empty( $space->avatar_url ) ) : ?>
 					<img src="<?php echo esc_url( $space->avatar_url ); ?>" alt="">
+				<?php elseif ( empty( $space->category_slug ) ) : ?>
+					<span class="bn-sh-hero__emblem-letter"><?php echo esc_html( \BuddyNext\Support\Text::upper( mb_substr( (string) $space->name, 0, 1 ) ) ); ?></span>
 				<?php else : ?>
 					<?php echo bn_space_category_icon( $space->category_slug ?? '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- IconService::space_category_icon() returns wp_kses()-sanitized SVG. Re-running wp_kses() with the narrower allowed_tags() here would strip a stored icon's <g> wrapper. ?>
 				<?php endif; ?>
@@ -1015,9 +1025,9 @@ foreach ( $builtin_tabs as $bn_t ) {
 
 		// general / privacy / integrations share the outer general-settings form.
 		$bn_wrap_form = in_array( $settings_tab, array( 'general', 'privacy', 'integrations' ), true );
-		// Integrations is owner-only and renders read-only for a moderator: nothing
-		// in it can be saved, so the shared save bar must not offer Save.
-		$bn_form_readonly = 'integrations' === $settings_tab && ! $bn_is_space_owner;
+		// The fields of these tabs are the owner's and render read-only for a moderator:
+		// nothing in them can be saved, so the shared save bar must not offer Save.
+		$bn_form_readonly = ! $bn_is_space_owner;
 		if ( $bn_wrap_form ) :
 			?>
 			<form method="post" action="" enctype="multipart/form-data" class="bn-space-settings__form"<?php echo $bn_form_readonly ? ' data-bn-readonly' : ''; ?> data-bn-settings-general-form data-space-id="<?php echo esc_attr( (string) $space_id ); ?>" data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>" data-wp-on--input="actions.savebarMarkDirty" data-wp-on--change="actions.savebarMarkDirty">

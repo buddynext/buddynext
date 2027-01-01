@@ -71,15 +71,16 @@ $c_typing    = ! empty( $conv['other_user_typing'] );
 $c_pinned    = ! empty( $conv['is_pinned'] );
 $c_is_group  = ! empty( $conv['is_group'] );
 $c_members   = absint( $conv['member_count'] ?? 0 );
-$c_url       = add_query_arg(
+// A Space's chat opens in its Space.
+$c_url     = ! empty( $conv['url'] ) ? (string) $conv['url'] : add_query_arg(
 	array(
 		'conversation' => $c_id,
 		'tab'          => $bn_tab,
 	),
 	get_permalink()
 );
-$c_av_html   = get_avatar( $c_uid, 36, '', $c_name, array( 'force_display' => true ) );
-$presence    = $c_online ? 'online' : 'offline';
+$c_av_html = get_avatar( $c_uid, 36, '', $c_name, array( 'force_display' => true ) );
+$presence  = $c_online ? 'online' : 'offline';
 
 $bn_classes = array_merge(
 	array( 'bn-split__rail-item', 'bn-dm-rail__item', 'bn-dm-tone-' . $c_tone ),
@@ -114,6 +115,7 @@ do_action( 'buddynext_part_dm_rail_item_before', $args );
 		aria-current="true"
 	<?php endif; ?>
 	data-conv-id="<?php echo esc_attr( (string) $c_id ); ?>"
+	data-unread="<?php echo esc_attr( (string) $c_unread ); ?>"
 >
 	<span class="bn-avatar bn-dm-avatar<?php echo $c_is_group ? ' bn-dm-avatar--group' : ''; ?>" data-size="md"<?php echo $c_is_group ? '' : ' data-presence="' . esc_attr( $presence ) . '"'; ?> aria-hidden="true">
 		<?php if ( $c_is_group ) : ?>
@@ -153,7 +155,7 @@ do_action( 'buddynext_part_dm_rail_item_before', $args );
 				echo esc_html__( 'Typing…', 'buddynext' );
 			} elseif ( '' !== $c_preview ) {
 				echo esc_html( $c_preview );
-			} elseif ( $c_is_group ) {
+			} elseif ( $c_is_group && $c_members > 0 ) {
 				/* translators: %d: number of members. */
 				echo esc_html( sprintf( _n( '%d member', '%d members', $c_members, 'buddynext' ), $c_members ) );
 			}

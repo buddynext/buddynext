@@ -3,7 +3,7 @@ import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 import { restFetch, toastRestError } from '@buddynext/rest-client';
 import { onNavReady, bnPageUrl } from '@buddynext/nav-init';
 import { bnClampPopoverToViewport } from '@buddynext/popover';
-import { openCoverReposModal } from '@buddynext/cover-reposition';
+import { openCoverReposModal, SPACE_COVER_ASPECT } from '@buddynext/cover-reposition';
 import { foldAccents } from '@buddynext/slug';
 import { bnConfirm, bnMarkReported, bnReloadWithToast, bnReportDialog, bnToast } from '@buddynext/shell-dialog';
 
@@ -331,19 +331,6 @@ function resolveNonce() {
  * @param {Element|null} el Starting element.
  * @return {string} The space ID string, or '' if not found.
  */
-/**
- * Width / height of the Space hero cover that holds `el`, so the framing window
- * has the cover's real shape on this screen; 0 lets the window pick its default.
- *
- * @param {Element|null} el An element inside the hero cover.
- * @return {number}
- */
-function spaceHeroAspect( el ) {
-	var cover = el && el.closest( '.bn-sh-hero__cover' );
-	var box   = cover ? cover.getBoundingClientRect() : null;
-	return box && box.height > 0 ? box.width / box.height : 0;
-}
-
 function resolveSpaceId( el ) {
 	var node = el;
 	while ( node && node !== document.body ) {
@@ -1136,7 +1123,7 @@ var storeInstance = store( 'buddynext/spaces', {
 				var file = picker.files && picker.files[ 0 ];
 				picker.remove();
 				if ( ! file ) { return; }
-				openCoverReposModal( file, t, { aspect: spaceHeroAspect( btn ) } ).then( function ( focal ) {
+				openCoverReposModal( file, t, { aspect: SPACE_COVER_ASPECT } ).then( function ( focal ) {
 					if ( ! focal ) { return; }
 					var body = new FormData();
 					body.append( 'image', file );
@@ -1179,7 +1166,7 @@ var storeInstance = store( 'buddynext/spaces', {
 			var num   = function ( v, fallback ) { var n = parseFloat( v ); return isFinite( n ) ? n : fallback; };
 			openCoverReposModal( img.getAttribute( 'src' ), t, {
 				initial: { x: num( img.dataset.focalX, 50 ), y: num( img.dataset.focalY, 50 ), zoom: num( img.dataset.focalZoom, 1 ) },
-				aspect:  spaceHeroAspect( btn ),
+				aspect:  SPACE_COVER_ASPECT,
 				onApply: function ( focal ) {
 					var body = new FormData();
 					body.append( 'focal_x', String( focal.x ) );
@@ -3620,10 +3607,31 @@ document.addEventListener( 'keydown', function ( event ) {
 		sync( selects[ i ] );
 	}
 
+	// Create form: hide the types more open than the chosen parent (the server refuses them).
+	function syncTypes( form ) {
+		var select = form ? form.querySelector( 'select[data-bn-type-rank]' ) : null;
+		var parent = form ? form.querySelector( PARENT ) : null;
+		if ( ! select || ! parent ) { return; }
+		var from = parent.options ? parent.options[ parent.selectedIndex ] : parent;
+		var min  = parseInt( ( from && from.getAttribute( 'data-rank' ) ) || '0', 10 );
+		var fits = null;
+		for ( var i = 0; i < select.options.length; i++ ) {
+			var opt = select.options[ i ];
+			opt.hidden = opt.disabled = parseInt( opt.getAttribute( 'data-rank' ), 10 ) < min;
+			if ( null === fits && ! opt.disabled ) { fits = i; }
+		}
+		if ( select.options[ select.selectedIndex ].disabled && null !== fits ) { select.selectedIndex = fits; }
+		var hint = form.querySelector( '[data-bn-type-hint]' );
+		if ( hint ) { hint.hidden = 0 === min; }
+	}
+
+	syncTypes( document.querySelector( '[data-bn-create-space-form]' ) );
+
 	document.addEventListener( 'change', function ( event ) {
 		var target = event.target;
 		if ( ! target || ! target.matches || ! target.matches( PARENT ) ) { return; }
 		var form   = target.closest( 'form' );
+		syncTypes( form );
 		var select = form ? form.querySelector( 'select[data-bn-category-level]' ) : null;
 		if ( select ) { sync( select ); }
 	} );
@@ -3713,6 +3721,31 @@ document.addEventListener( 'keydown', function ( event ) {
 	}
 
 	/**
+	 * Show a cover in one of the settings page's cover boxes, framed as the Space page frames it.
+	 *
+	 * @param {HTMLElement}                       host  Box that holds the picture.
+	 * @param {string}                            url   Picture URL, or '' when the cover was removed.
+	 * @param {{x:number,y:number,zoom:number}=}  focal Framing; the centre when omitted.
+	 */
+	function frameCover( host, url, focal ) {
+		var img = host.querySelector( 'img' );
+		host.classList.toggle( 'has-image', !! url );
+		if ( ! url ) {
+			if ( img ) { img.remove(); }
+			return;
+		}
+		if ( ! img ) {
+			img     = document.createElement( 'img' );
+			img.alt = '';
+			host.appendChild( img );
+		}
+		var f = focal || { x: 50, y: 50, zoom: 1 };
+		img.src                  = url;
+		img.style.objectPosition = f.x + '% ' + f.y + '%';
+		img.style.transform      = 'scale(' + f.zoom + ')';
+	}
+
+	/**
 	 * Repaint the space header that sits at the top of the settings page.
 	 *
 	 * The upload handlers only ever refreshed the little preview inside the form,
@@ -3731,6 +3764,7 @@ document.addEventListener( 'keydown', function ( event ) {
 	function paintSpaceHeader( kind, url, fallback, focal ) {
 		var host = document.querySelector( 'avatar' === kind ? '.bn-sh-avatar' : '.bn-sh-cover' );
 		if ( ! host ) { return; }
+		if ( 'cover' === kind ) { frameCover( host, url, focal ); return; }
 
 		if ( ! url ) {
 			host.innerHTML = '';
@@ -3751,14 +3785,6 @@ document.addEventListener( 'keydown', function ( event ) {
 		}
 
 		img.src = url;
-		// Apply the cover's focal framing (pan + zoom) so the header matches the
-		// public hero and the reposition modal exactly.
-		if ( 'cover' === kind && focal ) {
-			img.style.objectFit       = 'cover';
-			img.style.objectPosition  = focal.x + '% ' + focal.y + '%';
-			img.style.transform       = 'scale(' + focal.zoom + ')';
-			img.style.transformOrigin = 'center';
-		}
 		host.classList.add( 'has-image' );
 	}
 
@@ -3787,51 +3813,9 @@ document.addEventListener( 'keydown', function ( event ) {
 			current.url   = url || '';
 			current.focal = url && focal ? focal : { x: 50, y: 50, zoom: 1 };
 			if ( repoBtn ) { repoBtn.hidden = ! url; }
-			if ( url ) {
-				preview.classList.add( 'has-image' );
-				preview.style.backgroundImage    = "url('" + url.replace( /'/g, "\\'" ) + "')";
-				// Reflect the focal framing on the drop-zone thumbnail: pan via
-				// background-position, zoom via background-size (cover at 1x).
-				if ( focal ) {
-					preview.style.backgroundPosition = focal.x + '% ' + focal.y + '%';
-					preview.style.backgroundSize     = focal.zoom > 1 ? ( focal.zoom * 100 ) + '%' : 'cover';
-				} else {
-					preview.style.backgroundSize     = 'cover';
-					preview.style.backgroundPosition = 'center';
-				}
-				if ( empty ) { empty.hidden = true; }
-				if ( removeBtn ) { removeBtn.hidden = false; }
-			} else {
-				preview.classList.remove( 'has-image' );
-				preview.style.backgroundImage = '';
-				if ( empty ) { empty.hidden = false; }
-				if ( removeBtn ) { removeBtn.hidden = true; }
-			}
-
-			// Keep the page header cover in sync with the form preview so the change
-			// is visible immediately, without a reload. The header markup carries an
-			// <img> only when a cover is set (templates/spaces/settings.php).
-			var headerCover = document.querySelector( '.bn-sh-cover' );
-			if ( headerCover ) {
-				var headerImg = headerCover.querySelector( 'img' );
-				if ( url ) {
-					if ( ! headerImg ) {
-						headerImg = document.createElement( 'img' );
-						headerImg.alt = '';
-						headerImg.loading = 'lazy';
-						headerCover.appendChild( headerImg );
-					}
-					headerImg.src = url;
-					if ( focal ) {
-						headerImg.style.objectFit       = 'cover';
-						headerImg.style.objectPosition  = focal.x + '% ' + focal.y + '%';
-						headerImg.style.transform       = 'scale(' + focal.zoom + ')';
-						headerImg.style.transformOrigin = 'center';
-					}
-				} else if ( headerImg ) {
-					headerImg.remove();
-				}
-			}
+			frameCover( preview, url, focal );
+			if ( empty ) { empty.hidden = !! url; }
+			if ( removeBtn ) { removeBtn.hidden = ! url; }
 		}
 
 		function choose() {
@@ -3840,7 +3824,7 @@ document.addEventListener( 'keydown', function ( event ) {
 				// modal the member cover uses, then upload the image with the chosen
 				// focal point. Cancelling the modal cancels the whole cover change -
 				// nothing is uploaded.
-				openCoverReposModal( file, t ).then( function ( focal ) {
+				openCoverReposModal( file, t, { aspect: SPACE_COVER_ASPECT } ).then( function ( focal ) {
 					if ( ! focal ) { return; }
 					preview.setAttribute( 'aria-busy', 'true' );
 					uploadImage( 'cover', file, focal ).then( function ( res ) {
@@ -3869,11 +3853,9 @@ document.addEventListener( 'keydown', function ( event ) {
 		// the window open with the reason and leaves the cover as it was.
 		function reposition() {
 			if ( ! current.url ) { return; }
-			var header = document.querySelector( '.bn-sh-cover' );
-			var box    = header ? header.getBoundingClientRect() : null;
 			openCoverReposModal( current.url, t, {
 				initial: current.focal,
-				aspect:  box && box.height > 0 ? box.width / box.height : 0,
+				aspect:  SPACE_COVER_ASPECT,
 				onApply: function ( focal ) {
 					var body = new FormData();
 					body.append( 'focal_x', String( focal.x ) );

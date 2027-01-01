@@ -211,9 +211,14 @@ class AuthController {
 				'callback'            => array( $this, 'lost_password' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'user_login' => array(
+					'user_login'  => array(
 						'required' => true,
 						'type'     => 'string',
+					),
+					'redirect_to' => array(
+						'type'      => 'string',
+						'default'   => '',
+						'maxLength' => 2000,
 					),
 				),
 			)
@@ -644,12 +649,17 @@ class AuthController {
 			);
 		}
 
+		// Whether this request carries a valid login cookie for this member, judged BEFORE the sessions are destroyed.
+		$browser = wp_validate_auth_cookie( '', 'logged_in' ) === $user_id;
+
 		wp_set_password( $candidate, $user_id );
 		self::mark_password_known( $user_id );
 
-		// wp_set_password() destroys all session tokens — re-authenticate so the
-		// current request's cookie stays valid for the response/redirect chain.
-		SessionIssuer::reissue_cookie( $user_id );
+		// wp_set_password() destroys all session tokens — re-authenticate a browser so its cookie stays valid for the
+		// response/redirect chain. A request authenticated any other way (an app password) gets no cookie.
+		if ( $browser ) {
+			SessionIssuer::reissue_cookie( $user_id );
+		}
 
 		return new WP_REST_Response(
 			array( 'saved' => true ),
@@ -743,15 +753,58 @@ class AuthController {
 	public function sign_out_everywhere(): WP_REST_Response {
 		$user_id = get_current_user_id();
 
+		// Whether this request carries a valid login cookie for this member, judged BEFORE the sessions are destroyed.
+		$browser = wp_validate_auth_cookie( '', 'logged_in' ) === $user_id;
+
 		\WP_Session_Tokens::get_instance( $user_id )->destroy_all();
 
-		// Re-issue a cookie for the current device so the user can see the
-		// confirmation toast without being booted on the response.
-		SessionIssuer::reissue_cookie( $user_id );
+		// Re-issue a cookie for the current device so the user can see the confirmation toast without being booted
+		// on the response. A request authenticated any other way (an app password) gets no cookie.
+		if ( $browser ) {
+			SessionIssuer::reissue_cookie( $user_id );
+		}
 
 		return new WP_REST_Response(
 			array( 'signed_out' => true ),
 			200
+		);
+	}
+
+	/**
+	 * Storage key of a sign-in failure budget.
+	 *
+	 * @param string $action  `login_ip` (per address) or `login` (per login as typed).
+	 * @param string $subject The IP address or the typed login.
+	 * @return string
+	 */
+	private static function login_budget_key( string $action, string $subject ): string {
+		return 'bn_auth_' . md5( $action . '|' . $subject );
+	}
+
+	/**
+	 * Failures one budget tolerates in 15 minutes.
+	 *
+	 * @param string $action  `login_ip` or `login`.
+	 * @param int    $default_max Default cap.
+	 * @return int
+	 */
+	private static function login_budget( string $action, int $default_max ): int {
+		/** This filter is documented in includes/Auth/AuthController.php (rate_limit_guard). */
+		$max = (int) apply_filters( 'buddynext_auth_rate_limit', $default_max, $action );
+
+		return $max > 0 ? $max : PHP_INT_MAX;
+	}
+
+	/**
+	 * The 429 for a locked address or login.
+	 *
+	 * @return WP_Error
+	 */
+	private static function login_locked_error(): WP_Error {
+		return new WP_Error(
+			'bn_auth_rate_limited',
+			__( 'Too many attempts. Please wait a few minutes and try again.', 'buddynext' ),
+			array( 'status' => 429 )
 		);
 	}
 
@@ -773,18 +826,18 @@ class AuthController {
 	 * @return WP_Error|null 429 error when over the cap, else null.
 	 */
 	private function rate_limit_guard( string $action, string $identifier, bool $per_ip_only = false ): ?WP_Error {
-		// One resolver for every IP reader (buddynext_client_ip applied, validated).
-		// An unresolvable address fails open, the documented client_ip() contract.
+		// One resolver for every IP reader (buddynext_client_ip applied, validated). An address that cannot be
+		// resolved shares one 'unknown' budget instead of skipping the limit.
 		$ip = \BuddyNext\Moderation\SafeguardService::client_ip();
 		if ( '' === $ip ) {
-			return null;
+			$ip = 'unknown';
 		}
 
 		/**
 		 * Filter the per-15-minutes attempt cap for a credential endpoint.
 		 *
 		 * @param int    $max    Default cap (10 attempts / 15 min). 0 disables it.
-		 * @param string $action login|lost|reset, or admin_reset (reset links one member is sent from the People screen, default 3).
+		 * @param string $action login|login_ip|lost|reset, or admin_reset (reset links one member is sent from the People screen, default 3).
 		 */
 		$max = (int) apply_filters( 'buddynext_auth_rate_limit', 10, $action );
 		if ( $max <= 0 ) {
@@ -903,6 +956,27 @@ class AuthController {
 	 */
 	public static function mark_password_known( int $user_id ): void {
 		update_user_meta( $user_id, self::META_PASSWORD_SET, 1 );
+	}
+
+	/**
+	 * Where the reset being requested should return the member, for its email link (lost_password()).
+	 *
+	 * @var string
+	 */
+	private static string $reset_destination = '';
+
+	/**
+	 * The reset's destination: from the REST request, or from the reset form posted
+	 * to wp-login.php when a security plugin blocks REST. Validated by reset_screen_url().
+	 *
+	 * @return string
+	 */
+	private static function reset_destination(): string {
+		if ( '' !== self::$reset_destination ) {
+			return self::$reset_destination;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- core's lost-password form has no nonce; the value is only validated and echoed into the reset link.
+		return isset( $_POST['bn_redirect_to'] ) ? substr( sanitize_url( wp_unslash( (string) $_POST['bn_redirect_to'] ) ), 0, 2000 ) : '';
 	}
 
 	/**
@@ -1046,10 +1120,12 @@ class AuthController {
 		$password   = (string) $request->get_param( 'password' );
 		$remember   = (bool) $request->get_param( 'remember' );
 
+		$is_app = (bool) $request->get_param( 'issue_app_password' );
+
 		// The app's one-shot sign-in mints an app credential, so it is refused, before any
 		// credential is read, where the app is not turned on (Rule book 14a). Web sign-in
 		// never sends issue_app_password and is unchanged.
-		if ( (bool) $request->get_param( 'issue_app_password' ) && ! \BuddyNext\App\AppConfigController::app_enabled() ) {
+		if ( $is_app && ! \BuddyNext\App\AppConfigController::app_enabled() ) {
 			return \BuddyNext\App\AppConfigController::app_disabled_error();
 		}
 
@@ -1067,9 +1143,24 @@ class AuthController {
 			);
 		}
 
+		// Failed sign-ins lock the IP address (30 in 15 minutes) and the login as typed (5), app or not, and only
+		// those answer 429. A success never adds to either, so members behind one address cannot lock each other
+		// out, and it clears the typed login only. The IP bucket is checked here, the typed one once it is known.
+		$ip_key = self::login_budget_key( 'login_ip', \BuddyNext\Moderation\SafeguardService::client_ip() ?: 'unknown' );
+		if ( RateLimiter::count( $ip_key ) >= self::login_budget( 'login_ip', 30 ) ) {
+			return self::login_locked_error();
+		}
+
 		// empty() on the trimmed value, as core defines a missing password ('0' included):
-		// core stops there without hashing, so it must not reach the chain.
-		if ( '' === $user_input || empty( trim( $password ) ) ) {
+		// core stops there without hashing, so it must not reach the chain. The app gets the uniform answer.
+		if ( empty( $user_input ) || empty( trim( $password ) ) ) {
+			if ( $is_app ) {
+				return new WP_Error(
+					'rest_login_failed',
+					__( 'That email, username or password is not right.', 'buddynext' ),
+					array( 'status' => 401 )
+				);
+			}
 			return new WP_Error(
 				'rest_missing_credentials',
 				__( 'Please enter your email or username and your password.', 'buddynext' ),
@@ -1077,18 +1168,28 @@ class AuthController {
 			);
 		}
 
+		// Core sanitizes the login again inside wp_authenticate(), so an input it would rewrite (entities, percent
+		// octets) or one over 100 characters would reach an account under a bucket key of its own. Such a login is
+		// refused with the generic answer before any lookup, so the bucket below is keyed on the login core tries.
+		if ( strlen( $user_input ) > 100 || trim( sanitize_user( $user_input ) ) !== $user_input ) {
+			return new WP_Error(
+				'rest_login_failed',
+				__( 'That email, username or password is not right.', 'buddynext' ),
+				array( 'status' => 401 )
+			);
+		}
+
 		$identified = \BuddyNext\Profile\Handle::user_for_sign_in( $user_input );
 		$login      = $identified ? $identified->user_login : $user_input;
 		// The app's session is for the community only, so a held account gets none.
-		ApprovalGuard::heading_to( $request->get_param( 'issue_app_password' ) ? null : (string) $request->get_param( 'redirect_to' ) );
+		ApprovalGuard::heading_to( $is_app ? null : (string) $request->get_param( 'redirect_to' ) );
 
-		// One budget per ACCOUNT, not per spelling: login name, email, handle and
-		// @handle all reach the same user, so keying on what was typed gave one
-		// account several guesses per window. An input that names no account keeps
-		// the typed value as its key.
-		$limited = $this->rate_limit_guard( 'login', $identified ? 'user:' . (int) $identified->ID : $user_input );
-		if ( $limited instanceof WP_Error ) {
-			return $limited;
+		// A budget per login AS TYPED, like wp-login.php. A budget per resolved account would answer 429 for an
+		// account that exists and 401 for one that does not.
+		// shortcut: counted, then hit, so tries sent at the same moment can pass the limit by a few; make it atomic if that is abused.
+		$typed_key = self::login_budget_key( 'login', strtolower( $user_input ) );
+		if ( RateLimiter::count( $typed_key ) >= self::login_budget( 'login', 5 ) ) {
+			return self::login_locked_error();
 		}
 
 		// Verify the password (runs the full authenticate chain, including the
@@ -1098,8 +1199,20 @@ class AuthController {
 		// request core would also accept an application password here, so a revocable device
 		// credential could open a web session and mint a fresh credential that outlives it.
 		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
-		$user = wp_authenticate( $login, $password );
-		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		// Core's cookie check would answer for a request that carries a valid auth cookie; this route
+		// authenticates what was typed and nothing else.
+		$cookie_prio = has_filter( 'authenticate', 'wp_authenticate_cookie' );
+		if ( false !== $cookie_prio ) {
+			remove_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio );
+		}
+		try {
+			$user = wp_authenticate( $login, $password );
+		} finally {
+			remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+			if ( false !== $cookie_prio ) {
+				add_filter( 'authenticate', 'wp_authenticate_cookie', $cookie_prio, 3 );
+			}
+		}
 
 		if ( is_wp_error( $user ) ) {
 			$gate = self::authenticate_gate_error( $user, $user_input, $password );
@@ -1112,9 +1225,11 @@ class AuthController {
 				return $lockout;
 			}
 
-			// Genuine credential failure. The message stays deliberately generic
-			// (never "no such user" / "wrong password") so the endpoint cannot be
+			// Genuine credential failure: counts against the IP and the typed login. The message stays
+			// deliberately generic (never "no such user" / "wrong password") so the endpoint cannot be
 			// used to enumerate which emails hold accounts.
+			RateLimiter::hit( $ip_key, 15 * MINUTE_IN_SECONDS );
+			RateLimiter::hit( $typed_key, 15 * MINUTE_IN_SECONDS );
 			return new WP_Error(
 				'rest_login_failed',
 				__( 'That email, username or password is not right.', 'buddynext' ),
@@ -1122,14 +1237,17 @@ class AuthController {
 			);
 		}
 
+		// A right password clears the typed login's count, never the IP's.
+		RateLimiter::clear( $typed_key );
+
 		$redirect_to = self::safe_destination( (string) $request->get_param( 'redirect_to' ), (int) $user->ID );
 
 		// Two-factor gate (optional, per-user). When on, hold the session and
 		// hand back a one-time challenge ticket; the cookie is only set once a
 		// code verifies at /auth/2fa.
 		if ( TwoFactorService::is_enabled( (int) $user->ID ) ) {
-			$token = TwoFactorService::issue_login_challenge( (int) $user->ID, $remember );
-			return new WP_REST_Response(
+			$token    = TwoFactorService::issue_login_challenge( (int) $user->ID, $remember );
+			$response = new WP_REST_Response(
 				array(
 					'success'        => true,
 					'twofa_required' => true,
@@ -1139,9 +1257,26 @@ class AuthController {
 				),
 				200
 			);
+			$response->header( 'Cache-Control', 'no-store' ); // The ticket stands for a checked password.
+
+			return $response;
 		}
 
-		buddynext_service( 'session' )->sign_in( $user, $remember );
+		// The app's password form never mints for a member who must sign in on the website: staff, and members whose
+		// second factor comes from another plugin (its step runs after the password check). Refused before any
+		// session exists. BuddyNext's own second factor was answered above.
+		if ( $is_app && self::requires_interactive( $user ) ) {
+			return new WP_Error(
+				'bn_second_factor',
+				__( 'This site needs another step to sign you in. Use the website to sign in instead.', 'buddynext' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		// The app is stateless: its credential is the Application Password, so it gets no web session or cookie.
+		if ( ! $is_app ) {
+			buddynext_service( 'session' )->sign_in( $user, $remember );
+		}
 
 		$payload = array(
 			'success'     => true,
@@ -1154,14 +1289,150 @@ class AuthController {
 
 		// One-shot native-app flow: mint an Application Password now so the app can
 		// switch to stateless HTTP Basic auth and drop the cookie jar entirely.
-		if ( (bool) $request->get_param( 'issue_app_password' ) ) {
+		if ( $is_app ) {
 			$minted = $this->mint_app_password( (int) $user->ID, (string) $request->get_param( 'device_name' ) );
-			if ( ! is_wp_error( $minted ) ) {
-				$payload['app_password'] = $minted;
+			if ( is_wp_error( $minted ) ) {
+				return $minted;
 			}
+			$payload['app_password'] = $minted;
+			$response                = new WP_REST_Response( $payload, 200 );
+			// A response carrying a live credential must never be cached.
+			$response->header( 'Cache-Control', 'no-store' );
+
+			return $response;
 		}
 
 		return new WP_REST_Response( $payload, 200 );
+	}
+
+	/**
+	 * Does a second-factor plugin on this site want a step after the password for this member?
+	 *
+	 * Asked of every member, whoever owns the bridge: each plugin's second step runs after the password check, so
+	 * wp_authenticate() succeeds for them. Every plugin is asked through callables inside try/catch, and a plugin
+	 * that throws counts as yes. For any plugin not listed here, use `buddynext_app_password_requires_interactive`
+	 * or turn the app's password sign-in off.
+	 *
+	 * @param \WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function has_second_factor( \WP_User $user ): bool {
+		$id   = (int) $user->ID;
+		$asks = array(
+			static fn(): bool => TwoFactorService::is_enabled( $id ) || TwoFactorService::is_required_for( $user ),
+			// A plugin whose class is here but whose expected method is not callable is a version we cannot ask: count it as yes.
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'Two_Factor_Core' ) ) {
+					return false;
+				}
+				return ! is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) || (bool) call_user_func( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id );
+			},
+			static function () use ( $user ): bool {
+				if ( ! class_exists( '\\WordfenceLS\\Controller_Users' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WordfenceLS\\Controller_Users', 'shared' ) ) ) {
+					return true;
+				}
+				$wf = call_user_func( array( '\\WordfenceLS\\Controller_Users', 'shared' ) );
+				if ( ! is_callable( array( $wf, 'has_2fa_active' ) ) || ! is_callable( array( $wf, 'requires_2fa' ) ) ) {
+					return true;
+				}
+				return (bool) $wf->has_2fa_active( $user ) || (bool) $wf->requires_2fa( $user );
+			},
+			static function () use ( $id ): bool {
+				if ( ! class_exists( '\\WP2FA\\Admin\\Helpers\\User_Helper' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ) ) || ! is_callable( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ) ) ) {
+					return true;
+				}
+				return (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_user_using_two_factor' ), $id )
+					|| (bool) call_user_func( array( '\\WP2FA\\Admin\\Helpers\\User_Helper', 'is_enforced' ), $id, true );
+			},
+			static function () use ( $id ): bool {
+				if ( ! class_exists( 'ITSEC_Two_Factor' ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+					return true;
+				}
+				$solid = call_user_func( array( 'ITSEC_Two_Factor', 'get_instance' ) );
+				return ! is_callable( array( $solid, 'is_user_using_two_factor' ) ) || (bool) $solid->is_user_using_two_factor( $id )
+					|| ( is_callable( array( $solid, 'user_requires_two_factor' ) ) && (bool) $solid->user_requires_two_factor( $id ) );
+			},
+			static function () use ( $id ): bool {
+				$simba = $GLOBALS['simba_two_factor_authentication'] ?? null;
+				if ( ! is_object( $simba ) ) {
+					return false;
+				}
+				if ( ! is_callable( array( $simba, 'is_activated_for_user' ) ) || ! is_callable( array( $simba, 'is_activated_by_user' ) ) ) {
+					return true;
+				}
+				return (bool) $simba->is_activated_for_user( $id )
+					&& ( (bool) $simba->is_activated_by_user( $id )
+						|| ( is_callable( array( $simba, 'is_required_for_user' ) ) && (bool) $simba->is_required_for_user( $id ) ) );
+			},
+			static function () use ( $user ): bool {
+				// Looked up by name: Shield is optional and its function is not known to static analysis.
+				$getter = 'shield_security_get_plugin';
+				if ( ! function_exists( $getter ) ) {
+					return false;
+				}
+				// @phpstan-ignore-next-line -- Shield is optional; its function and component tree are not typed for us.
+				$shield = $getter();
+				return (bool) $shield->getController()->comps->mfa->isSubjectToLoginIntent( $user );
+			},
+			// miniOrange and Loginizer are site-wide: their step applies to every member.
+			static fn(): bool => defined( 'MO2F_VERSION' ) && ( 1 === (int) get_site_option( 'mo2f_activate_plugin', 1 ) || 1 === (int) get_site_option( 'mo2f_allow_user_optin' ) ),
+			static function (): bool {
+				if ( ! defined( 'LOGINIZER_VERSION' ) ) {
+					return false;
+				}
+				$conf = (array) get_option( 'loginizer_2fa', array() );
+				foreach ( array( '2fa_app', '2fa_email', '2fa_email_force', '2fa_passkey', 'question' ) as $key ) {
+					if ( ! empty( $conf[ $key ] ) ) {
+						return true;
+					}
+				}
+				return false;
+			},
+		);
+
+		foreach ( $asks as $ask ) {
+			try {
+				if ( $ask() ) {
+					return true;
+				}
+			} catch ( \Throwable $e ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Must this member sign in on the website instead of with the app's password form?
+	 *
+	 * Administrators and editors always do; so does a member with a second factor from Two Factor, Wordfence Login
+	 * Security or WP 2FA, whose second step runs after the password check. BuddyNext's own second factor is handled
+	 * by the challenge in login().
+	 *
+	 * @param \WP_User $user The member who passed the password check.
+	 * @return bool
+	 */
+	private static function requires_interactive( \WP_User $user ): bool {
+		// A role that must enrol a second factor does so on the website, never in the app.
+		$needs = user_can( $user, 'activate_plugins' ) || user_can( $user, 'edit_others_posts' ) || self::has_second_factor( $user );
+
+		/**
+		 * Filter whether a member must sign in on the website instead of the app's password form.
+		 *
+		 * @param bool     $needs Whether the member has a second factor or must use the website.
+		 * @param \WP_User $user  The member.
+		 */
+		return (bool) apply_filters( 'buddynext_app_password_requires_interactive', $needs, $user );
 	}
 
 	/**
@@ -1253,7 +1524,11 @@ class AuthController {
 			return $minted;
 		}
 
-		return new WP_REST_Response( $minted, 201 );
+		$response = new WP_REST_Response( $minted, 201 );
+		// A response carrying a live credential must never be cached anywhere.
+		$response->header( 'Cache-Control', 'no-store' );
+
+		return $response;
 	}
 
 	/**
@@ -1358,7 +1633,7 @@ class AuthController {
 
 		$verified = TwoFactorService::verify_login_challenge( $token, $ticket['user'], $code );
 		if ( is_wp_error( $verified ) ) {
-			// 'bn_2fa_locked' once the per-ticket attempt cap is hit (429), otherwise
+			// 'bn_2fa_locked' once the per-ticket or per-member attempt cap is hit (429), otherwise
 			// a wrong-code rejection (422). The throttle is shared with the wp-login
 			// bn_2fa path so brute-force enforcement is identical on both surfaces.
 			$locked = 'bn_2fa_locked' === $verified->get_error_code();
@@ -1506,6 +1781,18 @@ class AuthController {
 				// The login becomes the @handle. Say it is reserved, not taken, so
 				// nobody hunts for a free variant; the list itself is not named.
 				$errors['user_login'] = __( 'This username is reserved. Please choose another.', 'buddynext' );
+			}
+		}
+
+		// Refused here, while it can still be corrected. RegistrationService reports a flagged one once the account exists.
+		$typed_names = array(
+			'name'       => sanitize_text_field( (string) $request->get_param( 'name' ) ),
+			'user_login' => $user_login,
+		);
+		foreach ( $typed_names as $name_field => $typed_name ) {
+			$allowed = \BuddyNext\Profile\ProfileService::check_name( 0, $typed_name );
+			if ( is_wp_error( $allowed ) && ! isset( $errors[ $name_field ] ) ) {
+				$errors[ $name_field ] = $allowed->get_error_message();
 			}
 		}
 
@@ -1938,8 +2225,8 @@ class AuthController {
 	 * The reset email's link is rewritten to the branded /{auth}/reset/ screen
 	 * via the retrieve_password_message filter (registered in register()).
 	 *
-	 * Always returns the same generic success message whether or not the
-	 * account exists — no account enumeration.
+	 * Always returns the same answer whether or not the account exists — no
+	 * account enumeration.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
@@ -1970,6 +2257,22 @@ class AuthController {
 			);
 		}
 
+		// A CAPTCHA or login-limit plugin refuses every reset it did not see its own field in. Asked with a made-up
+		// login first, so the answer never depends on the account. The page then posts the same field to the
+		// WordPress form, where that plugin's own check shows.
+		$probe = retrieve_password( 'bn-' . wp_generate_password( 24, false ) );
+		$core  = array( 'empty_username', 'invalid_email', 'invalidcombo', 'no_password_reset', 'retrieve_password_email_failure' );
+		if ( is_wp_error( $probe ) && array_diff( $probe->get_error_codes(), $core ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'code'    => 'bn_reset_on_website',
+					'message' => __( 'This site needs another step to reset a password. Use the website\'s lost password form.', 'buddynext' ),
+				),
+				403
+			);
+		}
+
 		// retrieve_password() accepts a login or email; it sends the reset email
 		// when the account exists and returns true, or a WP_Error otherwise. We
 		// swallow the result so the response never reveals which.
@@ -1979,7 +2282,13 @@ class AuthController {
 		// RegistrationEmailListener), so resets started here, from wp-login.php, or
 		// programmatically all share the same branded shell, subject, From, and
 		// /{auth}/reset/ link.
-		retrieve_password( $login );
+		// The emailed link carries where the member was signing in to (an app's sign-in), validated when the link is built.
+		self::$reset_destination = (string) $request->get_param( 'redirect_to' );
+		try {
+			retrieve_password( $login );
+		} finally {
+			self::$reset_destination = '';
+		}
 
 		return $generic;
 	}
@@ -2010,7 +2319,7 @@ class AuthController {
 				'key'   => rawurlencode( $key ),
 				'login' => rawurlencode( $user_login ),
 			),
-			\BuddyNext\Core\PageRouter::reset_screen_url()
+			\BuddyNext\Core\PageRouter::reset_screen_url( self::reset_destination() )
 		);
 
 		$body = sprintf(
@@ -2332,8 +2641,9 @@ class AuthController {
 		// web or another phone must never be walled behind the wizard again. The
 		// native app keeps a local mirror only as an offline-first cache. Same meta
 		// the web gate reads (PageRouter: 'bn_onboarding_complete').
-		$user_id              = get_current_user_id();
-		$onboarding_completed = (bool) get_user_meta( $user_id, 'bn_onboarding_complete', true );
+		$user_id = get_current_user_id();
+		// A member waiting for deletion is never sent to the wizard: its writes are refused while paused.
+		$onboarding_completed = (bool) get_user_meta( $user_id, 'bn_onboarding_complete', true ) || \BuddyNext\Profile\AccountDeletionService::is_paused( $user_id );
 
 		// Verification not required: there is no "unverified" state, so the caller
 		// should treat every account as cleared rather than gating on a subsystem
@@ -2365,12 +2675,9 @@ class AuthController {
 	/**
 	 * Persist registration profile-field values onto a freshly created account.
 	 *
-	 * DB-backed fields (those with a bn_profile_fields row) are written via
-	 * ProfileService::save_profile so they land in bn_profile_values and the
-	 * searchable usermeta mirror. Programmatic/virtual fields (id 0, registered via
-	 * buddynext_register_member_field() / buddynext_register_profile_field()) have no
-	 * row, so their value is stored to usermeta as bn_field_{key} — the same key
-	 * get_profile()'s virtual merge and save_profile()'s virtual branch use. Addons can
+	 * All fields go through ProfileService::save_profile, which scans them. DB-backed
+	 * fields land in bn_profile_values and the searchable usermeta mirror; fields
+	 * registered in code have no row and land in usermeta as bn_field_{key}. Addons can
 	 * take over storage entirely on the buddynext_registration_fields_saved action.
 	 *
 	 * @param int                             $user_id     New user id.
@@ -2384,23 +2691,11 @@ class AuthController {
 			return;
 		}
 
-		$db_values = array();
-		foreach ( $reg_fields as $reg_field ) {
-			$field_key = (string) $reg_field['field_key'];
-			if ( ! array_key_exists( $field_key, $reg_values ) ) {
-				continue;
-			}
+		// save_profile() stores fields registered in code too, and scans both kinds.
+		$values = array_intersect_key( $reg_values, array_flip( array_column( $reg_fields, 'field_key' ) ) );
 
-			if ( (int) ( $reg_field['id'] ?? 0 ) > 0 ) {
-				$db_values[ $field_key ] = $reg_values[ $field_key ];
-			} else {
-				// Virtual (programmatic) field: no table row to write to.
-				update_user_meta( $user_id, 'bn_field_' . $field_key, $reg_values[ $field_key ] );
-			}
-		}
-
-		if ( ! empty( $db_values ) && is_object( $profile_svc ) && method_exists( $profile_svc, 'save_profile' ) ) {
-			$profile_svc->save_profile( $user_id, $db_values );
+		if ( ! empty( $values ) && is_object( $profile_svc ) && method_exists( $profile_svc, 'save_profile' ) ) {
+			$profile_svc->save_profile( $user_id, $values );
 		}
 
 		/**

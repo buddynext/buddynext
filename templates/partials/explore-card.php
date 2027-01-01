@@ -724,7 +724,8 @@ if ( 'post-media' === $bn_kind ) {
 	}
 	// Media ids that resolve to nothing (provider inactive, files gone): say so, never an empty card.
 	$bn_munavailable = is_array( $bn_mids ) && ! empty( $bn_mids ) && ! $bn_desc;
-	$bn_mdef         = \BuddyNext\Feed\IntegrationActivity::type_label_icon( 'image' === $bn_mtype ? 'photo' : $bn_mtype );
+	// A picture this viewer may not see leaves only the words: then it reads as a post, not a "Photo" with none.
+	$bn_mdef = \BuddyNext\Feed\IntegrationActivity::type_label_icon( '' === $bn_cover && 'image' === $bn_mtype && ! $bn_munavailable ? 'text' : $bn_mtype );
 	$bn_frame(
 		array(
 			'kind'  => $bn_kind,
@@ -741,7 +742,7 @@ if ( 'post-media' === $bn_kind ) {
 			'words' => '' !== $bn_plain ? array( ...$bn_words( $bn_plain ) ) : null,
 			// No poster: a play row that links to the post, never a plain-text card or an empty box.
 			'pre'   => $bn_munavailable
-				? \BuddyNext\Media\MediaRenderer::unavailable()
+				? \BuddyNext\Media\MediaRenderer::unavailable( $bn_mids )
 				: ( '' === $bn_cover && in_array( $bn_mtype, array( 'video', 'audio' ), true )
 					? $bn_playrow( $bn_mtype ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside the helper; the icon is kses-sanitized SVG.
 					: '' ),
@@ -767,12 +768,14 @@ if ( 'link' === $bn_type && '' !== $bn_link_url ) {
 		. ( '' !== $bn_host ? '<span class="ec-link__domain">' . esc_html( $bn_host ) . '</span>' : '' )
 		. '</a>';
 }
+// A photo or video post whose files were removed has only its words left, so it is labelled a post.
+$bn_def = \BuddyNext\Feed\IntegrationActivity::type_label_icon( in_array( $bn_type, array( 'photo', 'image', 'video', 'audio' ), true ) ? 'text' : $bn_type );
 $bn_frame(
 	array(
 		'kind'  => 'post-text',
 		'type'  => $bn_type,
-		'label' => $bn_label,
-		'icon'  => $bn_icon,
+		'label' => $bn_def['label'],
+		'icon'  => $bn_def['icon'],
 		'words' => '' !== $bn_words_in ? array( ...$bn_words( $bn_words_in ) ) : null,
 		'pre'   => $bn_pre,
 	)

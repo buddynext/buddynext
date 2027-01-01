@@ -268,6 +268,8 @@ export async function uploadMedia( file, opts = {} ) {
 			url:       media.url || '',
 			type:      media.type || '',
 			duplicate: !! ( res.data && res.data.duplicate_warning ),
+			// Waits for a moderator: the post it goes into waits with it.
+			held:      !! media.held,
 		};
 	}
 	return {

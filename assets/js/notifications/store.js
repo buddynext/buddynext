@@ -930,7 +930,7 @@ function bootstrapNotifPolling() {
 		// Desktop header bell badge (templates/blocks/notification-bell.php).
 		// The badge element is only server-rendered when the count is > 0, so it
 		// is updated in place when present, hidden when the count drops to 0, and
-		// created inside the bell link when a count first arrives — keeping it
+		// created inside the bell icon when a count first arrives — keeping it
 		// live site-wide rather than only on the /notifications/ page.
 		// Every bell on the page, not the first one: a theme may print the header
 		// twice (BuddyX has a hidden small-screen copy before the visible one), and
@@ -943,8 +943,7 @@ function bootstrapNotifPolling() {
 					bellBadge = document.createElement( 'span' );
 					bellBadge.className = 'bn-badge bn-notification-badge';
 					bellBadge.setAttribute( 'data-tone', 'danger' );
-					bellBadge.setAttribute( 'aria-hidden', 'true' );
-					bellLink.appendChild( bellBadge );
+					( bellLink.querySelector( '.bn-notification-bell-icon' ) || bellLink ).appendChild( bellBadge );
 				}
 				bellBadge.textContent = label;
 				bellBadge.hidden = false;

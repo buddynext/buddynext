@@ -220,17 +220,20 @@ class IconService {
 	 * @var array<string, string>
 	 */
 	private const CATEGORY_ICON_MAP = array(
-		'technology'  => 'cpu',
-		'design'      => 'image',
-		'marketing'   => 'megaphone',
-		'startups'    => 'rocket',
-		'ai-ml'       => 'cpu',
-		'data'        => 'bar-chart',
-		'product'     => 'target',
-		'writing'     => 'edit',
-		'open-source' => 'globe',
-		'business'    => 'briefcase',
-		'creative'    => 'star',
+		'general'       => 'message-circle',
+		'announcements' => 'megaphone',
+		'introductions' => 'users',
+		'technology'    => 'cpu',
+		'design'        => 'image',
+		'marketing'     => 'megaphone',
+		'startups'      => 'rocket',
+		'ai-ml'         => 'cpu',
+		'data'          => 'bar-chart',
+		'product'       => 'target',
+		'writing'       => 'edit',
+		'open-source'   => 'globe',
+		'business'      => 'briefcase',
+		'creative'      => 'star',
 	);
 
 	/**

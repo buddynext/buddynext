@@ -43,6 +43,8 @@ function expectNoCredentials(seen: string[], typed: string[]): void {
 }
 
 test.describe('auth / blocked REST fallback', () => {
+    test.use({ serviceWorkers: 'block' }); // WebKit: a request the service worker carries never reaches page.route()
+
     test.beforeEach(async ({ page }) => {
         await seedLoginUser(LOGIN);
         await settleOverlays(page);

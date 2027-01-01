@@ -61,7 +61,7 @@ You have two ways to publish the sign-up form:
 - **The built-in login and sign-up hub.** Out of the box, your community already has a login and sign-up page. New members can sign up there with no extra setup.
 - **The `[buddynext_auth]` shortcode.** Add the shortcode to any page to embed the same branded form wherever you want it. It renders the combined login and sign-up form (the same one the hub uses), so a single page handles both signing in and signing up.
 
-To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Signed-out visitors see the branded login and sign-up forms; signed-in members are sent on to the activity feed. Where members land after sign-up is set globally under **BuddyNext > People > Registration & Login**, not per page.
+To place it: edit a page, add a shortcode block (or type it directly), enter `[buddynext_auth]`, and publish. Signed-out visitors see the branded login and sign-up forms; signed-in members see a short line with a link to the activity feed. On the built-in login page they are sent there directly. Where members land after sign-up is set globally under **BuddyNext > People > Registration & Login**, not per page.
 
 ### Registration settings
 

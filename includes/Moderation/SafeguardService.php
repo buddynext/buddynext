@@ -226,6 +226,9 @@ class SafeguardService {
 			'album'             => __( 'album name', 'buddynext' ),
 			'album name'        => __( 'album name', 'buddynext' ),
 			'album description' => __( 'album description', 'buddynext' ),
+			'document'          => __( 'document', 'buddynext' ),
+			'collection'        => __( 'collection', 'buddynext' ),
+			'folder'            => __( 'folder name', 'buddynext' ),
 			'space field'       => __( 'space field', 'buddynext' ),
 			'space name'        => __( 'space name', 'buddynext' ),
 			'space description' => __( 'space description', 'buddynext' ),
@@ -882,9 +885,9 @@ class SafeguardService {
 	/**
 	 * The note a flag verdict files its system report with.
 	 *
-	 * The verdict's message, plus which rule fired and the term it matched when the
-	 * verdict carries them (Pro stamps rule_name / matched_term onto the error data),
-	 * so a moderator tuning rules can see the cause.
+	 * Which rule fired and the term it matched when the verdict carries them (Pro
+	 * stamps rule_name / matched_term onto the error data). The verdict's message
+	 * speaks to the author, so a moderator gets it only when there is nothing else.
 	 *
 	 * @since 1.3.1
 	 *
@@ -892,16 +895,17 @@ class SafeguardService {
 	 * @return string Report note.
 	 */
 	public static function flag_reason( WP_Error $verdict ): string {
-		$reason = (string) $verdict->get_error_message();
-		$data   = $verdict->get_error_data();
-		$bits   = array();
+		$data = $verdict->get_error_data();
+		$bits = array();
 		if ( is_array( $data ) && ! empty( $data['rule_name'] ) ) {
-			$bits[] = 'rule: ' . (string) $data['rule_name'];
+			/* translators: %s: name of a moderation rule. */
+			$bits[] = sprintf( __( 'Rule: %s', 'buddynext' ), (string) $data['rule_name'] );
 		}
 		if ( is_array( $data ) && ! empty( $data['matched_term'] ) ) {
-			$bits[] = 'matched: ' . (string) $data['matched_term'];
+			/* translators: %s: the word or link the rule matched. */
+			$bits[] = sprintf( __( 'Matched: %s', 'buddynext' ), (string) $data['matched_term'] );
 		}
-		return empty( $bits ) ? $reason : $reason . ' (' . implode( ', ', $bits ) . ')';
+		return $bits ? implode( ', ', $bits ) : (string) $verdict->get_error_message();
 	}
 
 	/**

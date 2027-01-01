@@ -38,17 +38,44 @@ class FieldRenderGateTest extends \WP_UnitTestCase {
 
 	public function test_inactive_field_renders_locked_message_and_no_control(): void {
 		add_filter( 'buddynext_profile_field_is_active', '__return_false' );
+		$upgrade = static fn(): string => 'https://example.org/plans/';
+		add_filter( 'buddynext_profile_field_upgrade_url', $upgrade );
 
 		$html = FieldType::render_profile_input( self::FIELD, 'v', 'gate_probe', 5 );
 
+		remove_filter( 'buddynext_profile_field_upgrade_url', $upgrade );
 		remove_filter( 'buddynext_profile_field_is_active', '__return_false' );
 
 		$this->assertStringContainsString( 'bn-ep-field-locked', $html );
+		$this->assertStringContainsString( 'href="https://example.org/plans/"', $html );
 		// No editable/postable control of any kind - nothing may be posted
 		// for an inactive field, and `required` must not be injectable onto it.
 		$this->assertStringNotContainsString( '<input', $html );
 		$this->assertStringNotContainsString( '<select', $html );
 		$this->assertStringNotContainsString( '<textarea', $html );
+	}
+
+	/**
+	 * A type nothing registers (Pro off) is left out, wherever the question is asked.
+	 */
+	public function test_unregistered_type_is_left_out(): void {
+		$field = array( 'type' => 'gone_with_pro' ) + self::FIELD;
+
+		$this->assertFalse( FieldType::is_profile_field_active( $field, 5 ) );
+		$this->assertSame( '', FieldType::render_profile_input( $field, '{"address":"Pune"}', 'gate_probe', 5 ) );
+	}
+
+	/**
+	 * With no plan that unlocks it, an inactive field is left out of the form entirely.
+	 */
+	public function test_inactive_field_without_an_upgrade_is_left_out(): void {
+		add_filter( 'buddynext_profile_field_is_active', '__return_false' );
+
+		$html = FieldType::render_profile_input( self::FIELD, 'v', 'gate_probe', 5 );
+
+		remove_filter( 'buddynext_profile_field_is_active', '__return_false' );
+
+		$this->assertSame( '', $html );
 	}
 
 	public function test_predicate_passes_field_and_user_to_the_filter(): void {

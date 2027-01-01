@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { wp, ensureUser, createPage, deletePage } from '../_fixtures/wp';
+import { wp, ensureUser, createPage, deletePage, snapshotOption } from '../_fixtures/wp';
 import { restJson } from '../_fixtures/effects';
 
 /**
@@ -41,7 +41,13 @@ test.describe('pro / gate content behind membership', () => {
     let pageId = 0;
     let pageUrl = '';
 
+    let gateway: Awaited<ReturnType<typeof snapshotOption>>;
+
     test.beforeAll(async () => {
+        // With no way to pay, nothing is on sale and the upgrade links below are left out by design.
+        gateway = await snapshotOption('buddynextpro_test_gateway_enabled');
+        await wp(['option', 'update', 'buddynextpro_test_gateway_enabled', '1']);
+
         tierId = Number(
             await wp([
                 'eval',
@@ -90,6 +96,7 @@ test.describe('pro / gate content behind membership', () => {
     }
 
     test.afterAll(async () => {
+        await gateway?.restore();
         await deletePage(pageId);
         await wp([
             'eval',

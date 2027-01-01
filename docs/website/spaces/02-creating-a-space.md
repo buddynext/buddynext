@@ -48,7 +48,7 @@ A member joining an open space becomes active immediately, unless the owner has 
 From the space settings, the owner uploads:
 
 - **Avatar** - the square image that represents the space across the directory and feed.
-- **Cover** - the wide banner image shown at the top of the space home. Choosing a cover opens a window to drag the picture to the part you want shown and zoom in.
+- **Cover** - the wide banner image shown at the top of the space home. Choosing a cover opens a window to drag the picture to the part you want shown and zoom in. The cover is 4 wide to 1 high (for example 1600 x 400 pixels), and the page shows exactly what you framed.
 
 Both replace the previous image when re-uploaded. With a cover already set, **Reposition** opens the same window on the current picture; Apply saves the new framing at once, without uploading the picture again. The owner and the space's moderators can do this.
 
@@ -56,7 +56,7 @@ The cover on the space home carries the same controls for the owner and moderato
 
 ### Editing a space
 
-The owner (and site admins) edit a space from its own settings screen. Settings are grouped into panels: General, Privacy, Permissions, Members, Moderation, Integrations, Notifications and a Danger zone, plus an Invite link tab and, when other plugins add space fields, a Custom fields tab. From here you can rename the space, change its description, **location** and house rules, set a brand colour, choose which tab the space opens on, change its type, move it to a different category or parent space, swap the avatar or cover, set who can post and who can invite, add the space's own banned words, switch the Discussion, Media, Files, Leaderboard and Articles tabs on, and reach the ownership transfer and delete actions. Moderators can open the screen too, but they can only change the moderation settings (join approval, banned words and the new-member notification default). The rest is owner-only.
+The owner (and site admins) edit a space from its own settings screen. Settings are grouped into panels: General, Privacy, Permissions, Members, Moderation, Integrations, Notifications and a Danger zone, plus an Invite link tab and, when other plugins add space fields, a Custom fields tab. From here you can rename the space, change its description, **location** and house rules, set a brand colour, choose which tab the space opens on, change its type, move it to a different category or parent space, swap the avatar or cover, set who can post and who can invite, turn on the [Space chat](../pro/30-space-chat.md) (Pro), add the space's own banned words, switch the Discussion, Media, Files, Leaderboard and Articles tabs on, and reach the ownership transfer and delete actions. Moderators can open the screen too, but they can only change the moderation settings (join approval, banned words and the new-member notification default). The rest is owner-only.
 
 A save bar sits at the bottom of every tab that has a settings form, so **Save** is always within reach, even before you change anything. **Cancel** and **Unsaved changes** appear only after an edit. The Members, Invite link and Danger zone tabs have no form and no save bar. The space icon's **Upload** and **Remove** buttons sit side by side beside the preview.
 
@@ -66,7 +66,7 @@ The **Integrations** panel lists the Discussion, Media, Files, album, Events and
 
 ### Archiving and restoring
 
-Archiving freezes a space without destroying it. An archived space stays viewable to its members but is closed to new posts and other write actions. This is the safe option for a community that has gone quiet but whose history you want to keep. The owner or a site admin can restore an archived space back to active at any time, which reopens it for posting. After you archive or restore a space, BuddyNext shows a short confirmation message so you know the change took effect.
+Archiving freezes a space without destroying it. An archived space stays viewable to its members but is closed to new posts, comments, reactions, poll votes and joins. Its photos take no new comments or reactions either; sharing and saving still work. Its sub-spaces are frozen with it and open again when you restore it; a sub-space you archived yourself stays archived. This is the safe option for a community that has gone quiet but whose history you want to keep. The owner or a site admin can restore an archived space back to active at any time, which reopens it for posting. After you archive or restore a space, BuddyNext shows a short confirmation message so you know the change took effect.
 
 > **Tip:** Archive before you delete. Archiving is reversible and keeps every post and member; deletion is permanent.
 
@@ -101,6 +101,8 @@ If an owner's account is deleted or removed from the site (including a GDPR eras
 ### Sub-spaces
 
 A space can contain sub-spaces - child spaces nested one level under a parent. This suits a parent community that needs dedicated rooms, for example a "Design" parent with "UI", "Research", and "Branding" sub-spaces under it. Only someone who manages the parent space can add a sub-space to it. Nesting is limited to two levels (a parent and its direct children); a sub-space cannot itself have sub-spaces. The owner settings below control whether sub-spaces are allowed at all and how many a single parent may have.
+
+A sub-space is never more open than its parent. Under a Private parent it can be Private or Secret; under a Secret parent it is Secret. The forms only offer the types that fit. When you make a parent space more private, any sub-space that is more open changes with it, and each change is written to the moderation log. Opening the parent again does not open its sub-spaces: you choose that for each one.
 
 A parent space shows how many sub-spaces it has, but the number only counts the sub-spaces a given viewer is allowed to see. If a parent contains a secret sub-space that someone cannot access, that sub-space is left out of the count for them - so no one learns about a hidden room from the total.
 

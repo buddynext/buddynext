@@ -979,6 +979,8 @@ class PageRouter {
 					// homepage stays the homepage. /activity/ itself keeps the
 					// redirect below, exactly as before.
 					set_query_var( 'bn_activity_action', 'explore' );
+					$template     = (string) $this->resolve_hub_template( $hub ); // Chosen above, before this rule.
+					$context      = $this->build_hub_context( $hub );
 					$is_home_feed = false; // Now the public explore surface, not the guarded home feed.
 				} else {
 					wp_safe_redirect( self::explore_url() );
@@ -1897,6 +1899,12 @@ class PageRouter {
 			? 'shell/auth-shell.php'
 			: 'shell/hub-shell.php';
 
+		// The app opens this page around one question: no site header or footer to wander off through.
+		if ( 'auth/connect-app.php' === $template ) {
+			$this->render_shell_in_block_document( $shell_template, $shell_context, false );
+			return;
+		}
+
 		// A block theme ships no header.php / footer.php, so locate_template() resolves
 		// to core's deprecated Kubrick fallback inside wp-includes. get_header() would
 		// load it (a deprecation line in the log on every hub load, and the theme's own
@@ -1929,23 +1937,46 @@ class PageRouter {
 	 *
 	 * @param string               $shell_template Relative shell template.
 	 * @param array<string, mixed> $shell_context  Shell template context.
+	 * @param bool                 $chrome         False leaves the theme's header and footer out.
 	 * @return void
 	 */
-	private function render_shell_in_block_document( string $shell_template, array $shell_context ): void {
+	private function render_shell_in_block_document( string $shell_template, array $shell_context, bool $chrome = true ): void {
+		$parts = array();
+		if ( $chrome ) {
+			// wp_head prints a block theme's import map (priority 10), so a header block's scripts must be known
+			// by then. Priority 2 is after wp_enqueue_scripts, so AssetIsolation still never sees the parts' assets.
+			add_action(
+				'wp_head',
+				static function () use ( &$parts ): void {
+					foreach ( array( 'header', 'footer' ) as $part ) {
+						ob_start();
+						block_template_part( $part );
+						$parts[ $part ] = (string) ob_get_clean();
+					}
+					// Core adds a block theme's per-block and layout styles at wp_enqueue_scripts, before these parts exist.
+					wp_add_global_styles_for_blocks();
+					wp_enqueue_stored_styles();
+				},
+				2
+			);
+		}
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
+		<?php if ( ! $chrome ) : // The theme's header.php would have printed it; without it a phone shows the desktop page. ?>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+		<?php endif; ?>
 		<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 		<?php wp_body_open(); ?>
-<div class="wp-site-blocks">
+<div class="wp-site-blocks<?php echo $chrome ? '' : ' bn-standalone'; ?>">
 		<?php
-		block_template_part( 'header' );
+		echo $parts['header'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own header part, rendered by core.
 		buddynext_get_template( $shell_template, $shell_context );
-		block_template_part( 'footer' );
+		echo $parts['footer'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own footer part, rendered by core.
 		?>
 </div>
 		<?php wp_footer(); ?>
@@ -1973,8 +2004,8 @@ class PageRouter {
 		// The template shows the not-found state, but its own status_header() runs
 		// too late on a block theme, so the page answered 200. Same gates, set here.
 		if ( null === $post
-			|| ( 'published' !== ( $post['status'] ?? 'published' ) && (int) $post['user_id'] !== $viewer_id )
-			|| null !== $posts->visibility_error( $post_id, $viewer_id ) ) {
+			|| ( 'published' !== ( $post['status'] ?? 'published' ) && (int) $post['user_id'] !== $viewer_id && ! $posts::opened_for_review( $post, $viewer_id ) )
+			|| null !== $posts->read_error( $post_id, $viewer_id ) ) {
 			status_header( 404 );
 			nocache_headers();
 			HeadMeta::emit_not_found();
@@ -4347,9 +4378,7 @@ class PageRouter {
 			}
 		}
 
-		$destination = self::auth_destination( $destination );
-
-		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
+		return self::with_destination( $url, $destination );
 	}
 
 	/**
@@ -4498,11 +4527,13 @@ class PageRouter {
 	}
 
 	/**
-	 * Whether a URL is WordPress's own wp-login.php, whatever its action.
+	 * Whether a URL is WordPress's own wp-login.php screen.
 	 *
 	 * Never a place to send a member after signing in: ?action=logout there asks
 	 * them to log out again. Compared by path, because wp_login_url() answers with
-	 * BuddyNext's login page.
+	 * BuddyNext's login page. A core confirmation link (?action=confirmaction, the
+	 * privacy request email) also lives on wp-login.php but is a real destination:
+	 * "Sign in to confirm" sends the member back to it after signing in.
 	 *
 	 * @since 1.3.5
 	 *
@@ -4510,7 +4541,11 @@ class PageRouter {
 	 * @return bool
 	 */
 	public static function is_wp_login_screen( string $url ): bool {
-		return (string) wp_parse_url( $url, PHP_URL_PATH ) === (string) wp_parse_url( site_url( 'wp-login.php' ), PHP_URL_PATH );
+		if ( (string) wp_parse_url( $url, PHP_URL_PATH ) !== (string) wp_parse_url( site_url( 'wp-login.php' ), PHP_URL_PATH ) ) {
+			return false;
+		}
+		wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+		return 'confirmaction' !== ( $query['action'] ?? '' );
 	}
 
 	/**
@@ -4537,28 +4572,50 @@ class PageRouter {
 	 * Serves both steps: the request form (no query args) and the
 	 * set-new-password form (reached with ?key=...&login=... from the email).
 	 *
+	 * @param string|null $destination Where the member goes after signing in, carried
+	 *                                 through the reset and back to the login page.
+	 *                                 '' (default) = none. null = the page being viewed
+	 *                                 (on the auth hub: its own validated redirect_to).
 	 * @return string
 	 */
-	public static function reset_url(): string {
+	public static function reset_url( ?string $destination = '' ): string {
 		/**
 		 * Filter the "Forgot password?" page BuddyNext links to.
 		 *
 		 * The link in the reset email always opens the BuddyNext reset screen
 		 * (reset_screen_url()), because only that screen reads its key.
 		 *
+		 * The destination (redirect_to) is added only while this is BuddyNext's own
+		 * reset screen: elsewhere, such as wp-login.php, redirect_to means something else.
+		 *
 		 * @param string $url Default {auth}/reset/ URL.
 		 */
-		return self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() );
+		$url = self::filter_auth_url( 'buddynext_reset_url', self::reset_screen_url() );
+
+		return self::reset_screen_url() === $url ? self::reset_screen_url( $destination ) : $url;
 	}
 
 	/**
 	 * The BuddyNext reset screen itself, never filtered: the set-new-password step
 	 * (?key=...&login=... from the email) only works there.
 	 *
+	 * @param string|null $destination As reset_url().
 	 * @return string
 	 */
-	public static function reset_screen_url(): string {
-		return trailingslashit( self::auth_url() ) . 'reset/';
+	public static function reset_screen_url( ?string $destination = '' ): string {
+		return self::with_destination( trailingslashit( self::auth_url() ) . 'reset/', $destination );
+	}
+
+	/**
+	 * Add a validated redirect_to (auth_destination(): same site, never a login screen) to an auth URL.
+	 *
+	 * @param string      $url         Auth URL.
+	 * @param string|null $destination Destination; null = the page being viewed.
+	 * @return string
+	 */
+	private static function with_destination( string $url, ?string $destination ): string {
+		$destination = self::auth_destination( null === $destination ? self::return_destination() : $destination );
+		return '' === $destination ? $url : add_query_arg( 'redirect_to', rawurlencode( $destination ), $url );
 	}
 
 	/**

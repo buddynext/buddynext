@@ -89,7 +89,7 @@ class MessagesData {
 	 * @return string
 	 */
 	public static function settings_url(): string {
-		return admin_url( 'admin.php?page=mvs-settings#social' );
+		return MediaClient::settings_url( 'social' );
 	}
 
 	/**
@@ -126,6 +126,18 @@ class MessagesData {
 	 */
 	private static function is_group( $conv ): bool {
 		return 'group' === (string) self::val( $conv, 'type', 'direct' );
+	}
+
+	/**
+	 * Is this conversation row the chat of a Space? The Space's Chat tab is where it opens.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param mixed $conv Conversation row.
+	 * @return bool
+	 */
+	private static function is_channel( $conv ): bool {
+		return 'channel' === (string) self::val( $conv, 'type', 'direct' );
 	}
 
 	/**
@@ -304,7 +316,7 @@ class MessagesData {
 	 * @return bool
 	 */
 	private static function is_orphaned_direct( $conv, int $viewer ): bool {
-		if ( self::is_group( $conv ) ) {
+		if ( self::is_group( $conv ) || self::is_channel( $conv ) ) {
 			return false;
 		}
 
@@ -347,6 +359,19 @@ class MessagesData {
 			'other_user_typing'    => false,
 			'is_pinned'            => ! empty( self::val( $conv, 'is_pinned', false ) ),
 		);
+
+		if ( self::is_channel( $conv ) ) {
+			return array_merge(
+				$base,
+				array(
+					'is_group'        => true,
+					'member_count'    => 0,
+					'other_user_id'   => 0,
+					'other_user_name' => (string) self::val( $conv, 'title', '' ),
+					'url'             => trailingslashit( \BuddyNext\Core\PageRouter::space_url( (int) self::val( $conv, 'container_id', 0 ) ) ) . 'chat/',
+				)
+			);
+		}
 
 		if ( self::is_group( $conv ) ) {
 			return array_merge(
@@ -496,23 +521,25 @@ class MessagesData {
 	/**
 	 * The active thread (header data + mapped messages), or null.
 	 *
-	 * @param int $conv_id Conversation ID.
-	 * @param int $viewer  Viewing user ID.
+	 * @param int  $conv_id Conversation ID.
+	 * @param int  $viewer  Viewing user ID.
+	 * @param bool $channel The caller draws a Space's chat. Otherwise one is not a thread here: it opens in its Space.
 	 * @return array<string,mixed>|null
 	 */
-	public static function thread( int $conv_id, int $viewer ): ?array {
+	public static function thread( int $conv_id, int $viewer, bool $channel = false ): ?array {
 		$svc = self::svc();
 		if ( ! $svc || $conv_id <= 0 ) {
 			return null;
 		}
 
 		$conv = $svc->get_conversation( $conv_id, $viewer );
-		if ( ! $conv ) {
+		if ( ! $conv || self::is_channel( $conv ) !== $channel ) {
 			return null;
 		}
 
-		$other      = self::other_participant( $conv, $viewer );
-		$other_read = $other && ! empty( $other->last_read_at ) ? strtotime( (string) $other->last_read_at ) : 0;
+		$other = self::other_participant( $conv, $viewer );
+		// WPMediaVerse leaves it out across a block and for a member who hides their online status.
+		$other_read = $other && ! self::is_group( $conv ) && ! $channel ? (int) strtotime( (string) self::val( $other, 'last_read_at', '' ) ) : 0;
 		$rows       = (array) $svc->get_messages( $conv_id, $viewer, 0, 50 );
 		$messages   = array();
 
@@ -532,16 +559,9 @@ class MessagesData {
 		$senders = array();
 
 		foreach ( $rows as $m ) {
-			// An "unsend" (delete for everyone) leaves no trace: MediaVerse blanks
-			// the row's content, so rendering it here would show an empty bubble on
-			// a reload within the unsend window. Skip it entirely. This is distinct
-			// from a per-user delete, which keeps a "message deleted" tombstone and
-			// travels on is_deleted, not deleted_for_all.
-			if ( 1 === (int) self::val( $m, 'deleted_for_all', 0 ) ) {
-				continue;
-			}
-			// Deleted by its sender: a note stays in its place, with nothing left to read.
-			$deleted = 1 === (int) self::val( $m, 'is_deleted', 0 );
+			// Deleted or unsent by its sender: a note stays in its place, with nothing
+			// left to read, the same as in MediaVerse's own chat.
+			$deleted = 1 === (int) self::val( $m, 'is_deleted', 0 ) || 1 === (int) self::val( $m, 'deleted_for_all', 0 );
 
 			$reactions = array();
 			foreach ( $deleted ? array() : (array) self::val( $m, 'reactions', array() ) as $r ) {
@@ -579,6 +599,7 @@ class MessagesData {
 					'url'       => $share_url,
 					'download'  => (string) self::val( $share, 'download_url', $share_url ),
 					'title'     => (string) self::val( $share, 'title', '' ),
+					'detail'    => (string) self::val( $share, 'detail', '' ),
 				);
 				// MediaVerse's held-for-review state; its row is already in the engine's
 				// per-request cache from building media_share, so this is no extra query.
@@ -610,6 +631,8 @@ class MessagesData {
 				'sender_avatar'     => (string) ( $senders[ $sender_id ]['avatar'] ?? '' ),
 				'body'              => $deleted ? __( 'This message was deleted', 'buddynext' ) : (string) self::val( $m, 'content', '' ),
 				'deleted'           => $deleted,
+				'edited'            => '' !== (string) self::val( $m, 'edited_at_gmt', '' ),
+				'can_edit'          => '' !== (string) self::val( $m, 'edit_until_gmt', '' ),
 				// 'system' = the engine's own line ("X added Y"), drawn as a note, not a bubble.
 				'message_type'      => (string) self::val( $m, 'message_type', 'text' ),
 				'created_at'        => (string) self::val( $m, 'created_at', '' ),
@@ -623,8 +646,15 @@ class MessagesData {
 				// The message carried media that no longer resolves (deleted): the
 				// bubble says so instead of rendering an empty row.
 				'media_missing'     => ! $deleted && null === $media && (int) self::val( $m, 'media_id', 0 ) > 0,
-				'read_by_recipient' => ( $sender_id === $viewer && $other_read && $created && $other_read >= $created ),
+				'read_by_recipient' => false,
 			);
+			if ( $sender_id === $viewer && ! $deleted && $created && $other_read >= $created && 'system' !== (string) self::val( $m, 'message_type', '' ) ) {
+				$last_read = array_key_last( $messages );
+			}
+		}
+		// One Read mark, under the newest message they have read.
+		if ( isset( $last_read ) ) {
+			$messages[ $last_read ]['read_by_recipient'] = true;
 		}
 
 		$is_group     = self::is_group( $conv );
@@ -640,6 +670,8 @@ class MessagesData {
 			'is_muted'        => (bool) self::val( $conv, 'is_muted', false ),
 			'is_pinned'       => (bool) self::val( $conv, 'is_pinned', false ),
 			'is_group'        => $is_group,
+			// What the viewer may do in a Space's chat (write, react, moderate).
+			'can'             => (array) self::val( $conv, 'can', array() ),
 			'member_count'    => $is_group ? self::active_count( $conv ) : 0,
 			'participants'    => $is_group ? self::roster( $conv, $viewer, $viewer_admin ) : array(),
 			'is_admin'        => $viewer_admin,
@@ -665,6 +697,48 @@ class MessagesData {
 			'is_blocked'      => $blocks && $blocks->is_blocking_either( $viewer, $other_id ),
 			'viewer_blocked'  => $blocks && $blocks->has_blocked( $viewer, $other_id ),
 			'messages'        => $messages,
+		);
+	}
+
+	/**
+	 * What the messages store needs to run one open thread, on the Messages page and in a Space's chat.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed>|null $thread Thread from thread(), null when none is open.
+	 * @param int                      $viewer Viewing user ID.
+	 * @return array<string,mixed> Interactivity context.
+	 */
+	public static function thread_context( ?array $thread, int $viewer ): array {
+		return array(
+			'mvsRest'             => esc_url_raw( rest_url( 'mvs/v1' ) ),
+			'mvsProRest'          => esc_url_raw( rest_url( 'mvs-pro/v1' ) ),
+			'bnRest'              => esc_url_raw( rest_url( 'buddynext/v1' ) ),
+			'nonce'               => wp_create_nonce( 'wp_rest' ),
+			'userId'              => $viewer,
+			'reactionsEnabled'    => buddynext_feature_enabled( 'reactions' ),
+			// MediaVerse announces edits, reactions and typing from 2.8.3; before that only the poll sees them.
+			'changesAnnounced'    => defined( 'MVS_VERSION' ) && version_compare( MVS_VERSION, '2.8.3', '>=' ),
+			'activeConvId'        => (int) ( $thread['conversation_id'] ?? 0 ),
+			'isMuted'             => ! empty( $thread['is_muted'] ),
+			'isPinned'            => ! empty( $thread['is_pinned'] ),
+			'threadBlocked'       => ! empty( $thread['is_blocked'] ),
+			'searchOpen'          => false,
+			'infoBusy'            => false,
+			'replyToId'           => 0,
+			'replyToText'         => '',
+			'editingId'           => 0,
+			'attachmentVisible'   => false,
+			'attachmentUploading' => false,
+			'attachmentPercent'   => 0,
+			'attachmentDuration'  => 0,
+			'mediaPickerOpen'     => false,
+			'attachmentId'        => 0,
+			'attachmentName'      => '',
+			'attachmentPreview'   => '',
+			'i18n'                => array(
+				'mediaEmpty' => __( 'No photos yet: upload one to share.', 'buddynext' ),
+			),
 		);
 	}
 

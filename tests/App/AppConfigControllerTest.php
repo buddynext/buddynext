@@ -56,6 +56,69 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * The theme's logo stands in until the owner uploads one under Appearance.
+	 *
+	 * @return void
+	 */
+	public function test_the_themes_logo_is_sent_until_the_owner_sets_one(): void {
+		$logo_url = static fn(): string => rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding']['logo_url'];
+		$this->assertSame( '', $logo_url() );
+
+		$logo = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/test-image.jpg' );
+		set_theme_mod( 'custom_logo', $logo );
+		$this->assertNotEmpty( $logo_url() );
+		$this->assertSame( wp_get_attachment_image_url( $logo, 'medium' ), $logo_url() );
+
+		update_option( 'buddynext_logo_url', 'https://example.org/own.png' );
+		$this->assertSame( 'https://example.org/own.png', $logo_url() );
+	}
+
+	/**
+	 * The site's marks: Site Icon, light logo (Custom Logo) and the theme's dark logo (Reign's setting, then the filter).
+	 *
+	 * @return void
+	 */
+	public function test_branding_sends_site_icon_and_light_and_dark_logos(): void {
+		$branding = static fn(): array => rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding'];
+		$logo     = self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		$dark     = self::factory()->attachment->create_object( 'logo-dark.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		$icon     = static fn(): string => 'https://example.test/icon-512.png';
+		add_filter( 'get_site_icon_url', $icon );
+		set_theme_mod( 'custom_logo', $logo );
+		set_theme_mod( 'reign_dark_mode_logo', $dark );
+
+		$sent = $branding();
+		$this->assertSame( 'https://example.test/icon-512.png', $sent['site_icon_url'] );
+		$this->assertSame( wp_get_attachment_url( $logo ), $sent['logo_light_url'] );
+		$this->assertSame( wp_get_attachment_url( $dark ), $sent['logo_dark_url'], 'Reign stores its dark logo as an attachment id.' );
+
+		$other = static fn(): string => 'https://example.test/other-theme-dark.png';
+		add_filter( 'buddynext_app_dark_logo_url', $other );
+		$sent = $branding();
+		remove_filter( 'buddynext_app_dark_logo_url', $other );
+		remove_filter( 'get_site_icon_url', $icon );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/other-theme-dark.png', $sent['logo_dark_url'] );
+	}
+
+	/**
+	 * The owner's own Appearance logo is the light logo, and no dark logo is sent.
+	 *
+	 * @return void
+	 */
+	public function test_owners_own_logo_is_the_light_logo_with_no_dark_logo(): void {
+		set_theme_mod( 'custom_logo', self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) ) );
+		set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+		update_option( 'buddynext_logo_url', 'https://example.test/own-logo.png' );
+
+		$sent = rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding'];
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/own-logo.png', $sent['logo_url'] );
+		$this->assertSame( 'https://example.test/own-logo.png', $sent['logo_light_url'] );
+		$this->assertSame( '', $sent['logo_dark_url'] );
+	}
+
+	/**
 	 * Tear down filters so one test cannot leak a config into the next.
 	 *
 	 * @return void
@@ -177,6 +240,44 @@ class AppConfigControllerTest extends \WP_UnitTestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * app_name is the owner's own name, '' when none: a stored copy of the Site Title (the old pre-filled field) is
+	 * none, so the app follows a later Site Title change. The Site Title travels as site_name.
+	 */
+	public function test_app_name_is_empty_until_the_owner_names_the_community(): void {
+		update_option( 'blogname', 'Harbour Site' );
+		$name = static function (): array {
+			$b = rest_do_request( new \WP_REST_Request( 'GET', '/buddynext/v1/app/config' ) )->get_data()['branding'];
+			return array( $b['app_name'], $b['site_name'] ?? null );
+		};
+
+		delete_option( 'buddynext_site_name' );
+		$this->assertSame( array( '', 'Harbour Site' ), $name(), 'Nothing saved: no app name.' );
+
+		update_option( 'buddynext_site_name', 'Harbour Site' );
+		$this->assertSame( array( '', 'Harbour Site' ), $name(), 'A stored copy of the Site Title is not a name.' );
+		$this->assertSame( 'Harbour Site', buddynext_site_name(), 'The website shows the same name as before.' );
+
+		update_option( 'buddynext_site_name', 'Harbour Club' );
+		$this->assertSame( array( 'Harbour Club', 'Harbour Site' ), $name() );
+		delete_option( 'buddynext_site_name' );
+	}
+
+	/**
+	 * Settings > General shows the field empty with the Site Title as its hint, so a save stores no copy of it.
+	 */
+	public function test_community_name_field_is_empty_with_the_site_title_as_placeholder(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		update_option( 'blogname', 'Harbour Site' );
+		update_option( 'buddynext_site_name', 'Harbour Site' );
+		ob_start();
+		( new \ReflectionMethod( \BuddyNext\Admin\Settings::class, 'render_tab_general' ) )->invoke( new \BuddyNext\Admin\Settings() );
+		$html = (string) ob_get_clean();
+		delete_option( 'buddynext_site_name' );
+
+		$this->assertMatchesRegularExpression( '/name="buddynext_site_name"\s+value=""\s+placeholder="Harbour Site"/', $html );
+	}
+
 	public function test_unset_accent_is_emitted_empty_not_defaulted(): void {
 		$data = $this->get_config();
 

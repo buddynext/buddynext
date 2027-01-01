@@ -226,13 +226,6 @@ class CommentService {
 			}
 
 			$bn_post_space = (int) $bn_post_row['space_id'];
-			if ( $bn_post_space > 0 && buddynext_service( 'spaces' )->is_archived( $bn_post_space ) ) {
-				return new WP_Error(
-					'space_archived',
-					__( 'This space is archived and no longer accepts new comments.', 'buddynext' ),
-					array( 'status' => 403 )
-				);
-			}
 		}
 
 		// Scan the comment body for banned words (and Pro keyword/ML blocklists via
@@ -247,7 +240,7 @@ class CommentService {
 		// the comment outright — pre-approval by another name, and inconsistent with
 		// posts, which published the same content and filed a report.
 		if ( SafeguardService::is_flag_verdict( $bn_comment_scan ) ) {
-			$bn_flag_reason = (string) $bn_comment_scan->get_error_message();
+			$bn_flag_reason = SafeguardService::flag_reason( $bn_comment_scan );
 		} elseif ( is_wp_error( $bn_comment_scan ) ) {
 			return $bn_comment_scan;
 		}
@@ -278,7 +271,7 @@ class CommentService {
 		// Auto-moderation flag: the comment is live, and a system report puts it in
 		// the moderation queue for review after the fact.
 		if ( '' !== $bn_flag_reason ) {
-			ModerationService::auto_flag( 'comment', $comment_id, $bn_flag_reason );
+			ModerationService::auto_flag( 'comment', $comment_id, $bn_flag_reason, $bn_post_space, SafeguardService::report_reason( $bn_comment_scan ) );
 		}
 
 		$this->bust_cache( $object_type, $object_id );
@@ -529,6 +522,10 @@ class CommentService {
 
 		$this->bust_cache( $comment['object_type'], (int) $comment['object_id'] );
 
+		if ( SafeguardService::is_flag_verdict( $bn_edit_scan ) ) {
+			ModerationService::auto_flag( 'comment', $comment_id, SafeguardService::flag_reason( $bn_edit_scan ), $bn_edit_space, SafeguardService::report_reason( $bn_edit_scan ) );
+		}
+
 		// An edit that adds an @mention tells that member, as create() would have.
 		// Author edits only: a moderator's redaction must not notify in their name.
 		if ( 'post' === $comment['object_type'] && (int) $comment['user_id'] === $user_id ) {
@@ -585,12 +582,44 @@ class CommentService {
 	}
 
 	/**
+	 * Whether a member may delete a comment: its author, "Delete anyone's post", or whoever runs its space.
+	 *
+	 * The delete itself and the can_delete flag every thread carries ask here, as PostService::may_delete() is asked for posts.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param array<string,mixed> $comment  Comment row (`user_id`).
+	 * @param int                 $user_id  Acting member.
+	 * @param int                 $space_id Space of the post it is on, or 0; see space_of().
+	 * @return bool
+	 */
+	public static function may_delete( array $comment, int $user_id, int $space_id ): bool {
+		return $user_id > 0
+			&& ( (int) ( $comment['user_id'] ?? 0 ) === $user_id
+				|| buddynext_can( $user_id, 'buddynext-feed/delete-any-post' )
+				|| buddynext_service( 'privacy' )->runs_space( $user_id, $space_id ) );
+	}
+
+	/**
+	 * The space a commented object sits in, or 0.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $object_type Object type.
+	 * @param int    $object_id   Object id.
+	 * @return int
+	 */
+	public function space_of( string $object_type, int $object_id ): int {
+		$posts = buddynext_service( 'post_service' );
+		return (int) ( $posts->get( $posts->resolve_post_id( $object_type, $object_id ) )['space_id'] ?? 0 );
+	}
+
+	/**
 	 * Why a member may not delete a comment, or null when they may.
 	 *
 	 * The one answer for the delete: delete() returns it, and the DELETE route
 	 * asks it as its permission_callback so an app is told "permitted" only when
-	 * the delete would not be refused. The author may; anyone else needs
-	 * "Delete anyone's post".
+	 * the delete would not be refused. The rule is may_delete().
 	 *
 	 * @since 1.3.1
 	 *
@@ -605,7 +634,7 @@ class CommentService {
 			return new WP_Error( 'not_found', __( 'Comment not found.', 'buddynext' ), array( 'status' => 404 ) );
 		}
 
-		if ( $comment['user_id'] !== $user_id && ! buddynext_can( $user_id, 'buddynext-feed/delete-any-post' ) ) {
+		if ( ! self::may_delete( $comment, $user_id, $this->space_of( (string) $comment['object_type'], (int) $comment['object_id'] ) ) ) {
 			return new WP_Error( 'forbidden', __( 'You cannot delete this comment.', 'buddynext' ), array( 'status' => 403 ) );
 		}
 
@@ -755,6 +784,47 @@ class CommentService {
 		if ( 'post' === $comment['object_type'] ) {
 			buddynext_service( 'post_service' )->increment_counter( (int) $comment['object_id'], 'comment_count' );
 		}
+
+		return true;
+	}
+
+	/**
+	 * Follow an edit made on the comment this one mirrors (a photo comment edited in the viewer).
+	 *
+	 * The writer's edit was allowed and checked where it was made, so nothing is asked again here.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int    $comment_id     The mirror.
+	 * @param string $content        New text.
+	 * @param string $content_format 'html' when it comes as markup.
+	 * @return bool True when the text changed.
+	 */
+	public function mirror_edit( int $comment_id, string $content, string $content_format = '' ): bool {
+		$comment = $this->get( $comment_id );
+		$content = buddynext_incoming_member_text( $content, $content_format );
+		if ( null === $comment || ! empty( $comment['is_deleted'] ) || '' === $content
+			|| buddynext_member_text( 'comment', $comment_id, (string) $comment['content'] ) === $content ) {
+			return false;
+		}
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update(
+			$wpdb->prefix . 'bn_comments',
+			array(
+				'content'    => buddynext_member_text_for_storage( 'comment', $comment_id, $content ),
+				'is_edited'  => 1,
+				'updated_at' => current_time( 'mysql', true ),
+			),
+			array( 'id' => $comment_id ),
+			array( '%s', '%d', '%s' ),
+			array( '%d' )
+		);
+		$this->bust_cache( $comment['object_type'], (int) $comment['object_id'] );
+
+		/** This action is documented in update(). */
+		do_action( 'buddynext_comment_updated', $comment_id, (int) $comment['user_id'] );
 
 		return true;
 	}
@@ -940,6 +1010,7 @@ class CommentService {
 		// controller. Post owner is NOT automatically a comment moderator: owning the
 		// post you were commented on does not grant moderation of the commenters.
 		$can_moderate_hidden = false;
+		$post_space_id       = 0;
 		if ( $viewer_id > 0 && 'post' === $object_type && function_exists( 'buddynext_service' ) ) {
 			$post_space_id       = $this->post_space_id( $object_id );
 			$can_moderate_hidden = (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer_id, $post_space_id );
@@ -953,7 +1024,7 @@ class CommentService {
 		//
 		// Writes are not this rule: InteractionGuard refuses engaging with a
 		// blocker's own post or comment; commenting on a third party's post is fine.
-		$hidden_map = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id ) );
+		$hidden_map = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( $viewer_id, null, $post_space_id ) );
 		if ( ! empty( $restricted_ids ) && ! $is_owner && ! $is_admin ) {
 			$hidden_map += array_flip( array_map( 'intval', $restricted_ids ) );
 		}
@@ -1365,7 +1436,8 @@ class CommentService {
 	/**
 	 * Whether a member may add a comment to a post: the rule the post card's Comment control follows.
 	 *
-	 * Comments switched on, the "Comment on posts" ability, not banned from the post's Space, the
+	 * Comments switched on, the "Comment on posts" ability, the post's Space
+	 * not archived and the member not banned from it, the
 	 * post published, and no MediaVerse item on it with comments turned off. The template and the congratulate state both ask here, so they cannot drift.
 	 * Blocks and the like are the write's own gate (InteractionGuard); this is the offer, not the write.
 	 *
@@ -1383,7 +1455,10 @@ class CommentService {
 			return false;
 		}
 		$space_id = (int) ( $post['space_id'] ?? 0 );
-		if ( $space_id > 0 && buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) {
+		if ( $space_id > 0 && ( buddynext_service( 'spaces' )->is_archived( $space_id ) || buddynext_service( 'permissions' )->is_space_banned( $viewer, $space_id ) ) ) {
+			return false;
+		}
+		if ( PostService::seen_past_a_rule( $post, $viewer ) ) {
 			return false;
 		}
 		// MediaVerse owns whether one of its items takes comments; a post carrying one that does not, does not either.
@@ -1429,12 +1504,22 @@ class CommentService {
 		$is_admin   = \BuddyNext\Spaces\SpaceVisibility::is_site_admin( $viewer );
 		$sees_all   = $viewer > 0 && (bool) buddynext_service( 'moderation' )->can_moderate_space_content( $viewer, 0 );
 
+		// In a space the viewer runs, a block hides nobody (PrivacyService::runs_space()).
+		$spaces   = array();
+		$by_space = array();
+		if ( $viewer > 0 && $hidden_ids ) {
+			$spaces = $this->post_space_ids( array_keys( $owners ) );
+			foreach ( array_unique( $spaces ) as $space_id ) {
+				$by_space[ $space_id ] = array_map( 'intval', buddynext_service( 'privacy' )->hidden_member_ids( $viewer, null, $space_id ) );
+			}
+		}
+
 		// Per post: who is left out, and the cache key that says so.
 		$out     = array();
 		$missing = array();
 		$exclude = array();
 		foreach ( $owners as $pid => $owner ) {
-			$skip = $hidden_ids;
+			$skip = $by_space[ $spaces[ $pid ] ?? 0 ] ?? $hidden_ids;
 			if ( $viewer !== $owner && ! $is_admin ) {
 				$skip = array_merge( $skip, array_map( 'intval', (array) ( $restricted[ $owner ] ?? array() ) ) );
 			}
@@ -1704,6 +1789,22 @@ class CommentService {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT space_id FROM {$wpdb->prefix}bn_posts WHERE id = %d", $post_id ) );
+	}
+
+	/**
+	 * The space of each post that is in one, in one query.
+	 *
+	 * @param int[] $post_ids Post ids.
+	 * @return array<int,int> Post id => space id.
+	 */
+	private function post_space_ids( array $post_ids ): array {
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $in is a placeholder list.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, space_id FROM {$wpdb->prefix}bn_posts WHERE id IN ({$in}) AND space_id > 0", $post_ids ), ARRAY_A );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+		return array_map( 'intval', array_column( $rows, 'space_id', 'id' ) );
 	}
 
 	/**

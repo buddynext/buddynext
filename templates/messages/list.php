@@ -24,7 +24,7 @@ do_action( 'buddynext_messages_list_before' );
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $bn_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'all';
-if ( ! in_array( $bn_tab, array( 'all', 'unread', 'requests' ), true ) ) {
+if ( ! in_array( $bn_tab, array( 'all', 'unread', 'requests', 'channels' ), true ) ) {
 	$bn_tab = 'all';
 }
 

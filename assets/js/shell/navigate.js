@@ -157,6 +157,12 @@ store( 'buddynext', {
 			try {
 				const router = yield import( '@wordpress/interactivity-router' );
 				yield router.actions.navigate( href );
+				// The router removes a region the new page does not have (a login
+				// page, a page outside the hubs): load that page for real.
+				if ( ! document.querySelector( '[data-wp-router-region="buddynext/main"]' ) ) {
+					window.location.href = href;
+					return;
+				}
 
 				document.dispatchEvent(
 					new CustomEvent( 'buddynext:navigated', {

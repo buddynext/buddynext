@@ -158,6 +158,11 @@ class Plugin {
 		// Purge a user's social-graph / per-user rows when their account is
 		// deleted (any path: admin, CLI, REST) so no orphans are left behind.
 		( new \BuddyNext\SocialGraph\UserCleanupListener() )->register();
+		// Delete my account: the paused wait, its job, the confirmation link and the paused write gate.
+		( new \BuddyNext\Profile\AccountDeletionService() )->register();
+		if ( is_admin() ) {
+			( new \BuddyNext\Admin\PendingDeletions() )->register();
+		}
 		( new \BuddyNext\CommunityAdmin\InviteAction() )->register();
 
 		// Invalidate a viewer's directory result cache the moment their block list
@@ -190,6 +195,9 @@ class Plugin {
 		// Register the built-in per-space settings as core space fields (stored in
 		// bn_space_meta, rendered + saved + REST-exposed through the field engine).
 		( new \BuddyNext\Spaces\CoreSpaceFields() )->register();
+
+		// A profile field whose type nothing provides (Pro off) is nobody's to fill in.
+		add_filter( 'buddynext_profile_field_is_active', array( \BuddyNext\Profile\FieldType::class, 'only_registered_types' ), 5, 2 );
 
 		// Apply the admin-editable capability → required-role overrides on top of
 		// PermissionService's defaults. Registered front + admin (the gate must

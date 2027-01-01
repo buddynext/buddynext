@@ -49,26 +49,42 @@ defined( 'ABSPATH' ) || exit;
  */
 class MemberCleanupService {
 
-	/**
-	 * How many relational edges to reconcile + delete per pass.
-	 *
-	 * Caps peak memory during the purge: a member with 100k followers is processed 500 ids at
-	 * a time instead of 100k in one array. Small enough to stay cheap, large enough that the
-	 * ordinary member (tens of edges) finishes in a single pass.
-	 *
-	 * @var int
-	 */
-	private const RELATION_CHUNK = 500;
 
 	/**
 	 * How many authored posts to cascade per slice.
 	 *
-	 * Deliberately smaller than RELATION_CHUNK: deleting a follow row is one statement, while
+	 * Deliberately small: deleting a follow row is one statement, while
 	 * deleting a post cascades its reactions, comments, poll votes, shares and hashtag links.
 	 *
 	 * @var int
 	 */
 	private const POST_CHUNK = 100;
+
+	/**
+	 * Set when a relation phase stopped at its batch with rows left for the next slice.
+	 *
+	 * @var bool
+	 */
+	private bool $relations_left = false;
+
+	/**
+	 * Rows per table per slice: the account-deletion batch, so every step is bounded.
+	 *
+	 * @return int
+	 */
+	private function batch(): int {
+		/**
+		 * Filter how many rows of one table a deletion step removes.
+		 *
+		 * Applies to every phase of the purge (edges, poll votes, the registry sweep,
+		 * authored posts and comments), so no step of a very active member runs long.
+		 *
+		 * @since 1.3.6
+		 *
+		 * @param int $rows Default 100.
+		 */
+		return max( 1, (int) apply_filters( 'buddynext_account_delete_batch', self::POST_CHUNK ) );
+	}
 
 	/**
 	 * Seconds the purge may spend in one request before deferring the rest to a queue.
@@ -402,7 +418,7 @@ class MemberCleanupService {
 	}
 
 	/**
-	 * Reconcile and delete one relation in bounded chunks until none are left.
+	 * Reconcile and delete one chunk of a relation; a full chunk leaves the rest to the next slice.
 	 *
 	 * $select must return a prepared SELECT that carries its own LIMIT; $handle reconciles the
 	 * chunk's peers and DELETEs those same rows, returning how many it removed. Because each
@@ -410,7 +426,7 @@ class MemberCleanupService {
 	 * no OFFSET to drift, and an interrupted purge resumes instead of double-counting.
 	 *
 	 * A chunk that reconciles peers but deletes nothing would re-select the same rows forever,
-	 * so a zero-row delete ends the drain rather than spinning: better to leave a row behind
+	 * so a zero-row delete never asks for another slice: better to leave a row behind
 	 * for the retry (and the nightly recount) than to hang the request that is deleting a
 	 * member.
 	 *
@@ -422,19 +438,21 @@ class MemberCleanupService {
 	private function drain_relation_chunks( callable $select, callable $handle, bool &$removed ): void {
 		global $wpdb;
 
-		do {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-			$ids     = array_map( 'intval', (array) $wpdb->get_col( $select() ) );
-			$fetched = count( $ids );
-			if ( 0 === $fetched ) {
-				return;
-			}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+		$ids     = array_map( 'intval', (array) $wpdb->get_col( $select() ) );
+		$fetched = count( $ids );
+		if ( 0 === $fetched ) {
+			return;
+		}
 
-			$deleted = (int) $handle( $ids );
-			if ( $deleted > 0 ) {
-				$removed = true;
+		$deleted = (int) $handle( $ids );
+		if ( $deleted > 0 ) {
+			$removed = true;
+			// A full chunk may have more behind it: the next slice takes it.
+			if ( $this->batch() === $fetched ) {
+				$this->relations_left = true;
 			}
-		} while ( $deleted > 0 && self::RELATION_CHUNK === $fetched );
+		}
 	}
 
 	/**
@@ -523,7 +541,7 @@ class MemberCleanupService {
 			// Before anything goes: a card whose article now belongs to someone else is theirs, not this member's.
 			( new \BuddyNext\Feed\PostService() )->follow_source_authors( $user_id );
 			$removed                 = $this->purge_relations( $user_id );
-			$state['relations_done'] = true;
+			$state['relations_done'] = ! $this->relations_left;
 			$this->save_state( $user_id, $state );
 		}
 
@@ -567,7 +585,7 @@ class MemberCleanupService {
 		$content = $this->purge_content_chunk( $user_id );
 		$removed = $removed || $content['removed'];
 
-		if ( ! $content['done'] ) {
+		if ( ! $content['done'] || empty( $state['relations_done'] ) ) {
 			return array(
 				'done'    => false,
 				'removed' => $removed,
@@ -628,6 +646,8 @@ class MemberCleanupService {
 	 * @return bool True when at least one row was removed.
 	 */
 	private function purge_relations( int $user_id ): bool {
+		$this->relations_left = false;
+
 		global $wpdb;
 		$p       = $wpdb->prefix;
 		$removed = false;
@@ -643,20 +663,39 @@ class MemberCleanupService {
 		// one of those entries stale. The trade only works because the fan-out is small: a
 		// member belongs to tens of spaces, not to 100k of them the way they can be followed
 		// by 100k people. Judge the shape by the fan-out, not by symmetry with its neighbour.
-		$active_space_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT space_id FROM {$p}bn_space_members WHERE user_id = %d AND status = 'active'",
-				$user_id
+		// One batch of active memberships per slice: each space loses the member from its
+		// count and the membership row goes in the same pass, so a later slice never
+		// counts the same space twice.
+		$active_space_ids = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT space_id FROM {$p}bn_space_members WHERE user_id = %d AND status = 'active' LIMIT %d",
+					$user_id,
+					$this->batch()
+				)
 			)
 		);
 		foreach ( $active_space_ids as $space_id ) {
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE {$p}bn_spaces SET member_count = GREATEST(1, member_count) - 1 WHERE id = %d",
-					(int) $space_id
+					$space_id
 				)
 			);
-			wp_cache_delete( 'space_' . (int) $space_id, 'buddynext_spaces' );
+			wp_cache_delete( 'space_' . $space_id, 'buddynext_spaces' );
+		}
+		if ( $active_space_ids ) {
+			$wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$p}bn_space_members WHERE user_id = %d AND status = 'active' AND space_id IN ( " . self::id_list( $active_space_ids ) . ' )',
+					$user_id
+				)
+			);
+			$removed = true;
+			if ( count( $active_space_ids ) === $this->batch() ) {
+				$this->relations_left = true;
+			}
 		}
 
 		/*
@@ -688,7 +727,7 @@ class MemberCleanupService {
 		 *
 		 * So the ids are genuinely needed — just never all at once. Each pass takes a chunk,
 		 * reconciles the peers in it through the canonical (cache-busting) writer, deletes that
-		 * chunk, and repeats. Memory is bounded by RELATION_CHUNK, not by the member's degree.
+		 * chunk, and repeats. Memory is bounded by the batch, not by the member's degree.
 		 *
 		 * Deleting each chunk as it is reconciled also makes the loop naturally resumable: an
 		 * edge is counted exactly once and then it is gone, so a re-run after an interruption
@@ -698,13 +737,14 @@ class MemberCleanupService {
 		 */
 		$counters     = buddynext_service( 'counters' );
 		$post_service = buddynext_service( 'post_service' );
+		$batch        = $this->batch();
 
 		// Every member this member followed loses one follower.
 		$this->drain_relation_chunks(
 			static fn(): string => $wpdb->prepare(
 				"SELECT following_id FROM {$p}bn_follows WHERE follower_id = %d AND status = 'approved' LIMIT %d",
 				$user_id,
-				self::RELATION_CHUNK
+				$batch
 			),
 			function ( array $peers ) use ( $wpdb, $p, $user_id, $counters ): int {
 				$this->adjust_peers( $counters, $peers, 'bn_follower_count' );
@@ -724,7 +764,7 @@ class MemberCleanupService {
 			static fn(): string => $wpdb->prepare(
 				"SELECT follower_id FROM {$p}bn_follows WHERE following_id = %d AND status = 'approved' LIMIT %d",
 				$user_id,
-				self::RELATION_CHUNK
+				$batch
 			),
 			function ( array $peers ) use ( $wpdb, $p, $user_id, $counters ): int {
 				$this->adjust_peers( $counters, $peers, 'bn_following_count' );
@@ -746,7 +786,7 @@ class MemberCleanupService {
 				"SELECT id FROM {$p}bn_connections WHERE ( requester_id = %d OR recipient_id = %d ) AND status = 'accepted' LIMIT %d",
 				$user_id,
 				$user_id,
-				self::RELATION_CHUNK
+				$batch
 			),
 			function ( array $connection_ids ) use ( $wpdb, $p, $user_id, $counters ): int {
 				$peers = $wpdb->get_col(
@@ -772,7 +812,7 @@ class MemberCleanupService {
 			static fn(): string => $wpdb->prepare(
 				"SELECT DISTINCT object_id FROM {$p}bn_reactions WHERE user_id = %d AND object_type = 'post' LIMIT %d",
 				$user_id,
-				self::RELATION_CHUNK
+				$batch
 			),
 			function ( array $post_ids ) use ( $wpdb, $p, $user_id, $post_service ): int {
 				$affected = (int) $wpdb->query(
@@ -798,8 +838,11 @@ class MemberCleanupService {
 		$polls     = new \BuddyNext\Feed\PollService();
 		$voted_ids = array_map(
 			'intval',
-			(array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$p}bn_poll_votes WHERE user_id = %d", $user_id ) )
+			(array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$p}bn_poll_votes WHERE user_id = %d LIMIT %d", $user_id, $this->batch() ) )
 		);
+		if ( count( $voted_ids ) === $this->batch() ) {
+			$this->relations_left = true;
+		}
 		foreach ( array_chunk( $voted_ids, 100 ) as $post_ids ) {
 			$affected = (int) $wpdb->query(
 				$wpdb->prepare(
@@ -827,6 +870,12 @@ class MemberCleanupService {
 		// counted by residue(), and `done` is not reported until that count is zero. Adding a
 		// user-keyed table without registering it now fails the purge loudly instead of leaking
 		// quietly.
+		// The sweep would delete the rows a chunked phase above has yet to reconcile
+		// (counters, poll counts), so it waits for the slice that finishes them.
+		if ( $this->relations_left ) {
+			return $removed;
+		}
+
 		$queries = array();
 		foreach ( self::erase_map() as $table => $spec ) {
 			if ( empty( $spec['sweep'] ) ) {
@@ -834,13 +883,17 @@ class MemberCleanupService {
 			}
 
 			$queries[] = $wpdb->prepare(
-				"DELETE FROM {$p}{$table} WHERE " . $spec['where'], // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- registry-owned constant fragments, never user input.
-				...self::where_args( $user_id, (string) $spec['where'] )
+				"DELETE FROM {$p}{$table} WHERE ( " . $spec['where'] . ' ) LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- registry-owned constant fragments, never user input.
+				...array_merge( self::where_args( $user_id, (string) $spec['where'] ), array( $this->batch() ) )
 			);
 		}
 		foreach ( $queries as $sql ) {
-			if ( (int) $wpdb->query( $sql ) > 0 ) {
+			$affected = (int) $wpdb->query( $sql );
+			if ( $affected > 0 ) {
 				$removed = true;
+			}
+			if ( $affected >= $this->batch() ) {
+				$this->relations_left = true;
 			}
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
@@ -874,7 +927,7 @@ class MemberCleanupService {
 		 *
 		 * @param int $chunk Default 100.
 		 */
-		$chunk = max( 1, (int) apply_filters( 'buddynext_purge_post_chunk', self::POST_CHUNK ) );
+		$chunk = max( 1, (int) apply_filters( 'buddynext_purge_post_chunk', $this->batch() ) );
 
 		$post_service = buddynext_service( 'post_service' );
 

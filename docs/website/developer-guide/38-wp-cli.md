@@ -240,7 +240,7 @@ wp buddynext repair-discussion-visibility
 
 ## wp buddynext reconcile-media-privacy
 
-Brings already-stored media privacy back in line with the post it belongs to. `WPMediaVerseBridge::on_post_privacy_changed` keeps new and edited posts in sync live; this repairs media stored under a post whose audience it never matched on a site that ran an earlier version - the "Only me" leak (a private post's photo serving at the default `public`) and the space leak (`space_members` collapsing onto `members`, so a photo posted into a secret space was readable by any signed-in member). Only ever tightens a privacy level, never loosens one, so it is idempotent and safe to re-run.
+Brings already-stored media privacy back in line with the post it belongs to. `WPMediaVerseBridge::on_post_privacy_changed` keeps new and edited posts in sync live; this repairs media stored under a post whose audience it never matched on a site that ran an earlier version - the "Only me" leak (a private post's photo serving at the default `public`) and the space leak (`space_members` collapsing onto `members`, so a photo posted into a secret space was readable by any signed-in member). Since 1.3.6 it also covers documents shared in posts, files of posts that are not published yet, and files added straight to the Media or Files tab of a private or secret space, and each change gets a line in the moderation log. Only ever tightens a privacy level, never loosens one, so it is idempotent and safe to re-run.
 
 | Flag | What it does |
 |---|---|

@@ -180,4 +180,20 @@ class RegistrationPolicyTest extends \WP_UnitTestCase {
 		$code = $code_for->invoke( ( new \ReflectionClass( \BuddyNext\Auth\SocialLogin::class ) )->newInstanceWithoutConstructor(), $sub );
 		$this->assertSame( 'Sign-ups from that email domain are not accepted. Please use a different email address.', \BuddyNext\Auth\SocialLogin::error_message( $code ) );
 	}
+
+	/**
+	 * A blocked word is refused at sign-up on its own field; clean text and empty fields pass.
+	 */
+	public function test_a_blocked_word_is_refused_before_the_account_exists(): void {
+		update_option( 'buddynext_banned_words', 'spamword' );
+		buddynext_register_member_field( 'motto', array( 'label' => 'Motto', 'type' => 'text', 'show_on_register' => true ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		$policy = new RegistrationPolicy();
+
+		$refused = $policy->validate_data( array( 'bn_field_motto' => 'a spamword motto' ) );
+		$this->assertWPError( $refused );
+		$this->assertSame( array( 'bn_field_motto' ), array_keys( $refused->get_error_data()['fields'] ) );
+
+		$this->assertSame( 'fine', $policy->validate_data( array( 'bn_field_motto' => 'fine' ) )['motto'] );
+		$this->assertIsArray( $policy->validate_data( array( 'bn_field_motto' => '' ) ) );
+	}
 }

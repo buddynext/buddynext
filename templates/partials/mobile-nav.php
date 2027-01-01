@@ -252,6 +252,7 @@ add_action(
 				aria-haspopup="true"
 				aria-expanded="false"
 				aria-controls="bn-mobile-more"
+				data-bn-badge="<?php echo (int) $bn_m_item['badge']; ?>"
 				data-bn-more-toggle>
 				<?php buddynext_icon( 'more-horizontal' ); ?>
 				<?php if ( $bn_m_item['badge'] > 0 ) : ?>
@@ -304,7 +305,7 @@ add_action(
 			<?php foreach ( $bn_overflow_items as $bn_ov ) : ?>
 				<?php $bn_ov_badge = (int) ( $bn_ov['badge'] ?? 0 ); ?>
 				<li>
-					<a class="bn-mobile-more__link" href="<?php echo esc_url( (string) ( $bn_ov['url'] ?? '#' ) ); ?>"
+					<a class="bn-mobile-more__link" data-bn-badge="<?php echo (int) $bn_ov_badge; ?>" href="<?php echo esc_url( (string) ( $bn_ov['url'] ?? '#' ) ); ?>"
 						<?php echo (string) ( $bn_ov['key'] ?? '' ) === $bn_mobile_active ? 'aria-current="page"' : ''; ?>>
 						<?php buddynext_icon( (string) ( $bn_ov['icon'] ?? 'link' ) ); ?>
 						<span><?php echo esc_html( (string) ( $bn_ov['label'] ?? '' ) ); ?></span>

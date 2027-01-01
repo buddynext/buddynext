@@ -409,33 +409,41 @@ class SpaceService {
 	 * Name and description are scanned as separate calls so the rejection copy
 	 * names the field the offending word is actually in - a word typed into the
 	 * description is reported as "space description", not "space name" (card
-	 * 10264294340). A hard block returns the WP_Error; a flag verdict is allowed
-	 * through (reactive moderation reports it). Empty fields are skipped.
+	 * 10264294340). A hard block is returned first; otherwise the flag verdict, if any, for the
+	 * caller to report once the space is saved. Empty and unchanged fields are skipped.
 	 *
 	 * @param array  $data     Space data carrying optional 'name' and 'description'.
 	 * @param int    $user_id  Author whose content is being scanned.
 	 * @param int    $space_id Space id for the per-space banned list (0 on create).
 	 * @param string $context  Scan context, 'create' or 'edit'.
-	 * @return null|WP_Error WP_Error on a hard block, null when clean or flagged.
+	 * @param array  $before   The stored space on an edit.
+	 * @return null|WP_Error A block or a flag verdict (see SafeguardService::is_flag_verdict()), null when clean.
 	 */
-	private function scan_space_text( array $data, int $user_id, int $space_id, string $context ): ?WP_Error {
+	private function scan_space_text( array $data, int $user_id, int $space_id, string $context, array $before = array() ): ?WP_Error {
 		$safeguard = buddynext_service( 'safeguard' );
+		$flag      = null;
 		$fields    = array(
 			'space name'        => trim( (string) ( $data['name'] ?? '' ) ),
 			'space description' => trim( (string) ( $data['description'] ?? '' ) ),
 		);
+		$stored    = array(
+			'space name'        => trim( (string) ( $before['name'] ?? '' ) ),
+			'space description' => trim( (string) ( $before['description'] ?? '' ) ),
+		);
 
 		foreach ( $fields as $label => $text ) {
-			if ( '' === $text ) {
+			if ( '' === $text || $text === $stored[ $label ] ) {
 				continue;
 			}
 			$scan = $safeguard->check_content( $text, '', $user_id, $space_id, $context, $label );
-			if ( ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $scan ) && is_wp_error( $scan ) ) {
+			if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $scan ) ) {
+				$flag = $scan;
+			} elseif ( is_wp_error( $scan ) ) {
 				return $scan;
 			}
 		}
 
-		return null;
+		return $flag;
 	}
 
 	/**
@@ -511,7 +519,7 @@ class SpaceService {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$parent_row = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT id, parent_id, is_archived FROM {$wpdb->prefix}bn_spaces WHERE id = %d",
+					"SELECT id, parent_id, is_archived, type FROM {$wpdb->prefix}bn_spaces WHERE id = %d",
 					$parent_id
 				),
 				ARRAY_A
@@ -531,6 +539,10 @@ class SpaceService {
 					array( 'status' => 422 )
 				);
 			}
+
+			// Never more open than its parent. Narrowed, not refused, so an import keeps the space;
+			// the REST route refuses a member's own choice before it gets here.
+			$type = SpaceTypeRegistry::instance()->type_within( $type, (string) $parent_row['type'] );
 
 			$grandparent = $parent_row['parent_id'];
 			if ( null !== $grandparent && (int) $grandparent > 0 ) {
@@ -582,7 +594,7 @@ class SpaceService {
 		// description", not "space name") - card 10264294340. Hard block rejects;
 		// a flag verdict is allowed through (reactive moderation).
 		$bn_space_scan = $this->scan_space_text( $data, $owner_id, 0, 'create' );
-		if ( is_wp_error( $bn_space_scan ) ) {
+		if ( is_wp_error( $bn_space_scan ) && ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_space_scan ) ) {
 			return $bn_space_scan;
 		}
 
@@ -640,6 +652,7 @@ class SpaceService {
 
 		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
 		do_action( 'buddynext_space_created', $space_id, $owner_id );
+		\BuddyNext\Moderation\ModerationService::report_if_flagged( $bn_space_scan, 'space', $space_id );
 
 		return $space_id;
 	}
@@ -707,9 +720,12 @@ class SpaceService {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders from array_fill( %d ), every id bound; cached below.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bn_spaces WHERE id IN ( {$placeholders} )", ...$missing ), ARRAY_A );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		foreach ( $this->hydrate_all( $rows ) as $space ) {
+		$spaces = $this->hydrate_all( $rows );
+		foreach ( $spaces as $space ) {
 			wp_cache_set( 'space_' . (int) $space['id'], $space, self::CACHE_GROUP, self::CACHE_TTL );
 		}
+		// is_archived() reads the parent too.
+		$this->prime( array_column( $spaces, 'parent_id' ) );
 	}
 
 	/**
@@ -807,8 +823,8 @@ class SpaceService {
 		// creation. Name and description are scanned separately so the rejection
 		// copy names the correct field (card 10264294340). Hard block rejects; a
 		// flag verdict is allowed through.
-		$bn_space_scan = $this->scan_space_text( $data, $user_id, $space_id, 'edit' );
-		if ( is_wp_error( $bn_space_scan ) ) {
+		$bn_space_scan = $this->scan_space_text( $data, $user_id, $space_id, 'edit', (array) $space );
+		if ( is_wp_error( $bn_space_scan ) && ! \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $bn_space_scan ) ) {
 			return $bn_space_scan;
 		}
 
@@ -911,6 +927,17 @@ class SpaceService {
 			}
 		}
 
+		// Checked when the type or the parent changes, so other fields still save.
+		if ( isset( $fields['type'] ) || isset( $fields['parent_id'] ) ) {
+			$type_error = $this->subspace_type_error(
+				(string) ( $fields['type'] ?? $space['type'] ?? '' ),
+				(int) ( array_key_exists( 'parent_id', $fields ) ? $fields['parent_id'] : ( $space['parent_id'] ?? 0 ) )
+			);
+			if ( null !== $type_error ) {
+				return $type_error;
+			}
+		}
+
 		if ( ! empty( $fields ) ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
@@ -938,8 +965,110 @@ class SpaceService {
 		 */
 		\BuddyNext\Core\PageRouter::forget_space_url( $space_id );
 		do_action( 'buddynext_space_updated', $space_id, $user_id, $fields, (string) ( $space['type'] ?? '' ) );
+		\BuddyNext\Moderation\ModerationService::report_if_flagged( $bn_space_scan, 'space', $space_id );
+
+		// A space that became more closed takes its sub-spaces with it.
+		if ( isset( $fields['type'] ) && ( $space['type'] ?? '' ) !== $fields['type'] ) {
+			$after = 0;
+			do {
+				$after = $this->narrow_subspaces( $after, $space_id, $user_id );
+			} while ( $after > 0 );
+		}
 
 		return true;
+	}
+
+	/**
+	 * Why a space cannot have this type under this parent, or null when it can.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $type      Type slug the space would have.
+	 * @param int    $parent_id Its parent space, 0 for a top-level space.
+	 * @return WP_Error|null
+	 */
+	public function subspace_type_error( string $type, int $parent_id ): ?WP_Error {
+		$parent = $parent_id > 0 ? $this->get( $parent_id ) : null;
+		$types  = SpaceTypeRegistry::instance();
+		if ( null === $parent || $types->type_within( $type, (string) $parent['type'] ) === $type ) {
+			return null;
+		}
+
+		return new WP_Error(
+			'subspace_too_open',
+			// No parent name or type: the sub-space's owner may not be allowed to see the parent.
+			__( 'A sub-space cannot be more open than its parent space.', 'buddynext' ),
+			array( 'status' => 422 )
+		);
+	}
+
+	/**
+	 * Bring sub-spaces that are more open than their parent down to the parent's level.
+	 *
+	 * Runs for one parent when it becomes more closed, and once over all of them on the upgrade to
+	 * 1.3.6. Each change is written to the moderation log and fires buddynext_space_updated, so
+	 * search, media, discussions and page caches follow. A parent whose type is not registered
+	 * (its add-on is off) is left alone.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $after_id  Keyset cursor: only sub-spaces with a higher id.
+	 * @param int $parent_id Only this parent's sub-spaces, 0 for every parent.
+	 * @param int $actor_id  Who caused it, 0 for the system.
+	 * @return int Cursor for the next batch, 0 when there is none.
+	 */
+	public function narrow_subspaces( int $after_id = 0, int $parent_id = 0, int $actor_id = 0 ): int {
+		global $wpdb;
+
+		$scope = $parent_id > 0 ? 'c.parent_id = ' . absint( $parent_id ) : 'c.parent_id > 0';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $scope is a fixed clause with an absint() id.
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.id, c.slug, c.type, p.type AS parent_type
+				 FROM {$wpdb->prefix}bn_spaces c
+				 INNER JOIN {$wpdb->prefix}bn_spaces p ON p.id = c.parent_id
+				 WHERE c.id > %d AND {$scope}
+				 ORDER BY c.id ASC LIMIT 200",
+				$after_id
+			)
+		);
+
+		$types = SpaceTypeRegistry::instance();
+		foreach ( $rows as $row ) {
+			$type = $types->type_within( (string) $row->type, (string) $row->parent_type );
+			if ( $type === $row->type || ! $types->is_valid( (string) $row->parent_type ) ) {
+				continue;
+			}
+			$id = (int) $row->id;
+			if ( ! $wpdb->update( $wpdb->prefix . 'bn_spaces', array( 'type' => $type ), array( 'id' => $id ), array( '%s' ), array( '%d' ) ) ) {
+				continue;
+			}
+			wp_cache_delete( "space_{$id}", self::CACHE_GROUP );
+			wp_cache_delete( "space_slug_{$row->slug}", self::CACHE_GROUP );
+			self::flush_space_lists();
+
+			( new \BuddyNext\Moderation\ModerationLogService() )->log(
+				$actor_id,
+				'narrow_subspace',
+				array(
+					'object_type' => 'space',
+					'object_id'   => $id,
+					'space_id'    => $id,
+					'note'        => sprintf(
+						/* translators: 1: old space type, 2: new space type. */
+						__( 'Changed from %1$s to %2$s to match its parent space.', 'buddynext' ),
+						$types->label( (string) $row->type ),
+						$types->label( $type )
+					),
+				)
+			);
+
+			/** This action is documented in includes/Spaces/SpaceService.php */
+			do_action( 'buddynext_space_updated', $id, $actor_id, array( 'type' => $type ), (string) $row->type );
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return 200 === count( $rows ) ? (int) end( $rows )->id : 0;
 	}
 
 	/**
@@ -990,6 +1119,10 @@ class SpaceService {
 		// not be brought back half emptied. Deleting it again finishes the job.
 		if ( ! $archived && self::is_deleting( $space_id ) ) {
 			return new WP_Error( 'space_deleting', __( 'This space is being deleted. Delete it again to finish.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
+		if ( ! $archived && $this->is_archived( (int) ( $space['parent_id'] ?? 0 ) ) ) {
+			return new WP_Error( 'parent_archived', __( 'Its parent space is archived and has to be restored first.', 'buddynext' ), array( 'status' => 409 ) );
 		}
 
 		if ( ! empty( $space['is_archived'] ) === $archived ) {
@@ -1052,9 +1185,11 @@ class SpaceService {
 	}
 
 	/**
-	 * Whether a space is archived. Reads the wp_cache-backed space row, so the
-	 * read-only guards on the post/comment/join paths add no extra query when
-	 * the space is already loaded.
+	 * Whether a space is archived, itself or through its parent: archiving a
+	 * space makes its sub-spaces read-only too. Reads the wp_cache-backed space
+	 * rows, so the read-only guards on the post/comment/join paths add no extra
+	 * query when they are already loaded. `is_archived` on the row is the space's
+	 * own switch, which only the Archive/Restore control reads.
 	 *
 	 * @param int $space_id Space ID (0 = not in a space → never archived).
 	 * @return bool
@@ -1065,7 +1200,86 @@ class SpaceService {
 			return false;
 		}
 		$space = $this->get( $space_id );
-		return null !== $space && ! empty( $space['is_archived'] );
+		if ( null === $space || ! empty( $space['is_archived'] ) ) {
+			return null !== $space;
+		}
+		$parent = (int) ( $space['parent_id'] ?? 0 ) > 0 ? $this->get( (int) $space['parent_id'] ) : null;
+		return null !== $parent && ! empty( $parent['is_archived'] );
+	}
+
+	/**
+	 * The same rule as is_archived(), for a query over bn_spaces: neither the space nor its parent is archived.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $alias Table alias in the query (code, never user input).
+	 * @return string SQL predicate without values to bind.
+	 */
+	public static function not_archived_sql( string $alias = '' ): string {
+		global $wpdb;
+		$col = '' === $alias ? '' : $alias . '.';
+		return "( {$col}is_archived = 0 AND ( {$col}parent_id IS NULL OR {$col}parent_id NOT IN ( SELECT id FROM {$wpdb->prefix}bn_spaces WHERE is_archived = 1 ) ) )";
+	}
+
+	/**
+	 * What deleting a space does to the things around it, for every delete confirmation:
+	 * which sub-spaces become top-level spaces, then what happens to its Discussions.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id  Space about to be deleted.
+	 * @param int $viewer_id Who is asked; a sub-space they cannot see is counted, not named.
+	 * @return string Plain text, '' when there is nothing to say.
+	 */
+	public function delete_note( int $space_id, int $viewer_id ): string {
+		$notes = array();
+		$ids   = $this->subspace_ids( $space_id ); // Archived ones move up too.
+		if ( $ids ) {
+			$names = array();
+			$look  = array_slice( $ids, 0, 50 );
+			$this->prime( $look );
+			foreach ( $look as $id ) {
+				$sub = $this->get( $id );
+				if ( count( $names ) < 5 && SpaceVisibility::can_view_space( $sub, $viewer_id ) ) {
+					/* translators: %s: space name. */
+					$names[] = empty( $sub['is_archived'] ) ? (string) $sub['name'] : sprintf( __( '%s (archived)', 'buddynext' ), $sub['name'] );
+				}
+			}
+			$rest = count( $ids ) - count( $names );
+			if ( $rest > 0 ) {
+				/* translators: %s: number of sub-spaces. */
+				$names[] = sprintf( _n( '%s sub-space', '%s sub-spaces', $rest, 'buddynext' ), number_format_i18n( $rest ) );
+			}
+			/* translators: %s: list of sub-space names. */
+			$notes[] = sprintf( __( 'Its sub-spaces are kept and become top-level spaces: %s.', 'buddynext' ), wp_sprintf( '%l', $names ) );
+		}
+		$notes[] = \BuddyNext\Bridges\JetonomyBridge::space_delete_note( $space_id );
+
+		/**
+		 * Filters what the delete dialog says about a Space, one sentence each, so an add-on can name what it deletes too.
+		 *
+		 * @since 1.3.6
+		 *
+		 * @param string[] $notes    Sentences.
+		 * @param int      $space_id Space being deleted.
+		 */
+		$notes = (array) apply_filters( 'buddynext_space_delete_notes', $notes, $space_id );
+
+		return implode( ' ', array_filter( $notes ) );
+	}
+
+	/**
+	 * IDs of a space's direct sub-spaces.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id Parent space ID.
+	 * @return int[]
+	 */
+	public function subspace_ids( int $space_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bn_spaces WHERE parent_id = %d", $space_id ) ) );
 	}
 
 	/**
@@ -3137,7 +3351,7 @@ class SpaceService {
 		);
 
 		// The cache is shared by every viewer; members hidden from this one leave after it.
-		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_column( $all, 'user_id' ) ) );
+		$hidden = array_flip( buddynext_service( 'privacy' )->hidden_member_ids( get_current_user_id(), array_column( $all, 'user_id' ), $space_id ) );
 		$all    = array_filter( $all, static fn( array $row ): bool => ! isset( $hidden[ (int) $row['user_id'] ] ) );
 
 		return array_slice( array_values( $all ), 0, $limit );
@@ -3303,7 +3517,8 @@ class SpaceService {
 	 * space only by URL.
 	 *
 	 * One definition, used by list_query_scope() (directory list + total) and
-	 * search(), so the grid, its count, and search can never drift apart. Returns
+	 * search(), so the grid, its count, and search can never drift apart. A
+	 * sub-space of an archived space is archived with it, as in is_archived(). Returns
 	 * SQL fragments carrying %d placeholders; callers append the params in order.
 	 *
 	 * @param int  $viewer_id Viewer ID (0 = logged out).
@@ -3316,10 +3531,10 @@ class SpaceService {
 		}
 
 		if ( $viewer_id > 0 ) {
-			return array( array( '( is_archived = 0 OR owner_id = %d )' ), array( $viewer_id ) );
+			return array( array( '( ' . self::not_archived_sql() . ' OR owner_id = %d )' ), array( $viewer_id ) );
 		}
 
-		return array( array( 'is_archived = 0' ), array() );
+		return array( array( self::not_archived_sql() ), array() );
 	}
 
 	/**
@@ -3622,18 +3837,9 @@ class SpaceService {
 			return null;
 		}
 
-		// Visibility scope: an unlisted (secret) parent is hidden from a viewer who
-		// neither owns it, actively belongs to it, nor is a site admin — so an open
-		// child nested under a secret parent never leaks the parent's name + link.
-		$type = (string) ( $parent['type'] ?? 'open' );
-		if ( ! SpaceTypeRegistry::instance()->is_listed( $type ) ) {
-			$can_see = current_user_can( 'manage_options' )
-				|| ( $viewer_id > 0
-					&& ( (int) ( $parent['owner_id'] ?? 0 ) === $viewer_id
-						|| ( new SpaceMemberService() )->is_member( $parent_id, $viewer_id ) ) );
-			if ( ! $can_see ) {
-				return null;
-			}
+		// A secret parent's name never leaks through its open child.
+		if ( ! SpaceVisibility::can_view_space( $parent, $viewer_id ) ) {
+			return null;
 		}
 
 		return array(
@@ -3864,10 +4070,17 @@ class SpaceService {
 	 * @return int|null|WP_Error
 	 */
 	private function validate_parent_move( int $space_id, array $space, int $user_id, int $new_parent ): int|null|WP_Error {
+		// Archiving a space is its owner's decision and covers its sub-spaces, so moving one out must not undo it.
+		$old_parent = (int) ( $space['parent_id'] ?? 0 );
+		if ( $old_parent > 0 && $this->is_archived( $old_parent )
+			&& ! buddynext_service( 'permissions' )->can( $user_id, 'buddynext-own-space', array( 'space_id' => $old_parent ) ) ) {
+			return new WP_Error( 'parent_archived', __( 'Its parent space is archived and has to be restored first.', 'buddynext' ), array( 'status' => 409 ) );
+		}
+
 		// Detach to the top level. The depth is always safe, but a sub-space becoming a root is a
 		// new top-level space for its owner, so the per-member cap applies as it does on create().
 		if ( $new_parent <= 0 ) {
-			if ( (int) ( $space['parent_id'] ?? 0 ) > 0 ) {
+			if ( $old_parent > 0 ) {
 				$cap_error = $this->member_cap_error( (int) ( $space['owner_id'] ?? 0 ), $user_id );
 				if ( null !== $cap_error ) {
 					return $cap_error;
@@ -3889,11 +4102,16 @@ class SpaceService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$parent_row = $wpdb->get_row(
-			$wpdb->prepare( "SELECT id, parent_id FROM {$wpdb->prefix}bn_spaces WHERE id = %d", $new_parent ),
+			$wpdb->prepare( "SELECT id, parent_id, is_archived FROM {$wpdb->prefix}bn_spaces WHERE id = %d", $new_parent ),
 			ARRAY_A
 		);
 		if ( null === $parent_row ) {
 			return new WP_Error( 'parent_not_found', __( 'The selected parent space does not exist.', 'buddynext' ), array( 'status' => 422 ) );
+		}
+
+		// An archived space takes no new sub-spaces, as in create().
+		if ( ! empty( $parent_row['is_archived'] ) ) {
+			return new WP_Error( 'parent_archived', __( 'This space is archived. Restore it before adding a sub-space.', 'buddynext' ), array( 'status' => 422 ) );
 		}
 
 		// The target must be a root: nesting under a sub-space would be three deep.

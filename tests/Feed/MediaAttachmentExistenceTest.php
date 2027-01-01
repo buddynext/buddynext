@@ -111,6 +111,17 @@ class MediaAttachmentExistenceTest extends \WP_UnitTestCase {
 					public function get_author( $media_id ): int {
 						return 100 === (int) $media_id ? $this->owner : 0;
 					}
+
+					/**
+					 * Mirror MediaRepository::get(): no stored fields here.
+					 *
+					 * @param int    $media_id Media id.
+					 * @param string $key      Field.
+					 * @return string
+					 */
+					public function get( $media_id, $key ): string {
+						return '';
+					}
 				};
 			},
 			10,

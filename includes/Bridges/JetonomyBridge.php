@@ -62,6 +62,13 @@ class JetonomyBridge {
 	private static bool $copying_flag = false;
 
 	/**
+	 * Flag verdict on the forum text being written, until it is saved.
+	 *
+	 * @var \WP_Error|null
+	 */
+	private ?\WP_Error $flagged_text = null;
+
+	/**
 	 * Echo guard for closing a report on both sides. Raised around every write
 	 * that fires the other side's close hook, so the close never bounces back.
 	 * Separate from self::$syncing on purpose: the comment and card sync must
@@ -236,6 +243,10 @@ class JetonomyBridge {
 		// Banned words and the Pro rules apply to forum topics, titles and replies like any other post.
 		add_filter( 'jetonomy_before_create_post', array( $this, 'check_new_topic' ), 10, 1 );
 		add_filter( 'jetonomy_before_create_reply', array( $this, 'check_new_reply' ), 10, 1 );
+		add_action( 'jetonomy_after_create_post', array( $this, 'report_flagged_topic' ), 20, 1 );
+		add_action( 'jetonomy_post_updated', array( $this, 'report_flagged_topic' ), 20, 1 );
+		add_action( 'jetonomy_after_create_reply', array( $this, 'report_flagged_reply' ), 20, 1 );
+		add_action( 'jetonomy_reply_updated', array( $this, 'report_flagged_reply' ), 20, 1 );
 		// Jetonomy runs no check when a topic or reply is edited, so the edit routes are checked here.
 		add_filter( 'rest_request_before_callbacks', array( $this, 'check_forum_edit' ), 10, 3 );
 		// A forum linked to a Space is as open as the Space: no writer of the forum (REST, wp-admin, access rules, WP-CLI,
@@ -308,8 +319,8 @@ class JetonomyBridge {
 		add_action( 'buddynext_space_updated', array( $this, 'sync_discussion_visibility' ), 10, 3 );
 
 		// The forum follows the space's lifecycle, not only its type: archived, being deleted.
-		add_action( 'buddynext_space_archived', array( $this, 'sync_discussion_visibility' ), 10, 1 );
-		add_action( 'buddynext_space_unarchived', array( $this, 'sync_discussion_visibility' ), 10, 1 );
+		add_action( 'buddynext_space_archived', array( $this, 'sync_archived_forums' ), 10, 1 );
+		add_action( 'buddynext_space_unarchived', array( $this, 'sync_archived_forums' ), 10, 1 );
 		add_action( 'buddynext_space_delete_queued', array( $this, 'retire_space_forum' ), 10, 1 );
 		add_action( 'buddynext_space_deleting', array( $this, 'retire_space_forum' ), 10, 1 );
 		add_action( 'buddynext_async_withdraw_forum_surfaces', array( $this, 'withdraw_forum_surfaces' ), 10, 2 );
@@ -1830,7 +1841,7 @@ class JetonomyBridge {
 		}
 
 		$space = ( new \BuddyNext\Spaces\SpaceService() )->get( $space_id );
-		if ( ! is_array( $space ) || 'open' !== (string) ( $space['type'] ?? '' ) ) {
+		if ( ! is_array( $space ) || \BuddyNext\Spaces\SpaceTypeRegistry::instance()->content_requires_membership( (string) ( $space['type'] ?? '' ) ) ) {
 			return;
 		}
 
@@ -3371,6 +3382,7 @@ class JetonomyBridge {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	private function scan_forum_text( array $data, string $text, int $bn_space_id = 0 ) {
+		$this->flagged_text = null;
 		if ( '' === trim( $text ) || ! function_exists( 'buddynext_service' ) ) {
 			return $data;
 		}
@@ -3380,7 +3392,11 @@ class JetonomyBridge {
 		preg_match_all( '/href\s*=\s*["\']([^"\']+)/i', $text, $links );
 		$scan    = trim( wp_strip_all_tags( $text ) . "\n" . implode( "\n", $links[1] ) );
 		$verdict = buddynext_service( 'safeguard' )->check_content( $scan, '', (int) ( $data['author_id'] ?? 0 ), $bn_space_id, 'edit', 'post' );
-		if ( ! is_wp_error( $verdict ) || \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+		if ( \BuddyNext\Moderation\SafeguardService::is_flag_verdict( $verdict ) ) {
+			$this->flagged_text = $verdict;
+			return $data;
+		}
+		if ( ! is_wp_error( $verdict ) ) {
 			return $data;
 		}
 		return new \WP_Error( 'bn_forum_content_blocked', __( 'This cannot be posted because it contains content that is not allowed in this community.', 'buddynext' ), array( 'status' => 422 ) );
@@ -3456,6 +3472,22 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * A space was archived or restored: its forum follows, and so do the forums of its
+	 * sub-spaces, which are read-only with it.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $space_id BuddyNext space ID.
+	 * @return void
+	 */
+	public function sync_archived_forums( $space_id ): void {
+		$space_id = (int) $space_id;
+		foreach ( array_merge( array( $space_id ), buddynext_service( 'spaces' )->subspace_ids( $space_id ) ) as $id ) {
+			$this->sync_discussion_visibility( $id );
+		}
+	}
+
+	/**
 	 * Keep a linked discussion's visibility in step with its space's type.
 	 *
 	 * Creation-time correctness is not enough: an owner who opens a space to
@@ -3512,7 +3544,7 @@ class JetonomyBridge {
 		// Visibility and join policy move together: the forum is only as open as the space.
 		$want = array(
 			'visibility'  => self::discussion_visibility_for( $type ),
-			'status'      => ! empty( $space['is_archived'] ) ? 'archived' : 'active',
+			'status'      => buddynext_service( 'spaces' )->is_archived( $space_id ) ? 'archived' : 'active',
 			'join_policy' => self::discussion_join_policy_for( $type ),
 		);
 		// The space decides the forum's state: open, read-only while archived, closed while
@@ -4591,6 +4623,51 @@ class JetonomyBridge {
 	}
 
 	/**
+	 * Report a topic whose words were flagged, now that it is saved.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $topic_id Topic.
+	 * @return void
+	 */
+	public function report_flagged_topic( $topic_id ): void {
+		$this->report_flagged_text( 'post', (int) $topic_id );
+	}
+
+	/**
+	 * Report a reply whose words were flagged, now that it is saved.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $reply_id Reply.
+	 * @return void
+	 */
+	public function report_flagged_reply( $reply_id ): void {
+		$this->report_flagged_text( 'reply', (int) $reply_id );
+	}
+
+	/**
+	 * File the automatic report on forum text.
+	 *
+	 * @param string $jt_type Jetonomy object type.
+	 * @param int    $item_id Topic or reply id.
+	 * @return void
+	 */
+	private function report_flagged_text( string $jt_type, int $item_id ): void {
+		if ( null === $this->flagged_text ) {
+			return;
+		}
+		$verdict            = $this->flagged_text;
+		$this->flagged_text = null;
+		self::$copying_flag = true;
+		try {
+			\BuddyNext\Moderation\ModerationService::report_if_flagged( $verdict, self::BN_FORUM_TYPES[ $jt_type ], $item_id );
+		} finally {
+			self::$copying_flag = false;
+		}
+	}
+
+	/**
 	 * Accept forum types as report targets while a flag is copied in, and only then.
 	 *
 	 * Open to the member report route, any member could file a report on any topic
@@ -5371,7 +5448,7 @@ class JetonomyBridge {
 				// WP_Error, handled where the result is read).
 				'min_version'      => self::MIN_VERSION,
 				'floor_disables'   => true,
-				'tested_version'   => '2.2.2', // Verified 2026-12-25 on BuddyNext 1.3.5: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
+				'tested_version'   => '2.2.3', // Verified 2027-01-01 on BuddyNext 1.3.6: every hook the bridge uses still fires and the functional suite's bridge checks pass against this release.
 				// Forum notifications reach the BuddyNext bell through a contract
 				// Jetonomy offers from 2.0.1 (jetonomy_community_notification_types).
 				// On 2.0.0 the forum still notifies in its own list and the bell

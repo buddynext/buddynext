@@ -406,7 +406,10 @@ class BlogCommentSync implements ListenerInterface {
 		}
 
 		$refused = \BuddyNext\Moderation\InteractionGuard::check( $user_id, 'post', $card_id );
-		if ( is_wp_error( $refused ) && 'object_not_found' === $refused->get_error_code() && $this->hidden_author_only( $user_id, $card_id ) ) {
+		if ( is_wp_error( $refused )
+			&& ( in_array( $refused->get_error_code(), array( 'space_banned', 'space_archived' ), true )
+				|| ( 'object_not_found' === $refused->get_error_code() && $this->hidden_author_only( $user_id, $card_id ) ) ) ) {
+			// A ban or an archived space closes the space, not the site: the comment stays on the article and never reaches the card.
 			// The card is hidden from this member only because its author is, and the article is
 			// public: refusing would give the hidden state away and close its discussion. What still
 			// holds: the member's own suspension and a block with the author.

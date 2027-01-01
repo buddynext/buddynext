@@ -43,7 +43,7 @@ For each type that can send email, the member picks how often email arrives:
 
 | Frequency | What it does |
 |---|---|
-| Immediate | Send an email as soon as the event happens |
+| Immediate | Send an email as soon as the event happens. A direct message waits 15 minutes: one email per chat, and none when the member has read it by then |
 | Daily | Roll the event into one daily digest email |
 | Weekly | Roll the event into one weekly digest email |
 | Off | Never email for this type (on-site still works if it is on) |

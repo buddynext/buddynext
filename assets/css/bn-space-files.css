@@ -330,7 +330,7 @@ a.bn-files__name:focus-visible {
 	white-space: nowrap;
 }
 
-.bn-files__meta > * + *::before {
+.bn-files__meta > * + *:not(.bn-files__badge)::before {
 	content: "·";
 	margin-inline-end: var(--bn-s2);
 	color: var(--bn-ink-4);
@@ -489,6 +489,7 @@ a.bn-files__name:focus-visible {
 	.bn-files__meta {
 		grid-area: meta;
 		align-self: start;
+		flex-wrap: wrap;
 	}
 
 	.bn-files__actions,

@@ -162,6 +162,42 @@ test.describe('feed / reactions', () => {
         }
     });
 
+    test('J-879 a new post in the feed leaves my reaction and my comment on the post below as they were', async ({ authenticatedPage: page }) => {
+        const stamp = Date.now().toString().slice(-6);
+        const older = `The ridge trail is clear again after the storm ${stamp}`;
+        const newer = `Bringing soup for everyone on Thursday ${stamp}`;
+        const reply = `Great news, see you there ${stamp}`;
+        const ids: number[] = [];
+        let nonce = '';
+        try {
+            await page.goto(urls.feed);
+            nonce = await readRestNonce(page);
+            const created = await page.request.post('/wp-json/buddynext/v1/posts', { headers: { 'X-WP-Nonce': nonce }, data: { type: 'text', content: older } });
+            expect(created.status(), 'seed post').toBe(201);
+            ids.push(Number(((await created.json()) as { id?: number }).id));
+
+            await page.goto(urls.feed);
+            const card = page.locator(sel.postCard).filter({ hasText: older }).first();
+            await card.locator(sel.postReact).first().click();
+            await card.locator(sel.postReactEmoji).first().click();
+            await expect.poll(async () => (await readReaction(page, nonce, ids[0])).count).toBe(1);
+            await card.locator(sel.postComment).first().click();
+            await card.locator(sel.commentInput).first().fill(reply);
+            await card.locator('[data-wp-on--click="actions.submitComment"]').first().click();
+            await expect(card.locator('.bn-comment-card').filter({ hasText: reply })).toBeVisible();
+
+            // Posting swaps the feed in place; the older card keeps one chip and its open thread.
+            await page.locator(sel.composerTextarea).first().fill(newer);
+            await page.locator(sel.composerSubmit).first().click();
+            await expect(page.locator(sel.postCard).filter({ hasText: newer }).first()).toBeVisible({ timeout: 10_000 });
+            ids.push(await postIdOfCard(page, newer));
+            await expect(card.locator('.bn-post-card__summary-chip--reaction')).toHaveCount(1);
+            await expect(card.locator('.bn-comment-card').filter({ hasText: reply })).toBeVisible();
+        } finally {
+            for (const id of ids) await deletePostRest(page.request, nonce, id).catch(() => {});
+        }
+    });
+
     /**
      * J-889-reaction-picker-comfort: the button says Like until I react, the picker opens from its
      * button in either reading direction with 40px targets, nothing animated is downloaded until

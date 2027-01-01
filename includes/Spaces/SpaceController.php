@@ -906,8 +906,9 @@ class SpaceController extends BaseRestController {
 			(string) $request->get_param( 'q' ),
 			SpaceService::ELIGIBLE_PARENTS_PAGE
 		);
+		buddynext_service( 'space_members' )->prime_spaces_for( get_current_user_id(), array_column( $items, 'id' ) );
 
-		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'name_as_typed' ), $items ) ), 200 );
+		return new WP_REST_Response( array( 'items' => array_map( array( self::class, 'rest_row' ), $items ) ), 200 );
 	}
 
 	/**
@@ -1395,7 +1396,7 @@ class SpaceController extends BaseRestController {
 			// rules fields then 403 on save.
 			$row['can_invite']     = $viewer_id > 0 && $member_svc->can_invite( $sid, $viewer_id );
 			$row['can_manage']     = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-spaces/manage-settings', array( 'space_id' => $sid ) );
-			$row['can_edit_space'] = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-manage-space', array( 'space_id' => $sid ) );
+			$row['can_edit_space'] = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-own-space', array( 'space_id' => $sid ) );
 			// Make / remove moderator: the owner or a site admin, the same check
 			// PUT /spaces/{id}/members/{user}/role enforces.
 			$row['can_change_roles'] = $viewer_id > 0 && $member_svc->can_change_roles( $sid, $viewer_id );
@@ -1404,7 +1405,7 @@ class SpaceController extends BaseRestController {
 			// Why not, in the web composer's own wording; null when allowed.
 			$row['can_post_reason'] = SpacePostGuard::refusal_reason( $sid, $viewer_id );
 
-			$row = self::name_as_typed( $row );
+			$row = self::rest_row( $row );
 		}
 		unset( $row );
 
@@ -1412,14 +1413,18 @@ class SpaceController extends BaseRestController {
 	}
 
 	/**
-	 * A space row with its name (and its parent's) as typed: a client shows a name as plain text.
+	 * A space row as every REST answer sends it: its name (and its parent's) as typed, because a client
+	 * shows a name as plain text, `is_archived` true when its parent is archived too, as the page shows it,
+	 * and `viewer_role` the caller's own active role (null for everyone else). A list primes both first.
 	 *
 	 * The description and rules stay as stored, which is HTML-safe text ("&lt;" for "<").
 	 *
 	 * @param array<string, mixed> $row Space row.
 	 * @return array<string, mixed>
 	 */
-	private static function name_as_typed( array $row ): array {
+	private static function rest_row( array $row ): array {
+		$row['is_archived'] = buddynext_service( 'spaces' )->is_archived( (int) ( $row['id'] ?? 0 ) );
+		$row['viewer_role'] = buddynext_service( 'space_members' )->get_role( (int) ( $row['id'] ?? 0 ), get_current_user_id() );
 		if ( isset( $row['name'] ) ) {
 			$row['name'] = FieldType::plain_text( (string) $row['name'] );
 		}
@@ -1642,6 +1647,12 @@ class SpaceController extends BaseRestController {
 				$validation_errors['parent_id'] = __( 'The selected parent space does not exist.', 'buddynext' );
 			} elseif ( ! buddynext_service( 'permissions' )->can( $user_id, 'buddynext-manage-space', array( 'space_id' => $parent_id ) ) ) {
 				$validation_errors['parent_id'] = __( 'You can only add a sub-space to a space you manage.', 'buddynext' );
+			} elseif ( $request->has_param( 'type' ) || $request->has_param( 'visibility' ) ) {
+				// Left out, the site default applies and is narrowed to fit the parent.
+				$type_error = ( new SpaceService() )->subspace_type_error( $type, $parent_id );
+				if ( null !== $type_error ) {
+					$validation_errors['type'] = $type_error->get_error_message();
+				}
 			}
 		}
 
@@ -1712,7 +1723,7 @@ class SpaceController extends BaseRestController {
 
 		$space = ( new SpaceService() )->get( $result );
 
-		return new WP_REST_Response( self::name_as_typed( (array) $space ), 201 );
+		return new WP_REST_Response( self::rest_row( (array) $space ), 201 );
 	}
 
 	/**
@@ -1879,7 +1890,7 @@ class SpaceController extends BaseRestController {
 		$bn_space_id               = (int) $space['id'];
 		$space['can_invite']       = $viewer_id > 0 && ( new SpaceMemberService() )->can_invite( $bn_space_id, $viewer_id );
 		$space['can_manage']       = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-spaces/manage-settings', array( 'space_id' => $bn_space_id ) );
-		$space['can_edit_space']   = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-manage-space', array( 'space_id' => $bn_space_id ) );
+		$space['can_edit_space']   = $viewer_id > 0 && buddynext_can( $viewer_id, 'buddynext-own-space', array( 'space_id' => $bn_space_id ) );
 		$space['can_change_roles'] = $viewer_id > 0 && ( new SpaceMemberService() )->can_change_roles( $bn_space_id, $viewer_id );
 
 		/** This filter is documented in templates/partials/space-content-gate.php */
@@ -1913,7 +1924,7 @@ class SpaceController extends BaseRestController {
 		// Same gate as GET /spaces/{id}/links: the list names objects (a private course)
 		// that a viewer of the space may not be allowed to see.
 		$space['linked_sources'] = SpaceLinksController::viewer_can_manage( $viewer_id, $bn_space_id ) ? SpaceLinksController::describe( $bn_space_id ) : array();
-		$space                   = (array) apply_filters( 'buddynext_rest_space_item', self::name_as_typed( $space ), $viewer_id );
+		$space                   = (array) apply_filters( 'buddynext_rest_space_item', self::rest_row( $space ), $viewer_id );
 
 		return new WP_REST_Response( $space, 200 );
 	}
@@ -1953,19 +1964,21 @@ class SpaceController extends BaseRestController {
 			$rows = $members->membership_rows( $user_id, $per_page, $viewer );
 		}
 		$parents = buddynext_service( 'spaces' )->parent_labels( array_column( $rows, 'parent_id' ), $viewer );
+		buddynext_service( 'space_members' )->prime_spaces_for( get_current_user_id(), array_column( $rows, 'id' ) );
 
 		return new WP_REST_Response(
 			array_map(
 				static fn( $row ): array => array(
-					'id'     => (int) $row->id,
-					'name'   => FieldType::plain_text( (string) $row->name ),
-					'slug'   => (string) $row->slug,
-					'type'   => (string) $row->type,
-					'role'   => (string) $row->role,
-					'url'    => \BuddyNext\Core\PageRouter::space_url( (int) $row->id ),
+					'id'          => (int) $row->id,
+					'name'        => FieldType::plain_text( (string) $row->name ),
+					'slug'        => (string) $row->slug,
+					'type'        => (string) $row->type,
+					'role'        => (string) $row->role, // The listed member's role; viewer_role is the caller's.
+					'viewer_role' => $members->get_role( (int) $row->id, $viewer ),
+					'url'         => \BuddyNext\Core\PageRouter::space_url( (int) $row->id ),
 					// The space a sub-space belongs to ({id, name, url}), or null: top
 					// level, or a hidden parent this viewer may not know about.
-					'parent' => $parents[ (int) ( $row->parent_id ?? 0 ) ] ?? null,
+					'parent'      => $parents[ (int) ( $row->parent_id ?? 0 ) ] ?? null,
 				),
 				$rows
 			),
@@ -2021,10 +2034,12 @@ class SpaceController extends BaseRestController {
 		$per_page       = max( 1, min( 50, absint( null !== $per_page_param ? $per_page_param : 24 ) ) );
 		$page           = max( 1, absint( null !== $page_param ? $page_param : 1 ) );
 		$offset         = ( $page - 1 ) * $per_page;
+		$subspaces      = $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) );
+		buddynext_service( 'space_members' )->prime_spaces_for( get_current_user_id(), array_column( $subspaces, 'id' ) );
 
 		return new WP_REST_Response(
 			array(
-				'subspaces' => array_map( array( self::class, 'name_as_typed' ), $service->get_subspaces( $parent_id, $per_page, $offset, $viewer_id, current_user_can( 'manage_options' ) ) ),
+				'subspaces' => array_map( array( self::class, 'rest_row' ), $subspaces ),
 				'total'     => $service->count_visible_subspaces( $parent_id, $viewer_id, current_user_can( 'manage_options' ) ),
 				'page'      => $page,
 				'per_page'  => $per_page,
@@ -2217,7 +2232,7 @@ class SpaceController extends BaseRestController {
 			return new WP_Error( $result->get_error_code(), $result->get_error_message(), array( 'status' => $status ) );
 		}
 
-		return new WP_REST_Response( self::name_as_typed( (array) $service->get( $space_id ) ), 200 );
+		return new WP_REST_Response( self::rest_row( (array) $service->get( $space_id ) ), 200 );
 	}
 
 	/**
@@ -2629,11 +2644,11 @@ class SpaceController extends BaseRestController {
 		}
 
 		$space_id = (int) $request->get_param( 'id' );
-		if ( null === ( new SpaceService() )->get( $space_id ) || ( new SpaceMemberService() )->can_invite( $space_id, get_current_user_id() ) ) {
+		if ( null === ( new SpaceService() )->get( $space_id ) ) {
 			return true;
 		}
 
-		return new WP_Error( 'forbidden', __( 'Only the space owner or a moderator can invite members.', 'buddynext' ), array( 'status' => 403 ) );
+		return ( new SpaceMemberService() )->invite_refusal( $space_id, get_current_user_id() ) ?? true;
 	}
 
 	/**
@@ -2664,7 +2679,7 @@ class SpaceController extends BaseRestController {
 		if ( $members->is_banned_from_space( $space_id, $user_id ) ) {
 			return new WP_Error(
 				'space_banned',
-				__( 'You have been banned from this space.', 'buddynext' ),
+				\BuddyNext\Core\PermissionService::space_ban_message(),
 				array( 'status' => 403 )
 			);
 		}
@@ -3043,6 +3058,11 @@ class SpaceController extends BaseRestController {
 			return $denied;
 		}
 
+		// A link into an archived space would be one nobody can use.
+		if ( buddynext_service( 'spaces' )->is_archived( $space_id ) ) {
+			return new WP_Error( 'space_archived', __( 'This space is archived and is not accepting new members.', 'buddynext' ), array( 'status' => 403 ) );
+		}
+
 		$link = ( new SpaceInviteLinkService() )->create(
 			$space_id,
 			get_current_user_id(),
@@ -3316,7 +3336,7 @@ class SpaceController extends BaseRestController {
 		$members = new SpaceMemberService();
 
 		// Checked here for every address: only the account path below would otherwise refuse it.
-		if ( ! empty( $space['is_archived'] ) ) {
+		if ( buddynext_service( 'spaces' )->is_archived( (int) $space['id'] ) ) {
 			return new WP_Error(
 				'space_archived',
 				__( 'This space is archived and is not accepting new members.', 'buddynext' ),

@@ -78,6 +78,21 @@ do_action( 'buddynext_part_dm_composer_before', $args );
 		</button>
 	</div>
 
+	<div class="bn-card bn-dm-composer__reply is-hidden" data-wp-class--is-hidden="!context.editingId">
+		<span class="bn-dm-composer__reply-label"><?php esc_html_e( 'Editing message', 'buddynext' ); ?></span>
+		<span class="bn-dm-composer__reply-text"></span>
+		<button
+			type="button"
+			class="bn-btn"
+			data-variant="ghost"
+			data-size="sm"
+			aria-label="<?php esc_attr_e( 'Cancel editing', 'buddynext' ); ?>"
+			data-wp-on--click="actions.cancelEdit"
+		>
+			<?php buddynext_icon( 'x' ); ?>
+		</button>
+	</div>
+
 	<div class="bn-card bn-dm-composer__attachment" data-wp-class--is-hidden="!context.attachmentVisible" data-wp-bind--aria-busy="context.attachmentUploading">
 		<img class="bn-dm-composer__attachment-thumb" data-wp-bind--src="context.attachmentPreview" alt="">
 		<span class="bn-dm-composer__attachment-spinner" aria-hidden="true" hidden data-wp-bind--hidden="!context.attachmentUploading"></span>
@@ -103,7 +118,7 @@ do_action( 'buddynext_part_dm_composer_before', $args );
 	// reader reached a file picker announced as an unnamed button, and it is
 	// visually hidden, so there was nothing on screen to infer it from either.
 	// The picker offers what MediaVerse's upload route accepts, never a BN copy of it.
-	$bn_dm_accept = implode( ',', \BuddyNext\Media\MediaClient::dm_attachment_types() );
+	$bn_dm_accept = \BuddyNext\Media\MediaClient::dm_attachment_limits()['accept'];
 	?>
 	<input
 		type="file"
@@ -112,7 +127,7 @@ do_action( 'buddynext_part_dm_composer_before', $args );
 		<?php if ( '' !== $bn_dm_accept ) : ?>
 		accept="<?php echo esc_attr( $bn_dm_accept ); ?>"
 		<?php endif; ?>
-		aria-label="<?php esc_attr_e( 'Attach a photo, video or audio file', 'buddynext' ); ?>"
+		aria-label="<?php esc_attr_e( 'Attach a file', 'buddynext' ); ?>"
 		data-wp-on--change="actions.onFileSelected"
 	>
 
@@ -131,7 +146,7 @@ do_action( 'buddynext_part_dm_composer_before', $args );
 		</span>
 
 		<span class="bn-tooltip-trigger">
-			<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" aria-label="<?php esc_attr_e( 'Attach photo', 'buddynext' ); ?>" aria-haspopup="dialog" data-wp-on--click="actions.openMediaPicker">
+			<button type="button" class="bn-btn" data-variant="ghost" data-size="sm" aria-label="<?php esc_attr_e( 'Attach a file', 'buddynext' ); ?>" aria-haspopup="dialog" data-wp-on--click="actions.openMediaPicker">
 				<?php buddynext_icon( 'paperclip' ); ?>
 			</button>
 			<span class="bn-tooltip" data-pos="top"><?php esc_html_e( 'Attach', 'buddynext' ); ?></span>

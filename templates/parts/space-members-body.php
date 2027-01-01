@@ -254,6 +254,17 @@ $bn_filter_base = remove_query_arg( array( 'bn_sm_role', 'bn_sm_q', 'paged', 'bn
 		</div>
 	<?php else : ?>
 
+		<?php
+		buddynext_get_template(
+			'parts/space-requests-link.php',
+			array(
+				'space_id'   => (int) $space_id,
+				'space_slug' => (string) ( $space['slug'] ?? '' ),
+				'viewer_id'  => $current_user_id,
+			)
+		);
+		?>
+
 	<!-- Filter bar -->
 	<div class="bn-card bn-space-members__filter">
 		<form method="get" action="" class="bn-space-members__filter-form" role="search">
@@ -444,7 +455,7 @@ $bn_filter_base = remove_query_arg( array( 'bn_sm_role', 'bn_sm_q', 'paged', 'bn
 									printf( esc_attr__( 'View %s', 'buddynext' ), esc_attr( $member_name ) );
 								?>
 							"><?php esc_html_e( 'View', 'buddynext' ); ?></a>
-							<?php if ( $current_user_id > 0 && $current_user_id !== $member_id && \BuddyNext\Messages\MessagesData::entry_enabled() ) : ?>
+							<?php if ( $current_user_id > 0 && $current_user_id !== $member_id && \BuddyNext\Messages\MessagesData::entry_enabled() && \BuddyNext\Messages\MessagesData::can_message_result( $current_user_id, $member_id )['allowed'] ) : ?>
 								<a
 									href="<?php echo esc_url( add_query_arg( 'to', $member_id, PageRouter::messages_url() ) ); ?>"
 									class="bn-btn"

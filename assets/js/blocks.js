@@ -399,6 +399,14 @@
 				{ value: 'list', label: __( 'List', 'buddynext' ) },
 				{ value: 'grid', label: __( 'Grid', 'buddynext' ) },
 			] ),
+			selectControl( 'columns', __( 'Columns in the Grid layout', 'buddynext' ), [
+				{ value: '', label: __( 'As many as fit', 'buddynext' ) },
+				{ value: '1', label: '1' },
+				{ value: '2', label: '2' },
+				{ value: '3', label: '3' },
+				{ value: '4', label: '4' },
+			] ),
+			toggleControl( 'showTitle', __( 'Show title', 'buddynext' ) ),
 			toggleControl( 'showHeadline', __( 'Show headline', 'buddynext' ) ),
 		],
 		'buddynext/community-activity': [
@@ -409,6 +417,7 @@
 				{ value: 'discussions', label: __( 'Discussions', 'buddynext' ) },
 				{ value: 'media', label: __( 'Media', 'buddynext' ) },
 			] ),
+			toggleControl( 'showTitle', __( 'Show title', 'buddynext' ) ),
 			toggleControl( 'showSpaceName', __( 'Show space name', 'buddynext' ) ),
 		],
 		'buddynext/space-card': [

@@ -37,6 +37,28 @@ namespace BuddyNext\Core;
 final class ObjectLabels {
 
 	/**
+	 * The kinds a report queue can be narrowed to, for wp-admin and Community Admin alike.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @return array<string,string> Object type => plural label.
+	 */
+	public static function report_type_labels(): array {
+		$labels = array(
+			'post'    => __( 'Posts', 'buddynext' ),
+			'comment' => __( 'Comments', 'buddynext' ),
+			'user'    => __( 'Members', 'buddynext' ),
+			'space'   => __( 'Spaces', 'buddynext' ),
+		);
+		if ( \BuddyNext\Media\MediaClient::available() ) {
+			$labels['message'] = __( 'Messages', 'buddynext' );
+			$labels['media']   = __( 'Media', 'buddynext' );
+		}
+
+		return $labels;
+	}
+
+	/**
 	 * Resolved existence, keyed "type:id". True = alive, false = gone.
 	 *
 	 * @var array<string, bool>
@@ -350,15 +372,35 @@ final class ObjectLabels {
 		$content = '';
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One row per rendered report; prepared.
 		if ( 'message' === $object_type ) {
-			// A DM's text is withheld from moderators on purpose (view_url() below),
-			// so the row says that instead of a bare "Message #74".
-			return __( 'Private message (content hidden)', 'buddynext' );
+			// The reported words in full, because there is no link into a private
+			// conversation (view_url() below). A photo or voice note may have none.
+			$message = \BuddyNext\Media\MediaClient::reported_message( $object_id );
+			if ( null === $message ) {
+				return '';
+			}
+			if ( $message['deleted'] && '' === trim( $message['content'] ) ) {
+				return __( 'Message withdrawn by the sender, its text is no longer stored', 'buddynext' ); // Unsend erases the words.
+			}
+			$content = '' !== trim( $message['content'] ) ? $message['content'] : __( 'Message without text', 'buddynext' );
+			if ( $message['earlier'] ) {
+				/* translators: 1: message text, 2: its wording before each edit. */
+				$content = sprintf( __( '%1$s (edited, before: %2$s)', 'buddynext' ), $content, implode( ' / ', $message['earlier'] ) );
+			}
+			/* translators: %s: message text. */
+			return $message['deleted'] ? sprintf( __( '%s (deleted by the sender)', 'buddynext' ), $content ) : $content;
+		}
+		if ( 'media' === $object_type ) {
+			$repo    = \BuddyNext\Media\MediaClient::repo();
+			$content = is_object( $repo ) ? (string) $repo->get( $object_id, 'title' ) : '';
 		}
 		if ( 'post' === $object_type ) {
-			$row = $wpdb->get_row( $wpdb->prepare( "SELECT content, JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.title' ) ) AS title FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
+			$row = $wpdb->get_row( $wpdb->prepare( "SELECT content, type, JSON_UNQUOTE( JSON_EXTRACT( link_meta, '$.title' ) ) AS title FROM {$wpdb->prefix}bn_posts WHERE id = %d", $object_id ), ARRAY_A );
 			// A bridged card (discussion, event, job ...) stores boilerplate content
 			// ("started a discussion") and its real title in link_meta.
 			$content = ! empty( $row['title'] ) && 'null' !== $row['title'] ? (string) $row['title'] : buddynext_member_text( 'post', $object_id, (string) ( $row['content'] ?? '' ) );
+			if ( '' === trim( $content ) && 'photo' === ( $row['type'] ?? '' ) ) {
+				$content = __( 'Photo post', 'buddynext' );
+			}
 		} elseif ( 'comment' === $object_type ) {
 			$content = buddynext_member_text( 'comment', $object_id, (string) $wpdb->get_var( $wpdb->prepare( "SELECT content FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) ) );
 		}
@@ -413,6 +455,11 @@ final class ObjectLabels {
 			return $post_id > 0 ? PageRouter::post_url( $post_id ) : '';
 		}
 
+		if ( 'media' === $object_type ) {
+			$repo = \BuddyNext\Media\MediaClient::repo();
+			return is_object( $repo ) && method_exists( $repo, 'get_permalink' ) ? (string) $repo->get_permalink( $object_id ) : '';
+		}
+
 		// 'message' returns '' deliberately, and this is the one type where that is
 		// the right answer rather than an oversight. A reported DM has no page a
 		// moderator can open, and manufacturing one would expose a private
@@ -438,6 +485,8 @@ final class ObjectLabels {
 				return __( 'View reported comment', 'buddynext' );
 			case 'space':
 				return __( 'View reported space', 'buddynext' );
+			case 'media':
+				return __( 'View reported media', 'buddynext' );
 			default:
 				return __( 'View reported item', 'buddynext' );
 		}

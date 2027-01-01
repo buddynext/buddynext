@@ -316,12 +316,7 @@ class ModerationQueue {
 	 * @return void
 	 */
 	private function render_queue_filters( string $type, string $reason, string $sort ): void {
-		$types = array(
-			'post'    => __( 'Posts', 'buddynext' ),
-			'comment' => __( 'Comments', 'buddynext' ),
-			'user'    => __( 'Members', 'buddynext' ),
-			'space'   => __( 'Spaces', 'buddynext' ),
-		);
+		$types = \BuddyNext\Core\ObjectLabels::report_type_labels();
 		?>
 		<form method="get" class="bn-mod-queue-filters">
 			<?php
@@ -388,11 +383,9 @@ class ModerationQueue {
 					// at. Pre-moderation is developer-only (see PreModerationService), so
 					// telling an owner to go looking for a switch would send them nowhere.
 					AdminPageBase::render_empty_state(
+						__( 'Nothing waiting', 'buddynext' ),
 						'off' === $mode
-							? __( 'Posts are not held for approval', 'buddynext' )
-							: __( 'Nothing waiting', 'buddynext' ),
-						'off' === $mode
-							? __( 'Posts go live as soon as they are written. Reported content is handled under Reports.', 'buddynext' )
+							? __( 'Posts go live as soon as they are written, unless a photo or file in them waits for approval. Reported content is handled under Reports.', 'buddynext' )
 							: __( 'All held posts have been reviewed.', 'buddynext' )
 					);
 					?>
@@ -461,6 +454,7 @@ class ModerationQueue {
 				<?php else : ?>
 					<?php echo buddynext_text_to_html( $bn_label ); ?>
 				<?php endif; ?>
+				<?php $this->render_pending_files( \BuddyNext\Feed\PostService::file_ids( $row ) ); ?>
 			</td>
 			<td><?php echo esc_html( '' !== $author ? $author : __( 'Unknown', 'buddynext' ) ); ?></td>
 			<td><?php echo esc_html( '' !== $space ? $space : __( 'Main feed', 'buddynext' ) ); ?></td>
@@ -493,6 +487,34 @@ class ModerationQueue {
 			</td>
 		</tr>
 		<?php
+	}
+
+	/**
+	 * The files of a waiting post, so nobody approves a photo without seeing it.
+	 *
+	 * @param int[] $file_ids Files.
+	 * @return void
+	 */
+	private function render_pending_files( array $file_ids ): void {
+		$repo = $file_ids ? \BuddyNext\Media\MediaClient::repo() : null;
+		if ( ! is_object( $repo ) ) {
+			return;
+		}
+		echo '<div class="bn-mod-pending-files">';
+		foreach ( $file_ids as $file_id ) {
+			$file  = (array) \BuddyNext\Media\MediaUrlResolver::descriptor( $file_id );
+			$title = (string) $repo->get( $file_id, 'title' );
+			$title = '' !== $title ? $title : __( 'Untitled file', 'buddynext' );
+			$thumb = (string) ( $file['thumb'] ?? '' );
+			$url   = (string) ( $file['url'] ?? '' );
+			$url   = '' !== $url ? $url : (string) $repo->get_permalink( $file_id );
+			printf(
+				'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+				esc_url( $url ),
+				'' !== $thumb ? '<img src="' . esc_url( $thumb ) . '" alt="' . esc_attr( $title ) . '" width="64" height="64" loading="lazy">' : esc_html( $title )
+			);
+		}
+		echo '</div>';
 	}
 
 	/**
@@ -925,8 +947,18 @@ class ModerationQueue {
 								<span class="bn-badge" data-tone="neutral" title="<?php echo esc_attr( $bn_action_slug ); ?>"><?php echo esc_html( \BuddyNext\Moderation\ModerationLogService::action_label( $bn_action_slug ) ); ?></span>
 							</td>
 								<td><?php echo esc_html( buddynext_member_label( (int) ( $row['target_user_id'] ?? 0 ) ) ); ?></td>
-								<td><?php echo esc_html( $object ); ?></td>
-								<td><?php echo esc_html( (string) ( $row['note'] ?? '' ) ); ?></td>
+								<td>
+								<?php
+								$bn_media_url = 'media' === ( $row['object_type'] ?? '' ) ? \BuddyNext\Core\ObjectLabels::view_url( 'media', (int) $row['object_id'] ) : '';
+								if ( '' !== $bn_media_url ) {
+									$bn_media_title = \BuddyNext\Core\ObjectLabels::excerpt( 'media', (int) $row['object_id'] );
+									printf( '<a href="%s">%s</a>', esc_url( $bn_media_url ), esc_html( '' !== $bn_media_title ? $bn_media_title : $object ) );
+								} else {
+									echo esc_html( $object );
+								}
+								?>
+								</td>
+								<td class="bn-modlog-note"><?php echo esc_html( (string) ( $row['note'] ?? '' ) ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
@@ -1194,17 +1226,19 @@ class ModerationQueue {
 				<button type="submit" class="bn-btn" data-variant="secondary"><?php esc_html_e( 'Filter', 'buddynext' ); ?></button>
 			</form>
 			<?php
-			// Export (member data) and Run now (site background jobs) stay with
+			// Export (member data) and running the site background jobs stay with
 			// site admins; a community moderator reads the log only.
 			if ( current_user_can( 'manage_options' ) ) :
 				?>
 			<div class="bn-modlog-actions">
 				<a class="bn-btn" data-variant="ghost" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export CSV', 'buddynext' ); ?></a>
+				<?php if ( has_action( 'buddynext_run_moderation_jobs' ) ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="bn-modlog-runnow">
 					<input type="hidden" name="action" value="bn_mod_run_now">
 					<?php wp_nonce_field( 'bn_mod_run_now' ); ?>
-					<button type="submit" class="bn-btn" data-variant="secondary"><?php esc_html_e( 'Run now', 'buddynext' ); ?></button>
+					<button type="submit" class="bn-btn" data-variant="secondary"><?php esc_html_e( 'Run scheduled moderation jobs now', 'buddynext' ); ?></button>
 				</form>
+				<?php endif; ?>
 			</div>
 			<?php endif; ?>
 		</div>
@@ -1456,7 +1490,9 @@ class ModerationQueue {
 		// false (post already handled / not found) must surface as a failure
 		// instead of being logged and redirected as a phantom success.
 		if ( false === $result ) {
-			$result = new \WP_Error( 'premod_action_failed', __( 'Could not update that post. It may already have been handled.', 'buddynext' ) );
+			$result = 'approve' === $op && $service->in_archived_space( $post_id )
+				? new \WP_Error( 'space_archived', __( 'This space is archived. Restore it before approving its posts.', 'buddynext' ) )
+				: new \WP_Error( 'premod_action_failed', __( 'Could not update that post. It may already have been handled.', 'buddynext' ) );
 		}
 
 		if ( ! is_wp_error( $result ) && '' !== $op_action ) {
@@ -1819,7 +1855,7 @@ class ModerationQueue {
 	}
 
 	/**
-	 * Best-effort author of a reported object (post/comment). 0 when unknown.
+	 * Best-effort author of a reported object (post, comment, message sender). 0 when unknown.
 	 *
 	 * @param string $object_type Object type.
 	 * @param int    $object_id   Object ID.
@@ -1838,9 +1874,12 @@ class ModerationQueue {
 			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT user_id FROM {$wpdb->prefix}bn_comments WHERE id = %d", $object_id ) );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( 'message' === $object_type ) {
+			return (int) ( buddynext_service( 'moderation' )->get_message_sender_ids( array( $object_id ) )[ $object_id ] ?? 0 );
+		}
 		// A kind an integration owns (media): the same author seam the front queue
 		// and the takedown notice use, so Strike and Suspend reach the right member.
-		if ( ! in_array( $object_type, array( 'user', 'space', 'message' ), true ) ) {
+		if ( ! in_array( $object_type, array( 'user', 'space' ), true ) ) {
 			return (int) apply_filters( 'buddynext_removed_content_author', 0, $object_type, $object_id );
 		}
 		return 0;

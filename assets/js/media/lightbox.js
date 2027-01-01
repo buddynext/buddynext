@@ -1470,7 +1470,23 @@
 		// No levels to offer: no select at all, rather than a blank one that would send nothing.
 		if ( privacy.options.length > 0 ) {
 			host.appendChild( field( __( 'Privacy' ), privacy ) );
-			if ( people ) {
+			// An album decides who sees its photos (a space album does not: MediaVerse 2.8.3+ says which). A choice made
+			// here would only wait until the photo leaves the album, so say who decides instead of taking it.
+			if ( m.album && m.album.inherits_privacy ) {
+				privacy.disabled = true;
+				var albumHint = document.createElement( 'p' );
+				albumHint.className = 'bn-lightbox__field-hint';
+				albumHint.id = 'bn-lightbox-privacy-album';
+				albumHint.textContent = ( I18N.privacyFollowsAlbum || 'The album "%s" sets who can see this. Change the album\'s privacy, or take this out of the album.' ).replace( '%s', function () { return typed( m.album.title ); } ) + ' ';
+				if ( m.album.link ) {
+					var albumLink = document.createElement( 'a' );
+					albumLink.href = m.album.link;
+					albumLink.textContent = I18N.openAlbum || 'Open the album';
+					albumHint.appendChild( albumLink );
+				}
+				privacy.setAttribute( 'aria-describedby', albumHint.id );
+				host.appendChild( albumHint );
+			} else if ( people ) {
 				var showPeople = function () { people.el.hidden = 'custom' !== privacy.value; };
 				privacy.addEventListener( 'change', showPeople );
 				showPeople();
@@ -1512,7 +1528,7 @@
 			}
 			// Only a level the member actually chose is sent, so an item whose current level is not in
 			// the list is never changed by pressing Save on something else.
-			var forPeople = people && 'custom' === privacy.value;
+			var forPeople = people && ! privacy.disabled && 'custom' === privacy.value;
 			if ( forPeople && ! people.ids().length ) {
 				notify( I18N.peopleEmpty || 'Add at least one person, or choose another privacy setting.', 'error' );
 				people.input.focus();
@@ -1595,14 +1611,18 @@
 	}
 
 	/**
-	 * MediaVerse owns whether an item takes comments (its per-item switch and the
-	 * mvs_can_comment filter) and says so as `allow_comments` on the media. When it
-	 * is false the composer goes and MediaVerse's note shows. null = not known yet.
+	 * MediaVerse owns whether an item takes comments and reactions and says so on the
+	 * media: `allow_comments` (its switch), `can_comment`, `can_react` and `can_take_part` (this viewer).
+	 * Closed, the composer goes and MediaVerse's note shows, and the reaction buttons
+	 * stay as counts. Someone who may only look gets no Share, and no Save beyond taking one
+	 * back (bn-media.css). null = not known yet.
 	 *
 	 * @param {Object|null} m Media REST response.
 	 */
 	function applyCommentsAllowed( m ) {
-		var off = !! m && false === m.allow_comments;
+		var off = !! m && ( false === m.allow_comments || false === m.can_comment );
+		overlay.querySelectorAll( '.bn-lightbox__reaction' ).forEach( function ( btn ) { btn.disabled = !! m && false === m.can_react; } );
+		overlay.classList.toggle( 'bn-lightbox--look-only', !! m && false === m.can_take_part );
 		if ( panel.form ) { panel.form.hidden = off; }
 		if ( panel.commentsOff ) { panel.commentsOff.hidden = ! off; }
 	}
@@ -1722,6 +1742,7 @@
 		var tile = e.target.closest( '.bn-media-tile[data-bn-media-id], [data-bn-card-open]' );
 		if ( ! tile ) { return; }
 		if ( e.target.closest( 'audio, video, [data-bn-card-play]' ) ) { return; }
+		if ( tile.href && ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) ) { return; } // A link opened in a new tab or window.
 		var type = tile.getAttribute( 'data-media-type' );
 		if ( ! isOpenableType( type ) ) { return; }
 		e.preventDefault();

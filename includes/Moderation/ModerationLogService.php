@@ -327,6 +327,9 @@ class ModerationLogService {
 			// Space sanctions.
 			'space_ban'         => __( 'Banned from space', 'buddynext' ),
 			'space_unban'       => __( 'Space ban lifted', 'buddynext' ),
+			'space_remove'      => __( 'Removed from space', 'buddynext' ),
+			'narrow_subspace'   => __( 'Sub-space made less open', 'buddynext' ),
+			'close_file'        => __( 'File made less open', 'buddynext' ),
 			// Reports + content.
 			'dismiss_report'    => __( 'Report dismissed', 'buddynext' ),
 			'escalate_report'   => __( 'Report escalated', 'buddynext' ),
@@ -378,9 +381,12 @@ class ModerationLogService {
 			'perma_ban'         => 'ban',
 			'shadow_ban'        => 'ban',
 			'space_ban'         => 'ban',
+			'space_remove'      => 'ban',
 			'unsuspend_user'    => 'check-circle',
 			'remove_shadow_ban' => 'check-circle',
 			'space_unban'       => 'check-circle',
+			'narrow_subspace'   => 'lock',
+			'close_file'        => 'lock',
 			'dismiss_report'    => 'check-circle',
 			'resolve_report'    => 'check-circle',
 			'escalate_report'   => 'flag',

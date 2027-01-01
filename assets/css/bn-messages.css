@@ -153,14 +153,15 @@
 }
 
 /*
- * The rail is a fixed ~350px column on desktop, narrower than the three tabs
- * with their counts once "Message requests" carries a badge, so the strip
+ * The rail is a fixed ~350px column on desktop, narrower than the tabs
+ * with their counts once "Requests" carries a badge, so the strip
  * scrolled and cut the last count off. Tighter padding fits the English labels
  * on one row; wrapping (instead of the shared strip's sideways scroll) keeps a
  * longer translation whole on a second row rather than clipped.
  */
 .bn-dm-rail__tabs {
-	padding-inline: var(--bn-s3);
+	gap: 0;
+	padding-inline: var(--bn-s2);
 	border-bottom: 1px solid var(--bn-line-faint);
 	flex-wrap: wrap;
 	overflow-x: visible;
@@ -379,7 +380,8 @@
 	background: var(--bn-surface);
 }
 
-.bn-dm-pane__back {
+/* Two classes: .bn-btn[data-variant] sets its own display. */
+.bn-dm-thread .bn-dm-pane__back {
 	display: none;
 }
 
@@ -740,9 +742,12 @@
 }
 
 .bn-dm-msg__receipt {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
+	justify-content: flex-end;
 	gap: var(--bn-s1);
+	margin-top: 2px;
+	font-size: var(--bn-text-2xs);
 	color: var(--bn-accent-text);
 	font-weight: var(--bn-fw-medium);
 }
@@ -925,6 +930,25 @@
 .bn-dm-msg__react-wrap.is-down .bn-dm-msg__react-pop {
 	bottom: auto;
 	top: calc(100% + 4px);
+}
+
+/*
+ * A narrow pane (a tablet beside the list) has no gutter wide enough for the bar, and even
+ * hidden it widened the log into a sideways scroll. There it sits on the bubble's top edge.
+ */
+@container bn-dm-thread (max-width: 680px) {
+	.bn-dm-msg:not(.is-mine) .bn-dm-msg__actions,
+	.bn-dm-msg.is-mine .bn-dm-msg__actions {
+		top: 0;
+		transform: translateY(-80%);
+		padding: 0;
+	}
+	.bn-dm-msg:not(.is-mine) .bn-dm-msg__actions {
+		inset-inline-start: 0;
+	}
+	.bn-dm-msg.is-mine .bn-dm-msg__actions {
+		inset-inline-end: 0;
+	}
 }
 
 /*
@@ -1224,7 +1248,8 @@
 	color: var(--bn-ink-2);
 }
 
-.bn-dm-media__grid {
+/* Two classes: a theme's list indent on `ul` must not shift the grid. */
+.bn-dm-media .bn-dm-media__grid {
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -1260,7 +1285,7 @@
 	outline-offset: 2px;
 }
 
-.bn-dm-media__tile img {
+.bn-dm-media__tile.bn-dm-media__tile img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -1322,7 +1347,7 @@
 	flex: 0 0 auto;
 }
 
-.bn-dm-composer__attachment-thumb {
+.bn-dm-composer__attachment-thumb.bn-dm-composer__attachment-thumb {
 	width: 40px;
 	height: 40px;
 	border-radius: var(--bn-r-md);
@@ -1330,7 +1355,7 @@
 	background: var(--bn-sunken);
 }
 
-.bn-dm-composer__attachment-thumb:not([src]),
+.bn-dm-composer__attachment-thumb.bn-dm-composer__attachment-thumb:not([src]),
 .bn-dm-composer__attachment-thumb[src=""] {
 	display: none;
 }
@@ -1363,7 +1388,7 @@
    image/video open the shared lightbox; audio plays inline; files are a chip. */
 .bn-dm-msg__media {
 	margin: 0;
-	max-width: 260px;
+	max-width: min( 260px, 100% );
 }
 
 /* When a text bubble follows the media, add a small gap. */
@@ -1404,11 +1429,11 @@
 	background: oklch( 22% 0.01 var( --bn-hue, 264 ) );
 }
 
-.bn-dm-msg__media .bn-media-tile__img {
+.bn-dm-msg__media .bn-media-tile__img.bn-media-tile__img {
 	display: block;
 	width: auto;
 	height: auto;
-	max-width: 260px;
+	max-width: 100%;
 	max-height: 320px;
 	object-fit: contain;
 	border-radius: var(--bn-r-md);
@@ -1430,9 +1455,34 @@
 	background: var(--bn-sunken);
 	color: inherit;
 	text-decoration: none;
+	max-width: 100%;
 }
 
-.bn-dm-msg__file:hover {
+.bn-dm-msg__file .bn-icon {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+}
+
+.bn-dm-msg__file-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.bn-dm-msg__file-name {
+	font-size: var(--bn-text-sm);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.bn-dm-msg__file-detail,
+.bn-dm-media__limits {
+	font-size: var(--bn-text-xs);
+	color: var(--bn-ink-2);
+}
+
+a.bn-dm-msg__file:hover {
 	border-color: var(--bn-accent);
 }
 
@@ -1781,13 +1831,6 @@
 	}
 }
 
-/* The back button is only meaningful on mobile (desktop shows both panes). */
-@media (min-width: 769px) {
-	.bn-dm-pane__back {
-		display: none;
-	}
-}
-
 /* ── Message requests page (kept v2-aligned) ─────────────────────────────── */
 .bn-message-requests {
 	font-family: var(--bn-font-ui);
@@ -1871,7 +1914,7 @@
 	overflow: hidden;
 }
 
-.bn-req-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.bn-req-avatar.bn-req-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .bn-req-identity { flex: 1; min-width: 0; }
 .bn-req-name { font-weight: var(--bn-fw-bold); font-size: var(--bn-text-sm); color: var(--bn-ink); }
 .bn-req-name a { color: inherit; text-decoration: none; }
@@ -2224,7 +2267,7 @@
 	display: none;
 }
 
-/* Unsend / Delete are sender-only — hidden by default, shown only on your own
+/* Delete is sender-only — hidden by default, shown only on your own
    messages (the engine rejects a non-sender, so the UI mirrors that). */
 .bn-dm-msg__action--own {
 	display: none;
@@ -2232,6 +2275,61 @@
 .bn-dm-msg.is-mine .bn-dm-msg__action--own {
 	display: inline-flex;
 }
+/* Edit shows while the engine still takes an edit of this message. */
+.bn-dm-msg:not(.is-editable) .bn-dm-msg__action--edit {
+	display: none;
+}
+.bn-dm-msg__edited {
+	display: block;
+	margin-block-start: 2px;
+	font-size: var(--bn-text-2xs);
+	text-align: end;
+	opacity: 0.85;
+}
+/* A Space's chat: its moderators may delete anyone's message; a viewer who may only read is offered nothing to press. */
+.bn-dm-space[data-can-moderate] .bn-dm-msg:not(.is-mine) .bn-dm-msg__action--danger {
+	display: inline-flex;
+}
+.bn-dm-space:not([data-can-write]) [data-bn-action="reply"],
+.bn-dm-space:not([data-can-react]) .bn-dm-msg__react-wrap {
+	display: none;
+}
+.bn-dm-space:not([data-can-react]) .bn-dm-msg__reactions {
+	pointer-events: none;
+}
+
+/* It sits in the Space page, so it takes a share of the screen instead of all of it. */
+.bn-dm-space {
+	display: flex;
+	flex-direction: column;
+	height: clamp(360px, calc(100dvh - 220px), 720px);
+	overflow: hidden;
+	padding: 0;
+}
+.bn-dm-space__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--bn-s2);
+	padding: var(--bn-s2) var(--bn-s4);
+	border-block-end: 1px solid var(--bn-line);
+}
+.bn-dm-space__title {
+	margin: 0;
+	font-size: var(--bn-text-md);
+}
+.bn-dm-space__actions {
+	display: flex;
+	gap: var(--bn-s1);
+}
+.bn-dm-space__note {
+	margin: 0;
+	padding: var(--bn-s3) var(--bn-s4);
+	border-block-start: 1px solid var(--bn-line);
+	color: var(--bn-ink-2);
+	text-align: center;
+}
+
 .bn-dm-msg__action--danger:hover,
 .bn-dm-msg__action--danger:focus-visible {
 	color: var(--bn-danger-text);
@@ -2289,7 +2387,7 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	padding-block: var(--bn-s3) var(--bn-s5);
 	text-align: center;
 }
-.bn-dm-info__avatar img,
+.bn-dm-info__avatar.bn-dm-info__avatar img,
 .bn-dm-info__avatar .bn-monogram {
 	width: 64px;
 	height: 64px;
@@ -2325,12 +2423,12 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	border-radius: var(--bn-r-sm, 8px);
 }
 .bn-dm-info__media-tile a,
-.bn-dm-info__media-tile img {
+.bn-dm-info__media-tile.bn-dm-info__media-tile img {
 	display: block;
 	width: 100%;
 	height: 100%;
 }
-.bn-dm-info__media-tile img {
+.bn-dm-info__media-tile.bn-dm-info__media-tile img {
 	object-fit: cover;
 }
 .bn-dm-info__media-empty {
@@ -2357,9 +2455,12 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	.bn-dm-info__media {
 		grid-template-columns: repeat(4, 1fr);
 	}
+}
 
+/* By the pane's width, not the screen's: on an iPad the pane beside the list is as narrow as a phone. */
+@container bn-dm-thread (max-width: 480px) {
 	/*
-	 * Composer: stack the actions BELOW the message field on phones.
+	 * Composer: stack the actions BELOW the message field when it is narrow.
 	 *
 	 * On one row the three controls are the whole bar. Measured at 390px:
 	 * emoji 46 + attach 46 + send 47, plus the row's gaps and padding, left the
@@ -2471,6 +2572,12 @@ body.admin-bar .bn-dm-info .bn-modal__panel {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+.bn-dm-search__sender {
+	margin-inline-end: var(--bn-s2, 0.5rem);
+	font-weight: 600;
+	color: var(--bn-ink);
 }
 
 .bn-dm-search__result:hover {

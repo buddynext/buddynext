@@ -475,9 +475,11 @@ class TokenService {
 	 * Build the host-theme adoption block, or '' when no supported theme is
 	 * active.
 	 *
-	 * COLOUR tokens are emitted under a single-attribute `[data-bn-theme]`
-	 * selector — same (0,1,0) specificity as the dark block but later in source
-	 * order, so the host palette wins in BOTH light and dark. That is
+	 * COLOUR tokens are emitted under `:root, [data-bn-theme]` — same (0,1,0)
+	 * specificity as the dark block but later in source order, so the host
+	 * palette wins in BOTH light and dark, and also on pages BuddyNext does not
+	 * stamp: partner plugins read --bn-accent everywhere, and stayed
+	 * BuddyNext-blue on a green site's own pages. That is
 	 * intentional: the host theme already carries the correct per-mode colour in
 	 * its own variables, so BuddyNext follows it rather than applying its
 	 * built-in dark shift.
@@ -518,7 +520,7 @@ class TokenService {
 			return '';
 		}
 
-		// Split font tokens (global, :root) from colour tokens ([data-bn-theme]).
+		// Split font tokens (global, :root) from colour tokens (:root and [data-bn-theme]).
 		$font_keys  = array( '--bn-theme-font', '--bn-theme-heading-font' );
 		$font_map   = array_intersect_key( $map, array_flip( $font_keys ) );
 		$colour_map = array_diff_key( $map, array_flip( $font_keys ) );
@@ -542,7 +544,7 @@ class TokenService {
 				$declarations .= sprintf( "\t%s: %s;\n", (string) $property, (string) $value );
 			}
 			$css .= sprintf(
-				"\n\n/* Host-theme palette adoption — %s */\n[data-bn-theme] {\n%s}",
+				"\n\n/* Host-theme palette adoption — %s */\n:root,\n[data-bn-theme] {\n%s}",
 				$template,
 				$declarations
 			);

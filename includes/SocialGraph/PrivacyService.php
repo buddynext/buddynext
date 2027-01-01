@@ -394,7 +394,7 @@ class PrivacyService {
 		if ( $actor_id === $target_id ) {
 			return true;
 		}
-		if ( $this->blocks->is_blocked( $target_id, $actor_id ) ) {
+		if ( \BuddyNext\Profile\AccountDeletionService::is_paused( $target_id ) || $this->blocks->is_blocked( $target_id, $actor_id ) ) {
 			return false;
 		}
 
@@ -705,17 +705,37 @@ class PrivacyService {
 	 *
 	 * @since 1.3.1
 	 *
-	 * @param int $member_id Member whose content or profile is being read.
-	 * @param int $viewer_id Viewer (0 = logged out).
+	 * @since 1.3.6 Added `$space_id`.
+	 *
+	 * @param int  $member_id    Member whose content or profile is being read.
+	 * @param int  $viewer_id    Viewer (0 = logged out).
+	 * @param int  $space_id     Space the content is in; see runs_space().
+	 * @param bool $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return bool
 	 */
-	public function is_hidden_from( int $member_id, int $viewer_id ): bool {
+	public function is_hidden_from( int $member_id, int $viewer_id, int $space_id = 0, bool $ignore_pause = false ): bool {
 		$moderation = $this->moderation();
 		if ( $member_id <= 0 || $member_id === $viewer_id || $moderation->sees_hidden_authors( $viewer_id ) ) {
 			return false;
 		}
-		return ( $viewer_id > 0 && $this->blocks->is_blocking_either( $viewer_id, $member_id ) )
-			|| $moderation->hides_author_from( $member_id, $viewer_id );
+		return ( $viewer_id > 0 && $this->blocks->is_blocking_either( $viewer_id, $member_id ) && ! $this->runs_space( $viewer_id, $space_id ) )
+			|| $moderation->hides_author_from( $member_id, $viewer_id, $ignore_pause );
+	}
+
+	/**
+	 * Whether the viewer is the owner or a moderator of this space.
+	 *
+	 * A block hides two members from each other everywhere but here: whoever runs a space must see
+	 * what every member does in it, or one click on Block escapes its moderation.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param int $viewer_id Viewer.
+	 * @param int $space_id  Space, or 0.
+	 * @return bool
+	 */
+	public function runs_space( int $viewer_id, int $space_id ): bool {
+		return $viewer_id > 0 && $space_id > 0 && buddynext_can( $viewer_id, 'buddynext-moderate-space', array( 'space_id' => $space_id ) );
 	}
 
 	/**
@@ -736,22 +756,25 @@ class PrivacyService {
 	 * @param string $column     Member ID column (code, never user input).
 	 * @param int    $viewer_id  Viewer (0 = logged out).
 	 * @param bool   $not_exists Return the bare NOT EXISTS predicate.
+	 * @param int    $space_id     Space every row is in; see runs_space() (since 1.3.6).
+	 * @param bool   $ignore_pause Leave an account paused for deletion out of the rule (since 1.3.6).
 	 * @return string SQL fragment, safe to embed.
 	 */
-	public function hidden_members_where( string $column, int $viewer_id, bool $not_exists = false ): string {
+	public function hidden_members_where( string $column, int $viewer_id, bool $not_exists = false, int $space_id = 0, bool $ignore_pause = false ): string {
 		global $wpdb;
 
 		// The moderation half checks the column (failing closed) and is '' for staff.
-		$where = $this->moderation()->hidden_authors_where( $column, $viewer_id, $not_exists );
+		$where = $this->moderation()->hidden_authors_where( $column, $viewer_id, $not_exists, $ignore_pause );
 		if ( '' === $where || '0 = 1' === $where ) {
 			return $where;
 		}
 
 		$column = (string) preg_replace( '/[^a-zA-Z0-9_.]/', '', $column );
+		$blocks = $viewer_id > 0 && self::blocks_table_ready() && ! $this->runs_space( $viewer_id, $space_id );
 
 		if ( ! $not_exists ) {
 			$where = ' ' . $where;
-			if ( $viewer_id > 0 && self::blocks_table_ready() ) {
+			if ( $blocks ) {
 				$table = $wpdb->prefix . 'bn_blocks';
 				// Two plain subqueries, not a UNION: MySQL builds each once, where a UNION inside
 				// NOT IN is re-run per row (bell counts scan every row a member has).
@@ -767,7 +790,7 @@ class PrivacyService {
 			return $where;
 		}
 
-		if ( $viewer_id > 0 && self::blocks_table_ready() ) {
+		if ( $blocks ) {
 			$table = $wpdb->prefix . 'bn_blocks';
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name and a sanitised, qualified column.
 			$where .= $wpdb->prepare(
@@ -826,22 +849,24 @@ class PrivacyService {
 	 *
 	 * @param int        $viewer_id Viewer (0 = logged out).
 	 * @param int[]|null $among     Candidate member IDs; null = the whole site.
+	 * @param int        $space_id  Space the content is in; see runs_space() (since 1.3.6).
 	 * @return int[] Hidden member IDs.
 	 */
-	public function hidden_member_ids( int $viewer_id, ?array $among = null ): array {
+	public function hidden_member_ids( int $viewer_id, ?array $among = null, int $space_id = 0 ): array {
 		$moderation = $this->moderation();
 		if ( $moderation->sees_hidden_authors( $viewer_id ) ) {
 			return array();
 		}
 
+		$runs = $this->runs_space( $viewer_id, $space_id );
 		if ( null === $among ) {
-			$hidden = array_merge( $this->blocks->block_related_ids( $viewer_id ), $moderation->hidden_author_ids() );
+			$hidden = array_merge( $runs ? array() : $this->blocks->block_related_ids( $viewer_id ), $moderation->hidden_author_ids() );
 		} else {
 			$among = array_values( array_diff( array_unique( array_filter( array_map( 'intval', $among ), static fn( int $id ): bool => $id > 0 ) ), array( $viewer_id ) ) );
 			if ( array() === $among ) {
 				return array();
 			}
-			$hidden = array_merge( array_keys( $this->blocks->blocking_either_map( $viewer_id, $among ) ), $moderation->hidden_author_ids( $among ) );
+			$hidden = array_merge( $runs ? array() : array_keys( $this->blocks->blocking_either_map( $viewer_id, $among ) ), $moderation->hidden_author_ids( $among ) );
 		}
 
 		return array_values( array_diff( array_unique( array_map( 'intval', $hidden ) ), array( $viewer_id ) ) );

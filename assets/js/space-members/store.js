@@ -75,6 +75,7 @@ const spaceMembersStore = store( 'buddynext/space-members', {
 		// let the link's href fall through to the first page (a deep link with no
 		// usable history).
 		goBack: withSyncEvent( function ( event ) {
+			if ( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) { return; }
 			try {
 				if ( document.referrer && 0 === document.referrer.indexOf( window.location.origin ) ) {
 					if ( event && typeof event.preventDefault === 'function' ) { event.preventDefault(); }

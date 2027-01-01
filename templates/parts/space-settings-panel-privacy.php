@@ -56,7 +56,9 @@ $bn_class   = trim(
 	)
 );
 
-$bn_types      = \BuddyNext\Spaces\SpaceTypeRegistry::instance()->all();
+$bn_registry   = \BuddyNext\Spaces\SpaceTypeRegistry::instance();
+$bn_parent     = (int) ( $bn_space->parent_id ?? 0 ) > 0 ? buddynext_service( 'spaces' )->get( (int) $bn_space->parent_id ) : null;
+$bn_types      = $bn_registry->all();
 $bn_type_texts = array(
 	'open'    => __( 'Open: listed in directory, anyone can join', 'buddynext' ),
 	'private' => __( 'Private: listed but requires approval to join', 'buddynext' ),
@@ -78,15 +80,24 @@ do_action( 'buddynext_part_space_settings_panel_privacy_before', $args );
 				<?php // The add-on that brought this type is switched off. Saving the panel without choosing leaves the space hidden. ?>
 				<option value="" selected><?php esc_html_e( 'Choose who can see and join', 'buddynext' ); ?></option>
 			<?php endif; ?>
-			<?php foreach ( $bn_types as $bn_type_key => $bn_type ) : ?>
+			<?php
+			foreach ( $bn_types as $bn_type_key => $bn_type ) :
+				// A sub-space is never more open than its parent, so the save would refuse these.
+				if ( null !== $bn_parent && $bn_type_key !== $bn_registry->type_within( (string) $bn_type_key, (string) $bn_parent['type'] ) ) {
+					continue;
+				}
+				?>
 				<option value="<?php echo esc_attr( $bn_type_key ); ?>" <?php selected( $bn_space->type, $bn_type_key ); ?>>
 					<?php echo esc_html( $bn_type_texts[ $bn_type_key ] ?? $bn_type['label'] ); ?>
 				</option>
 			<?php endforeach; ?>
 		</select>
+		<?php if ( null !== $bn_parent && $bn_registry->privacy_rank( (string) $bn_parent['type'] ) > 0 ) : ?>
+			<p class="bn-space-settings__hint"><?php esc_html_e( 'A sub-space cannot be more open than its parent space.', 'buddynext' ); ?></p>
+		<?php elseif ( null === $bn_parent && buddynext_service( 'spaces' )->count_subspaces( (int) $bn_space->id ) > 0 ) : ?>
+			<p class="bn-space-settings__hint"><?php esc_html_e( 'If you make this space more private, any sub-space that is more open changes with it.', 'buddynext' ); ?></p>
+		<?php endif; ?>
 	</div>
-
-
 </div>
 <?php
 do_action( 'buddynext_part_space_settings_panel_privacy_after', $args );
