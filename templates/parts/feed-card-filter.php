@@ -9,7 +9,7 @@
  * Belongs inside the feed's router region, so a region swap keeps it in step with the list.
  *
  * @package BuddyNext
- * @since   1.3.7
+ * @since   1.3.6
  *
  * @var bool     $is_empty Optional. The list is empty: a chosen type says so below the menu, a mixed feed gets no menu. Default false.
  * @var string[] $skip     Optional. Card types this page already offers another way. Default [].

@@ -87,7 +87,7 @@ add_filter(
 		$types['recipe'] = array(
 			'label'       => __( 'Recipe', 'my-plugin' ),
 			'icon'        => 'book-open',
-			'integration' => 'my-plugin', // Since 1.3.7: your key on buddynext_integrations.
+			'integration' => 'my-plugin', // Since 1.3.6: your key on buddynext_integrations.
 		);
 		return $types;
 	}

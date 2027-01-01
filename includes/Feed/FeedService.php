@@ -555,7 +555,7 @@ class FeedService {
 	 * A copy, not another parameter: BuddyNext Pro overrides home_feed(), and a new parameter there is a fatal
 	 * error on a site that updates BuddyNext first.
 	 *
-	 * @since 1.3.7
+	 * @since 1.3.6
 	 *
 	 * @param string $card_type Card type (IntegrationActivity::filter_types()).
 	 * @return static

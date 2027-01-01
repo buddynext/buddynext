@@ -23,7 +23,7 @@ In short:
 
 The feed controller serves the home, explore, profile, and space timelines, plus the lightweight count endpoints the client polls for the "new posts" pill.
 
-**One partner's cards (since 1.3.7).** `/feed/home`, `/feed/home/page`, `/feed/new-count`, `/feed/explore`, `/feed/explore/deck`, `/feed/explore/page`, `/users/{id}/feed` and `/spaces/{id}/feed` accept an optional `?card_type=` (`event`, `job`, `discussion` ...) and then return only that type, with the same visibility rules, paging and response shape. Build the menu from `card_filters` in `GET /app/config` (`[{ type, label, icon }]`, empty when no partner is active). A type the site does not offer gives the mixed feed. Without the parameter nothing changes, except that Home and Explore leave out the types whose **Show in the main feed** switch is off.
+**One partner's cards (since 1.3.6).** `/feed/home`, `/feed/home/page`, `/feed/new-count`, `/feed/explore`, `/feed/explore/deck`, `/feed/explore/page`, `/users/{id}/feed` and `/spaces/{id}/feed` accept an optional `?card_type=` (`event`, `job`, `discussion` ...) and then return only that type, with the same visibility rules, paging and response shape. Build the menu from `card_filters` in `GET /app/config` (`[{ type, label, icon }]`, empty when no partner is active). A type the site does not offer gives the mixed feed. Without the parameter nothing changes, except that Home and Explore leave out the types whose **Show in the main feed** switch is off.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|

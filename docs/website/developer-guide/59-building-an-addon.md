@@ -71,7 +71,7 @@ if ( $addon->feed_enabled() ) {
 
 `IntegrationActivity` also has `withdraw`, `restore`, `refresh` and the `*_by_meta` forms, so a card follows its source. A type that is a built-in or already rendered by another bridge is refused.
 
-Since 1.3.7 each type also appears in the **Show** menu above the feeds, and your card on Integration Settings gets a **Show in the main feed** switch. Both come from the declaration; there is nothing to add.
+Since 1.3.6 each type also appears in the **Show** menu above the feeds, and your card on Integration Settings gets a **Show in the main feed** switch. Both come from the declaration; there is nothing to add.
 
 ### Notifications
 

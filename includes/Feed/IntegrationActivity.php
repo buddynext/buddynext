@@ -873,7 +873,7 @@ class IntegrationActivity {
 		 * Filter the typed integration cards.
 		 *
 		 * @since 1.2.6
-		 * @since 1.3.7 `integration`: the integration's key, so the owner's "Show in the main feed" switch covers the type.
+		 * @since 1.3.6 `integration`: the integration's key, so the owner's "Show in the main feed" switch covers the type.
 		 *
 		 * @param array<string,array{label:string,icon:string,integration?:string,picture?:bool,congratulate?:bool}> $types Post type => { label, icon, integration, picture, congratulate }; picture false = text-only card; congratulate true = an achievement a member may congratulate (a badge, a completed course).
 		 */
@@ -902,7 +902,7 @@ class IntegrationActivity {
 	 * What members make themselves (a photo, a document) is never listed, so no switch or filter built on this
 	 * list can touch it. A partner that is not active is not listed either: its old cards stay as they are.
 	 *
-	 * @since 1.3.7
+	 * @since 1.3.6
 	 *
 	 * @return array<string,array{label:string,icon:string,integration:string}> Keyed by post type.
 	 *
@@ -928,7 +928,7 @@ class IntegrationActivity {
 	/**
 	 * The card types a member can narrow a feed to: every bridge type whose Feed switch is on.
 	 *
-	 * @since 1.3.7
+	 * @since 1.3.6
 	 *
 	 * @return array<string,array{label:string,icon:string,integration:string}> Keyed by post type.
 	 */
@@ -942,7 +942,7 @@ class IntegrationActivity {
 	/**
 	 * The card type chosen in this page's address (?card_type=), '' when none or not one on offer.
 	 *
-	 * @since 1.3.7
+	 * @since 1.3.6
 	 *
 	 * @return string
 	 */
@@ -955,7 +955,7 @@ class IntegrationActivity {
 	/**
 	 * The card types left out of the mixed feeds (Home and Explore).
 	 *
-	 * @since 1.3.7
+	 * @since 1.3.6
 	 *
 	 * @return string[]
 	 */
@@ -972,7 +972,7 @@ class IntegrationActivity {
 		 * They stay under their own filter, in their Space and on the member's profile. Only types an active
 		 * partner registers can be left out; anything else returned here is ignored.
 		 *
-		 * @since 1.3.7
+		 * @since 1.3.6
 		 *
 		 * @param string[] $out Post types, from the owner's "Show in the main feed" switches.
 		 */
