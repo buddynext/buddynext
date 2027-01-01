@@ -48,7 +48,7 @@ A member joining an open space becomes active immediately, unless the owner has 
 From the space settings, the owner uploads:
 
 - **Avatar** - the square image that represents the space across the directory and feed.
-- **Cover** - the wide banner image shown at the top of the space home. Choosing a cover opens a window to drag the picture to the part you want shown and zoom in.
+- **Cover** - the wide banner image shown at the top of the space home. Choosing a cover opens a window to drag the picture to the part you want shown and zoom in. The cover is 4 wide to 1 high (for example 1600 x 400 pixels), and the page shows exactly what you framed.
 
 Both replace the previous image when re-uploaded. With a cover already set, **Reposition** opens the same window on the current picture; Apply saves the new framing at once, without uploading the picture again. The owner and the space's moderators can do this.
 
