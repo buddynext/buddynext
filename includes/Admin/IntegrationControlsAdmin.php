@@ -131,8 +131,9 @@ class IntegrationControlsAdmin {
 				</div>
 			<?php else : ?>
 				<?php
-				$bn_extras = array();
-				$bn_rows   = array();
+				$bn_extras    = array();
+				$bn_rows      = array();
+				$bn_main_feed = self::main_feed_cards();
 				foreach ( $integrations as $key => $entry ) {
 					$key          = (string) $key;
 					$bn_label     = (string) ( $entry['label'] ?? $key );
@@ -297,6 +298,20 @@ class IntegrationControlsAdmin {
 										'search' => sprintf( __( 'Include %s content in community search', 'buddynext' ), $bn_label ),
 									);
 									foreach ( $bn_surfaces as $bn_sk => $bn_sd ) {
+										if ( 'search' === $bn_sk && isset( $bn_main_feed[ $key ] ) ) {
+											$bn_cards = wp_sprintf( '%l', $bn_main_feed[ $key ] );
+											$this->surface(
+												__( 'Show in the main feed', 'buddynext' ),
+												/* translators: %s: card names, e.g. "Job Listing and Open to Work". */
+												sprintf( __( 'Cards: %s. Switching off takes them out of Home and Explore, old ones too. They still show in their own filter, in Spaces and on profiles.', 'buddynext' ), $bn_cards ),
+												true,
+												"main_feed[{$key}]",
+												buddynext_integration_enabled( $key, 'main_feed' ),
+												/* translators: %s: integration name. */
+												sprintf( __( 'Show %s cards in the main feed', 'buddynext' ), $bn_label ),
+												false
+											);
+										}
 										$this->surface( $bn_sd[1], $bn_sd[2], ! empty( $entry[ $bn_sd[0] ] ), "{$bn_sk}[{$key}]", buddynext_integration_enabled( $key, $bn_sk ), $bn_arias[ $bn_sk ] );
 									}
 									foreach ( (array) ( $entry['subtab_options'] ?? array() ) as $bn_opt_sub => $bn_opt_hint ) {
@@ -445,6 +460,21 @@ class IntegrationControlsAdmin {
 	}
 
 	/**
+	 * The card names each integration puts in the feed: only these integrations get the main feed switch.
+	 *
+	 * @return array<string,string[]> Labels keyed by integration.
+	 */
+	private static function main_feed_cards(): array {
+		$out = array();
+		foreach ( \BuddyNext\Feed\IntegrationActivity::bridge_types() as $card ) {
+			$out[ $card['integration'] ][] = $card['label'];
+		}
+		// BuddyNext posts article cards itself, so their switch stays without Member Blog.
+		$out['blog'] ??= array( \BuddyNext\Feed\IntegrationActivity::type_label_icon( 'article' )['label'] );
+		return $out;
+	}
+
+	/**
 	 * Print one surface of an integration card: what the surface does, and its
 	 * switch, or "Not offered" when the integration has no such surface.
 	 *
@@ -454,21 +484,22 @@ class IntegrationControlsAdmin {
 	 * @param string $name      Field name.
 	 * @param bool   $on        Current state.
 	 * @param string $aria      Accessible name of the switch.
+	 * @param bool   $place     Whether it is a place the card's master switch and Connected chip follow.
 	 * @return void
 	 */
-	private function surface( string $label, string $hint, bool $available, string $name, bool $on, string $aria ): void {
+	private function surface( string $label, string $hint, bool $available, string $name, bool $on, string $aria, bool $place = true ): void {
 		if ( ! $available ) {
 			echo '<div class="bn-int-opt is-off"><span class="bn-int-opt__copy"><span class="bn-int-opt__label">' . esc_html( $label ) . '</span><span class="bn-int-opt__hint">' . esc_html__( 'Not offered by this integration.', 'buddynext' ) . '</span></span></div>';
 			return;
 		}
 		printf(
-			'<label class="bn-int-opt"><span class="bn-toggle-label"><input type="checkbox" name="%1$s" value="1" %2$s role="switch" aria-label="%3$s" data-bn-int-area-input="%6$s"><span class="bn-toggle--inline"></span></span><span class="bn-int-opt__copy"><span class="bn-int-opt__label">%4$s</span><span class="bn-int-opt__hint">%5$s</span></span></label>',
+			'<label class="bn-int-opt"><span class="bn-toggle-label"><input type="checkbox" name="%1$s" value="1" %2$s role="switch" aria-label="%3$s"%6$s><span class="bn-toggle--inline"></span></span><span class="bn-int-opt__copy"><span class="bn-int-opt__label">%4$s</span><span class="bn-int-opt__hint">%5$s</span></span></label>',
 			esc_attr( $name ),
 			checked( $on, true, false ),
 			esc_attr( $aria ),
 			esc_html( $label ),
 			esc_html( $hint ),
-			esc_attr( (string) strstr( $name, '[', true ) )
+			$place ? ' data-bn-int-area-input="' . esc_attr( (string) strstr( $name, '[', true ) ) . '"' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here.
 		);
 	}
 
@@ -489,11 +520,14 @@ class IntegrationControlsAdmin {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 		$feed = isset( $_POST['feed'] ) && is_array( $_POST['feed'] ) ? wp_unslash( $_POST['feed'] ) : array();
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		$main_feed = isset( $_POST['main_feed'] ) && is_array( $_POST['main_feed'] ) ? wp_unslash( $_POST['main_feed'] ) : array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 		$subtab = isset( $_POST['subtab'] ) && is_array( $_POST['subtab'] ) ? wp_unslash( $_POST['subtab'] ) : array();
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
 		$search = isset( $_POST['search'] ) && is_array( $_POST['search'] ) ? wp_unslash( $_POST['search'] ) : array();
 
-		$ok = true;
+		$ok         = true;
+		$main_cards = self::main_feed_cards();
 		foreach ( buddynext_integrations() as $key => $entry ) {
 			$key = sanitize_key( (string) $key );
 
@@ -507,6 +541,9 @@ class IntegrationControlsAdmin {
 			}
 			if ( ! empty( $entry['has_feed'] ) ) {
 				$ok = self::write_flag( "buddynext_integration_{$key}_feed", ! empty( $feed[ $key ] ) ) && $ok;
+			}
+			if ( isset( $main_cards[ $key ] ) ) {
+				$ok = self::write_flag( "buddynext_integration_{$key}_main_feed", ! empty( $main_feed[ $key ] ) ) && $ok;
 			}
 			if ( ! empty( $entry['has_search'] ) ) {
 				$ok = self::set_search( $key, ! empty( $search[ $key ] ) ) && $ok;
@@ -530,6 +567,9 @@ class IntegrationControlsAdmin {
 		// Integration switches decide what the public pages show, and they are not registered
 		// settings, so the page cache is cleared here once for the whole class.
 		\BuddyNext\Core\PageCachePurger::purge_all();
+		// Home and Explore keep their first page cached, so a changed main feed switch shows at once.
+		buddynext_service( 'feed' )->flush_all_home_caches();
+		\BuddyNext\Feed\ExploreService::flush_decks();
 
 		wp_safe_redirect( \BuddyNext\Admin\AdminHub::tab_url( 'settings', 'integration-controls', array( 'bn_intctl' => $ok ? '1' : 'error' ) ) );
 		exit;

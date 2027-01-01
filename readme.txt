@@ -87,6 +87,8 @@ The mobile app shows your logo without extra setup.
 * New      - Delete my account asks for the account password or an email confirmation, then pauses the account for 7 days with Cancel in the app, on the website and in Users before anything is deleted; other plugins on the site keep working for the member during the wait.
 * New      - Users in the admin lists members waiting to be deleted, with the date and a Cancel deletion link.
 * New      - Site moderators can shadow-ban a member and lift it in Community Admin, and administrators also from Members in the admin, with a filter that lists who is shadow-banned.
+* New      - A Show menu on Home, Explore, profiles and Spaces narrows the feed to one kind of partner card, such as events, jobs or discussions.
+* New      - Each integration with feed cards has a Show in the main feed switch: off, its cards, older ones included, leave Home and Explore and stay under Show, in Spaces and on profiles.
 * Improve  - A message has one delete choice for everyone, next to Remove for me.
 * Improve  - A reported message shows its words to moderators, and nothing else from that conversation.
 * Improve  - Your newest message shows when the other member read it. Hiding your online status hides this too, both ways.
@@ -243,6 +245,7 @@ The mobile app shows your logo without extra setup.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.
 * Dev      - `POST /me/media` without a `privacy` value stores the file as private.
 * Dev      - New filter `buddynext_report_target_hidden`: the plugin that owns a content type says whether a member can see what they report.
+* Dev      - New filter `buddynext_types_out_of_main_feed`, an `integration` key on `buddynext_integration_card_types`, and an optional `card_type` on the feed REST routes.
 * Compat   - Aligned with WPMediaVerse 2.8.3 and BuddyNext Pro 1.3.6. Install the updates together.
 
 = 1.3.5 - December 2026 =

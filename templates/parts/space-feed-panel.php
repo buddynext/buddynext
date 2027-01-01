@@ -355,6 +355,13 @@ $bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 	: '';
 ?>
 <div class="bn-feed-region"<?php echo $bn_sf_region; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- internal static attribute string, no user data ?>>
+<?php
+$bn_card_type = '';
+if ( $bn_can_search && ! $bn_is_searching ) {
+	$bn_card_type = \BuddyNext\Feed\IntegrationActivity::requested_type();
+	buddynext_get_template( 'parts/feed-card-filter.php', array( 'is_empty' => empty( $bn_posts ) ) );
+}
+?>
 <?php if ( empty( $bn_posts ) && $bn_is_searching ) : ?>
 	<?php
 	// A search that matched nothing is not an empty space. Telling a member to
@@ -369,6 +376,7 @@ $bn_sf_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 		)
 	);
 	?>
+<?php elseif ( empty( $bn_posts ) && '' !== $bn_card_type ) : // Said under the Show menu. ?>
 <?php elseif ( empty( $bn_posts ) && empty( $bn_pager['show_end'] ) ) : ?>
 	<?php
 	buddynext_get_template(

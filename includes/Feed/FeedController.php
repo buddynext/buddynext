@@ -99,6 +99,33 @@ class FeedController extends BaseRestController {
 	}
 
 	/**
+	 * The optional `card_type` argument every feed route takes.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function card_type_arg(): array {
+		return array(
+			'card_type' => array(
+				'type'              => 'string',
+				'required'          => false,
+				'description'       => 'Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.',
+				'validate_callback' => 'rest_validate_request_arg',
+				'sanitize_callback' => 'sanitize_key',
+			),
+		);
+	}
+
+	/**
+	 * The feed service, narrowed to the request's `card_type` when it has one.
+	 *
+	 * @param WP_REST_Request $request Incoming request.
+	 * @return FeedService
+	 */
+	private function feed_for( WP_REST_Request $request ): FeedService {
+		return $this->feed_service()->only( sanitize_key( (string) $request->get_param( 'card_type' ) ) );
+	}
+
+	/**
 	 * Register the controller's routes.
 	 */
 	public function register_routes(): void {
@@ -109,7 +136,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'home_feed' ),
 				'permission_callback' => array( $this, 'require_auth' ),
-				'args'                => $this->feed_pagination_args() + array(
+				'args'                => $this->feed_pagination_args() + $this->card_type_arg() + array(
 					'filter' => array(
 						'type'              => 'string',
 						'default'           => 'for-you',
@@ -161,7 +188,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'feed_new_count' ),
 				'permission_callback' => array( $this, 'require_auth' ),
-				'args'                => array(
+				'args'                => $this->card_type_arg() + array(
 					'after_id' => array(
 						'type'              => 'integer',
 						'default'           => 0,
@@ -189,7 +216,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'explore_feed' ),
 				'permission_callback' => array( $this, 'require_public_explore' ),
-				'args'                => $this->feed_pagination_args(),
+				'args'                => $this->feed_pagination_args() + $this->card_type_arg(),
 			)
 		);
 
@@ -202,7 +229,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'explore_deck' ),
 				'permission_callback' => array( $this, 'require_public_explore' ),
-				'args'                => $this->feed_pagination_args() + array(
+				'args'                => $this->feed_pagination_args() + $this->card_type_arg() + array(
 					'filter' => array(
 						'type'    => 'string',
 						'default' => 'all',
@@ -219,7 +246,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'profile_feed' ),
 				'permission_callback' => '__return_true',
-				'args'                => $this->feed_pagination_args(),
+				'args'                => $this->feed_pagination_args() + $this->card_type_arg(),
 			)
 		);
 
@@ -255,6 +282,7 @@ class FeedController extends BaseRestController {
 				'permission_callback' => '__return_true',
 				'args'                => array_merge(
 					$this->feed_pagination_args(),
+					$this->card_type_arg(),
 					array(
 						'type' => array(
 							'type'              => 'string',
@@ -276,7 +304,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'home_feed_page' ),
 				'permission_callback' => array( $this, 'require_auth' ),
-				'args'                => array(
+				'args'                => $this->card_type_arg() + array(
 					'filter'   => array(
 						'type'              => 'string',
 						'default'           => 'for-you',
@@ -311,6 +339,7 @@ class FeedController extends BaseRestController {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'explore_feed_page' ),
 				'permission_callback' => array( $this, 'require_public_explore' ),
+				'args'                => $this->card_type_arg(),
 			)
 		);
 
@@ -389,8 +418,8 @@ class FeedController extends BaseRestController {
 
 		$since  = absint( $request->get_param( 'since' ) );
 		$result = $since > 0
-			? $this->feed_service()->home_feed_since( $user_id, $since, $filter )
-			: $this->feed_service()->home_feed( $user_id, $cursor, $per_page, $filter );
+			? $this->feed_for( $request )->home_feed_since( $user_id, $since, $filter )
+			: $this->feed_for( $request )->home_feed( $user_id, $cursor, $per_page, $filter );
 
 		return $this->enriched_response( $result, $user_id );
 	}
@@ -1054,10 +1083,10 @@ class FeedController extends BaseRestController {
 					200
 				);
 			}
-			return new WP_REST_Response( $this->feed_service()->space_feed_new_count( $user_id, $space_id, $after_id ), 200 );
+			return new WP_REST_Response( $this->feed_for( $request )->space_feed_new_count( $user_id, $space_id, $after_id ), 200 );
 		}
 
-		$result = $this->feed_service()->home_feed_new_count( $user_id, $after_id, $filter );
+		$result = $this->feed_for( $request )->home_feed_new_count( $user_id, $after_id, $filter );
 
 		return new WP_REST_Response( $result, 200 );
 	}
@@ -1072,7 +1101,7 @@ class FeedController extends BaseRestController {
 		$cursor   = $request->get_param( 'cursor' ) ? (string) $request->get_param( 'cursor' ) : null;
 		$per_page = $request->get_param( 'per_page' ) ? (int) $request->get_param( 'per_page' ) : 20;
 
-		$result = $this->feed_service()->explore_feed( $cursor, $per_page );
+		$result = $this->feed_for( $request )->explore_feed( $cursor, $per_page );
 
 		return $this->enriched_response( $result, get_current_user_id() );
 	}
@@ -1089,14 +1118,14 @@ class FeedController extends BaseRestController {
 		$cursor          = $request->get_param( 'cursor' ) ? (string) $request->get_param( 'cursor' ) : null;
 		$per_page        = $request->get_param( 'per_page' ) ? (int) $request->get_param( 'per_page' ) : 20;
 
-		$result = $this->feed_service()->profile_feed( $profile_user_id, $viewer_id, $cursor, $per_page );
+		$result = $this->feed_for( $request )->profile_feed( $profile_user_id, $viewer_id, $cursor, $per_page );
 
 		// First page only: float the owner's pinned posts (space_id NULL) to the top.
 		// They are excluded from the chronological profile_feed query so a pin lives
 		// in exactly one place; prepend them here so the app feed matches the web
 		// Posts tab. Deeper pages (cursor set) never repeat them, and a private
-		// account (result['private']) surfaces no pins either.
-		if ( null === $cursor && empty( $result['private'] ) ) {
+		// account (result['private']) surfaces no pins either. One card type has no pinned section.
+		if ( null === $cursor && empty( $result['private'] ) && ! isset( IntegrationActivity::filter_types()[ (string) $request->get_param( 'card_type' ) ] ) ) {
 			$bn_pins = array_values(
 				array_filter(
 					(array) $this->feed_service()->profile_pinned_posts( $profile_user_id, $viewer_id ),
@@ -1264,7 +1293,7 @@ class FeedController extends BaseRestController {
 			);
 		}
 
-		$result = $this->feed_service()->space_feed( $space_id, $viewer_id, $cursor, $per_page, (string) $request->get_param( 'type' ) );
+		$result = $this->feed_for( $request )->space_feed( $space_id, $viewer_id, $cursor, $per_page, (string) $request->get_param( 'type' ) );
 
 		return $this->enriched_response( $result, $viewer_id );
 	}
@@ -1355,7 +1384,7 @@ class FeedController extends BaseRestController {
 		// The new-posts pill: the posts it counted, to place at the top of the list.
 		$after_id = absint( $request->get_param( 'after_id' ) );
 		if ( $after_id > 0 ) {
-			$items = $this->feed_service()->home_feed_new_items( $user_id, $after_id, $filter );
+			$items = $this->feed_for( $request )->home_feed_new_items( $user_id, $after_id, $filter );
 
 			return new WP_REST_Response(
 				array(
@@ -1367,7 +1396,7 @@ class FeedController extends BaseRestController {
 			);
 		}
 
-		$result = $this->feed_service()->home_feed( $user_id, $cursor, $per_page, $filter );
+		$result = $this->feed_for( $request )->home_feed( $user_id, $cursor, $per_page, $filter );
 		$html   = $this->render_items_html( (array) ( $result['items'] ?? array() ), $user_id, 'home' );
 
 		return new WP_REST_Response(
@@ -1395,7 +1424,7 @@ class FeedController extends BaseRestController {
 	public function explore_deck( WP_REST_Request $request ): WP_REST_Response {
 		$viewer = get_current_user_id();
 		$cursor = $request->get_param( 'cursor' ) ? (string) $request->get_param( 'cursor' ) : null;
-		$result = ( new ExploreService( $this->feed_service() ) )->deck( (string) $request->get_param( 'filter' ), $cursor, (int) $request->get_param( 'per_page' ) );
+		$result = ( new ExploreService( $this->feed_service() ) )->deck( (string) $request->get_param( 'filter' ), $cursor, (int) $request->get_param( 'per_page' ), (string) $request->get_param( 'card_type' ) );
 		$cards  = (array) ( $result['items'] ?? array() );
 
 		$posts   = array_values( array_filter( array_map( static fn( $c ) => is_array( $c['post'] ?? null ) ? $c['post'] : null, $cards ) ) );
@@ -1464,7 +1493,7 @@ class FeedController extends BaseRestController {
 			$filter = 'all';
 		}
 
-		$result = ( new ExploreService( $this->feed_service() ) )->deck( $filter, $cursor, $per_page );
+		$result = ( new ExploreService( $this->feed_service() ) )->deck( $filter, $cursor, $per_page, (string) $request->get_param( 'card_type' ) );
 		$cards  = (array) ( $result['items'] ?? array() );
 		$html   = $this->render_explore_cards_html( $cards, $user_id );
 

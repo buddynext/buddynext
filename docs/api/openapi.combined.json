@@ -13939,6 +13939,15 @@
                             "type": "integer",
                             "default": 20
                         }
+                    },
+                    {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 ],
                 "responses": {
@@ -14000,6 +14009,15 @@
                         }
                     },
                     {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "filter",
                         "in": "query",
                         "required": false,
@@ -14056,6 +14074,17 @@
                 ],
                 "operationId": "get_buddynext_v1_feed_explore_page",
                 "summary": "GET /buddynext/v1/feed/explore/page",
+                "parameters": [
+                    {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success.",
@@ -14072,6 +14101,9 @@
                     },
                     "403": {
                         "description": "Authenticated but not permitted."
+                    },
+                    "400": {
+                        "description": "Invalid or missing parameter."
                     }
                 },
                 "security": [
@@ -14109,6 +14141,15 @@
                         "schema": {
                             "type": "integer",
                             "default": 20
+                        }
+                    },
+                    {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
                         }
                     },
                     {
@@ -14177,6 +14218,15 @@
                 "summary": "GET /buddynext/v1/feed/home/page",
                 "parameters": [
                     {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "filter",
                         "in": "query",
                         "required": false,
@@ -14242,6 +14292,15 @@
                 "operationId": "get_buddynext_v1_feed_new_count",
                 "summary": "GET /buddynext/v1/feed/new-count",
                 "parameters": [
+                    {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
                     {
                         "name": "after_id",
                         "in": "query",
@@ -24120,6 +24179,15 @@
                         }
                     },
                     {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "type",
                         "in": "query",
                         "required": false,
@@ -26468,6 +26536,15 @@
                         "schema": {
                             "type": "integer",
                             "default": 20
+                        }
+                    },
+                    {
+                        "name": "card_type",
+                        "in": "query",
+                        "required": false,
+                        "description": "Only the cards of one partner type (event, job, discussion ...), as listed in `card_filters` of /app/config. Omit for the mixed feed; a type the site does not offer gives the mixed feed.",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -29164,6 +29241,23 @@
                     },
                     "card_types": {
                         "type": "object"
+                    },
+                    "card_filters": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "type": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                },
+                                "icon": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     },
                     "limits": {
                         "type": "object"

@@ -20,6 +20,7 @@ namespace BuddyNext\Admin;
 
 use BuddyNext\Contracts\ListenerInterface;
 use BuddyNext\Core\PageRouter;
+use BuddyNext\Feed\IntegrationActivity;
 use BuddyNext\Feed\PostService;
 
 /**
@@ -35,7 +36,7 @@ class ActivityAdmin implements ListenerInterface {
 	/**
 	 * Types offered in the filter, in the order they appear. Kept to the ones a
 	 * mainstream community actually produces; an unlisted type still lists, it is
-	 * just not a filter shortcut.
+	 * just not a filter shortcut. The card types of active partners are added after these.
 	 *
 	 * @var array<int,string>
 	 */
@@ -198,7 +199,7 @@ class ActivityAdmin implements ListenerInterface {
 				<label for="bn-activity-type" class="screen-reader-text"><?php esc_html_e( 'Filter by type', 'buddynext' ); ?></label>
 				<select id="bn-activity-type" name="type" class="bn-select">
 					<option value=""><?php esc_html_e( 'All types', 'buddynext' ); ?></option>
-					<?php foreach ( self::FILTER_TYPES as $t ) : ?>
+					<?php foreach ( array_unique( array_merge( self::FILTER_TYPES, array_keys( IntegrationActivity::bridge_types() ) ) ) as $t ) : ?>
 						<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type, $t ); ?>><?php echo esc_html( self::type_label( $t ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
@@ -761,7 +762,7 @@ class ActivityAdmin implements ListenerInterface {
 			'discussion'   => __( 'Discussion', 'buddynext' ),
 			'event'        => __( 'Event', 'buddynext' ),
 		);
-		return $labels[ $type ] ?? ucwords( str_replace( array( '_', '-' ), ' ', $type ) );
+		return $labels[ $type ] ?? IntegrationActivity::bridge_types()[ $type ]['label'] ?? ucwords( str_replace( array( '_', '-' ), ' ', $type ) );
 	}
 
 	/**

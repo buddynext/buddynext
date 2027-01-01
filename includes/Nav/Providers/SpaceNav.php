@@ -573,8 +573,9 @@ final class SpaceNav {
 		// the chronological list. A legacy is_pinned flag on an old space post is
 		// ignored here; the post simply shows in date order like any other.
 		$window     = FeedWindow::read( self::FEED_PER_PAGE );
+		$card_type  = \BuddyNext\Feed\IntegrationActivity::requested_type();
 		$cursor     = '' !== $window['cursor'] ? $window['cursor'] : null;
-		$space_feed = $feed->space_feed( $space_id, $viewer_id, $cursor, $window['shown'] );
+		$space_feed = $feed->only( $card_type )->space_feed( $space_id, $viewer_id, $cursor, $window['shown'] );
 		$posts      = array_values( (array) ( $space_feed['items'] ?? array() ) );
 
 		// A space announcement leads the first page as its own (dismissible) card and is
@@ -585,7 +586,7 @@ final class SpaceNav {
 			$posts = array_values(
 				array_filter( $posts, static fn( $p ): bool => (int) ( $p['id'] ?? 0 ) !== $space_ann_id )
 			);
-			if ( null === $cursor ) {
+			if ( null === $cursor && '' === $card_type ) {
 				array_unshift( $posts, $space_ann );
 			}
 		}

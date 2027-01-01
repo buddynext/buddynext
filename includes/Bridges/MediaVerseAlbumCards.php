@@ -56,8 +56,9 @@ class MediaVerseAlbumCards {
 			'buddynext_integration_card_types',
 			static function ( array $types ): array {
 				$types[ self::TYPE ] = array(
-					'label' => __( 'Album', 'buddynext' ),
-					'icon'  => 'image',
+					'label'       => __( 'Album', 'buddynext' ),
+					'icon'        => 'image',
+					'integration' => 'media',
 				);
 				return $types;
 			}

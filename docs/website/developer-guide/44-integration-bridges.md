@@ -13,7 +13,7 @@ A bridge is a thin, one-directional adapter. The rules every BuddyNext bridge fo
 1. **One class per companion, `Bridge` suffix.** Adapter classes live in `includes/Bridges/` and are named `{Companion}Bridge` (for example `JetonomyBridge`). A companion that also needs to mirror inbound notifications ships a paired `{Companion}BridgeListener` implementing `BuddyNext\Contracts\ListenerInterface`.
 2. **Self-guarding at hook time, not load time.** Every bridge's entry method (`init()` for adapters, `register()` for listeners) bails immediately with a `class_exists()` / `function_exists()` check against the companion. Nothing is registered on a site that does not run the companion, so no hooks are wasted and no fatals occur on activation-order differences.
 3. **Loaded on a single seam after everyone else has booted.** Bridges are wired on `buddynext_load_bridges`, which BuddyNext fires at `plugins_loaded:25` - after BuddyNext itself (priority 15) and after Pro companions like Jetonomy Pro and MediaVerse Pro (priority 20). Activation order between BuddyNext and a companion therefore never matters.
-4. **Gated per aspect, not by a master switch.** Bridges are wired unconditionally. Each surface a bridge adds checks the owner's per-aspect Integration Settings toggle (`buddynext_integration_enabled( '{key}', '{aspect}' )`, aspects such as `nav`, `feed` and `search`, all default-on). Turning an aspect off in Integration Settings disables that surface even when the companion is active. There is no separate Features-tab switch for bridges.
+4. **Gated per aspect, not by a master switch.** Bridges are wired unconditionally. Each surface a bridge adds checks the owner's per-aspect Integration Settings toggle (`buddynext_integration_enabled( '{key}', '{aspect}' )`, aspects such as `nav`, `feed`, `main_feed` and `search`, all default-on). Turning an aspect off in Integration Settings disables that surface even when the companion is active. There is no separate Features-tab switch for bridges.
 5. **BuddyNext owns companion table access.** When a bridge needs companion data (for example Jetonomy's `jt_posts` / `jt_replies`), the bridge class is the only place that reads those tables - templates and services never reach into a companion's schema directly.
 
 ### How bridges are wired
@@ -84,7 +84,11 @@ A bridge that publishes a feed activity (`IntegrationActivity::publish()` with i
 add_filter(
 	'buddynext_integration_card_types',
 	static function ( array $types ): array {
-		$types['recipe'] = array( 'label' => __( 'Recipe', 'my-plugin' ), 'icon' => 'book-open' );
+		$types['recipe'] = array(
+			'label'       => __( 'Recipe', 'my-plugin' ),
+			'icon'        => 'book-open',
+			'integration' => 'my-plugin', // Since 1.3.6: your key on buddynext_integrations.
+		);
 		return $types;
 	}
 );
@@ -98,6 +102,8 @@ add_filter(
 	2
 );
 ```
+
+Registering the type also puts it in the **Show** menu members use to narrow a feed, in the Community Admin activity filter and in the app's `card_filters`. With `integration` set, the owner gets a **Show in the main feed** switch for it: switched off, the cards leave Home and Explore but stay under their own filter, in Spaces and on profiles. Your bridge has nothing to check. Use the `feed` aspect, as before, to decide whether to publish at all.
 
 - **Since 1.2.6.** `render_bridge_card( $args, $icon = '', $label = '' )` takes the registered label and icon when you leave them out.
 - **Explore uses the stored card details.** A registered type gets an Explore card with the type label and icon, cover (`image`), title, description, and for events a date tile (`month`, `day`) and place (`city`). An unregistered type shows the plain text teaser.

@@ -190,7 +190,7 @@ final class IntegrationRegistry {
 	/**
 	 * Load every integration's on/off switches in one query.
 	 *
-	 * The switches (buddynext_integration_{key}_{nav|feed|search} and the sub-tab
+	 * The switches (buddynext_integration_{key}_{nav|feed|main_feed|search} and the sub-tab
 	 * ones) exist only once an owner turns one off, so on most sites each read was
 	 * its own query on every page that draws the navigation. Priming also
 	 * remembers the missing ones for the rest of the request.
@@ -202,16 +202,18 @@ final class IntegrationRegistry {
 	public function prime_switches(): void {
 		$names = array();
 		foreach ( $this->all() as $key => $entry ) {
-			foreach ( array( 'nav', 'feed', 'search' ) as $aspect ) {
+			foreach ( array( 'nav', 'feed', 'main_feed', 'search' ) as $aspect ) {
 				$names[] = "buddynext_integration_{$key}_{$aspect}";
 			}
 			foreach ( array_keys( (array) $entry['subtabs'] ) as $sub ) {
 				$names[] = "buddynext_integration_{$key}_subtab_{$sub}";
 			}
 		}
-		if ( $names ) {
-			wp_prime_option_caches( $names );
+		// The feed also asks for partners that are not active.
+		foreach ( \BuddyNext\Feed\PostService::PARTNER_CARD_TYPES as $key ) {
+			$names[] = "buddynext_integration_{$key}_main_feed";
 		}
+		wp_prime_option_caches( array_unique( $names ) );
 	}
 
 	/**
