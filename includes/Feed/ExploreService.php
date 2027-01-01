@@ -114,11 +114,14 @@ class ExploreService {
 	 * @param string      $filter   One of self::FILTERS.
 	 * @param string|null $cursor   Opaque pagination cursor.
 	 * @param int         $per_page Cards per page.
+	 * @param string      $card_type One partner card type (IntegrationActivity::filter_types()); wins over $filter.
 	 * @return array{items: array<int,array<string,mixed>>, next_cursor: string|null, filter: string}
 	 */
-	public function deck( string $filter, ?string $cursor = null, int $per_page = 12 ): array {
-		$filter   = in_array( $filter, self::available_filters(), true ) ? $filter : 'all';
-		$per_page = max( 1, min( $per_page, FeedService::MAX_PER_PAGE ) );
+	public function deck( string $filter, ?string $cursor = null, int $per_page = 12, string $card_type = '' ): array {
+		$card_type = isset( IntegrationActivity::filter_types()[ $card_type ] ) ? $card_type : '';
+		$filter    = '' !== $card_type ? 'all' : $filter;
+		$filter    = in_array( $filter, self::available_filters(), true ) ? $filter : 'all';
+		$per_page  = max( 1, min( $per_page, FeedService::MAX_PER_PAGE ) );
 
 		// The deck IS viewer-dependent, even though nothing in the signature says so: it
 		// drops users the viewer has blocked (in either direction) and it garnishes the
@@ -128,12 +131,13 @@ class ExploreService {
 		// which is correct: no blocks, no interests, one identical deck.
 		$viewer    = get_current_user_id();
 		$cache_key = sprintf(
-			'deck_v%s_%s_%s_%d_u%d',
+			'deck_v%s_%s_%s_%d_u%d_%s',
 			CacheService::last_changed( self::CACHE_GROUP, 'explore_decks' ),
 			$filter,
 			null === $cursor ? '' : md5( $cursor ),
 			$per_page,
-			$viewer
+			$viewer,
+			$card_type
 		);
 
 		$cached = wp_cache_get( $cache_key, self::CACHE_GROUP );
@@ -144,7 +148,14 @@ class ExploreService {
 			return $cached;
 		}
 
-		switch ( $filter ) {
+		switch ( '' !== $card_type ? 'card_type' : $filter ) {
+			case 'card_type':
+				$page   = $this->feed->only( $card_type )->explore_feed( $cursor, $per_page );
+				$result = array(
+					'items'       => $this->wrap_posts( (array) $page['items'] ),
+					'next_cursor' => $page['next_cursor'],
+				);
+				break;
 			case 'members':
 				$result = $this->members_deck( $cursor, $per_page );
 				break;

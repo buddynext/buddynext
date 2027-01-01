@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BuddyNext 1.3.6\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
-"POT-Creation-Date: 2026-12-31T12:39:31+00:00\n"
+"POT-Creation-Date: 2026-12-31T19:47:55+00:00\n"
 "PO-Revision-Date: 2026-07-01T06:06:38+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -109,45 +109,45 @@ msgid "This feature is turned off on this community."
 msgstr "Esta función está desactivada en esta comunidad."
 
 #. translators: %s: the unrecognised aspect string.
-#: bootstrap.php:938
+#: bootstrap.php:943
 #, php-format
-msgid "Unknown integration aspect \"%s\". Expected nav, feed, or search."
-msgstr "Aspecto de integración desconocido «%s». Se esperaba nav, feed o search."
+msgid "Unknown integration aspect \"%s\". Expected nav, feed, main_feed, or search."
+msgstr "Aspecto de integración desconocido «%s». Se esperaba nav, feed, main_feed o search."
 
-#: bootstrap.php:1254
+#: bootstrap.php:1259
 msgid "Next-generation community for WordPress."
 msgstr "Comunidad de nueva generación para WordPress."
 
-#: bootstrap.php:1255
+#: bootstrap.php:1260
 msgid "Join the conversation, build real connections, and grow in a community that is truly yours."
 msgstr "Únete a la conversación, construye conexiones reales y crece en una comunidad que es verdaderamente tuya."
 
-#: bootstrap.php:1257
+#: bootstrap.php:1262
 msgid "Free forever. No credit card required."
 msgstr "Gratis por siempre. No se requiere tarjeta de crédito."
 
-#: bootstrap.php:1303 assets/js/blocks.js:506
+#: bootstrap.php:1308 assets/js/blocks.js:506
 msgid "BuddyNext loading…"
 msgstr "BuddyNext cargando…"
 
-#: bootstrap.php:1517 templates/partials/space-files-tab.php:262
+#: bootstrap.php:1522 templates/partials/space-files-tab.php:262
 msgid "New folder"
 msgstr "Nueva carpeta"
 
-#: bootstrap.php:1518 includes/Admin/NavManager.php:1394
+#: bootstrap.php:1523 includes/Admin/NavManager.php:1394
 #: templates/partials/media-tab.php:311
 msgid "Create"
 msgstr "Crear"
 
-#: bootstrap.php:1519
+#: bootstrap.php:1524
 msgid "Folder name"
 msgstr "Nombre de la carpeta"
 
-#: bootstrap.php:1520
+#: bootstrap.php:1525
 msgid "Rename folder"
 msgstr "Cambiar nombre de la carpeta"
 
-#: bootstrap.php:1521 includes/Core/AssetService.php:1297
+#: bootstrap.php:1526 includes/Core/AssetService.php:1297
 #: includes/Media/MediaAssets.php:142 templates/partials/media-lightbox.php:123
 #: templates/partials/media-lightbox.php:135
 #: templates/partials/media-tab.php:312 templates/parts/dm-group-panel.php:47
@@ -156,57 +156,57 @@ msgid "Save"
 msgstr "Guardar"
 
 #. translators: %s: folder name.
-#: bootstrap.php:1523
+#: bootstrap.php:1528
 #, php-format
 msgid "Move “%s” to trash?"
 msgstr "¿Mover «%s» a la papelera?"
 
-#: bootstrap.php:1524
+#: bootstrap.php:1529
 msgid "It is empty. You can restore it from Trash."
 msgstr "Está vacía. Puedes restaurarla desde la papelera."
 
 #. translators: %s: what the folder holds, e.g. "12 files and 2 folders".
-#: bootstrap.php:1526
+#: bootstrap.php:1531
 #, php-format
 msgid "It holds %s. Everything inside moves to the trash with it, and you can restore it from Trash."
 msgstr "Contiene %s. Todo lo que hay dentro también se moverá a la papelera, y puedes restaurarla desde allí."
 
 #. translators: %d: number of files.
-#: bootstrap.php:1528
+#: bootstrap.php:1533
 #, php-format
 msgid "%d file"
 msgstr "%d archivo"
 
 #. translators: %d: number of files.
-#: bootstrap.php:1530
+#: bootstrap.php:1535
 #, php-format
 msgid "%d files"
 msgstr "%d archivos"
 
 #. translators: %d: number of folders.
-#: bootstrap.php:1532
+#: bootstrap.php:1537
 #, php-format
 msgid "%d folder"
 msgstr "%d carpeta"
 
 #. translators: %d: number of folders.
-#: bootstrap.php:1534
+#: bootstrap.php:1539
 #, php-format
 msgid "%d folders"
 msgstr "%d carpetas"
 
 #. translators: 1: file count, 2: folder count.
-#: bootstrap.php:1536
+#: bootstrap.php:1541
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s y %2$s"
 
-#: bootstrap.php:1537
+#: bootstrap.php:1542
 msgid "Move to trash"
 msgstr "Mover a la papelera"
 
-#: bootstrap.php:1538 includes/Admin/ActivityAdmin.php:358
-#: includes/Admin/ActivityAdmin.php:442 includes/Admin/AdminPageBase.php:998
+#: bootstrap.php:1543 includes/Admin/ActivityAdmin.php:359
+#: includes/Admin/ActivityAdmin.php:443 includes/Admin/AdminPageBase.php:998
 #: includes/Admin/EmailEditor.php:1301 includes/Admin/EmailEditor.php:1346
 #: includes/Admin/Members.php:2478 includes/Admin/Members/AvatarSettings.php:89
 #: includes/Admin/Members/ProfileFieldsManager.php:2241
@@ -242,46 +242,46 @@ msgstr "Mover a la papelera"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: bootstrap.php:1539
+#: bootstrap.php:1544
 msgid "Folder created."
 msgstr "Carpeta creada."
 
-#: bootstrap.php:1540
+#: bootstrap.php:1545
 msgid "Folder renamed."
 msgstr "Carpeta renombrada."
 
-#: bootstrap.php:1541
+#: bootstrap.php:1546
 msgid "Folder moved to trash."
 msgstr "Carpeta movida a la papelera."
 
-#: bootstrap.php:1542
+#: bootstrap.php:1547
 msgid "Folder restored."
 msgstr "Carpeta restaurada."
 
-#: bootstrap.php:1543
+#: bootstrap.php:1548
 msgid "File restored."
 msgstr "Archivo restaurado."
 
 #. translators: %s: folder name.
-#: bootstrap.php:1545
+#: bootstrap.php:1550
 #, php-format
 msgid "Delete “%s” permanently?"
 msgstr "¿Eliminar «%s» de forma permanente?"
 
 #. translators: %s: what it holds, e.g. "4 items".
-#: bootstrap.php:1547
+#: bootstrap.php:1552
 #, php-format
 msgid "It holds %s. They are deleted with it. This can’t be undone."
 msgstr "Contiene %s. También se eliminarán con ella. Esta acción no se puede deshacer."
 
-#: bootstrap.php:1548
+#: bootstrap.php:1553
 msgid "This can’t be undone."
 msgstr "Esta acción no se puede deshacer."
 
 #. translators: %d: number of items.
 #. translators: %d: number of items in the album.
-#: bootstrap.php:1550 includes/Admin/NavManager.php:1647
-#: includes/Bridges/MediaVerseAlbumCards.php:247
+#: bootstrap.php:1555 includes/Admin/NavManager.php:1647
+#: includes/Bridges/MediaVerseAlbumCards.php:248
 #: templates/partials/space-files-trash.php:84
 #, php-format
 msgid "%d item"
@@ -290,73 +290,73 @@ msgstr[0] "%d elemento"
 msgstr[1] "%d elementos"
 
 #. translators: %d: number of items.
-#: bootstrap.php:1552 templates/partials/media-tab.php:91
+#: bootstrap.php:1557 templates/partials/media-tab.php:91
 #, php-format
 msgid "%d items"
 msgstr "%d elementos"
 
-#: bootstrap.php:1553 includes/Admin/Spaces.php:1099
+#: bootstrap.php:1558 includes/Admin/Spaces.php:1099
 #: templates/partials/space-delete-confirm-modal.php:129
 msgid "Delete permanently"
 msgstr "Eliminar permanentemente"
 
-#: bootstrap.php:1554
+#: bootstrap.php:1559
 msgid "Folder deleted."
 msgstr "Carpeta eliminada."
 
-#: bootstrap.php:1555
+#: bootstrap.php:1560
 msgid "Enter a folder name."
 msgstr "Introduce un nombre para la carpeta."
 
-#: bootstrap.php:1556
+#: bootstrap.php:1561
 msgid "That did not work. Try again."
 msgstr "No se pudo completar. Inténtalo de nuevo."
 
-#: bootstrap.php:1660
+#: bootstrap.php:1665
 msgid "Online"
 msgstr "En línea"
 
-#: bootstrap.php:1661
+#: bootstrap.php:1666
 msgid "Away"
 msgstr "Ausente"
 
-#: bootstrap.php:1662
+#: bootstrap.php:1667
 msgid "Do not disturb"
 msgstr "No molestar"
 
-#: bootstrap.php:1663 templates/parts/dm-thread-header.php:128
+#: bootstrap.php:1668 templates/parts/dm-thread-header.php:128
 msgid "Offline"
 msgstr "Desconectado"
 
-#: bootstrap.php:2509 includes/Admin/ModerationQueue.php:1557
+#: bootstrap.php:2514 includes/Admin/ModerationQueue.php:1557
 #: templates/parts/moderation-cw-control.php:33
 msgid "NSFW"
 msgstr "NSFW"
 
-#: bootstrap.php:2510 includes/Admin/ModerationQueue.php:1558
+#: bootstrap.php:2515 includes/Admin/ModerationQueue.php:1558
 #: templates/parts/moderation-cw-control.php:34
 msgid "Spoilers"
 msgstr "Spoilers"
 
-#: bootstrap.php:2511 includes/Admin/ModerationQueue.php:1559
+#: bootstrap.php:2516 includes/Admin/ModerationQueue.php:1559
 #: templates/parts/moderation-cw-control.php:35
 msgid "Violence"
 msgstr "Violencia"
 
-#: bootstrap.php:2512
+#: bootstrap.php:2517
 msgid "Strong Language"
 msgstr "Lenguaje fuerte"
 
-#: bootstrap.php:2514
+#: bootstrap.php:2519
 msgid "Sensitive content"
 msgstr "Contenido sensible"
 
-#: bootstrap.php:2752 includes/Core/AssetService.php:1284
+#: bootstrap.php:2757 includes/Core/AssetService.php:1284
 msgid "just now"
 msgstr "justo ahora"
 
 #. translators: %d: number of minutes.
-#: bootstrap.php:2758 includes/Core/AssetService.php:1286
+#: bootstrap.php:2763 includes/Core/AssetService.php:1286
 #, php-format
 msgid "%dm ago"
 msgid_plural "%dm ago"
@@ -364,7 +364,7 @@ msgstr[0] "hace %dm"
 msgstr[1] "hace %dm"
 
 #. translators: %d: number of hours.
-#: bootstrap.php:2764 includes/Core/AssetService.php:1288
+#: bootstrap.php:2769 includes/Core/AssetService.php:1288
 #: includes/Core/AssetService.php:2503
 #, php-format
 msgid "%dh ago"
@@ -373,7 +373,7 @@ msgstr[0] "hace %dh"
 msgstr[1] "hace %dh"
 
 #. translators: %d: number of days.
-#: bootstrap.php:2770 includes/Core/AssetService.php:1290
+#: bootstrap.php:2775 includes/Core/AssetService.php:1290
 #, php-format
 msgid "%dd ago"
 msgid_plural "%dd ago"
@@ -1265,8 +1265,8 @@ msgstr "Marcar todas mis notificaciones como leídas"
 msgid "Marks every notification of the current member as read."
 msgstr "Marca como leídas todas las notificaciones del miembro actual."
 
-#: includes/Abilities/GrowthAbilities.php:39 templates/feed/explore.php:184
-#: templates/feed/explore.php:190 templates/parts/search-empty-state.php:114
+#: includes/Abilities/GrowthAbilities.php:39 templates/feed/explore.php:187
+#: templates/feed/explore.php:193 templates/parts/search-empty-state.php:114
 #: templates/parts/search-hero.php:78
 msgid "Search the community"
 msgstr "Busca en la comunidad"
@@ -1741,72 +1741,72 @@ msgstr "%s se creó para una versión anterior del plugin de la comunidad y nece
 msgid "%1$s needs its partner plugin updated to version %2$s or newer."
 msgstr "%1$s necesita que su plugin asociado se actualice a la versión %2$s o posterior."
 
-#: includes/Admin/ActivityAdmin.php:72 includes/Admin/NavManager.php:1378
+#: includes/Admin/ActivityAdmin.php:73 includes/Admin/NavManager.php:1378
 #: includes/Admin/NavManager.php:2899 includes/Core/CoreHubs.php:77
 #: includes/Core/Plugin.php:979 includes/Core/SurfaceMeta.php:152
-#: includes/Nav/ShellNavService.php:72 templates/feed/home.php:160
+#: includes/Nav/ShellNavService.php:72 templates/feed/home.php:164
 #: templates/feed/single-post.php:116 templates/partials/mobile-nav.php:93
 msgid "Activity"
 msgstr "Actividad"
 
-#: includes/Admin/ActivityAdmin.php:75
+#: includes/Admin/ActivityAdmin.php:76
 msgid "Browse, search, and moderate everything posted to the community."
 msgstr "Consulta, busca y modera todo lo publicado en la comunidad."
 
-#: includes/Admin/ActivityAdmin.php:124
+#: includes/Admin/ActivityAdmin.php:125
 msgid "Activity deleted."
 msgstr "Actividad eliminada."
 
-#: includes/Admin/ActivityAdmin.php:126
+#: includes/Admin/ActivityAdmin.php:127
 msgid "Activity updated."
 msgstr "Actividad actualizada."
 
-#: includes/Admin/ActivityAdmin.php:129
+#: includes/Admin/ActivityAdmin.php:130
 msgid "That action could not be completed."
 msgstr "No se pudo completar esta acción."
 
-#: includes/Admin/ActivityAdmin.php:193
+#: includes/Admin/ActivityAdmin.php:194
 msgid "Search activity"
 msgstr "Buscar actividad"
 
-#: includes/Admin/ActivityAdmin.php:195
+#: includes/Admin/ActivityAdmin.php:196
 msgid "Search content or author…"
 msgstr "Buscar contenido o autor…"
 
-#: includes/Admin/ActivityAdmin.php:198
+#: includes/Admin/ActivityAdmin.php:199
 msgid "Filter by type"
 msgstr "Filtrar por tipo"
 
-#: includes/Admin/ActivityAdmin.php:200 includes/Admin/Members.php:2027
+#: includes/Admin/ActivityAdmin.php:201 includes/Admin/Members.php:2027
 #: templates/community-admin.php:195
 #: templates/parts/member-directory-filter-bar.php:212
 msgid "All types"
 msgstr "Todos los tipos"
 
-#: includes/Admin/ActivityAdmin.php:206
+#: includes/Admin/ActivityAdmin.php:207
 msgid "Filter by status"
 msgstr "Filtrar por estado"
 
-#: includes/Admin/ActivityAdmin.php:208
+#: includes/Admin/ActivityAdmin.php:209
 msgid "All statuses"
 msgstr "Todos los estados"
 
-#: includes/Admin/ActivityAdmin.php:214 includes/Admin/ActivityAdmin.php:215
+#: includes/Admin/ActivityAdmin.php:215 includes/Admin/ActivityAdmin.php:216
 msgid "From date"
 msgstr "Desde la fecha"
 
-#: includes/Admin/ActivityAdmin.php:216 includes/Admin/ActivityAdmin.php:217
+#: includes/Admin/ActivityAdmin.php:217 includes/Admin/ActivityAdmin.php:218
 msgid "To date"
 msgstr "Hasta la fecha"
 
-#: includes/Admin/ActivityAdmin.php:219 includes/Admin/EmailLog.php:385
+#: includes/Admin/ActivityAdmin.php:220 includes/Admin/EmailLog.php:385
 #: includes/Admin/Members.php:2043 includes/Admin/ModerationQueue.php:1226
 #: templates/community-admin.php:1010
 #: templates/parts/space-members-body.php:303
 msgid "Filter"
 msgstr "Filtrar"
 
-#: includes/Admin/ActivityAdmin.php:221 includes/Admin/EmailLog.php:387
+#: includes/Admin/ActivityAdmin.php:222 includes/Admin/EmailLog.php:387
 #: includes/Core/AssetService.php:2552
 #: templates/partials/media-upload-composer.php:177
 #: templates/parts/space-feed-panel.php:253
@@ -1814,33 +1814,33 @@ msgid "Clear"
 msgstr "Limpiar"
 
 #. translators: %s: number of activity items.
-#: includes/Admin/ActivityAdmin.php:230
+#: includes/Admin/ActivityAdmin.php:231
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s elemento"
 msgstr[1] "%s elementos"
 
-#: includes/Admin/ActivityAdmin.php:241
+#: includes/Admin/ActivityAdmin.php:242
 msgid "No activity found"
 msgstr "No se encontró actividad"
 
-#: includes/Admin/ActivityAdmin.php:242
+#: includes/Admin/ActivityAdmin.php:243
 msgid "Try a different search, type, status or date range."
 msgstr "Prueba con otra búsqueda, tipo, estado o intervalo de fechas."
 
-#: includes/Admin/ActivityAdmin.php:248 includes/Admin/Members.php:2061
+#: includes/Admin/ActivityAdmin.php:249 includes/Admin/Members.php:2061
 #: includes/Admin/Spaces.php:539
 msgid "Bulk action"
 msgstr "Acción masiva"
 
-#: includes/Admin/ActivityAdmin.php:250 includes/Admin/free-vs-pro.php:72
+#: includes/Admin/ActivityAdmin.php:251 includes/Admin/free-vs-pro.php:72
 #: includes/Admin/Members.php:2063 includes/Admin/Spaces.php:541
 msgid "Bulk actions"
 msgstr "Acciones masivas"
 
-#: includes/Admin/ActivityAdmin.php:251 includes/Admin/ActivityAdmin.php:357
-#: includes/Admin/ActivityAdmin.php:359
+#: includes/Admin/ActivityAdmin.php:252 includes/Admin/ActivityAdmin.php:358
+#: includes/Admin/ActivityAdmin.php:360
 #: includes/Admin/AnnouncementsAdmin.php:184
 #: includes/Admin/AnnouncementsAdmin.php:260
 #: includes/Admin/Members/MemberTypesManager.php:284
@@ -1860,7 +1860,7 @@ msgstr "Acciones masivas"
 msgid "Delete"
 msgstr "Eliminar"
 
-#: includes/Admin/ActivityAdmin.php:252 includes/Admin/Settings.php:3847
+#: includes/Admin/ActivityAdmin.php:253 includes/Admin/Settings.php:3847
 #: includes/Core/AssetService.php:2652 templates/auth/login.php:188
 #: templates/auth/signup.php:507 assets/js/admin/activity-bulk.js:61
 #: assets/js/admin/settings.js:444 assets/js/admin/settings.js:457
@@ -1868,36 +1868,36 @@ msgid "Hide"
 msgstr "Ocultar"
 
 #. translators: %s: file name.
-#: includes/Admin/ActivityAdmin.php:253
+#: includes/Admin/ActivityAdmin.php:254
 #: templates/partials/space-files-trash.php:102
 #: templates/partials/space-files-trash.php:143
 msgid "Restore"
 msgstr "Restaurar"
 
-#: includes/Admin/ActivityAdmin.php:255 includes/Admin/Members.php:2067
+#: includes/Admin/ActivityAdmin.php:256 includes/Admin/Members.php:2067
 #: includes/Admin/ModerationQueue.php:355 includes/Admin/Spaces.php:546
 #: includes/Core/AssetService.php:1726 includes/Core/AssetService.php:2052
-#: includes/Media/MediaAssets.php:163 templates/parts/filter-strip.php:201
-#: templates/parts/filter-strip.php:206
+#: includes/Media/MediaAssets.php:163 templates/parts/feed-card-filter.php:46
+#: templates/parts/filter-strip.php:201 templates/parts/filter-strip.php:206
 msgid "Apply"
 msgstr "Aplicar"
 
-#: includes/Admin/ActivityAdmin.php:261
+#: includes/Admin/ActivityAdmin.php:262
 msgid "Select all posts on this page"
 msgstr "Seleccionar todas las publicaciones de esta página"
 
-#: includes/Admin/ActivityAdmin.php:263 includes/Admin/ActivityAdmin.php:291
+#: includes/Admin/ActivityAdmin.php:264 includes/Admin/ActivityAdmin.php:292
 #: includes/Admin/Members/MemberDisplay.php:88
 #: includes/Admin/ModerationQueue.php:398
 msgid "Author"
 msgstr "Autor"
 
-#: includes/Admin/ActivityAdmin.php:264 includes/Admin/ActivityAdmin.php:321
+#: includes/Admin/ActivityAdmin.php:265 includes/Admin/ActivityAdmin.php:322
 #: includes/Privacy/PrivacyTools.php:1269
 msgid "Content"
 msgstr "Contenido"
 
-#: includes/Admin/ActivityAdmin.php:265 includes/Admin/ActivityAdmin.php:325
+#: includes/Admin/ActivityAdmin.php:266 includes/Admin/ActivityAdmin.php:326
 #: includes/Admin/ModerationQueue.php:399
 #: includes/Admin/ModerationQueue.php:1219 includes/Admin/Spaces.php:555
 #: includes/Admin/Spaces.php:598 includes/Core/AssetService.php:2298
@@ -1909,12 +1909,12 @@ msgstr "Contenido"
 msgid "Space"
 msgstr "Espacio"
 
-#: includes/Admin/ActivityAdmin.php:266 includes/Admin/ActivityAdmin.php:328
+#: includes/Admin/ActivityAdmin.php:267 includes/Admin/ActivityAdmin.php:329
 #: includes/Admin/AdminHub.php:90
 msgid "Engagement"
 msgstr "Participación"
 
-#: includes/Admin/ActivityAdmin.php:267 includes/Admin/ActivityAdmin.php:335
+#: includes/Admin/ActivityAdmin.php:268 includes/Admin/ActivityAdmin.php:336
 #: includes/Admin/AnnouncementsAdmin.php:136
 #: includes/Admin/AnnouncementsAdmin.php:173 includes/Admin/EmailLog.php:427
 #: includes/Admin/Members.php:2100 includes/Admin/Members.php:2235
@@ -1927,13 +1927,13 @@ msgstr "Participación"
 msgid "Status"
 msgstr "Estado"
 
-#: includes/Admin/ActivityAdmin.php:268 includes/Admin/ActivityAdmin.php:338
+#: includes/Admin/ActivityAdmin.php:269 includes/Admin/ActivityAdmin.php:339
 #: includes/Privacy/PrivacyTools.php:1285
 #: includes/Privacy/PrivacyTools.php:1339
 msgid "Posted"
 msgstr "Publicado"
 
-#: includes/Admin/ActivityAdmin.php:269 includes/Admin/ActivityAdmin.php:343
+#: includes/Admin/ActivityAdmin.php:270 includes/Admin/ActivityAdmin.php:344
 #: includes/Admin/AnnouncementsAdmin.php:137
 #: includes/Admin/AnnouncementsAdmin.php:174 includes/Admin/Members.php:2132
 #: includes/Admin/Members.php:2262
@@ -1952,24 +1952,24 @@ msgid "Actions"
 msgstr "Acciones"
 
 #. translators: %s: post author display name.
-#: includes/Admin/ActivityAdmin.php:287
+#: includes/Admin/ActivityAdmin.php:288
 #, php-format
 msgid "Select post by %s"
 msgstr "Seleccionar la publicación de %s"
 
 #. translators: %s: post author display name.
-#: includes/Admin/ActivityAdmin.php:287 includes/Admin/ActivityAdmin.php:295
-#: includes/Admin/ActivityAdmin.php:427
+#: includes/Admin/ActivityAdmin.php:288 includes/Admin/ActivityAdmin.php:296
+#: includes/Admin/ActivityAdmin.php:428
 msgid "(unknown)"
 msgstr "(desconocido)"
 
 #. translators: 1: reaction count, 2: comment count, 3: share count.
-#: includes/Admin/ActivityAdmin.php:306
+#: includes/Admin/ActivityAdmin.php:307
 #, php-format
 msgid "%1$s reactions, %2$s comments, %3$s shares"
 msgstr "%1$s reacciones, %2$s comentarios, %3$s compartidos"
 
-#: includes/Admin/ActivityAdmin.php:317
+#: includes/Admin/ActivityAdmin.php:318
 #: includes/Admin/AnnouncementsAdmin.php:158 includes/Admin/Members.php:2214
 #: includes/Admin/Members/ApprovalManager.php:387
 #: includes/Admin/Members/MemberTypesManager.php:233
@@ -1978,11 +1978,11 @@ msgstr "%1$s reacciones, %2$s comentarios, %3$s compartidos"
 msgid "Show more details"
 msgstr "Mostrar más detalles"
 
-#: includes/Admin/ActivityAdmin.php:329
+#: includes/Admin/ActivityAdmin.php:330
 msgid "Reactions · Comments · Shares"
 msgstr "Reacciones · Comentarios · Compartidos"
 
-#: includes/Admin/ActivityAdmin.php:346 includes/Admin/Members.php:2268
+#: includes/Admin/ActivityAdmin.php:347 includes/Admin/Members.php:2268
 #: includes/Admin/NavManager.php:283 includes/Admin/Spaces.php:686
 #: includes/Core/PageRouter.php:2139
 #: includes/Notifications/IntegrationNotificationListener.php:324
@@ -1992,7 +1992,7 @@ msgstr "Reacciones · Comentarios · Compartidos"
 msgid "View"
 msgstr "Ver"
 
-#: includes/Admin/ActivityAdmin.php:348 includes/Admin/Members.php:2276
+#: includes/Admin/ActivityAdmin.php:349 includes/Admin/Members.php:2276
 #: includes/Admin/Members/MemberTypesManager.php:270
 #: includes/Admin/NavManager.php:285 includes/Admin/Spaces.php:899
 #: includes/Core/AssetService.php:1299
@@ -2002,45 +2002,45 @@ msgstr "Ver"
 msgid "Edit"
 msgstr "Editar"
 
-#: includes/Admin/ActivityAdmin.php:354
+#: includes/Admin/ActivityAdmin.php:355
 msgid "This permanently removes the post and its reactions, comments and votes. This cannot be undone."
 msgstr "Esto elimina de forma permanente la publicación y sus reacciones, comentarios y votos. Esta acción no se puede deshacer."
 
-#: includes/Admin/ActivityAdmin.php:356
+#: includes/Admin/ActivityAdmin.php:357
 msgid "Delete this activity?"
 msgstr "¿Eliminar esta actividad?"
 
-#: includes/Admin/ActivityAdmin.php:393
+#: includes/Admin/ActivityAdmin.php:394
 msgid "Activity pagination"
 msgstr "Paginación de la actividad"
 
-#: includes/Admin/ActivityAdmin.php:409
+#: includes/Admin/ActivityAdmin.php:410
 msgid "That activity no longer exists."
 msgstr "Esa actividad ya no existe."
 
-#: includes/Admin/ActivityAdmin.php:410
+#: includes/Admin/ActivityAdmin.php:411
 msgid "Back to activity"
 msgstr "Volver a la actividad"
 
-#: includes/Admin/ActivityAdmin.php:418
+#: includes/Admin/ActivityAdmin.php:419
 msgid "Edit activity"
 msgstr "Editar actividad"
 
 #. translators: 1: author name, 2: post date.
-#: includes/Admin/ActivityAdmin.php:426
+#: includes/Admin/ActivityAdmin.php:427
 #, php-format
 msgid "Posted by %1$s on %2$s. Editing here re-runs the content safeguards and marks the post edited."
 msgstr "Publicado por %1$s el %2$s. Si lo editas aquí, se volverán a aplicar las comprobaciones de contenido y la publicación se marcará como editada."
 
-#: includes/Admin/ActivityAdmin.php:437
+#: includes/Admin/ActivityAdmin.php:438
 msgid "Activity content"
 msgstr "Contenido de la actividad"
 
 #. translators: %s: the word to type, e.g. DELETE
-#: includes/Admin/ActivityAdmin.php:441 includes/Admin/AdminPageBase.php:969
+#: includes/Admin/ActivityAdmin.php:442 includes/Admin/AdminPageBase.php:969
 #: includes/Admin/AppearanceTab.php:178 includes/Admin/EmailEditor.php:1073
 #: includes/Admin/EmailEditor.php:1201
-#: includes/Admin/IntegrationControlsAdmin.php:352
+#: includes/Admin/IntegrationControlsAdmin.php:367
 #: includes/Admin/IsolationAdmin.php:255
 #: includes/Admin/Members/AvatarSettings.php:186
 #: includes/Admin/Members/MemberEditForm.php:665
@@ -2056,22 +2056,22 @@ msgstr "Contenido de la actividad"
 msgid "Save changes"
 msgstr "Guardar cambios"
 
-#: includes/Admin/ActivityAdmin.php:444
+#: includes/Admin/ActivityAdmin.php:445
 msgid "View on site"
 msgstr "Ver en el sitio"
 
-#: includes/Admin/ActivityAdmin.php:472
+#: includes/Admin/ActivityAdmin.php:473
 msgid "Attachments"
 msgstr "Adjuntos"
 
 #. translators: %d: media id.
-#: includes/Admin/ActivityAdmin.php:481
+#: includes/Admin/ActivityAdmin.php:482
 #, php-format
 msgid "Unavailable file #%d"
 msgstr "Archivo no disponible n.º %d"
 
 #. translators: %d: media id.
-#: includes/Admin/ActivityAdmin.php:481
+#: includes/Admin/ActivityAdmin.php:482
 #, php-format
 msgid "File #%d"
 msgstr "Archivo n.º %d"
@@ -2080,7 +2080,7 @@ msgstr "Archivo n.º %d"
 #. translators: %s: file name
 #. translators: %s: member name
 #. translators: %s: document title.
-#: includes/Admin/ActivityAdmin.php:492 includes/Core/AssetService.php:1435
+#: includes/Admin/ActivityAdmin.php:493 includes/Core/AssetService.php:1435
 #: includes/Media/MediaAssets.php:180
 #: templates/partials/space-files-tab.php:586
 #, php-format
@@ -2088,7 +2088,7 @@ msgid "Remove %s"
 msgstr "Quitar %s"
 
 #. translators: %s: title of the attached file.
-#: includes/Admin/ActivityAdmin.php:493 includes/Admin/AdminPageBase.php:581
+#: includes/Admin/ActivityAdmin.php:494 includes/Admin/AdminPageBase.php:581
 #: includes/Admin/Members/AvatarSettings.php:88
 #: includes/Admin/Members/AvatarSettings.php:292
 #: includes/Admin/Members/AvatarSettings.php:353
@@ -2110,19 +2110,19 @@ msgstr "Quitar %s"
 msgid "Remove"
 msgstr "Eliminar"
 
-#: includes/Admin/ActivityAdmin.php:506
+#: includes/Admin/ActivityAdmin.php:507
 msgid "Link preview"
 msgstr "Vista previa del enlace"
 
-#: includes/Admin/ActivityAdmin.php:515
+#: includes/Admin/ActivityAdmin.php:516
 msgid "Remove the link preview (the text keeps the link)"
 msgstr "Quitar la vista previa del enlace (el texto conserva el enlace)"
 
-#: includes/Admin/ActivityAdmin.php:529 includes/Admin/ActivityAdmin.php:545
-#: includes/Admin/ActivityAdmin.php:585
+#: includes/Admin/ActivityAdmin.php:530 includes/Admin/ActivityAdmin.php:546
+#: includes/Admin/ActivityAdmin.php:586
 #: includes/Admin/AnnouncementsAdmin.php:60
 #: includes/Admin/AppearanceTab.php:191
-#: includes/Admin/IntegrationControlsAdmin.php:483
+#: includes/Admin/IntegrationControlsAdmin.php:512
 #: includes/Admin/IsolationAdmin.php:341 includes/Admin/Members.php:591
 #: includes/Admin/Members.php:673 includes/Admin/Members.php:704
 #: includes/Admin/Members.php:741 includes/Admin/Members.php:771
@@ -2154,7 +2154,7 @@ msgid "You do not have permission to perform this action."
 msgstr "No tienes permiso para realizar esta acción."
 
 #. translators: %s: number of posts.
-#: includes/Admin/ActivityAdmin.php:659
+#: includes/Admin/ActivityAdmin.php:660
 #, php-format
 msgid "%s post hidden from the feed."
 msgid_plural "%s posts hidden from the feed."
@@ -2162,7 +2162,7 @@ msgstr[0] "%s publicación oculta del feed."
 msgstr[1] "%s publicaciones ocultas del feed."
 
 #. translators: %s: number of posts.
-#: includes/Admin/ActivityAdmin.php:663
+#: includes/Admin/ActivityAdmin.php:664
 #, php-format
 msgid "%s post restored."
 msgid_plural "%s posts restored."
@@ -2170,7 +2170,7 @@ msgstr[0] "%s publicación restaurada."
 msgstr[1] "%s publicaciones restauradas."
 
 #. translators: %s: number of posts.
-#: includes/Admin/ActivityAdmin.php:667
+#: includes/Admin/ActivityAdmin.php:668
 #, php-format
 msgid "%s post deleted."
 msgid_plural "%s posts deleted."
@@ -2178,36 +2178,36 @@ msgstr[0] "%s publicación eliminada."
 msgstr[1] "%s publicaciones eliminadas."
 
 #. translators: %s: number of posts that could not be actioned.
-#: includes/Admin/ActivityAdmin.php:671
+#: includes/Admin/ActivityAdmin.php:672
 #, php-format
 msgid "%s could not be completed."
 msgid_plural "%s could not be completed."
 msgstr[0] "No se pudo completar %s."
 msgstr[1] "No se pudieron completar %s."
 
-#: includes/Admin/ActivityAdmin.php:740
+#: includes/Admin/ActivityAdmin.php:741
 #: includes/Admin/AnnouncementsAdmin.php:152
 msgid "(no text)"
 msgstr "(sin texto)"
 
-#: includes/Admin/ActivityAdmin.php:753 includes/Admin/ModerationQueue.php:397
+#: includes/Admin/ActivityAdmin.php:754 includes/Admin/ModerationQueue.php:397
 #: includes/Admin/ModerationQueue.php:438 includes/Core/PageRouter.php:1343
-#: includes/Feed/IntegrationActivity.php:928 templates/feed/single-post.php:129
-#: templates/partials/explore-card.php:284
+#: includes/Feed/IntegrationActivity.php:1015
+#: templates/feed/single-post.php:129 templates/partials/explore-card.php:284
 #: templates/parts/search-result-section-posts.php:149
 #: assets/js/shell/extras.js:273
 msgid "Post"
 msgstr "Publicación"
 
-#: includes/Admin/ActivityAdmin.php:754
+#: includes/Admin/ActivityAdmin.php:755
 #: includes/Bridges/WPMediaVerseBridge.php:1557
 #: includes/Bridges/WPMediaVerseBridge.php:1558
-#: includes/Feed/IntegrationActivity.php:919
-#: includes/Feed/IntegrationActivity.php:920
+#: includes/Feed/IntegrationActivity.php:1006
+#: includes/Feed/IntegrationActivity.php:1007
 msgid "Photo"
 msgstr "Foto"
 
-#: includes/Admin/ActivityAdmin.php:755 includes/Admin/NavManager.php:1198
+#: includes/Admin/ActivityAdmin.php:756 includes/Admin/NavManager.php:1198
 #: includes/Admin/NavManager.php:1277 includes/Admin/NavManager.php:2857
 #: includes/Bridges/WPMediaVerseBridge.php:563
 #: includes/Bridges/WPMediaVerseBridge.php:3718
@@ -2217,32 +2217,32 @@ msgstr "Foto"
 #: includes/Core/Plugin.php:1044 includes/Nav/Providers/ProfileNav.php:210
 #: includes/Nav/Providers/SpaceNav.php:272
 #: includes/Notifications/IntegrationNotificationListener.php:664
-#: templates/feed/explore.php:132 templates/partials/media-tab.php:133
+#: templates/feed/explore.php:135 templates/partials/media-tab.php:133
 #: templates/parts/search-result-section-media.php:83
 #: templates/search/results.php:403 assets/js/blocks.js:418
 msgid "Media"
 msgstr "Medios"
 
-#: includes/Admin/ActivityAdmin.php:756
+#: includes/Admin/ActivityAdmin.php:757
 #: templates/partials/space-file-single.php:64
 msgid "File"
 msgstr "Archivo"
 
-#: includes/Admin/ActivityAdmin.php:757
-#: includes/Feed/IntegrationActivity.php:923
+#: includes/Admin/ActivityAdmin.php:758
+#: includes/Feed/IntegrationActivity.php:1010
 #: includes/Privacy/PrivacyTools.php:1273
 #: templates/partials/space-files-tab.php:330 templates/parts/post-body.php:350
 msgid "Link"
 msgstr "Enlace"
 
-#: includes/Admin/ActivityAdmin.php:758
-#: includes/Feed/IntegrationActivity.php:924
+#: includes/Admin/ActivityAdmin.php:759
+#: includes/Feed/IntegrationActivity.php:1011
 #: templates/partials/composer.php:471 templates/partials/composer.php:693
 #: templates/partials/composer.php:694
 msgid "Poll"
 msgstr "Encuesta"
 
-#: includes/Admin/ActivityAdmin.php:759 includes/Core/AssetService.php:1383
+#: includes/Admin/ActivityAdmin.php:760 includes/Core/AssetService.php:1383
 #: includes/Notifications/NotificationMessageService.php:728
 #: templates/partials/media-lightbox.php:126
 #: templates/partials/space-file-single.php:162
@@ -2250,40 +2250,40 @@ msgstr "Encuesta"
 msgid "Share"
 msgstr "Compartir"
 
-#: includes/Admin/ActivityAdmin.php:760
+#: includes/Admin/ActivityAdmin.php:761
 #: includes/Admin/AnnouncementsAdmin.php:134 includes/Admin/EmailEditor.php:237
-#: includes/Admin/EmailLog.php:202 includes/Feed/IntegrationActivity.php:918
+#: includes/Admin/EmailLog.php:202 includes/Feed/IntegrationActivity.php:1005
 #: includes/Notifications/NotificationMessageService.php:863
 #: templates/partials/composer.php:592 templates/partials/post-card.php:629
 msgid "Announcement"
 msgstr "Anuncio"
 
-#: includes/Admin/ActivityAdmin.php:761
-#: includes/Feed/IntegrationActivity.php:926
+#: includes/Admin/ActivityAdmin.php:762
+#: includes/Feed/IntegrationActivity.php:1013
 #: templates/parts/hashtag-posts-list.php:124 templates/parts/post-body.php:490
 #: templates/parts/search-result-section-generic.php:47
 #: assets/js/shell/extras.js:278
 msgid "Discussion"
 msgstr "Discusión"
 
-#: includes/Admin/ActivityAdmin.php:762
+#: includes/Admin/ActivityAdmin.php:763
 #: templates/parts/search-result-section-generic.php:50
 #: assets/js/admin/settings.js:218 assets/js/shell/extras.js:279
 msgid "Event"
 msgstr "Evento"
 
-#: includes/Admin/ActivityAdmin.php:792
+#: includes/Admin/ActivityAdmin.php:793
 #: includes/Bridges/MemberBlogBridge.php:1528
 msgid "Published"
 msgstr "Publicada"
 
-#: includes/Admin/ActivityAdmin.php:793
+#: includes/Admin/ActivityAdmin.php:794
 #: includes/Admin/AnnouncementsAdmin.php:212
 #: includes/Nav/Providers/ProfileNav.php:145
 msgid "Scheduled"
 msgstr "Programado"
 
-#: includes/Admin/ActivityAdmin.php:794 includes/Admin/Members.php:1630
+#: includes/Admin/ActivityAdmin.php:795 includes/Admin/Members.php:1630
 #: includes/Admin/Members/InviteManager.php:286
 #: includes/Admin/Members/InviteManager.php:479
 #: includes/Admin/ModerationQueue.php:74
@@ -2292,17 +2292,17 @@ msgstr "Programado"
 msgid "Pending"
 msgstr "Pendiente"
 
-#: includes/Admin/ActivityAdmin.php:795 includes/Core/AssetService.php:1334
+#: includes/Admin/ActivityAdmin.php:796 includes/Core/AssetService.php:1334
 #: includes/Notifications/NotificationMessageService.php:838
 #: templates/moderation/account-status.php:67 templates/parts/comment.php:130
 msgid "Under review"
 msgstr "Bajo revisión"
 
-#: includes/Admin/ActivityAdmin.php:796
+#: includes/Admin/ActivityAdmin.php:797
 msgid "Draft"
 msgstr "Borrador"
 
-#: includes/Admin/ActivityAdmin.php:797 includes/Privacy/PrivacyTools.php:1335
+#: includes/Admin/ActivityAdmin.php:798 includes/Privacy/PrivacyTools.php:1335
 msgid "Deleted"
 msgstr "Eliminado"
 
@@ -2378,7 +2378,7 @@ msgstr "No tienes permiso para editar a este miembro."
 #: includes/Bridges/JetonomyBridge.php:5190
 #: includes/Bridges/MemberBlogRestController.php:74
 #: includes/CommunityAdmin/RoleController.php:102
-#: includes/Feed/FeedController.php:1152 includes/Feed/FeedController.php:1189
+#: includes/Feed/FeedController.php:1181 includes/Feed/FeedController.php:1218
 #: includes/Media/MediaController.php:589
 #: includes/MemberTypes/MemberTypeService.php:633
 #: includes/Outbound/AccessWebhookController.php:359
@@ -2430,7 +2430,7 @@ msgstr "Comenzar"
 #: templates/blocks/member-directory.php:83
 #: templates/blocks/members-showcase.php:108 templates/community-admin.php:331
 #: templates/community-admin.php:429 templates/community-admin.php:856
-#: templates/feed/explore.php:128 templates/partials/media-tab.php:300
+#: templates/feed/explore.php:131 templates/partials/media-tab.php:300
 #: templates/partials/mobile-nav.php:129 templates/partials/post-card.php:393
 #: templates/parts/dm-thread-header.php:147
 #: templates/parts/member-directory-hero.php:68
@@ -2466,8 +2466,8 @@ msgstr "Miembros"
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:94
 #: includes/Sidebar/Providers/NotificationsSidebarProvider.php:122
 #: templates/blocks/space-directory.php:69 templates/community-admin.php:335
-#: templates/community-admin.php:623 templates/feed/explore.php:129
-#: templates/feed/home.php:218 templates/notifications/index.php:355
+#: templates/community-admin.php:623 templates/feed/explore.php:132
+#: templates/feed/home.php:223 templates/notifications/index.php:355
 #: templates/partials/mobile-nav.php:100
 #: templates/parts/search-result-section-spaces.php:82
 #: templates/search/results.php:395 templates/spaces/directory.php:262
@@ -2591,7 +2591,7 @@ msgid "The screen you asked for is not available here. It may belong to a featur
 msgstr "La pantalla que pediste no está disponible aquí. Puede pertenecer a una función desactivada o a un plugin inactivo, o el ajuste puede haberse movido. Se muestra “%s” en su lugar."
 
 #: includes/Admin/AdminHub.php:2040
-#: includes/Admin/IntegrationControlsAdmin.php:198
+#: includes/Admin/IntegrationControlsAdmin.php:199
 #: includes/Bridges/JetonomyBridge.php:6503 includes/Core/PageRouter.php:1517
 #: includes/Core/Plugin.php:999 includes/Core/SurfaceMeta.php:146
 #: includes/Header/HeaderUserSection.php:110 templates/blocks/search-bar.php:45
@@ -2765,7 +2765,7 @@ msgstr "Anterior"
 #: templates/partials/space-files-trash.php:157
 #: templates/parts/profile/articles-panel.php:140
 #: templates/parts/profile/people-panel.php:338
-#: templates/parts/space-feed-panel.php:446
+#: templates/parts/space-feed-panel.php:454
 #: templates/parts/space-members-body.php:526 templates/search/results.php:653
 msgid "Next"
 msgstr "Siguiente"
@@ -3992,9 +3992,9 @@ msgid "All emails"
 msgstr "Todos los correos"
 
 #: includes/Admin/EmailLog.php:392
-#: includes/Admin/IntegrationControlsAdmin.php:169
+#: includes/Admin/IntegrationControlsAdmin.php:170
 #: includes/Admin/Members.php:1941 includes/Admin/Members/InviteManager.php:290
-#: includes/Admin/Spaces.php:463 templates/feed/explore.php:127
+#: includes/Admin/Spaces.php:463 templates/feed/explore.php:130
 #: templates/notifications/index.php:330 templates/parts/dm-rail.php:65
 #: templates/parts/space-members-panel.php:89 templates/search/results.php:383
 msgid "All"
@@ -4503,7 +4503,7 @@ msgstr "Activos, últimos 30 días"
 
 #: includes/Admin/Insights.php:102 includes/Admin/NavManager.php:1182
 #: includes/Core/ObjectLabels.php:48 includes/Nav/Providers/ProfileNav.php:135
-#: templates/feed/explore.php:130
+#: templates/feed/explore.php:133
 #: templates/parts/search-result-section-posts.php:88
 #: templates/search/results.php:391 assets/js/blocks.js:416
 #: assets/js/blocks.js:444
@@ -4644,26 +4644,26 @@ msgstr "%1$s está activa. Con BuddyNext Pro: %2$s"
 msgid "No controllable integrations are active yet. Activate an integration (such as WP Career Board, WB Listora, Learnomy, Jetonomy, or WB Gamification) and it will appear here."
 msgstr "Aún no hay integraciones controlables activas. Activa una integración (como WP Career Board, WB Listora, Learnomy, Jetonomy, o WB Gamification) y aparecerá aquí."
 
-#: includes/Admin/IntegrationControlsAdmin.php:167
+#: includes/Admin/IntegrationControlsAdmin.php:168
 msgid "Search integrations"
 msgstr "Buscar integraciones"
 
-#: includes/Admin/IntegrationControlsAdmin.php:168
+#: includes/Admin/IntegrationControlsAdmin.php:169
 msgid "Filter integrations"
 msgstr "Filtrar integraciones"
 
-#: includes/Admin/IntegrationControlsAdmin.php:170
-#: includes/Admin/IntegrationControlsAdmin.php:233
+#: includes/Admin/IntegrationControlsAdmin.php:171
+#: includes/Admin/IntegrationControlsAdmin.php:234
 msgid "Needs attention"
 msgstr "Necesita atención"
 
-#: includes/Admin/IntegrationControlsAdmin.php:171
+#: includes/Admin/IntegrationControlsAdmin.php:172
 #: templates/parts/profile-hero.php:264
 msgid "Hidden from members"
 msgstr "Oculto para los miembros"
 
-#: includes/Admin/IntegrationControlsAdmin.php:175
-#: includes/Admin/IntegrationControlsAdmin.php:235
+#: includes/Admin/IntegrationControlsAdmin.php:176
+#: includes/Admin/IntegrationControlsAdmin.php:236
 #: includes/Admin/Settings.php:3672 includes/Core/AssetService.php:1184
 #: includes/Core/AssetService.php:1545 includes/Core/AssetService.php:2130
 #: templates/blocks/connection-button.php:132
@@ -4672,119 +4672,135 @@ msgstr "Oculto para los miembros"
 msgid "Connected"
 msgstr "Conectado"
 
-#: includes/Admin/IntegrationControlsAdmin.php:175
-#: includes/Admin/IntegrationControlsAdmin.php:237
+#: includes/Admin/IntegrationControlsAdmin.php:176
+#: includes/Admin/IntegrationControlsAdmin.php:238
 msgid "Hidden"
 msgstr "Oculto"
 
-#: includes/Admin/IntegrationControlsAdmin.php:196
+#: includes/Admin/IntegrationControlsAdmin.php:197
 #: includes/Admin/NavManager.php:96
 msgid "Navigation"
 msgstr "Navegación"
 
-#: includes/Admin/IntegrationControlsAdmin.php:196
+#: includes/Admin/IntegrationControlsAdmin.php:197
 msgid "Adds its tab to member menus."
 msgstr "Añade su pestaña a los menús de miembros."
 
-#: includes/Admin/IntegrationControlsAdmin.php:197
+#: includes/Admin/IntegrationControlsAdmin.php:198
 #: includes/Admin/NavManager.php:1248 includes/Nav/Providers/SpaceNav.php:225
 #: assets/js/blocks.js:309
 msgid "Feed"
 msgstr "Feed"
 
-#: includes/Admin/IntegrationControlsAdmin.php:197
+#: includes/Admin/IntegrationControlsAdmin.php:198
 msgid "Posts its new activity to the community feed. Switching off stops new posts; those already in the feed stay."
 msgstr "Publica su actividad nueva en el feed de la comunidad. Al desactivarlo dejan de crearse publicaciones nuevas; las que ya están en el feed se quedan."
 
-#: includes/Admin/IntegrationControlsAdmin.php:198
+#: includes/Admin/IntegrationControlsAdmin.php:199
 msgid "Lets members find its content. Switching off also removes what was already indexed."
 msgstr "Permite que los miembros encuentren su contenido. Al desactivarlo también se elimina lo que ya estaba indexado."
 
 #. translators: %s: installed partner version.
-#: includes/Admin/IntegrationControlsAdmin.php:213
+#: includes/Admin/IntegrationControlsAdmin.php:214
 #, php-format
 msgid "Version %s"
 msgstr "Versión %s"
 
-#: includes/Admin/IntegrationControlsAdmin.php:241
+#: includes/Admin/IntegrationControlsAdmin.php:242
 msgid "Where it appears"
 msgstr "Dónde aparece"
 
 #. translators: %s: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:251
+#: includes/Admin/IntegrationControlsAdmin.php:252
 #, php-format
 msgid "Show %s in BuddyNext"
 msgstr "Mostrar %s en BuddyNext"
 
 #. translators: %s: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:255
+#: includes/Admin/IntegrationControlsAdmin.php:256
 #, php-format
 msgid "Details for %s"
 msgstr "Detalles de %s"
 
 #. translators: %s: version the bridge was built for.
-#: includes/Admin/IntegrationControlsAdmin.php:271
+#: includes/Admin/IntegrationControlsAdmin.php:272
 #, php-format
 msgid "Built for %s. Its newest features may not be wired yet."
 msgstr "Creado para %s. Es posible que sus funciones más recientes aún no estén conectadas."
 
 #. translators: 1: feature name (may be plural), 2: partner version it needs.
-#: includes/Admin/IntegrationControlsAdmin.php:279
+#: includes/Admin/IntegrationControlsAdmin.php:280
 #, php-format
 msgid "%1$s: available from version %2$s. Everything else works now."
 msgstr "%1$s: disponible desde la versión %2$s. Lo demás ya funciona."
 
 #. translators: 1: name of the tab, e.g. Discussions, 2: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:291
+#: includes/Admin/IntegrationControlsAdmin.php:292
 #, php-format
 msgid "Show the %1$s tab (%2$s) in navigation"
 msgstr "Mostrar la pestaña %1$s (%2$s) en la navegación"
 
 #. translators: %s: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:293
+#: includes/Admin/IntegrationControlsAdmin.php:294
 #, php-format
 msgid "Show %s in navigation"
 msgstr "Mostrar %s en la navegación"
 
 #. translators: %s: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:295
+#: includes/Admin/IntegrationControlsAdmin.php:296
 #, php-format
 msgid "Post %s events to the activity feed"
 msgstr "Publicar eventos de %s en el feed de actividad"
 
 #. translators: %s: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:297
+#: includes/Admin/IntegrationControlsAdmin.php:298
 #, php-format
 msgid "Include %s content in community search"
 msgstr "Incluir contenido de %s en la búsqueda de la comunidad"
 
-#: includes/Admin/IntegrationControlsAdmin.php:310
+#: includes/Admin/IntegrationControlsAdmin.php:304
+msgid "Show in the main feed"
+msgstr "Mostrar en el feed principal"
+
+#. translators: %s: card names, e.g. "Job Listing and Open to Work".
+#: includes/Admin/IntegrationControlsAdmin.php:306
+#, php-format
+msgid "Cards: %s. Switching off takes them out of Home and Explore, old ones too. They still show in their own filter, in Spaces and on profiles."
+msgstr "Tarjetas: %s. Al desactivarlo salen de Inicio y Explorar, también las antiguas. Siguen apareciendo en su propio filtro, en los Espacios y en los perfiles."
+
+#. translators: %s: integration name.
+#: includes/Admin/IntegrationControlsAdmin.php:311
+#, php-format
+msgid "Show %s cards in the main feed"
+msgstr "Mostrar las tarjetas de %s en el feed principal"
+
+#: includes/Admin/IntegrationControlsAdmin.php:325
 msgid "Tabs inside Navigation"
 msgstr "Pestañas dentro de la navegación"
 
-#: includes/Admin/IntegrationControlsAdmin.php:333
+#: includes/Admin/IntegrationControlsAdmin.php:348
 msgid "No integrations match."
 msgstr "Ninguna integración coincide."
 
 #. translators: %s: integration name.
-#: includes/Admin/IntegrationControlsAdmin.php:341
+#: includes/Admin/IntegrationControlsAdmin.php:356
 #, php-format
 msgid "%s settings"
 msgstr "Ajustes de %s"
 
-#: includes/Admin/IntegrationControlsAdmin.php:370
+#: includes/Admin/IntegrationControlsAdmin.php:385
 msgid "Available to connect"
 msgstr "Disponible para conectar"
 
-#: includes/Admin/IntegrationControlsAdmin.php:390
+#: includes/Admin/IntegrationControlsAdmin.php:405
 msgid "Needs BuddyNext Pro"
 msgstr "Requiere BuddyNext Pro"
 
-#: includes/Admin/IntegrationControlsAdmin.php:426
+#: includes/Admin/IntegrationControlsAdmin.php:441
 msgid "Off while Navigation is off. Turn Navigation on to allow articles in Spaces."
 msgstr "Desactivado mientras la navegación esté desactivada. Activa la navegación para permitir artículos en los espacios."
 
-#: includes/Admin/IntegrationControlsAdmin.php:461
+#: includes/Admin/IntegrationControlsAdmin.php:490
 msgid "Not offered by this integration."
 msgstr "Esta integración no lo ofrece."
 
@@ -5530,7 +5546,7 @@ msgstr "Páginas de miembros pendientes"
 #: templates/partials/space-files-trash.php:154
 #: templates/parts/profile/articles-panel.php:123
 #: templates/parts/profile/people-panel.php:331
-#: templates/parts/space-feed-panel.php:430
+#: templates/parts/space-feed-panel.php:438
 #: templates/parts/space-members-body.php:517 templates/search/results.php:640
 msgid "Previous"
 msgstr "Anterior"
@@ -7465,7 +7481,7 @@ msgstr "Miembros que siguen a este miembro"
 #: includes/Core/PageRouter.php:2121 includes/Nav/Providers/ProfileNav.php:104
 #: includes/Nav/Providers/ProfileNav.php:305
 #: templates/blocks/follow-button.php:50 templates/blocks/profile-header.php:85
-#: templates/directory/members.php:230 templates/feed/home.php:215
+#: templates/directory/members.php:230 templates/feed/home.php:220
 #: templates/onboarding/index.php:638 templates/partials/follow-button.php:141
 #: templates/parts/hashtag-hero.php:115
 #: templates/parts/hashtag-sidebar-related.php:148
@@ -7523,7 +7539,7 @@ msgstr "Enlace del desplegable de cuenta del encabezado"
 msgid "Home feed (inherits main nav page)"
 msgstr "Feed principal (hereda la página de navegación principal)"
 
-#: includes/Admin/NavManager.php:1389 templates/feed/home.php:340
+#: includes/Admin/NavManager.php:1389 templates/feed/home.php:355
 #: templates/settings/notifications.php:419 templates/spaces/directory.php:676
 #: templates/spaces/invite-invalid.php:27
 msgid "Browse spaces"
@@ -7895,7 +7911,7 @@ msgstr "La biblioteca multimedia propia del miembro."
 #: includes/Bridges/JetonomyBridge.php:5414
 #: includes/Bridges/JetonomyBridge.php:5463 includes/Core/Plugin.php:1031
 #: includes/Notifications/IntegrationNotificationListener.php:652
-#: templates/feed/explore.php:131
+#: templates/feed/explore.php:134
 #: templates/parts/profile/discussions-panel.php:75
 #: templates/parts/space-settings-panel-integrations.php:181
 #: templates/parts/space-settings-panel-integrations.php:202
@@ -7946,7 +7962,7 @@ msgstr "Feed principal comunitario"
 
 #: includes/Admin/NavManager.php:2907 includes/Core/PageRouter.php:1383
 #: includes/Core/Plugin.php:983 includes/Core/SurfaceMeta.php:151
-#: includes/Nav/ShellNavService.php:79 templates/feed/explore.php:231
+#: includes/Nav/ShellNavService.php:79 templates/feed/explore.php:246
 msgid "Explore"
 msgstr "Explorar"
 
@@ -9877,7 +9893,8 @@ msgstr "Estos ajustes protegen el endpoint POST buddynext/v1/webhook/access de e
 #: includes/Core/AssetService.php:2653 templates/auth/login.php:187
 #: templates/auth/login.php:190 templates/auth/signup.php:506
 #: templates/auth/signup.php:509 templates/gamification/leaderboard.php:526
-#: assets/js/admin/settings.js:458 assets/js/blocks.js:414
+#: templates/parts/feed-card-filter.php:39 assets/js/admin/settings.js:458
+#: assets/js/blocks.js:414
 msgid "Show"
 msgstr "Mostrar"
 
@@ -12732,16 +12749,16 @@ msgstr "Puntos"
 msgid "Badge"
 msgstr "Insignia"
 
-#: includes/Bridges/GamificationBridge.php:586
+#: includes/Bridges/GamificationBridge.php:587
 msgid "You cannot see this leaderboard."
 msgstr "No puedes ver esta clasificación."
 
-#: includes/Bridges/GamificationBridge.php:672
+#: includes/Bridges/GamificationBridge.php:673
 msgid "Getting started"
 msgstr "Primeros pasos"
 
 #. translators: %s: badge name.
-#: includes/Bridges/GamificationBridge.php:877
+#: includes/Bridges/GamificationBridge.php:878
 #, php-format
 msgid "earned the %s badge"
 msgstr "ganó la insignia %s"
@@ -12918,7 +12935,7 @@ msgid "Discussion reply #%d"
 msgstr "Respuesta de discusión n.º %d"
 
 #: includes/Bridges/JetonomyBridge.php:5051
-#: includes/Feed/FeedController.php:1241 includes/Feed/FeedController.php:1250
+#: includes/Feed/FeedController.php:1270 includes/Feed/FeedController.php:1279
 #: includes/Media/MediaController.php:731
 #: includes/Spaces/SpaceController.php:929
 #: includes/Spaces/SpaceController.php:1008
@@ -12976,7 +12993,7 @@ msgstr "Notificaciones del foro en la campana de BuddyNext"
 msgid "Removing a deleted Space's forum with its topics"
 msgstr "Eliminando el foro de un Espacio borrado junto con sus temas"
 
-#: includes/Bridges/JetonomyBridge.php:5721 templates/feed/explore.php:271
+#: includes/Bridges/JetonomyBridge.php:5721 templates/feed/explore.php:286
 msgid "No discussions yet"
 msgstr "Sin discusiones aún"
 
@@ -13048,7 +13065,7 @@ msgstr "Se cambió de %1$s a %2$s para coincidir con su publicación o espacio."
 msgid "Album"
 msgstr "Álbum"
 
-#: includes/Bridges/MediaVerseAlbumCards.php:100
+#: includes/Bridges/MediaVerseAlbumCards.php:101
 msgid "created an album"
 msgstr "creó un álbum"
 
@@ -13059,7 +13076,7 @@ msgstr "Tu cuenta está suspendida, así que ahora no puedes publicar."
 
 #: includes/Bridges/MemberBlogBridge.php:423
 #: includes/Feed/ArticleProvider.php:94 includes/Feed/ArticleProvider.php:289
-#: includes/Feed/IntegrationActivity.php:925
+#: includes/Feed/IntegrationActivity.php:1012
 #: templates/partials/composer.php:228 templates/parts/article-card.php:67
 msgid "Article"
 msgstr "Artículo"
@@ -13151,13 +13168,13 @@ msgid "Document"
 msgstr "Documento"
 
 #: includes/Bridges/WPMediaVerseBridge.php:1555
-#: includes/Feed/IntegrationActivity.php:921
+#: includes/Feed/IntegrationActivity.php:1008
 #: includes/Media/MediaRenderer.php:542
 msgid "Video"
 msgstr "Vídeo"
 
 #: includes/Bridges/WPMediaVerseBridge.php:1556
-#: includes/Feed/IntegrationActivity.php:922
+#: includes/Feed/IntegrationActivity.php:1009
 #: includes/Media/MediaRenderer.php:365 includes/Media/MediaRenderer.php:542
 msgid "Audio"
 msgstr "Audio"
@@ -14381,7 +14398,7 @@ msgstr "Silenciar"
 #: includes/Core/AssetService.php:1558 includes/Core/AssetService.php:2073
 #: templates/parts/member-card.php:241
 #: templates/parts/notifications-sidecard-muted.php:135
-#: templates/parts/profile/posts-panel.php:147
+#: templates/parts/profile/posts-panel.php:154
 #: templates/parts/settings-relations.php:76
 msgid "Unmute"
 msgstr "Activar sonido"
@@ -17965,11 +17982,11 @@ msgstr "Un miembro ha alcanzado el límite de %d marcadores para la vista de lis
 msgid "Your draft could not be saved right now. Please try again."
 msgstr "No se pudo guardar tu borrador en este momento. Inténtalo de nuevo."
 
-#: includes/Feed/FeedController.php:370
+#: includes/Feed/FeedController.php:399
 msgid "The explore feed is available to members only."
 msgstr "El feed de exploración está disponible solo para miembros."
 
-#: includes/Feed/FeedController.php:621
+#: includes/Feed/FeedController.php:650
 #: includes/Reactions/ReactionService.php:843
 #: templates/partials/post-card.php:163
 #: templates/parts/hashtag-posts-list.php:107
@@ -17978,46 +17995,46 @@ msgstr "El feed de exploración está disponible solo para miembros."
 msgid "Community Member"
 msgstr "Miembro de la comunidad"
 
-#: includes/Feed/FeedController.php:1262
+#: includes/Feed/FeedController.php:1291
 msgid "This space is members only. Join to view its posts."
 msgstr "Este espacio es solo para miembros. Únete para ver sus publicaciones."
 
-#: includes/Feed/FeedController.php:1284
+#: includes/Feed/FeedController.php:1313
 msgid "Announcements are disabled."
 msgstr "Los anuncios están deshabilitados."
 
-#: includes/Feed/FeedController.php:1295 includes/Feed/FeedController.php:1324
+#: includes/Feed/FeedController.php:1324 includes/Feed/FeedController.php:1353
 msgid "Announcement not found."
 msgstr "Anuncio no encontrado."
 
-#: includes/Feed/IntegrationActivity.php:976
+#: includes/Feed/IntegrationActivity.php:1063
 msgid "This is no longer available."
 msgstr "Esto ya no está disponible."
 
-#: includes/Feed/IntegrationActivity.php:1003
+#: includes/Feed/IntegrationActivity.php:1090
 msgid "published an article"
 msgstr "publicó un artículo"
 
-#: includes/Feed/IntegrationActivity.php:1047
+#: includes/Feed/IntegrationActivity.php:1134
 msgid "Badge earned"
 msgstr "Insignia obtenida"
 
 #. translators: %s: the first name of the member being congratulated.
-#: includes/Feed/IntegrationActivity.php:1291
+#: includes/Feed/IntegrationActivity.php:1378
 #, php-format
 msgid "Congratulations, %s! 🎉"
 msgstr "¡Felicidades, %s! 🎉"
 
 #. translators: %s: the first name of the member being congratulated.
-#: includes/Feed/IntegrationActivity.php:1291
+#: includes/Feed/IntegrationActivity.php:1378
 msgid "Congratulations! 🎉"
 msgstr "¡Felicidades! 🎉"
 
-#: includes/Feed/IntegrationActivity.php:1393
+#: includes/Feed/IntegrationActivity.php:1480
 msgid "Congratulate"
 msgstr "Felicitar"
 
-#: includes/Feed/IntegrationActivity.php:1394
+#: includes/Feed/IntegrationActivity.php:1481
 msgid "Congratulated"
 msgstr "Felicitado"
 
@@ -19565,7 +19582,7 @@ msgstr[1] "Conexiones"
 msgid "Files"
 msgstr "Archivos"
 
-#: includes/Nav/Providers/ProfileNav.php:271 templates/feed/home.php:221
+#: includes/Nav/Providers/ProfileNav.php:271 templates/feed/home.php:226
 msgid "Network"
 msgstr "Red"
 
@@ -19590,11 +19607,11 @@ msgstr "Aquí aparecen los documentos que compartes. Adjunta uno a una publicaci
 msgid "Files shared with this space will appear here."
 msgstr "Aquí aparecerán los archivos compartidos con este espacio."
 
-#: includes/Nav/Providers/SpaceNav.php:836
+#: includes/Nav/Providers/SpaceNav.php:837
 msgid "No media in this space yet"
 msgstr "Sin medios en este espacio aún"
 
-#: includes/Nav/Providers/SpaceNav.php:837
+#: includes/Nav/Providers/SpaceNav.php:838
 msgid "Share a photo to get started."
 msgstr "Comparte una foto para comenzar."
 
@@ -21369,7 +21386,7 @@ msgstr "Inicia sesión en la cuenta que pidió eliminarse y este enlace se abrir
 
 #: includes/Profile/AccountDeletionService.php:340 templates/auth/login.php:215
 #: templates/auth/signup.php:687 templates/auth/verify.php:230
-#: templates/auth/verify.php:330 templates/feed/home.php:360
+#: templates/auth/verify.php:330 templates/feed/home.php:375
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -22181,7 +22198,7 @@ msgstr "Actividad de la comunidad"
 #. translators: %s: number of members.
 #: includes/Sidebar/Providers/SpacesDirectorySidebarProvider.php:305
 #: includes/Sidebar/Providers/SpaceSidebarProvider.php:434
-#: templates/community-admin.php:649 templates/feed/explore.php:163
+#: templates/community-admin.php:649 templates/feed/explore.php:166
 #: templates/onboarding/index.php:519 templates/partials/explore-card.php:179
 #: templates/partials/space-delete-confirm-modal.php:65
 #: templates/parts/sidebar-your-spaces.php:54
@@ -23632,7 +23649,7 @@ msgstr "¿Ya conoces a alguien aquí? Pídele que te invite o contacta con el ad
 msgid "Ask a member of this community to send you an invitation."
 msgstr "Pide a un miembro de esta comunidad que te envíe una invitación."
 
-#: templates/auth/signup.php:259 templates/feed/home.php:360
+#: templates/auth/signup.php:259 templates/feed/home.php:375
 #: templates/parts/guest-cta.php:44
 msgid "Join the community"
 msgstr "Únete a la comunidad"
@@ -23805,8 +23822,8 @@ msgstr "Contactar con soporte"
 msgid "This member's posts are private."
 msgstr "Las publicaciones de este miembro son privadas."
 
-#: templates/blocks/activity-feed.php:57 templates/feed/home.php:358
-#: templates/parts/space-feed-panel.php:378
+#: templates/blocks/activity-feed.php:57 templates/feed/home.php:373
+#: templates/parts/space-feed-panel.php:386
 msgid "No posts yet"
 msgstr "Sin publicaciones aún"
 
@@ -23985,7 +24002,7 @@ msgstr "Los espacios abiertos aparecerán aquí una vez que se creen."
 msgid "Browse all spaces"
 msgstr "Explora todos los espacios"
 
-#: templates/blocks/spaces-showcase.php:134 templates/feed/explore.php:268
+#: templates/blocks/spaces-showcase.php:134 templates/feed/explore.php:283
 msgid "No spaces to show yet"
 msgstr "Sin espacios para mostrar aún"
 
@@ -24420,22 +24437,22 @@ msgstr "Toca Guardar en cualquier publicación para conservarla. Solo tú puedes
 msgid "Browse the feed"
 msgstr "Examina el feed"
 
-#: templates/feed/explore.php:69
+#: templates/feed/explore.php:72
 msgid "Explore is not available on your plan"
 msgstr "Explorar no está disponible en tu plan"
 
-#: templates/feed/explore.php:74
+#: templates/feed/explore.php:77
 msgid "Discovering new members, spaces, and posts is part of a higher plan on this community."
 msgstr "Descubrir nuevos miembros, espacios y publicaciones forma parte de un plan superior en esta comunidad."
 
 #. translators: 1: the member count phrase, 2: the space count phrase, 3: the post count phrase.
-#: templates/feed/explore.php:161
+#: templates/feed/explore.php:164
 #, php-format
 msgid "Explore · %1$s · %2$s · %3$s"
 msgstr "Explorar · %1$s · %2$s · %3$s"
 
 #. translators: %s: formatted space count.
-#: templates/feed/explore.php:165 templates/parts/sidebar-explore-browse.php:48
+#: templates/feed/explore.php:168 templates/parts/sidebar-explore-browse.php:48
 #, php-format
 msgid "%s space"
 msgid_plural "%s spaces"
@@ -24444,7 +24461,7 @@ msgstr[1] "%s espacios"
 
 #. translators: %s: formatted post count.
 #. translators: %s: number of posts.
-#: templates/feed/explore.php:167
+#: templates/feed/explore.php:170
 #: templates/partials/space-delete-confirm-modal.php:64
 #: templates/parts/hashtag-sidebar-related.php:112
 #: templates/parts/sidebar-explore-trending-tags.php:51
@@ -24455,115 +24472,115 @@ msgid_plural "%s posts"
 msgstr[0] "%s publicación"
 msgstr[1] "%s publicaciones"
 
-#: templates/feed/explore.php:177
+#: templates/feed/explore.php:180
 msgid "What's happening in the community"
 msgstr "Qué está pasando en la comunidad"
 
-#: templates/feed/explore.php:202
+#: templates/feed/explore.php:205
 msgid "Filter what to explore"
 msgstr "Filtra qué explorar"
 
-#: templates/feed/explore.php:265
+#: templates/feed/explore.php:280
 msgid "No new members to show yet"
 msgstr "Sin miembros nuevos para mostrar aún"
 
-#: templates/feed/explore.php:274
+#: templates/feed/explore.php:289
 msgid "No media shared yet"
 msgstr "Sin medios compartidos aún"
 
-#: templates/feed/explore.php:277
+#: templates/feed/explore.php:292 templates/parts/feed-card-filter.php:54
 msgid "Nothing here yet"
 msgstr "Nada aquí aún"
 
-#: templates/feed/explore.php:283
+#: templates/feed/explore.php:298
 msgid "Be the first to post and start the conversation."
 msgstr "Sé el primero en publicar e inicia la conversación."
 
-#: templates/feed/explore.php:287
+#: templates/feed/explore.php:302
 msgid "Go to your feed"
 msgstr "Ve a tu feed"
 
-#: templates/feed/home.php:193
+#: templates/feed/home.php:198
 msgid "Filter home feed"
 msgstr "Filtra tu feed de inicio"
 
-#: templates/feed/home.php:212
+#: templates/feed/home.php:217
 msgid "For you"
 msgstr "Para ti"
 
-#: templates/feed/home.php:278
+#: templates/feed/home.php:292
 msgid "Home feed"
 msgstr "Feed de inicio"
 
-#: templates/feed/home.php:324
+#: templates/feed/home.php:339
 msgid "Your feed is empty"
 msgstr "Tu feed está vacío"
 
-#: templates/feed/home.php:325
+#: templates/feed/home.php:340
 msgid "Follow members or join spaces to start seeing posts here."
 msgstr "Sigue a miembros o únete a espacios para comenzar a ver publicaciones aquí."
 
-#: templates/feed/home.php:326
+#: templates/feed/home.php:341
 msgid "Discover members"
 msgstr "Descubre miembros"
 
-#: templates/feed/home.php:331
+#: templates/feed/home.php:346
 msgid "You aren't following anyone yet"
 msgstr "Aún no estás siguiendo a nadie"
 
-#: templates/feed/home.php:332
+#: templates/feed/home.php:347
 msgid "Once you follow people their latest posts will show up here."
 msgstr "Una vez que sigas a personas, sus últimas publicaciones aparecerán aquí."
 
-#: templates/feed/home.php:333
+#: templates/feed/home.php:348
 msgid "Find people to follow"
 msgstr "Encuentra personas para seguir"
 
-#: templates/feed/home.php:338
+#: templates/feed/home.php:353
 msgid "Join your first space"
 msgstr "Únete a tu primer espacio"
 
-#: templates/feed/home.php:339
+#: templates/feed/home.php:354
 msgid "Posts from spaces you join appear here."
 msgstr "Las publicaciones de los espacios a los que te unes aparecen aquí."
 
-#: templates/feed/home.php:345
+#: templates/feed/home.php:360
 msgid "Build your network"
 msgstr "Construye tu red"
 
-#: templates/feed/home.php:346
+#: templates/feed/home.php:361
 msgid "Send a few connection requests to see posts from your network."
 msgstr "Envía algunas solicitudes de conexión para ver publicaciones de tu red."
 
-#: templates/feed/home.php:347
+#: templates/feed/home.php:362
 msgid "Find people to connect with"
 msgstr "Encuentra personas para conectar"
 
-#: templates/feed/home.php:359
+#: templates/feed/home.php:374
 msgid "Join the community and be the first to post."
 msgstr "Únete a la comunidad y sé el primero en publicar."
 
-#: templates/feed/home.php:359
+#: templates/feed/home.php:374
 msgid "Public posts will show up here. Members can sign in to see more."
 msgstr "Aquí aparecerán las publicaciones públicas. Los miembros pueden iniciar sesión para ver más."
 
-#: templates/feed/home.php:367
+#: templates/feed/home.php:382
 msgid "Nothing new from the people you follow."
 msgstr "Nada nuevo de las personas a las que sigues."
 
-#: templates/feed/home.php:368
+#: templates/feed/home.php:383
 msgid "New posts from them will show up here. You can also find more people to follow."
 msgstr "Las nuevas publicaciones de ellas aparecerán aquí. También puedes encontrar más personas a las que seguir."
 
-#: templates/feed/home.php:394
+#: templates/feed/home.php:409
 msgid "Your community starts here"
 msgstr "Tu comunidad empieza aquí"
 
-#: templates/feed/home.php:395
+#: templates/feed/home.php:410
 msgid "Nobody else has joined yet. Invite a few people, and your feed fills up as they post."
 msgstr "Todavía no se ha unido nadie más. Invita a algunas personas y tu feed se llenará a medida que publiquen."
 
-#: templates/feed/home.php:396 templates/parts/sidebar-people-to-follow.php:95
+#: templates/feed/home.php:411 templates/parts/sidebar-people-to-follow.php:95
 msgid "Invite members"
 msgstr "Invitar miembros"
 
@@ -26676,6 +26693,21 @@ msgstr "Saluda para empezar la conversación."
 msgid "%s is typing…"
 msgstr "%s está escribiendo…"
 
+#: templates/parts/feed-card-filter.php:41 assets/js/blocks.js:415
+#: assets/js/blocks.js:441
+msgid "Everything"
+msgstr "Todo"
+
+#. translators: %s: card type chosen in the Show menu, e.g. "Event".
+#: templates/parts/feed-card-filter.php:56
+#, php-format
+msgid "No posts to show for \"%s\"."
+msgstr "No hay publicaciones que mostrar para «%s»."
+
+#: templates/parts/feed-card-filter.php:58
+msgid "Show everything"
+msgstr "Mostrar todo"
+
 #: templates/parts/feed-load-more.php:43
 msgid "Older posts"
 msgstr "Publicaciones anteriores"
@@ -27506,39 +27538,39 @@ msgstr "%s aún no tiene conexiones."
 msgid "%s pages"
 msgstr "Páginas de %s"
 
-#: templates/parts/profile/posts-panel.php:86
+#: templates/parts/profile/posts-panel.php:93
 msgid "You have no scheduled posts."
 msgstr "No tienes publicaciones programados."
 
-#: templates/parts/profile/posts-panel.php:89
+#: templates/parts/profile/posts-panel.php:96
 msgid "No liked posts yet."
 msgstr "Sin publicaciones que te gusten aún."
 
-#: templates/parts/profile/posts-panel.php:93
+#: templates/parts/profile/posts-panel.php:100
 msgid "You have not posted anything yet."
 msgstr "Aún no has publicado nada."
 
 #. translators: %s: member display name.
-#: templates/parts/profile/posts-panel.php:95
+#: templates/parts/profile/posts-panel.php:102
 #, php-format
 msgid "%s has not posted anything yet."
 msgstr "%s aún no ha publicado nada."
 
-#: templates/parts/profile/posts-panel.php:118
+#: templates/parts/profile/posts-panel.php:125
 msgid "This account is private."
 msgstr "Esta cuenta es privada."
 
 #. translators: %s: member display name.
-#: templates/parts/profile/posts-panel.php:129
+#: templates/parts/profile/posts-panel.php:136
 #, php-format
 msgid "You muted %s."
 msgstr "Has silenciado a %s."
 
-#: templates/parts/profile/posts-panel.php:143
+#: templates/parts/profile/posts-panel.php:150
 msgid "Follow this member to see their posts."
 msgstr "Sigue a este miembro para ver sus publicaciones."
 
-#: templates/parts/profile/posts-panel.php:145
+#: templates/parts/profile/posts-panel.php:152
 msgid "Their posts are hidden from you. Unmute to see them again."
 msgstr "Sus publicaciones están ocultas para ti. Deja de silenciar para volver a verlas."
 
@@ -28426,32 +28458,32 @@ msgstr "Únete a la conversación"
 msgid "Join space"
 msgstr "Unirse al espacio"
 
-#: templates/parts/space-feed-panel.php:367
+#: templates/parts/space-feed-panel.php:374
 msgid "No matching posts"
 msgstr "No hay publicaciones que coincidan"
 
-#: templates/parts/space-feed-panel.php:368
+#: templates/parts/space-feed-panel.php:375
 msgid "Nothing in this space matches that search. Try a different or shorter term."
 msgstr "Nada en este espacio coincide con la búsqueda. Prueba con un término distinto o más corto."
 
-#: templates/parts/space-feed-panel.php:380
+#: templates/parts/space-feed-panel.php:388
 msgid "Nothing was posted before this space was archived."
 msgstr "No se publicó nada antes de que este espacio se archivara."
 
-#: templates/parts/space-feed-panel.php:381
+#: templates/parts/space-feed-panel.php:389
 msgid "Be the first to post in this space."
 msgstr "Sé el primero en publicar en este espacio."
 
-#: templates/parts/space-feed-panel.php:386
+#: templates/parts/space-feed-panel.php:394
 msgid "Space feed"
 msgstr "Feed del espacio"
 
-#: templates/parts/space-feed-panel.php:427 templates/search/results.php:638
+#: templates/parts/space-feed-panel.php:435 templates/search/results.php:638
 msgid "Search results pages"
 msgstr "Páginas de resultados de búsqueda"
 
 #. translators: %s: current page number.
-#: templates/parts/space-feed-panel.php:438
+#: templates/parts/space-feed-panel.php:446
 #, php-format
 msgid "Page %s"
 msgstr "Página %s"
@@ -30346,10 +30378,6 @@ msgstr "Mostrar título"
 msgid "Show headline"
 msgstr "Mostrar titular"
 
-#: assets/js/blocks.js:415 assets/js/blocks.js:441
-msgid "Everything"
-msgstr "Todo"
-
 #: assets/js/blocks.js:421
 msgid "Show space name"
 msgstr "Mostrar nombre del espacio"
@@ -30945,6 +30973,10 @@ msgstr "tendencias"
 msgctxt "block keyword"
 msgid "topics"
 msgstr "temas"
+
+#, php-format
+#~ msgid "Unknown integration aspect \"%s\". Expected nav, feed, or search."
+#~ msgstr "Aspecto de integración desconocido «%s». Se esperaba nav, feed o search."
 
 #~ msgid "The buttons of Settings > Tools. recount puts counters right (say which in what), repair-database adds missing tables, restore-emails gives emails nobody edited the current wording, reindex-search rebuilds search in the background, run-queue runs waiting jobs now and flush-cache empties the cache. run-moderation-jobs is Run now on the moderation log."
 #~ msgstr "Los botones de Ajustes > Herramientas. recount corrige los contadores (indica cuáles en what), repair-database añade las tablas que faltan, restore-emails devuelve el texto actual a los correos que nadie ha editado, reindex-search reconstruye la búsqueda en segundo plano, run-queue ejecuta ahora las tareas pendientes y flush-cache vacía la caché. run-moderation-jobs equivale a Ejecutar ahora en el registro de moderación."

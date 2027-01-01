@@ -1061,6 +1061,8 @@ function bnShowPosted( event ) {
 
 	const url = new URL( window.location.href );
 	url.hash  = '';
+	// Narrowed to one partner's cards, the feed would not hold the new post: back to everything.
+	url.searchParams.delete( 'card_type' );
 	const deep = url.searchParams.has( 'cursor' );
 	if ( deep ) {
 		url.searchParams.delete( 'cursor' );
@@ -1083,11 +1085,25 @@ function bnShowPosted( event ) {
 }
 document.addEventListener( 'buddynext:posted', bnShowPosted );
 
+// The partner card type this page is narrowed to by the "Show" menu, '' for the mixed feed.
+const bnCardType = () => new URL( window.location.href ).searchParams.get( 'card_type' ) || '';
+
+// The "Show" menu (parts/feed-card-filter.php): open the chosen type from its first page.
+document.addEventListener( 'change', ( event ) => {
+	if ( event.target.id !== 'bn-feed-card-type' ) { return; }
+	const url = new URL( window.location.href );
+	url.hash  = '';
+	[ 'card_type', 'cursor', 'shown', 'new_after' ].forEach( ( arg ) => url.searchParams.delete( arg ) );
+	if ( event.target.value ) { url.searchParams.set( 'card_type', event.target.value ); }
+	window.location.href = url.href;
+} );
+
 async function bnPillPoll() {
 	if ( ! bnPill.enabled || document.hidden || ! bnPill.restUrl ) { return; }
 	try {
 		const url = bnPill.restUrl + '/feed/new-count?after_id=' + encodeURIComponent( bnPill.watermark ) +
-			'&filter=' + encodeURIComponent( bnPill.filter ) + ( bnPill.spaceId ? '&space_id=' + encodeURIComponent( bnPill.spaceId ) : '' );
+			'&filter=' + encodeURIComponent( bnPill.filter ) + ( bnPill.spaceId ? '&space_id=' + encodeURIComponent( bnPill.spaceId ) : '' ) +
+			( bnCardType() ? '&card_type=' + encodeURIComponent( bnCardType() ) : '' );
 		const res = await restFetch( url, { nonce: bnPill.restNonce || '', toastOnError: false } );
 		if ( ! res.ok ) { return; }
 		const json = res.data;
@@ -1223,6 +1239,13 @@ function initRealtimeNewPostsPill() {
 			const id = parseInt( e.detail?.post_id, 10 );
 			const author = parseInt( e.detail?.user_id, 10 );
 			if ( ! id ) { return; }
+			// A pushed post this feed would not list: another type than the chosen one, or one the owner
+			// left out of the main feed. A polled count already follows both rules.
+			if ( ! e.detail?.polled ) {
+				const chosen = bnCardType();
+				const out    = ( bnPill.feed.closest( '[data-bn-types-out]' )?.dataset.bnTypesOut || '' ).split( ' ' );
+				if ( chosen ? chosen !== e.detail?.type : out.includes( e.detail?.type ) ) { return; }
+			}
 			// Skip the viewer's own posts — they're shown immediately
 			// by the composer's local insertion logic.
 			const composer = document.querySelector( '.bn-composer[data-wp-interactive="buddynext/post-composer"]' );

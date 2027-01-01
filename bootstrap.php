@@ -895,7 +895,8 @@ function buddynext_integrations(): array {
  * resolving to something plausible.
  *
  * @param string $key    Integration key (e.g. 'jetonomy', 'careerboard').
- * @param string $aspect 'nav' (tab/sub-tab visibility), 'feed' (activity posting), or
+ * @param string $aspect 'nav' (tab/sub-tab visibility), 'feed' (activity posting), 'main_feed'
+ *                       (whether its cards show in Home and Explore), or
  *                       'search' (whether this integration's content enters the search index).
  * @param string $sub    Optional sub-tab key — for `nav`, also requires that sub-tab's
  *                       toggle (and the parent integration's nav toggle) to be on.
@@ -918,6 +919,10 @@ function buddynext_integration_enabled( string $key, string $aspect = 'nav', str
 			$on = '0' !== (string) get_option( "buddynext_integration_{$key}_feed", '1' );
 			break;
 
+		case 'main_feed':
+			$on = '0' !== (string) get_option( "buddynext_integration_{$key}_main_feed", '1' );
+			break;
+
 		case 'search':
 			$on = '0' !== (string) get_option( "buddynext_integration_{$key}_search", '1' );
 			break;
@@ -935,7 +940,7 @@ function buddynext_integration_enabled( string $key, string $aspect = 'nav', str
 				esc_html(
 					sprintf(
 						/* translators: %s: the unrecognised aspect string. */
-						__( 'Unknown integration aspect "%s". Expected nav, feed, or search.', 'buddynext' ),
+						__( 'Unknown integration aspect "%s". Expected nav, feed, main_feed, or search.', 'buddynext' ),
 						$aspect
 					)
 				),
@@ -954,7 +959,7 @@ function buddynext_integration_enabled( string $key, string $aspect = 'nav', str
 	 *
 	 * @param bool   $on     Resolved enabled state.
 	 * @param string $key    Integration key.
-	 * @param string $aspect 'nav' | 'feed' | 'search'.
+	 * @param string $aspect 'nav' | 'feed' | 'main_feed' | 'search'.
 	 * @param string $sub    Sub-tab key ('' when none).
 	 */
 	return (bool) apply_filters( 'buddynext_integration_enabled', $on, $key, $aspect, $sub );

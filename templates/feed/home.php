@@ -102,6 +102,10 @@ if ( ! $bn_feed_service_obj instanceof FeedService ) {
 	);
 }
 
+// The partner card type chosen in the "Show" menu ('' = the mixed feed).
+$bn_card_type        = \BuddyNext\Feed\IntegrationActivity::requested_type();
+$bn_feed_service_obj = $bn_feed_service_obj->only( $bn_card_type );
+
 $service_result = $bn_feed_service_obj->home_feed(
 	$current_user_id,
 	'' !== $raw_cursor ? $raw_cursor : null,
@@ -142,7 +146,7 @@ $rest_nonce = wp_create_nonce( 'wp_rest' );
 // then counted as "new" on a feed nobody had posted to. See
 // FeedService::home_feed_watermark().
 $bn_feed_watermark = $current_user_id > 0
-	? (int) buddynext_service( 'feed' )->home_feed_watermark( $current_user_id, $bn_filter )
+	? (int) $bn_feed_service_obj->home_feed_watermark( $current_user_id, $bn_filter )
 	: 0;
 
 $bn_new_pill_ms = (bool) get_option( 'buddynext_feed_new_posts_indicator', true )
@@ -162,6 +166,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 	data-bn-rest-nonce="<?php echo esc_attr( $rest_nonce ); ?>"
 	data-bn-rest-url="<?php echo esc_url( rest_url( 'buddynext/v1' ) ); ?>"
 	data-bn-new-poll-ms="<?php echo esc_attr( (string) $bn_new_pill_ms ); ?>"
+	data-bn-types-out="<?php echo esc_attr( implode( ' ', \BuddyNext\Feed\IntegrationActivity::types_out_of_main_feed() ) ); ?>"
 	data-bn-watermark="<?php echo esc_attr( (string) $bn_feed_watermark ); ?>">
 
 
@@ -227,7 +232,15 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 		}
 		foreach ( $filter_tabs as $tab_slug => $tab_meta ) :
 			$is_active = $tab_slug === $bn_filter;
-			$tab_url   = add_query_arg( 'filter', $tab_slug, PageRouter::activity_url() );
+			$tab_url   = add_query_arg(
+				array_filter(
+					array(
+						'filter'    => $tab_slug,
+						'card_type' => $bn_card_type,
+					)
+				),
+				PageRouter::activity_url()
+			);
 			?>
 			<a
 				class="bn-tab bn-feed-filter-tab"
@@ -274,6 +287,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 		: '';
 	?>
 	<div class="bn-feed-region"<?php echo $bn_feed_region_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- internal static attribute string, no user data ?>>
+	<?php buddynext_get_template( 'parts/feed-card-filter.php', array( 'is_empty' => empty( $feed_posts ) ) ); ?>
 	<?php if ( ! empty( $feed_posts ) ) : ?>
 		<div class="bn-feed-list" role="feed" aria-label="<?php esc_attr_e( 'Home feed', 'buddynext' ); ?>">
 			<?php foreach ( $feed_posts as $home_post ) : ?>
@@ -304,6 +318,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 								array(
 									'filter'    => $bn_filter,
 									'new_after' => $bn_new_after,
+									'card_type' => $bn_card_type,
 								)
 							),
 							PageRouter::activity_url()
@@ -316,7 +331,7 @@ do_action( 'buddynext_feed_home_before', $current_user_id );
 			);
 			?>
 
-	<?php else : ?>
+	<?php elseif ( '' === $bn_card_type ) : ?>
 		<?php
 		$empty_states = array(
 			'for-you'   => array(

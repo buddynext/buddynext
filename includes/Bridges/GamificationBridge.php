@@ -168,6 +168,7 @@ class GamificationBridge {
 					$types['badge'] = array(
 						'label'        => __( 'Badge', 'buddynext' ),
 						'icon'         => 'award',
+						'integration'  => 'gamification',
 						// A shared badge is an achievement: members may congratulate the holder.
 						'congratulate' => true,
 					);

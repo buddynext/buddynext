@@ -173,12 +173,10 @@ final class ModuleWiring {
 		add_filter( 'buddynext_feed_allowed_post_types', static fn( $types ) => array_merge( (array) $types, array_keys( $cards ) ) );
 		add_filter(
 			'buddynext_integration_card_types',
-			static function ( $types ) use ( $cards ) {
+			static function ( $types ) use ( $cards, $addon ) {
 				foreach ( $cards as $type => $card ) {
-					$types[ $type ] = array(
-						'label' => (string) $card['label'],
-						'icon'  => (string) ( $card['icon'] ?? 'link' ),
-					);
+					// card_types() reads only the keys it knows, so `picture` and `congratulate` pass through as declared.
+					$types[ $type ] = array( 'integration' => $addon->slug() ) + $card;
 				}
 				return $types;
 			}
