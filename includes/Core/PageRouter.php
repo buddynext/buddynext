@@ -1941,6 +1941,22 @@ class PageRouter {
 	 * @return void
 	 */
 	private function render_shell_in_block_document( string $shell_template, array $shell_context, bool $chrome = true ): void {
+		$parts = array();
+		if ( $chrome ) {
+			// wp_head prints a block theme's import map (priority 10), so a header block's scripts must be known
+			// by then. Priority 2 is after wp_enqueue_scripts, so AssetIsolation still never sees the parts' assets.
+			add_action(
+				'wp_head',
+				static function () use ( &$parts ): void {
+					foreach ( array( 'header', 'footer' ) as $part ) {
+						ob_start();
+						block_template_part( $part );
+						$parts[ $part ] = (string) ob_get_clean();
+					}
+				},
+				2
+			);
+		}
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -1955,13 +1971,9 @@ class PageRouter {
 		<?php wp_body_open(); ?>
 <div class="wp-site-blocks<?php echo $chrome ? '' : ' bn-standalone'; ?>">
 		<?php
-		if ( $chrome ) {
-			block_template_part( 'header' );
-		}
+		echo $parts['header'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own header part, rendered by core.
 		buddynext_get_template( $shell_template, $shell_context );
-		if ( $chrome ) {
-			block_template_part( 'footer' );
-		}
+		echo $parts['footer'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own footer part, rendered by core.
 		?>
 </div>
 		<?php wp_footer(); ?>

@@ -937,6 +937,7 @@ if ( $bn_dead_share && (bool) apply_filters( 'buddynext_hide_dead_reshares', fal
 	<?php if ( $bn_comments_enabled && ( $comment_count > 0 || $can_comment ) ) : ?>
 	<div
 		class="bn-post-card__comments"
+		data-wp-key="comments-<?php echo absint( $bn_post_id ); ?>"
 		hidden
 		data-wp-bind--hidden="!state.commentsOpen"
 		data-post-id="<?php echo absint( $bn_post_id ); ?>"

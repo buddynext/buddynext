@@ -283,7 +283,7 @@
 .bn-sd-card__cover[data-tone="amber"]   { background: linear-gradient(135deg, oklch(var(--bn-tone-l-start) 0.13 70)  0%, oklch(var(--bn-tone-l-end) 0.18 70)  100%); }
 .bn-sd-card__cover[data-tone="coral"]   { background: linear-gradient(135deg, oklch(var(--bn-tone-l-start) 0.13 35)  0%, oklch(var(--bn-tone-l-end) 0.18 35)  100%); }
 
-.bn-sd-card__cover img {
+.bn-sd-card__cover.bn-sd-card__cover img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -311,7 +311,7 @@
 	height: 24px;
 }
 
-.bn-sd-card__emblem img {
+.bn-sd-card__emblem.bn-sd-card__emblem img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;

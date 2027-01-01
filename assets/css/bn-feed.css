@@ -803,7 +803,7 @@
 	background: var(--bn-line-faint);
 }
 
-.bn-post-card__link-thumb img {
+.bn-post-card__link-thumb.bn-post-card__link-thumb img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -997,7 +997,7 @@
 	aspect-ratio: 16 / 9;
 }
 
-.bn-article-card__media img {
+.bn-article-card__media.bn-article-card__media img {
 	display: block;
 	inline-size: 100%;
 	block-size: 100%;
@@ -1189,7 +1189,7 @@
 	background: var(--bn-sunken);
 }
 
-.bn-post-card__bridge-cover img {
+.bn-post-card__bridge-cover.bn-post-card__bridge-cover img {
 	inline-size: 100%;
 	block-size: 100%;
 	object-fit: cover;
@@ -2880,7 +2880,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 		taller than the viewport. */
 	max-width: calc( 32rem * 16 / 9 );
 }
-.bn-post-card__shared-thumb img {
+.bn-post-card__shared-thumb.bn-post-card__shared-thumb img {
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -3421,7 +3421,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	font-weight: 600;
 	margin-inline-end: 2px;
 }
-.bn-composer__typeahead-avatar {
+.bn-composer__typeahead-avatar.bn-composer__typeahead-avatar {
 	flex: 0 0 auto;
 	width: 28px;
 	height: 28px;
@@ -3524,7 +3524,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	gap: var(--bn-s2);
 	padding: var(--bn-s2) var(--bn-s3);
 }
-.bn-reactors-popover__avatar {
+.bn-reactors-popover__avatar.bn-reactors-popover__avatar {
 	width: 32px;
 	height: 32px;
 	border-radius: 50%;
@@ -3967,7 +3967,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	overflow: hidden;
 	border: 1px solid var(--border);
 }
-.bn-composer__media-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bn-composer__media-thumb.bn-composer__media-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /*
  * Kind placeholder for media with no visual frame — audio, or a video whose poster
@@ -4090,7 +4090,7 @@ a.bn-post-card__bridge-title:hover { color: var(--bn-accent-text); }
 	overflow: hidden;
 	background: var(--border);
 }
-.bn-composer__link-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bn-composer__link-thumb.bn-composer__link-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .bn-composer__link-info {
 	display: flex;
 	flex-direction: column;

@@ -32,6 +32,8 @@ This release gives members a safe way to delete their account, with a 7-day wait
 - **Sub-spaces follow their parent.** A sub-space can no longer be more open than its parent, and archiving a Space makes its sub-spaces read-only too.
 - **Showcase and activity blocks.** The title of the Members showcase and Community activity blocks can be hidden, and the member grid takes 1 to 4 columns.
 - **Renewals stop at once (Pro).** A member who asks to delete their account is not charged again and keeps access to the end of the paid period.
+- **Works in any theme or page builder.** Pictures in blocks and shortcodes keep their shape, and on a block theme the WooCommerce mini cart opens on community pages.
+- **Links open in a new tab.** Ctrl, Cmd or Shift + click works on feed tabs, the notification bell, Back links and photo links.
 
 ## Mobile app
 
