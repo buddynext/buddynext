@@ -570,7 +570,7 @@ body.bn-lightbox-open { overflow: hidden; }
 	border-block-start: 1px solid var( --bn-line-faint, oklch( 95% 0.003 0 ) );
 }
 .bn-lightbox__comment:first-child { border-block-start: 0; }
-.bn-lightbox__comment-avatar {
+.bn-lightbox__comment-avatar.bn-lightbox__comment-avatar {
 	inline-size: 32px;
 	block-size: 32px;
 	border-radius: 50%;

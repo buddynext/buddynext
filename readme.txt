@@ -237,6 +237,7 @@ The mobile app shows your logo without extra setup.
 * Fix      - Profile fields that need BuddyNext Pro are left out of Edit Profile and sign-up while Pro is off, and their saved answers are kept.
 * Fix      - After you react or comment, a new post in the feed no longer shows your reaction twice or hides your comment.
 * Fix      - On a block theme, header blocks that need scripts, such as the WooCommerce mini cart, open on community pages.
+* Fix      - On a block theme, the theme's header and footer keep their layout and text size on community pages.
 * Fix      - Pictures in blocks and shortcodes keep their size and shape when a theme or page builder styles every image on the page.
 * Fix      - Ctrl, Cmd or Shift + click opens a feed tab, the notification bell, a Back link or a photo link in a new tab or window.
 * Dev      - New action `buddynext_post_files_left`: a post was deleted, removed by a moderator, or edited to remove its files.

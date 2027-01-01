@@ -406,7 +406,7 @@
 
 .bn-prefs-space__head:hover .bn-prefs-space__name { color: var(--bn-accent-text); }
 
-.bn-prefs-space__avatar {
+.bn-prefs-space__avatar.bn-prefs-space__avatar {
 	inline-size: 40px;
 	block-size: 40px;
 	border-radius: var(--bn-r-md);

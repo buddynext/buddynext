@@ -378,7 +378,7 @@ class PageRouterTest extends \WP_UnitTestCase {
 			'pre_get_block_template',
 			static function ( $template, $id ) {
 				$part          = new \WP_Block_Template();
-				$part->content = '<!-- wp:html --><i>BN_PART_' . basename( $id ) . '</i><!-- /wp:html -->';
+				$part->content = '<!-- wp:group {"layout":{"type":"flex","justifyContent":"right"}} --><div class="wp-block-group"><!-- wp:html --><i>BN_PART_' . basename( $id ) . '</i><!-- /wp:html --></div><!-- /wp:group -->';
 				return $part;
 			},
 			10,
@@ -405,6 +405,7 @@ class PageRouterTest extends \WP_UnitTestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertSame( array( 'BN_PART_header', 'BN_PART_footer' ), $at_import_map );
+		$this->assertStringContainsString( 'core-block-supports-inline-css', (string) strstr( $html, '</head>', true ), 'The parts\' layout styles are printed in the head.' );
 		$this->assertSame( 1, substr_count( $html, 'BN_PART_header' ) );
 		$this->assertLessThan( strpos( $html, 'class="bn-app"' ), strpos( $html, 'BN_PART_header' ) );
 		$this->assertGreaterThan( strpos( $html, 'class="bn-app"' ), strpos( $html, 'BN_PART_footer' ) );

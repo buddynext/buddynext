@@ -1953,6 +1953,9 @@ class PageRouter {
 						block_template_part( $part );
 						$parts[ $part ] = (string) ob_get_clean();
 					}
+					// Core adds a block theme's per-block and layout styles at wp_enqueue_scripts, before these parts exist.
+					wp_add_global_styles_for_blocks();
+					wp_enqueue_stored_styles();
 				},
 				2
 			);
