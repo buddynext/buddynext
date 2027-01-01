@@ -116,6 +116,37 @@ class IntegrationControlsAdminTest extends \WP_UnitTestCase {
 	}
 
 	/**
+	 * "Show in the main feed" is offered only to an integration that puts cards in the feed, saves both ways, and
+	 * is not one of the places the card's master switch and Connected chip follow.
+	 */
+	public function test_the_main_feed_switch_belongs_to_integrations_with_cards(): void {
+		$page = static function (): string {
+			ob_start();
+			( new IntegrationControlsAdmin() )->render_page();
+			return (string) ob_get_clean();
+		};
+		$this->assertStringNotContainsString( 'name="main_feed[qaint]"', $page() );
+		$this->save_form( array( 'nav' => array( 'qaint' => '1' ), 'feed' => array( 'qaint' => '1' ) ) );
+		$this->assertFalse( get_option( 'buddynext_integration_qaint_main_feed' ), 'No cards, so nothing is stored.' );
+
+		add_filter(
+			'buddynext_integration_card_types',
+			static fn( array $types ): array => $types + array( 'qacard' => array( 'label' => 'QA Card', 'icon' => 'link', 'integration' => 'qaint' ) )
+		);
+		$this->assertMatchesRegularExpression( '/<input[^>]*name="main_feed\[qaint\]"[^>]*>/', $page() );
+		preg_match( '/<input[^>]*name="main_feed\[qaint\]"[^>]*>/', $page(), $input );
+		$this->assertStringContainsString( 'checked', $input[0], 'On by default.' );
+		$this->assertStringNotContainsString( 'data-bn-int-area-input', $input[0] );
+		$this->assertStringContainsString( 'Cards: QA Card.', $page() );
+
+		$this->save_form( array( 'nav' => array( 'qaint' => '1' ), 'feed' => array( 'qaint' => '1' ) ) );
+		$this->assertFalse( buddynext_integration_enabled( 'qaint', 'main_feed' ) );
+		$this->assertTrue( buddynext_integration_enabled( 'qaint', 'feed' ) );
+		$this->save_form( array( 'feed' => array( 'qaint' => '1' ), 'main_feed' => array( 'qaint' => '1' ) ) );
+		$this->assertTrue( buddynext_integration_enabled( 'qaint', 'main_feed' ) );
+	}
+
+	/**
 	 * Navigation off, save, then on, save: the option card that was drawn disabled (and so not submitted) keeps its
 	 * stored choice instead of being switched off.
 	 *

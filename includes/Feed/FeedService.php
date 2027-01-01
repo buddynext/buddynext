@@ -542,6 +542,45 @@ class FeedService {
 
 
 	/**
+	 * The one card type this instance reads, '' for the mixed feed. Set by only().
+	 *
+	 * @var string
+	 */
+	private string $card_type = '';
+
+	/**
+	 * This service narrowed to one partner card type: every feed, count and watermark it then returns holds
+	 * that type only. A type no active partner offers gives the mixed feed.
+	 *
+	 * A copy, not another parameter: BuddyNext Pro overrides home_feed(), and a new parameter there is a fatal
+	 * error on a site that updates BuddyNext first.
+	 *
+	 * @since 1.3.6
+	 *
+	 * @param string $card_type Card type (IntegrationActivity::filter_types()).
+	 * @return static
+	 */
+	public function only( string $card_type ): static {
+		$feed            = clone $this;
+		$feed->card_type = isset( IntegrationActivity::filter_types()[ $card_type ] ) ? $card_type : '';
+		return $feed;
+	}
+
+	/**
+	 * The card-type condition of a feed query: the chosen type, else (in a mixed feed) none the owner left out.
+	 *
+	 * @param bool $main_feed Whether this is Home or Explore. A Space and a profile list everything they hold.
+	 * @return string SQL starting with AND, or ''. Holds no placeholders.
+	 */
+	private function card_type_where( bool $main_feed ): string {
+		if ( '' !== $this->card_type ) {
+			return "AND type = '" . esc_sql( $this->card_type ) . "'";
+		}
+		$out = $main_feed ? IntegrationActivity::types_out_of_main_feed() : array();
+		return $out ? "AND type NOT IN ('" . implode( "','", array_map( 'esc_sql', $out ) ) . "')" : '';
+	}
+
+	/**
 	 * Return the home feed for the given user.
 	 *
 	 * @param int         $user_id  Viewing user ID.
@@ -556,7 +595,7 @@ class FeedService {
 		}
 		// Page-1 cache wrap. Only first-page reads are cached (cursor is null);
 		// subsequent pages bypass since the cursor encodes a unique position.
-		if ( null !== $this->cache && null === $cursor && $user_id > 0 && 'for-you' === $filter ) {
+		if ( null !== $this->cache && null === $cursor && $user_id > 0 && 'for-you' === $filter && '' === $this->card_type ) {
 			$key   = $this->cache->home_page_1_key( $user_id, $per_page );
 			$cache = $this->cache;
 			return (array) $cache->get(
@@ -774,8 +813,8 @@ class FeedService {
 
 		$result = $this->paginate( (array) $rows, $per_page, $user_id );
 
-		// Prepend the active site-wide announcement on the first page only.
-		if ( null === $cursor ) {
+		// Prepend the active site-wide announcement on the first page only, never above one card type.
+		if ( null === $cursor && '' === $this->card_type ) {
 			$announcement = $this->active_announcement( $user_id );
 			if ( null !== $announcement ) {
 				array_unshift( $result['items'], $announcement );
@@ -1016,7 +1055,8 @@ class FeedService {
 			$sql     = "( {$sql} ) AND ( space_id IS NULL OR space_id = 0 OR space_id NOT IN ( {$id_list} ) )";
 		}
 
-		return array( $sql, $params );
+		// The one place every home query (page, counts, pill, watermark) picks up the card-type rule.
+		return array( "({$sql}) {$this->card_type_where( true )}", $params );
 	}
 
 	/**
@@ -1081,7 +1121,7 @@ class FeedService {
 
 		// Short-TTL memo: the four per-tab COUNT(*) over bn_posts are heavy at
 		// scale and were re-run on every nav render. Collapse them for HOME_COUNTS_TTL.
-		$cache_key = "home_counts_{$user_id}";
+		$cache_key = "home_counts_{$user_id}{$this->card_type}";
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -1179,7 +1219,8 @@ class FeedService {
 
 		[ $hidden_where, $hidden_params ] = $this->viewer_hidden_where( $user_id );
 		[ $source_where, $source_params ] = $this->home_source_clause( $filter, $user_id );
-		// The viewer's own posts skip the source blend: they are theirs to see on any filter.
+		// The viewer's own posts skip the source blend: they are theirs to see on any filter. Not the card-type
+		// rule below, or their own new event would show in a feed that leaves events out.
 		$author_where = $include_own ? "( user_id = %d OR ({$source_where}) )" : "user_id <> %d AND ({$source_where})";
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.NotPrepared
@@ -1192,6 +1233,7 @@ class FeedService {
 				   AND (scheduled_at IS NULL OR scheduled_at <= UTC_TIMESTAMP())
 				   AND id > %d
 				   AND {$author_where}
+				   {$this->card_type_where( true )}
 				   {$excluded_where}
 				   {$hidden_where}
 				 ORDER BY id DESC
@@ -1267,7 +1309,7 @@ class FeedService {
 	public function space_feed_new_count( int $user_id, int $space_id, int $after_id ): array {
 		global $wpdb;
 
-		$cache_key = "space_new_count_{$user_id}_{$space_id}_{$after_id}";
+		$cache_key = "space_new_count_{$user_id}_{$space_id}_{$after_id}{$this->card_type}";
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -1289,6 +1331,7 @@ class FeedService {
 				       AND (scheduled_at IS NULL OR scheduled_at <= UTC_TIMESTAMP())
 				       AND id > %d
 				       AND user_id <> %d
+				       {$this->card_type_where( false )}
 				       {$excluded_where}
 				       {$hidden_where}
 				       AND {$audience}
@@ -1355,7 +1398,7 @@ class FeedService {
 		// busting on every post at scale would defeat the cache, and a count this
 		// soft tolerates up to NEW_COUNT_TTL of lag). On a site with no persistent
 		// object cache this degrades to the previous per-request behaviour.
-		$cache_key = "new_count_{$user_id}_{$filter}_{$after_id}";
+		$cache_key = "new_count_{$user_id}_{$filter}_{$after_id}{$this->card_type}";
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -1453,7 +1496,7 @@ class FeedService {
 			$filter = 'for-you';
 		}
 
-		$cache_key = "watermark_{$user_id}_{$filter}";
+		$cache_key = "watermark_{$user_id}_{$filter}{$this->card_type}";
 		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
 		if ( false !== $cached ) {
 			return (int) $cached;
@@ -1874,7 +1917,7 @@ class FeedService {
 		// scoping never leaks across viewers. The owner's post create/delete busts this via
 		// invalidate_writer (the profile version salt), so a new post shows for every
 		// allowed viewer at once. Same no-live-Pro-filter caveat as the space feed.
-		if ( null !== $this->cache && null === $cursor && $profile_user_id > 0 ) {
+		if ( null !== $this->cache && null === $cursor && $profile_user_id > 0 && '' === $this->card_type ) {
 			$key   = $this->cache->profile_page_1_key( $profile_user_id, $viewer_id, $per_page );
 			$cache = $this->cache;
 			return (array) $cache->get(
@@ -1986,7 +2029,8 @@ class FeedService {
 		// Leaving out every pinned post made any pin beyond the shown ones appear
 		// in neither place (card 10392935152). A member who holds more pins than
 		// the top section shows, from before the ceiling, keeps them here by date.
-		$shown_pins = array_map(
+		// One card type has no pinned section, so a pinned card stays in the list.
+		$shown_pins = '' !== $this->card_type ? array() : array_map(
 			static fn( array $pin ): int => (int) $pin['id'],
 			$this->profile_pinned_posts( $profile_user_id, $viewer_id )
 		);
@@ -1998,6 +2042,7 @@ class FeedService {
 			 WHERE user_id = %d
 			   AND {$status_where}
 			   {$pins_where}
+			   {$this->card_type_where( false )}
 			   {$privacy_clause}
 			   {$space_where}
 			   AND (scheduled_at IS NULL OR scheduled_at <= UTC_TIMESTAMP())
@@ -2218,7 +2263,7 @@ class FeedService {
 		// see inside an arbitrary filter.
 		// A typed page (the Blog tab) is not cached: one indexed read, and the cache
 		// key has no room for the type.
-		if ( null !== $this->cache && null === $cursor && $space_id > 0 && '' === $type ) {
+		if ( null !== $this->cache && null === $cursor && $space_id > 0 && '' === $type && '' === $this->card_type ) {
 			$key   = $this->cache->space_page_1_key( $space_id, $viewer_id, $per_page );
 			$cache = $this->cache;
 			return (array) $cache->get(
@@ -2300,6 +2345,7 @@ class FeedService {
 			"SELECT * FROM {$wpdb->prefix}bn_posts
 			 WHERE space_id = %d
 			   {$type_where}
+			   {$this->card_type_where( false )}
 			   AND status = 'published'
 			   AND {$audience_where}
 			   AND (scheduled_at IS NULL OR scheduled_at <= UTC_TIMESTAMP())
@@ -2514,6 +2560,9 @@ class FeedService {
 				$filter_where = " AND type IN ('text','link','poll','announcement','file') AND ( media_ids IS NULL OR media_ids = '' OR media_ids = '[]' )";
 				break;
 		}
+
+		// A named facet is a choice, like a card type: only the unfiltered grid leaves types out.
+		$filter_where .= ' ' . $this->card_type_where( 'all' === $post_filter );
 
 		// Public-discovery guard (shared with the Explore pulse count so the stat
 		// matches the grid) — never surface a reshare, an authorless row, or a row

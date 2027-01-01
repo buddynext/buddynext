@@ -1975,6 +1975,17 @@ final class ResponseSchema {
 				'features'         => array( 'type' => 'object' ),
 				'integrations'     => array( 'type' => 'object' ),
 				'card_types'       => array( 'type' => 'object' ),
+				'card_filters'     => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'type'  => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+							'icon'  => array( 'type' => 'string' ),
+						),
+					),
+				),
 				'limits'           => array( 'type' => 'object' ),
 				'time'             => array( 'type' => 'object' ),
 				'locale'           => array( 'type' => 'object' ),

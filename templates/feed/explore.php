@@ -37,6 +37,9 @@ if ( ! in_array( $explore_filter, ExploreService::available_filters(), true ) ) 
 	$explore_filter = 'all';
 }
 
+// The partner card type chosen in the "Show" menu, which narrows the All facet.
+$bn_card_type = 'all' === $explore_filter ? \BuddyNext\Feed\IntegrationActivity::requested_type() : '';
+
 // ── Per-viewer visibility gate (first-paint, at the data source) ────────────
 /**
  * Whether the current viewer may see the Explore discovery deck at all.
@@ -104,7 +107,7 @@ $bn_explore_window   = \BuddyNext\Feed\FeedWindow::read( $bn_explore_page_size )
 $explore_cursor      = $bn_explore_window['cursor'];
 $bn_explore_per_page = $bn_explore_window['shown'];
 $bn_explore_service  = new ExploreService();
-$bn_deck             = $bn_explore_service->deck( $explore_filter, '' !== $explore_cursor ? $explore_cursor : null, $bn_explore_per_page );
+$bn_deck             = $bn_explore_service->deck( $explore_filter, '' !== $explore_cursor ? $explore_cursor : null, $bn_explore_per_page, $bn_card_type );
 $bn_cards            = (array) ( $bn_deck['items'] ?? array() );
 $bn_next_cursor      = $bn_deck['next_cursor'] ?? null;
 $bn_pulse            = $bn_explore_service->pulse();
@@ -204,8 +207,8 @@ $bn_explore_filters = array_intersect_key( $bn_explore_filters, array_flip( Expl
 			foreach ( $bn_explore_filters as $bn_fkey => $bn_flabel ) :
 				$bn_active = ( $explore_filter === $bn_fkey );
 				$bn_furl   = 'all' === $bn_fkey
-					? esc_url( remove_query_arg( array( 'filter', 'cursor' ) ) )
-					: esc_url( add_query_arg( 'filter', $bn_fkey, remove_query_arg( 'cursor' ) ) );
+					? esc_url( remove_query_arg( array( 'filter', 'cursor', 'card_type' ) ) )
+					: esc_url( add_query_arg( 'filter', $bn_fkey, remove_query_arg( array( 'cursor', 'card_type' ) ) ) );
 				?>
 				<a
 					class="bn-explore-filter<?php echo $bn_active ? ' is-active' : ''; ?>"
@@ -227,6 +230,18 @@ $bn_explore_filters = array_intersect_key( $bn_explore_filters, array_flip( Expl
 			: '';
 		?>
 		<div class="bn-feed-region"<?php echo $bn_explore_region_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- internal static attribute string, no user data ?>>
+		<?php
+		if ( 'all' === $explore_filter ) {
+			buddynext_get_template(
+				'parts/feed-card-filter.php',
+				array(
+					'is_empty' => empty( $bn_cards ),
+					// Discussions has its own facet above.
+					'skip'     => in_array( 'discussions', ExploreService::available_filters(), true ) ? array( 'discussion' ) : array(),
+				)
+			);
+		}
+		?>
 		<!-- Masonry discovery grid -->
 		<div class="bn-explore-grid" role="feed" aria-label="<?php esc_attr_e( 'Explore', 'buddynext' ); ?>">
 			<?php if ( ! empty( $bn_cards ) ) : ?>
@@ -255,7 +270,7 @@ $bn_explore_filters = array_intersect_key( $bn_explore_filters, array_flip( Expl
 				 */
 				do_action( 'buddynext_explore_grid_cards', $explore_filter, $current_user_id );
 				?>
-			<?php else : ?>
+			<?php elseif ( '' === $bn_card_type ) : ?>
 				<div class="bn-feed-empty bn-explore-empty" role="status">
 					<div class="bn-feed-empty__icon" aria-hidden="true"><?php buddynext_icon( 'search' ); ?></div>
 					<div class="bn-feed-empty__title">

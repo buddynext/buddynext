@@ -55,6 +55,13 @@ $bn_pl_region = (bool) apply_filters( 'buddynext_feed_client_pagination', true )
 	: '';
 echo '<div class="bn-feed-region"' . $bn_pl_region . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute string.
 
+// Not on a feed the viewer may not see: there is nothing to narrow.
+$bn_pl_card_type = '';
+if ( 'posts' === $bn_pl_kind && ( $bn_pl_is_owner || buddynext_service( 'privacy' )->can_view_activity( $bn_pl_viewer, $bn_pl_subject ) ) ) {
+	$bn_pl_card_type = \BuddyNext\Feed\IntegrationActivity::requested_type();
+	buddynext_get_template( 'parts/feed-card-filter.php', array( 'is_empty' => empty( $bn_pl_posts ) ) );
+}
+
 if ( ! empty( $bn_pl_posts ) ) :
 	// Every per-viewer question the cards ask (reaction, bookmark, space ban,
 	// author follow state) answered for the page up front, as the home feed does.
@@ -79,7 +86,7 @@ if ( ! empty( $bn_pl_posts ) ) :
 	}
 	echo '</div>';
 	buddynext_get_template( 'parts/feed-load-more.php', $bn_pl_pager );
-else :
+elseif ( '' === $bn_pl_card_type ) :
 	// Per-kind empty state.
 	if ( 'scheduled' === $bn_pl_kind ) {
 		$bn_pl_icon  = 'clock';

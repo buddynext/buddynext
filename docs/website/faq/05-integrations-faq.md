@@ -20,7 +20,7 @@ It depends on the companion. MediaVerse (messaging), Jetonomy (forums), WB Gamif
 
 ## Can I choose where an integration shows up, without turning it off entirely?
 
-Yes. **BuddyNext > Connect > Integration Settings** gives each connected integration its own switches: **Navigation**, **Feed** and **Search** - independently of each other. Turning a switch off only hides that surface; it never deletes anything from the companion plugin. See [Integrations Overview](../integrations/01-overview.md).
+Yes. **BuddyNext > Connect > Integration Settings** gives each connected integration its own switches: **Navigation**, **Feed**, **Show in the main feed** and **Search** - independently of each other. If one plugin's cards crowd the feed, switch off **Show in the main feed**: its cards leave Home and Explore, and members still find them with the **Show** menu, in Spaces and on profiles. Turning a switch off only hides that surface; it never deletes anything from the companion plugin. See [Integrations Overview](../integrations/01-overview.md).
 
 ## How does Learnomy's community federation work?
 

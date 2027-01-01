@@ -9,6 +9,7 @@ This release gives members a safe way to delete their account, with a 7-day wait
 - **Delete my account, with time to change your mind.** The member confirms with their password or an emailed link. The account is then paused for 7 days, and **Cancel deletion** brings everything back. See [Privacy and Data](../accounts-access/08-privacy-and-data.md).
 - **Deletion pending.** **Users > Deletion pending** in the WordPress admin lists everyone who is waiting, with the date and a **Cancel deletion** link.
 - **Shadow-ban for site moderators.** Moderators can shadow-ban a member and lift it in **Community Admin > Members**, and a filter lists who is shadow-banned. See [User Moderation](../moderation/03-user-moderation.md).
+- **Show menu on the feed.** Members can narrow Home, Explore, a profile or a Space to one kind of partner card, such as events, jobs or discussions. Site owners get a **Show in the main feed** switch for each integration. See [Activity Feed](../community/01-activity-feed.md).
 - **Space chat (Pro).** A Space owner can turn on a live chat for all members, or one where only moderators write. Switch it on in **Settings > Features** first. It needs MediaVerse with Messages on. See [Space Chat](../pro/30-space-chat.md).
 
 ## Better for members

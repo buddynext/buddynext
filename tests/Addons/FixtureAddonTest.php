@@ -118,6 +118,7 @@ class FixtureAddonTest extends WP_UnitTestCase {
 
 		$this->assertContains( 'fixture_item', PostService::allowed_types() );
 		$this->assertSame( 'Fixture', IntegrationActivity::card_types()['fixture_item']['label'] );
+		$this->assertSame( 'fixture', IntegrationActivity::bridge_types()['fixture_item']['integration'], 'So the addon gets its main feed switch.' );
 
 		$html = (string) apply_filters(
 			'buddynext_render_post_body_fixture_item',
