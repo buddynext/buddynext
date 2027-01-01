@@ -1140,7 +1140,7 @@ body.admin-bar .bn-app__rail {
 /* Touch targets: the zoom slider and both buttons reach 44px in this window. */
 .bn-avatar-crop-panel .bn-avatar-crop-zoom { min-block-size: 44px; }
 .bn-avatar-crop-panel .bn-avatar-crop-actions .bn-btn { min-block-size: 44px; }
-.bn-cover-repos-img {
+.bn-cover-repos-img.bn-cover-repos-img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -1368,20 +1368,20 @@ body.admin-bar .bn-app__rail {
 	font-size: var(--bn-text-xs);
 }
 
-.bn-crop-preview__crop img {
+.bn-crop-preview__crop.bn-crop-preview__crop img {
 	display: block;
 	object-fit: cover;
 	border-radius: var(--bn-r-md);
 	background: var(--bn-bg-subtle);
 }
 
-.bn-crop-preview__crop--feed img {
+.bn-crop-preview__crop--feed.bn-crop-preview__crop--feed img {
 	inline-size: 11rem;
 	max-inline-size: 100%;
 	aspect-ratio: 16 / 9;
 }
 
-.bn-crop-preview__crop--list img {
+.bn-crop-preview__crop--list.bn-crop-preview__crop--list img {
 	inline-size: 4.5rem;
 	aspect-ratio: 1;
 }
@@ -1391,7 +1391,7 @@ body.admin-bar .bn-app__rail {
 		flex: 1 1 100%;
 	}
 
-	.bn-crop-preview__crop--feed img {
+	.bn-crop-preview__crop--feed.bn-crop-preview__crop--feed img {
 		inline-size: 100%;
 	}
 }

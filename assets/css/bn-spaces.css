@@ -283,7 +283,7 @@
 .bn-sd-card__cover[data-tone="amber"]   { background: linear-gradient(135deg, oklch(var(--bn-tone-l-start) 0.13 70)  0%, oklch(var(--bn-tone-l-end) 0.18 70)  100%); }
 .bn-sd-card__cover[data-tone="coral"]   { background: linear-gradient(135deg, oklch(var(--bn-tone-l-start) 0.13 35)  0%, oklch(var(--bn-tone-l-end) 0.18 35)  100%); }
 
-.bn-sd-card__cover img {
+.bn-sd-card__cover.bn-sd-card__cover img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -311,7 +311,7 @@
 	height: 24px;
 }
 
-.bn-sd-card__emblem img {
+.bn-sd-card__emblem.bn-sd-card__emblem img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -839,7 +839,7 @@
 	border-start-end-radius: var(--bn-r-lg);
 }
 
-.bn-sh-hero__cover-img {
+.bn-sh-hero__cover-img.bn-sh-hero__cover-img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -949,8 +949,8 @@
  * pattern .bn-sd-card__emblem img already uses on the directory cards, so the
  * icon rounds identically in both places and follows the token if it changes.
  */
-.bn-sh-hero__emblem img,
-.bn-sh-avatar img {
+.bn-sh-hero__emblem.bn-sh-hero__emblem img,
+.bn-sh-avatar.bn-sh-avatar img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -1664,8 +1664,8 @@ a.bn-sh-statpill:focus-visible {
 	border-start-end-radius: calc(var(--bn-r-lg) - 1px);
 }
 
-.bn-sh-cover img,
-.bn-space-settings__cover > img {
+.bn-sh-cover.bn-sh-cover img,
+.bn-space-settings__cover.bn-space-settings__cover > img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -1810,7 +1810,7 @@ a.bn-sh-statpill:focus-visible {
 	height: 100%;
 }
 
-.bn-space-media-item img {
+.bn-space-media-item.bn-space-media-item img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -2888,7 +2888,7 @@ a.bn-sh-statpill:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
 	.bn-sd-card,
-	.bn-space-media-item img,
+	.bn-space-media-item.bn-space-media-item img,
 	.bn-tab.bn-sd-chip,
 	.bn-sd-side-row,
 	.bn-space-settings__cover {

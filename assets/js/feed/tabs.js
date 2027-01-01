@@ -15,9 +15,10 @@ import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 store( 'buddynext/feed-tabs', {
 	actions: {
 		setFilter: withSyncEvent( function ( event ) {
-			if ( event && event.preventDefault ) {
-				event.preventDefault();
+			if ( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
+				return; // The tab is a link: let it open in a new tab or window.
 			}
+			event.preventDefault();
 			const ctx    = getContext();
 			const target = event && event.target ? event.target.closest( '[data-filter]' ) : null;
 			const filter = target ? target.getAttribute( 'data-filter' ) : '';

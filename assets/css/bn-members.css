@@ -476,7 +476,7 @@
 	flex-shrink: 0;
 	align-items: center;
 }
-.bn-md-card__mutual-pile-avatar {
+.bn-md-card__mutual-pile-avatar.bn-md-card__mutual-pile-avatar {
 	width: 20px;
 	height: 20px;
 	border-radius: var(--bn-r-full, 999px);

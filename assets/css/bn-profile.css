@@ -796,7 +796,7 @@
 /* Cover image layer — object-fit:cover keeps it responsive at the fixed hero
    height, object-position pans, transform:scale zooms (set inline from the
    stored reposition). transform-origin centre so zoom grows from the middle. */
-.bn-pf-cover__img {
+.bn-pf-cover__img.bn-pf-cover__img {
 	position: absolute;
 	inset: 0;
 	width: 100%;
@@ -1493,7 +1493,7 @@
 	justify-content: center;
 }
 .bn-profile-media-item a { display: block; width: 100%; height: 100%; }
-.bn-profile-media-item img { width: 100%; height: 100%; object-fit: cover; }
+.bn-profile-media-item.bn-profile-media-item img { width: 100%; height: 100%; object-fit: cover; }
 .bn-profile-media-video,
 .bn-profile-media-placeholder {
 	color: var(--bn-ink-3);
@@ -1580,7 +1580,7 @@ a.bn-space-row:hover .bn-space-name {
 	flex-shrink: 0;
 }
 .bn-space-icon svg { width: 16px; height: 16px; }
-.bn-space-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.bn-space-icon.bn-space-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .bn-space-name { font-weight: 600; font-size: var(--bn-text-xs); color: var(--bn-ink); }
 /* A sub-space's parent, sentence case between the name and the role. */
 .bn-space-parent { font-size: var(--bn-text-xs); color: var(--bn-ink-3); }
