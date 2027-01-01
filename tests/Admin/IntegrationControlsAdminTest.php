@@ -126,6 +126,7 @@ class IntegrationControlsAdminTest extends \WP_UnitTestCase {
 			return (string) ob_get_clean();
 		};
 		$this->assertStringNotContainsString( 'name="main_feed[qaint]"', $page() );
+		$this->assertStringContainsString( 'name="main_feed[blog]"', $page(), 'BuddyNext posts article cards itself, so their switch needs no partner.' );
 		$this->save_form( array( 'nav' => array( 'qaint' => '1' ), 'feed' => array( 'qaint' => '1' ) ) );
 		$this->assertFalse( get_option( 'buddynext_integration_qaint_main_feed' ), 'No cards, so nothing is stored.' );
 

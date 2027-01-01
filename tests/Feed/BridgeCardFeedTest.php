@@ -117,6 +117,23 @@ class BridgeCardFeedTest extends \WP_UnitTestCase {
 		$this->assertSame( array( 'event', 'space_event' ), $this->names( $this->feed->only( 'event' )->home_feed( $this->viewer ) ), 'Its own filter' );
 	}
 
+	public function test_a_switched_off_partner_stays_out_after_its_plugin_is_deactivated(): void {
+		$this->ids['resume']  = $this->insert( 'resume' );
+		$this->ids['article'] = $this->insert( 'article' );
+		remove_all_filters( 'buddynext_integration_card_types' );
+		$this->assertSame( array_keys( $this->ids ), $this->names( $this->feed->home_feed( $this->viewer ) ), 'Switch on: the old cards stay as they are.' );
+
+		$this->switch_off( 'eventonomy' );
+		$this->assertSame( array( 'text', 'job', 'media', 'resume', 'article' ), $this->names( $this->feed->home_feed( $this->viewer ) ), 'One card type' );
+
+		$this->switch_off( 'careerboard' );
+		$this->assertSame( array( 'text', 'media', 'article' ), $this->names( $this->feed->home_feed( $this->viewer ) ), 'Two card types' );
+
+		$this->switch_off( 'blog' );
+		$this->assertSame( array( 'text', 'media' ), $this->names( $this->feed->home_feed( $this->viewer ) ), 'Articles' );
+		$this->assertSame( 0, $this->feed->home_feed_new_count( $this->viewer, $this->ids['media'] )['count'], 'Not counted as new posts' );
+	}
+
 	public function test_the_pill_and_watermark_follow_the_feed(): void {
 		$this->switch_off( 'eventonomy' );
 

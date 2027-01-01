@@ -209,9 +209,11 @@ final class IntegrationRegistry {
 				$names[] = "buddynext_integration_{$key}_subtab_{$sub}";
 			}
 		}
-		if ( $names ) {
-			wp_prime_option_caches( $names );
+		// The feed also asks for partners that are not active.
+		foreach ( \BuddyNext\Feed\PostService::PARTNER_CARD_TYPES as $key ) {
+			$names[] = "buddynext_integration_{$key}_main_feed";
 		}
+		wp_prime_option_caches( array_unique( $names ) );
 	}
 
 	/**

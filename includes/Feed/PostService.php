@@ -218,15 +218,25 @@ class PostService {
 	}
 
 	/**
-	 * Card types only an integration publishes, partner active or not.
+	 * Card types only an integration publishes, partner active or not, and the integration each belongs to.
 	 *
 	 * Types a bridge registers on `buddynext_integration_card_types` join them at
 	 * runtime. `media` and `document` are not here: a member makes those too
 	 * (an album upload, a shared document), and member_post_data() handles them.
 	 *
-	 * @var string[]
+	 * @var array<string,string>
 	 */
-	private const PARTNER_CARD_TYPES = array( 'discussion', 'job', 'resume', 'event', 'listing', 'course', 'badge', 'article', 'album' );
+	public const PARTNER_CARD_TYPES = array(
+		'discussion' => 'jetonomy',
+		'job'        => 'careerboard',
+		'resume'     => 'careerboard',
+		'event'      => 'eventonomy',
+		'listing'    => 'listora',
+		'course'     => 'learnomy',
+		'badge'      => 'gamification',
+		'article'    => 'blog',
+		'album'      => 'media',
+	);
 
 	/**
 	 * The link_meta keys a member's own post may carry: the link preview.
@@ -292,7 +302,7 @@ class PostService {
 	private static function partner_card_types(): array {
 		return array_values(
 			array_diff(
-				array_merge( self::PARTNER_CARD_TYPES, array_keys( IntegrationActivity::card_types() ) ),
+				array_merge( array_keys( self::PARTNER_CARD_TYPES ), array_keys( IntegrationActivity::card_types() ) ),
 				array( 'media', 'document' )
 			)
 		);
