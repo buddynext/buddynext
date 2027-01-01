@@ -960,17 +960,19 @@ class IntegrationActivity {
 	 * @return string[]
 	 */
 	public static function types_out_of_main_feed(): array {
-		$types = self::bridge_types();
-		$out   = array_filter(
-			$types,
-			static fn( array $card ): bool => '' !== $card['integration'] && ! buddynext_integration_enabled( $card['integration'], 'main_feed' )
+		// An inactive partner registers nothing, but its old cards are still in the feed: its switch keeps working.
+		// shortcut: our own partners only, store the types with the switch if a third-party add-on needs this too.
+		$owners = array_map( static fn( array $card ): string => $card['integration'], self::bridge_types() ) + PostService::PARTNER_CARD_TYPES;
+		$out    = array_filter(
+			$owners,
+			static fn( string $key ): bool => '' !== $key && ! buddynext_integration_enabled( $key, 'main_feed' )
 		);
 
 		/**
 		 * Filter the partner card types left out of Home and Explore.
 		 *
-		 * They stay under their own filter, in their Space and on the member's profile. Only types an active
-		 * partner registers can be left out; anything else returned here is ignored.
+		 * They stay under their own filter, in their Space and on the member's profile. Only partner card
+		 * types can be left out; anything else returned here is ignored.
 		 *
 		 * @since 1.3.6
 		 *
@@ -978,7 +980,7 @@ class IntegrationActivity {
 		 */
 		$out = (array) apply_filters( 'buddynext_types_out_of_main_feed', array_keys( $out ) );
 
-		return array_values( array_intersect( array_keys( $types ), $out ) );
+		return array_values( array_intersect( array_keys( $owners ), $out ) );
 	}
 
 	/**

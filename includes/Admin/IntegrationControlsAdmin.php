@@ -469,6 +469,8 @@ class IntegrationControlsAdmin {
 		foreach ( \BuddyNext\Feed\IntegrationActivity::bridge_types() as $card ) {
 			$out[ $card['integration'] ][] = $card['label'];
 		}
+		// BuddyNext posts article cards itself, so their switch stays without Member Blog.
+		$out['blog'] ??= array( \BuddyNext\Feed\IntegrationActivity::type_label_icon( 'article' )['label'] );
 		return $out;
 	}
 
