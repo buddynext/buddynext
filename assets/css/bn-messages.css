@@ -1914,7 +1914,7 @@ a.bn-dm-msg__file:hover {
 	overflow: hidden;
 }
 
-.bn-req-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.bn-req-avatar.bn-req-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .bn-req-identity { flex: 1; min-width: 0; }
 .bn-req-name { font-weight: var(--bn-fw-bold); font-size: var(--bn-text-sm); color: var(--bn-ink); }
 .bn-req-name a { color: inherit; text-decoration: none; }
